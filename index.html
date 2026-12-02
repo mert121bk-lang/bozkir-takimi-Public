@@ -5249,7 +5249,8 @@ function claimGift(g, id, d) {
 }
 // ---- GM: yalnız listedeki oyuncu kimliği için; sadece kendi kaydını etkiler
 const GM_PIDS = ['if9oa87oiz5cf5'];
-const isGM = g => !!g && GM_PIDS.includes(g.pid);
+const GM_UIDS = ['z8B6jUoKNLOPlskSyC9VY0De5gp1'];
+const isGM = g => !!g && (GM_PIDS.includes(g.pid) || (typeof window !== 'undefined' && GM_UIDS.includes(window.FB?.auth?.currentUser?.uid)));
 function gmGrant(g, what) {
   if (!isGM(g)) return false;
   const h = g.members[0];
