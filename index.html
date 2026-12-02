@@ -1,5 +1,85 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+window.FB_CONFIG = {
+  apiKey: "AIzaSyASyVaI07SG9gkTEGENkV-3lO772HmnsVU",
+  authDomain: "bozkir-takimi.firebaseapp.com",
+  databaseURL: "https://bozkir-takimi-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bozkir-takimi",
+  storageBucket: "bozkir-takimi.firebasestorage.app",
+  messagingSenderId: "463050369519",
+  appId: "1:463050369519:web:b7794287f85ee57c5bee1a"
+};
+
+</script>
+<script>
+// ---- Bulut köprüsü: oyunun beklediği claude.use('db' | 'user' | 'room') arayüzü Firebase ile sağlanır ----
+(() => {
+  firebase.initializeApp(window.FB_CONFIG);
+  const auth = firebase.auth(), fs = firebase.firestore(), rt = firebase.database();
+  window.FB = { auth, fs, rt };
+  // Yalnız e-postası doğrulanmış oturumla açılır
+  const signedIn = () => new Promise(done => {
+    const ok = u => u && u.emailVerified;
+    if (ok(auth.currentUser)) return done(auth.currentUser);
+    const off = auth.onIdTokenChanged(u => { if (ok(u)) { off(); done(u); } });
+  });
+  const tabId = Math.random().toString(36).slice(2, 10);
+  let skew = 0; rt.ref('.info/serverTimeOffset').on('value', s => { skew = s.val() || 0; });
+  const srvNow = () => Date.now() + skew;
+  function makeRoom(u) {
+    const peerId = u.uid + '-' + tabId, base = rt.ref('oda');
+    const myRef = base.child('p/' + peerId);
+    myRef.onDisconnect().remove();
+    let last = 0, pend = null, timer = null;
+    const push = v => myRef.set({ u: u.uid, v, t: firebase.database.ServerValue.TIMESTAMP });
+    return {
+      presence(v) {
+        pend = v; const now = Date.now();
+        if (now - last >= 450) { last = now; const x = pend; pend = null; return push(x); }
+        if (!timer) timer = setTimeout(() => { timer = null; if (pend) { last = Date.now(); const x = pend; pend = null; push(x).catch(() => {}); } }, 450 - (now - last));
+        return Promise.resolve();
+      },
+      onPeers(fn) {
+        const cb = s => {
+          const all = s.val() || {}, cut = srvNow() - 120000;
+          const peers = Object.entries(all).filter(([, x]) => x && x.v && (x.t || 0) > cut).map(([k, x]) => ({ peer: k, isMe: k === peerId, kind: 'viewer', presence: x.v }));
+          fn({ peers });
+        };
+        base.child('p').on('value', cb);
+        return () => base.child('p').off('value', cb);
+      },
+      emit(topic, data) {
+        const r = base.child('e/' + topic).push();
+        setTimeout(() => r.remove().catch(() => {}), 20000);
+        r.onDisconnect().remove();
+        return r.set({ p: peerId, u: u.uid, d: data, t: firebase.database.ServerValue.TIMESTAMP });
+      },
+      on(topic, fn) {
+        const q = base.child('e/' + topic).orderByChild('t').startAt(srvNow() - 3000);
+        const cb = s => { const x = s.val(); if (x && x.d !== undefined) fn({ peer: x.p, isMe: x.p === peerId, data: x.d }); };
+        q.on('child_added', cb);
+        return () => q.off('child_added', cb);
+      }
+    };
+  }
+  let roomP = null;
+  window.claude = {
+    use(name) {
+      if (name === 'db') return signedIn().then(() => fs);
+      if (name === 'user') return signedIn().then(u => ({ id: async () => u.uid, can: async () => true }));
+      if (name === 'room') return roomP ||= signedIn().then(makeRoom);
+      return Promise.resolve(null);
+    }
+  };
+})();
+
+</script>
+</head><body>
 <title>Bozkır Takımı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya+SC:wght@700&display=swap">
@@ -928,7 +1008,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
 <div class="auth" id="auth-screen" role="dialog" aria-modal="true" aria-label="Giriş" hidden>
   <form class="auth-card" id="auth-login" autocomplete="on" hidden>
     <h1>Bozkır Takımı</h1><h2>Giriş yap</h2>
-    <label>Kullanıcı adı<input type="text" id="li-user" autocomplete="username" maxlength="20" spellcheck="false"></label>
+    <label>E-posta<input type="email" id="li-user" autocomplete="email" maxlength="80" spellcheck="false"></label>
     <label>Şifre<input type="password" id="li-pass" autocomplete="current-password" maxlength="64"></label>
     <label class="check"><input type="checkbox" id="li-remember" checked> Beni bu tarayıcıda hatırla</label>
     <p class="err" id="li-err" role="alert"></p>
@@ -949,12 +1029,12 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
   <form class="auth-card" id="auth-ver" autocomplete="off" hidden>
     <h1>Bozkır Takımı</h1><h2>E-postanı doğrula</h2>
     <p class="note" id="vf-info"></p>
-    <p class="note"><b>Demo:</b> oyun tek sayfa olduğu için gerçek e-posta gönderilemiyor; kodun burada gösteriliyor.</p>
-    <div class="auth-code" id="vf-code" aria-live="polite"></div>
-    <label>Doğrulama kodu<input type="text" id="vf-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+    <p class="note">E-postana bir doğrulama bağlantısı gönderdik (gelmezse spam klasörüne bak). Bağlantıya tıkla, sonra aşağıdaki düğmeye bas.</p>
+    <div class="auth-code" id="vf-code" hidden aria-live="polite"></div>
+    <label hidden>Doğrulama kodu<input type="text" id="vf-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
     <p class="err" id="vf-err" role="alert"></p>
-    <button type="submit" class="main">Doğrula ve devam et</button>
-    <button type="button" class="auth-link" id="vf-resend">Yeni kod iste</button>
+    <button type="submit" class="main">Doğruladım, devam et</button>
+    <button type="button" class="auth-link" id="vf-resend">E-postayı yeniden gönder</button>
     <button type="button" class="auth-link" id="vf-back">Geri dön</button>
   </form>
   <div class="auth-card wide" id="auth-chars" hidden>
@@ -6232,85 +6312,118 @@ function createSaver({ claude, getStorage, getGame, adopt, now = Date.now, wait 
 </script>
 
 <script id="auth">
-// ---- Hesaplar: bu tarayıcıda tutulur (sunucu yok). Şifre PBKDF2 ile karıştırılıp saklanır; e-posta doğrulaması gösterim amaçlıdır ----
-const ACC_KEY = 'bozkir-hesaplar', SES_KEY = 'bozkir-oturum', SLOT_NOW = 'bozkir-slot-aktif', SLOTS_MAX = 3, PBKDF_ITER = 120000, CODE_TTL = 15 * 60 * 1000;
+// ---- Hesaplar (bulut sürümü): Firebase Authentication + Firestore. Oyun arayüzü aynı işlevleri çağırır ----
+const SES_KEY = 'bozkir-oturum', SLOT_NOW = 'bozkir-slot-aktif', SLOTS_MAX = 3;
 const authStore = (() => { try { return window.localStorage; } catch { return null; } })();
-const accRead = () => { try { const d = JSON.parse(authStore.getItem(ACC_KEY) || 'null'); return d && typeof d === 'object' && d.accounts && typeof d.accounts === 'object' ? d : { v: 1, accounts: {} }; } catch { return { v: 1, accounts: {} }; } };
-const accWrite = d => { try { authStore.setItem(ACC_KEY, JSON.stringify(d)); return true; } catch { return false; } };
 const validUser = u => typeof u === 'string' && /^[A-Za-z0-9_.-]{3,20}$/.test(u);
 const validEmail = e => typeof e === 'string' && e.length <= 80 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const validPass = p => typeof p === 'string' && p.length >= 6 && p.length <= 64;
-const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-const randHex = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return hex(a); };
-async function passHash(pass, saltHex) {
-  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: PBKDF_ITER, hash: 'SHA-256' }, key, 256));
-}
-const newCode = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+const randHex = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const slotKeyFor = (id, i) => `bozkir-kayit-${id}-${i}-${randHex(3)}`;
-// Hesap oluşturur; 6 haneli doğrulama kodu döner (e-posta gönderilemediği için ekranda gösterilir)
+const slotCloudFor = (id, i) => `kayit-${id}-${i}-${randHex(3)}`;
+// Bellekteki hesap: { user, email, id, slots, verified }; yuva özetleri buluttan önceden okunur
+let fbAcc = null; const fbSlotSum = {};
+const FB_MSG = {
+  'auth/email-already-in-use': 'Bu e-posta ile zaten bir hesap var.', 'auth/invalid-email': 'Geçerli bir e-posta adresi yaz.',
+  'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/too-many-requests': 'Çok fazla deneme. Biraz bekleyip tekrar dene.',
+  'auth/network-request-failed': 'İnternet bağlantısı yok gibi görünüyor.', 'auth/user-disabled': 'Bu hesap kapatılmış.'
+};
+const fbErr = e => FB_MSG[e?.code] || (/(wrong-password|user-not-found|invalid-credential|invalid-login)/.test(e?.code || '') ? 'E-posta ya da şifre yanlış.' : 'Bir sorun çıktı: ' + (e?.code || e?.message || 'bilinmiyor'));
+const accRead = () => ({ v: 1, accounts: fbAcc ? { [fbAcc.user.toLowerCase()]: fbAcc } : {} });
+const accWrite = () => true;
+async function fbLoadProfile(u) {
+  const snap = await FB.fs.collection('hesap').doc(u.uid).get();
+  let p = snap.exists ? snap.data() : null;
+  if (!p || !Array.isArray(p.slots) || !p.user) return null;
+  fbAcc = { user: String(p.user), email: u.email || '', id: String(p.id), slots: p.slots.slice(0, SLOTS_MAX), verified: !!u.emailVerified };
+  await fbLoadSlots();
+  return fbAcc;
+}
+async function fbLoadSlots() {
+  const u = FB.auth.currentUser; if (!u || !fbAcc || !u.emailVerified) return;
+  await Promise.all(fbAcc.slots.map(async s => {
+    try {
+      const d = await FB.fs.doc(`data/users/${u.uid}/${s.cloud}`).get();
+      const g = d.exists ? JSON.parse(d.data().json || 'null') : null;
+      fbSlotSum[s.cloud] = g && g.heroName ? { g, savedAt: d.data().savedAt || 0 } : null;
+    } catch { fbSlotSum[s.cloud] = null; }
+  }));
+}
 async function accRegister(user, email, pass, legacyKey = null) {
   if (!validUser(user)) return { err: 'Kullanıcı adı 3-20 karakter olmalı (harf, rakam, . _ -).' };
   if (!validEmail(email)) return { err: 'Geçerli bir e-posta adresi yaz.' };
   if (!validPass(pass)) return { err: 'Şifre en az 6 karakter olmalı.' };
-  if (!crypto?.subtle) return { err: 'Bu tarayıcı güvenli şifre saklamayı desteklemiyor.' };
-  const d = accRead(), low = user.toLowerCase();
-  if (d.accounts[low]) return { err: 'Bu kullanıcı adı alınmış.' };
-  if (Object.values(d.accounts).some(a => a.email === email.toLowerCase())) return { err: 'Bu e-posta ile zaten bir hesap var.' };
-  const salt = randHex(16), id = randHex(4), code = newCode();
-  const slots = Array.from({ length: SLOTS_MAX }, (_, i) => ({ key: legacyKey && i === 0 ? legacyKey : slotKeyFor(id, i), cloud: legacyKey && i === 0 ? 'kayit' : `kayit-${id}-${i}-${randHex(3)}` }));
-  d.accounts[low] = { user, email: email.toLowerCase(), salt, hash: await passHash(pass, salt), verified: false, code, codeAt: Date.now(), tries: 0, id, created: Date.now(), slots };
-  return accWrite(d) ? { ok: true, code } : { err: 'Kayıt yapılamadı: tarayıcı depolaması kapalı.' };
-}
-function accVerify(user, code) {
-  const d = accRead(), a = d.accounts[String(user).toLowerCase()];
-  if (!a) return { err: 'Hesap bulunamadı.' };
-  if (a.verified) return { ok: true };
-  if (Date.now() - a.codeAt > CODE_TTL) return { err: 'Kodun süresi doldu; yeni kod iste.' };
-  if ((a.tries || 0) >= 5) return { err: 'Çok fazla yanlış deneme; yeni kod iste.' };
-  if (String(code).trim() !== a.code) { a.tries = (a.tries || 0) + 1; accWrite(d); return { err: 'Kod yanlış.' }; }
-  a.verified = true; a.code = ''; a.tries = 0; accWrite(d); return { ok: true };
-}
-function accNewCode(user) {
-  const d = accRead(), a = d.accounts[String(user).toLowerCase()];
-  if (!a || a.verified) return { err: 'Hesap bulunamadı.' };
-  a.code = newCode(); a.codeAt = Date.now(); a.tries = 0; accWrite(d); return { ok: true, code: a.code };
-}
-const loginFails = {};
-async function accLogin(user, pass) {
-  const low = String(user).toLowerCase(), f = loginFails[low] || { n: 0, until: 0 };
-  if (Date.now() < f.until) return { err: `Çok fazla deneme. ${Math.ceil((f.until - Date.now()) / 1000)} sn bekle.` };
-  const a = accRead().accounts[low];
-  if (!a || !crypto?.subtle || (await passHash(String(pass), a.salt)) !== a.hash) {
-    f.n++; if (f.n >= 5) { f.n = 0; f.until = Date.now() + 30000; } loginFails[low] = f;
-    return { err: 'Kullanıcı adı ya da şifre yanlış.' };
-  }
-  loginFails[low] = { n: 0, until: 0 };
-  return a.verified ? { ok: true, acc: a } : { needVerify: true, acc: a };
-}
-// Yuvadaki karakterin kısa özeti (kayıt metninden okunur; oyunu açmaz)
-function slotInfo(slot) {
+  const low = user.toLowerCase();
+  try { if ((await FB.fs.collection('kadi').doc(low).get()).exists) return { err: 'Bu kullanıcı adı alınmış.' }; }
+  catch (e) { return { err: fbErr(e) }; }
+  let cred;
+  try { cred = await FB.auth.createUserWithEmailAndPassword(email, pass); } catch (e) { return { err: fbErr(e) }; }
+  const u = cred.user, id = randHex(4);
+  const slots = Array.from({ length: SLOTS_MAX }, (_, i) => ({ key: legacyKey && i === 0 ? legacyKey : slotKeyFor(id, i), cloud: slotCloudFor(id, i) }));
   try {
-    const rec = JSON.parse(authStore.getItem(slot.key) || 'null'), g = rec?.game;
-    if (!g || !g.heroName) return null;
-    const m = g.members?.[0];
-    return { name: String(g.heroName).slice(0, 16), level: Number.isFinite(g.level) ? g.level : 1, role: m?.role || 'savasci', look: m?.look || null, gender: m?.gender || 'm', savedAt: rec.savedAt || 0 };
-  } catch { return null; }
+    await FB.fs.collection('kadi').doc(low).set({ uid: u.uid });
+    await FB.fs.collection('hesap').doc(u.uid).set({ user, id, slots, created: Date.now() });
+  } catch (e) {
+    try { await u.delete(); } catch {}
+    return { err: e?.code === 'permission-denied' ? 'Bu kullanıcı adı alınmış.' : fbErr(e) };
+  }
+  fbAcc = { user, email: u.email, id, slots, verified: false };
+  try { await u.sendEmailVerification(); } catch {}
+  return { ok: true, code: '' };
+}
+async function accVerify() {
+  const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
+  try { await u.reload(); } catch (e) { return { err: fbErr(e) }; }
+  if (!FB.auth.currentUser.emailVerified) return { err: 'Henüz doğrulanmamış. E-postadaki bağlantıya tıkla, sonra tekrar bas.' };
+  try { await FB.auth.currentUser.getIdToken(true); } catch {}
+  fbAcc.verified = true; await fbLoadSlots();
+  return { ok: true };
+}
+function accNewCode() {
+  const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
+  u.sendEmailVerification().catch(() => {});
+  return { ok: true, code: '' };
+}
+async function accLogin(email, pass) {
+  email = String(email).trim();
+  if (!email.includes('@')) return { err: 'Giriş için e-posta adresini yaz.' };
+  try { await FB.auth.signInWithEmailAndPassword(email, String(pass)); } catch (e) { return { err: fbErr(e) }; }
+  const u = FB.auth.currentUser;
+  let a = null; try { a = await fbLoadProfile(u); } catch (e) { return { err: fbErr(e) }; }
+  if (!a) return { err: 'Hesap bilgisi bulunamadı. Yeniden kayıt ol.' };
+  return u.emailVerified ? { ok: true, acc: a } : { needVerify: true, acc: a };
+}
+function slotInfo(slot) {
+  let g = fbSlotSum[slot.cloud]?.g || null;
+  if (!g) { try { g = JSON.parse(authStore.getItem(slot.key) || 'null')?.game || null; } catch {} }
+  if (!g || !g.heroName) return null;
+  const m = g.members?.[0];
+  return { name: String(g.heroName).slice(0, 16), level: Number.isFinite(g.level) ? g.level : 1, role: m?.role || 'savasci', look: m?.look || null, gender: m?.gender || 'm', savedAt: 0 };
 }
 function slotReset(user, i) {
-  const d = accRead(), a = d.accounts[String(user).toLowerCase()]; if (!a || !a.slots[i]) return false;
-  try { authStore.removeItem(a.slots[i].key); } catch {}
-  a.slots[i] = { key: slotKeyFor(a.id, i), cloud: `kayit-${a.id}-${i}-${randHex(3)}` };
-  return accWrite(d);
+  const u = FB.auth.currentUser; if (!u || !fbAcc?.slots[i]) return false;
+  const old = fbAcc.slots[i];
+  try { authStore.removeItem(old.key); } catch {}
+  FB.fs.doc(`data/users/${u.uid}/${old.cloud}`).delete().catch(() => {});
+  delete fbSlotSum[old.cloud];
+  fbAcc.slots[i] = { key: slotKeyFor(fbAcc.id, i), cloud: slotCloudFor(fbAcc.id, i) };
+  FB.fs.collection('hesap').doc(u.uid).update({ slots: fbAcc.slots }).catch(() => {});
+  return true;
 }
-const sessionGet = () => { try { const u = authStore.getItem(SES_KEY); return u && accRead().accounts[u.toLowerCase()]?.verified ? accRead().accounts[u.toLowerCase()] : null; } catch { return null; } };
-const sessionSet = (user, remember) => { try { if (remember) authStore.setItem(SES_KEY, user); else authStore.removeItem(SES_KEY); sessionStorage.setItem(SES_KEY, user); } catch {} };
-const sessionOpen = () => { try { const u = sessionStorage.getItem(SES_KEY); return u && accRead().accounts[u.toLowerCase()]?.verified ? accRead().accounts[u.toLowerCase()] : null; } catch { return null; } };
-const sessionEnd = () => { try { authStore.removeItem(SES_KEY); sessionStorage.removeItem(SES_KEY); sessionStorage.removeItem(SLOT_NOW); } catch {} };
-// Seçilen yuva: kayıt anahtarları bu yuvaya yönelir
+const sessionGet = () => (fbAcc && FB.auth.currentUser?.emailVerified ? fbAcc : null);
+const sessionOpen = sessionGet;
+const sessionSet = () => {};
+const sessionEnd = () => { try { sessionStorage.removeItem(SLOT_NOW); } catch {} fbAcc = null; FB.auth.signOut().catch(() => {}); };
 function useSlot(slot) { LOCAL_KEY = slot.key; CLOUD_NAME = slot.cloud; try { sessionStorage.setItem(SLOT_NOW, JSON.stringify(slot)); } catch {} }
 try { const s = JSON.parse(sessionStorage.getItem(SLOT_NOW) || 'null'); if (s && typeof s.key === 'string' && typeof s.cloud === 'string' && /^[\w-]{3,80}$/.test(s.key) && /^[\w-]{3,80}$/.test(s.cloud)) { LOCAL_KEY = s.key; CLOUD_NAME = s.cloud; } } catch {}
+// Açılışta oturum kontrol edilir; oyun bu bitince başlar
+const FB_READY = new Promise(done => {
+  const off = FB.auth.onAuthStateChanged(async u => {
+    off();
+    if (u) { try { await fbLoadProfile(u); } catch {} }
+    done();
+  });
+});
 </script>
 <script id="art">
 var ART_LITE = false;   // düşük/orta grafikte boya filtresi kapalı
@@ -15586,14 +15699,14 @@ function boot(saved) {
       });
       function startVerify(user, code) {
         pendingUser = user; const a = accRead().accounts[user.toLowerCase()];
-        $('vf-info').textContent = `${a?.email || 'E-posta adresin'} için doğrulama kodu hazırlandı.`; $('vf-code').textContent = code; $('vf-input').value = ''; sayErr('vf-err', ''); show('auth-ver');
+        $('vf-info').textContent = `${a?.email || 'E-posta adresin'} adresine doğrulama e-postası gönderildi.`; $('vf-code').textContent = code; $('vf-input').value = ''; sayErr('vf-err', ''); show('auth-ver');
       }
-      $('auth-ver').addEventListener('submit', e => {
-        e.preventDefault(); const r = accVerify(pendingUser, $('vf-input').value);
+      $('auth-ver').addEventListener('submit', async e => {
+        e.preventDefault(); const r = await accVerify(pendingUser, $('vf-input').value);
         if (r.err) { sayErr('vf-err', r.err); return; }
         sessionSet(pendingUser, true); showChars(accRead().accounts[pendingUser.toLowerCase()]);
       });
-      $('vf-resend').addEventListener('click', () => { const r = accNewCode(pendingUser); if (r.err) { sayErr('vf-err', r.err); return; } $('vf-code').textContent = r.code; sayErr('vf-err', 'Yeni kod hazırlandı.'); });
+      $('vf-resend').addEventListener('click', () => { const r = accNewCode(pendingUser); if (r.err) { sayErr('vf-err', r.err); return; } sayErr('vf-err', 'Doğrulama e-postası yeniden gönderildi.'); });
       $('vf-back').addEventListener('click', () => show('auth-login'));
       $('ch-logout').addEventListener('click', () => { sessionEnd(); show('auth-login'); });
     });
@@ -15644,6 +15757,7 @@ function boot(saved) {
   }
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
-else boot(window.claude?.hot?.data ?? {});
+else FB_READY.then(() => boot({}));
 </script>
+
 </body></html>
