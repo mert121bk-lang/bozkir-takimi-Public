@@ -67,10 +67,37 @@ window.FB_CONFIG = {
       }
     };
   }
-  let roomP = null;
+  // Veritabanı: yazılan her belgeye sahibin kimliği (_u) eklenir; kurallar buna bakar.
+  // acquire: kısa süreli kilit (aynı ilanı iki kişinin aynı anda alması önlenir)
+  function wrapDb(u) {
+    const wrapDoc = (d, col) => ({
+      id: d.id,
+      get: () => d.get(), delete: () => d.delete(), update: v => d.update(v),
+      set: v => d.set({ ...v, _u: u.uid }),
+      async acquire({ holder, ttlMs = 8000 } = {}) {
+        const k = fs.collection('kilit').doc(String(col).replace(/\//g, '_') + '_' + d.id);
+        try {
+          const acquired = await fs.runTransaction(async t => {
+            const s = await t.get(k), x = s.exists ? s.data() : null, now = Date.now();
+            if (x && x.until > now && x.h !== String(holder)) return false;
+            t.set(k, { h: String(holder), until: now + ttlMs, _u: u.uid });
+            return true;
+          });
+          return { acquired };
+        } catch { return { acquired: false }; }
+      }
+    });
+    const wrapQ = (q, col) => ({
+      where: (...a) => wrapQ(q.where(...a), col), limit: n => wrapQ(q.limit(n), col), orderBy: (...a) => wrapQ(q.orderBy(...a), col),
+      get: () => q.get(), onSnapshot: (...a) => q.onSnapshot(...a),
+      doc: id => wrapDoc(q.doc(id), col)
+    });
+    return { collection: c => wrapQ(fs.collection(c), c), doc: p => wrapDoc(fs.doc(p), p.split('/').slice(0, -1).join('/')) };
+  }
+  let roomP = null, dbP = null;
   window.claude = {
     use(name) {
-      if (name === 'db') return signedIn().then(() => fs);
+      if (name === 'db') return dbP ||= signedIn().then(wrapDb);
       if (name === 'user') return signedIn().then(u => ({ id: async () => u.uid, can: async () => true }));
       if (name === 'room') return roomP ||= signedIn().then(makeRoom);
       return Promise.resolve(null);
@@ -1014,6 +1041,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
     <p class="err" id="li-err" role="alert"></p>
     <button type="submit" class="main">Giriş</button>
     <button type="button" class="auth-link" id="li-to-reg">Hesabın yok mu? Hesap oluştur</button>
+    <p class="note" style="text-align:center"><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik</a> · <a href="kosullar.html" target="_blank" rel="noopener">Kullanım Şartları</a></p>
   </form>
   <form class="auth-card" id="auth-reg" autocomplete="on" hidden>
     <h1>Bozkır Takımı</h1><h2>Hesap oluştur</h2>
@@ -1021,6 +1049,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
     <label>E-posta<input type="email" id="rg-mail" autocomplete="email" maxlength="80"></label>
     <label>Şifre (en az 6 karakter)<input type="password" id="rg-pass" autocomplete="new-password" maxlength="64"></label>
     <label>Şifre (tekrar)<input type="password" id="rg-pass2" autocomplete="new-password" maxlength="64"></label>
+    <label class="check"><input type="checkbox" id="rg-ok"> <span><a href="kosullar.html" target="_blank" rel="noopener">Kullanım Şartları</a>'nı ve <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span></label>
     <p class="note" id="rg-legacy" hidden>Bu tarayıcıdaki mevcut karakterin hesabına 1. yuva olarak bağlanacak.</p>
     <p class="err" id="rg-err" role="alert"></p>
     <button type="submit" class="main">Kayıt ol</button>
@@ -1329,6 +1358,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
         <select id="chat-to" aria-label="Kime"></select>
         <button id="chat-friend" type="button">Arkadaş ekle</button>
         <button id="chat-mute" type="button">Sustur</button>
+        <button id="chat-report" type="button" title="Hakaret, taciz ya da hile için bildir">Şikayet et</button>
       </div>
       <div id="chat-fbar" hidden>
         <select id="chat-add" aria-label="Arkadaş olarak eklenecek oyuncu"></select>
@@ -3341,9 +3371,21 @@ function makeMember(g, role, x, y, gender = 'm') {
 // Karakter adı: harf, rakam, boşluk ve . _ - ; 2 ile 16 karakter arası
 const NAME_MIN = 2, NAME_MAX = 16;
 const cleanName = v => typeof v === 'string' ? [...v.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim() : '';
+// Uygunsuz söz filtresi: rakam/simge ile yazılmış (s1k, 0rospu) ve uzatılmış (siiik) biçimler de yakalanır
+const trFold = s => String(s).replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase()
+  .replace(/[0134578@$]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's' })[c])
+  .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
+  .replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+const BAD_IN = ['orospu', 'yarak', 'amcik', 'amina', 'aminak', 'pezevenk', 'kahpe', 'ibne', 'serefsiz', 'yavsak', 'pust', 'surtuk', 'kaltak', 'gavat', 'siktir', 'sikerim', 'sikeyim', 'sikis', 'siktig', 'anasini', 'ananisik', 'gotver', 'fuck', 'bitch', 'cunt'];
+const BAD_EQ = new Set(['amk', 'aq', 'amq', 'mk', 'sik', 'sikim', 'got', 'oc', 'pic', 'ami', 'am', 'skm', 'sg', 'siker', 'shit', 'dick']);
+const badWord = w => { const f = trFold(w); return !!f && (BAD_EQ.has(f) || BAD_IN.some(r => f.includes(r))); };
+// Ad kontrolü: ayraçlar yok sayılarak tüm ad ve her parça bakılır
+const badName = v => { const s = String(v || ''); return BAD_IN.some(r => trFold(s).includes(r)) || s.split(/[\s._-]+/).some(badWord); };
+const maskChat = t => String(t).split(/(\s+)/).map(w => /\S/.test(w) && badWord(w) ? '*'.repeat([...w].length) : w).join('');
+
 function setHeroName(g, name) {
   const clean = cleanName(name);
-  if ([...clean].length < NAME_MIN) return false;
+  if ([...clean].length < NAME_MIN || badName(clean)) return false;
   g.heroName = clean;
   return true;
 }
@@ -4292,6 +4334,7 @@ function wearCape(g, key) { if (key && !g.capes.includes(key)) return false; g.c
 function renameHero(g, name) {
   const clean = cleanName(name);
   if ([...clean].length < NAME_MIN) return 'short';
+  if (badName(clean)) return 'bad';
   if (clean === g.heroName) return 'same';
   if (g.gems < RENAME_GEMS) return 'gems';
   g.gems -= RENAME_GEMS; g.heroName = clean; return 'ok';
@@ -6352,6 +6395,7 @@ async function fbLoadSlots() {
 }
 async function accRegister(user, email, pass, legacyKey = null) {
   if (!validUser(user)) return { err: 'Kullanıcı adı 3-20 karakter olmalı (harf, rakam, . _ -).' };
+  if (badName(user)) return { err: 'Bu kullanıcı adı uygun değil, başka bir ad seç.' };
   if (!validEmail(email)) return { err: 'Geçerli bir e-posta adresi yaz.' };
   if (!validPass(pass)) return { err: 'Şifre en az 6 karakter olmalı.' };
   const low = user.toLowerCase();
@@ -14729,7 +14773,7 @@ function boot(saved) {
     for (const [k, slot] of [['o', 'outfit'], ['w', 'wings'], ['a', 'aura'], ['p', 'pet'], ['g', 'glow']]) look[slot] = typeof v[k] === 'string' && isCosmetic(slot, v[k]) ? v[k] : null;
     look.cape = isCape(v.cp) ? v.cp : null;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), pid: v.pid, name: cleanName(v.n) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100) };
+    return { id: String(p.peer), pid: v.pid, name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100) };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -14852,7 +14896,7 @@ function boot(saved) {
       game.fx.push({ type: 'notice', text: plusNoticeText(peer.name, { type: ty, rarity: ra, plus: pn }), t: 7 });
       return;
     }
-    const text = chatClean(msg.data.t); if (!text) return;
+    const text = maskChat(chatClean(msg.data.t)); if (!text) return;
     if (msg.isMe) {
       const m = { me: true, name: game.heroName || 'Oyuncu', text, pid: kind === 'pm' ? msg.data.to : '' };
       if (kind === 'pm') { if (!isPid(m.pid)) return; chatPush(chat.pm, m); } else chatPush(chat.all, m);
@@ -14915,6 +14959,18 @@ function boot(saved) {
   chatTo.addEventListener('change', () => { chat.to = chatTo.value; chatSync(); });
   $('chat-friend').addEventListener('click', () => { if (!chat.to) return; (isFriend(chat.to) ? removeFriend(chat.to) : addFriend(chat.to)); chatSync(); });
   $('chat-add-btn').addEventListener('click', () => { const pid = $('chat-add').value; if (pid && addFriend(pid)) chatSync(); });
+  // Şikayet: son mesajlarıyla birlikte kaydedilir (GM inceler), oyuncu da susturulur
+  $('chat-report').addEventListener('click', () => {
+    const pid = chat.to, note = $('chat-note'); if (!pid) return;
+    if (!net.db || !game?.pid) { note.textContent = 'Şikayet şu an gönderilemiyor.'; return; }
+    chat.reported ||= new Set();
+    if (chat.reported.has(pid)) { note.textContent = 'Bu oyuncuyu zaten şikayet ettin.'; return; }
+    const lines = [...chat.all, ...chat.pm].filter(m => m.pid === pid && !m.me);
+    const name = net.peers.find(p => p.pid === pid)?.name || lines[0]?.name || 'Oyuncu';
+    chat.reported.add(pid); chat.muted.add(pid); chatSync();
+    Promise.resolve(net.db.collection('sikayet').doc(`${game.pid}-${pid}`).set({ by: game.pid, byn: game.heroName || '', pid, name, msgs: lines.slice(-10).map(m => m.text), at: Date.now() }))
+      .then(() => { note.textContent = `${name} şikayet edildi ve susturuldu.`; }, () => { note.textContent = 'Şikayet gönderilemedi.'; });
+  });
   $('chat-mute').addEventListener('click', () => { if (!chat.to) return; chat.muted.has(chat.to) ? chat.muted.delete(chat.to) : chat.muted.add(chat.to); chatSync(); });
   chatInput.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chatInput.blur(); canvas.focus({ preventScroll: true }); } });
   $('chat-form').addEventListener('submit', e => {
@@ -15631,6 +15687,7 @@ function boot(saved) {
     e.preventDefault();
     const first = !renaming;
     const err = `En az ${NAME_MIN} karakter yaz (harf, rakam, boşluk, . _ -).`;
+    if (badName($('name-input').value)) { $('name-error').textContent = 'Bu ad uygun değil, başka bir ad seç.'; return; }
     if (first) { if (!setHeroName(game, $('name-input').value)) { $('name-error').textContent = err; return; } chooseHero(game, pickRole, pickGender); }
     else {
       const r = renameHero(game, $('name-input').value);
@@ -15693,6 +15750,7 @@ function boot(saved) {
       });
       $('auth-reg').addEventListener('submit', async e => {
         e.preventDefault(); sayErr('rg-err', '');
+        if (!$('rg-ok').checked) { sayErr('rg-err', 'Devam etmek için şartları kabul et.'); return; }
         if ($('rg-pass').value !== $('rg-pass2').value) { sayErr('rg-err', 'Şifreler aynı değil.'); return; }
         const r = await accRegister($('rg-user').value.trim(), $('rg-mail').value.trim(), $('rg-pass').value, hasLegacy() ? LEGACY_KEY : null);
         if (r.err) { sayErr('rg-err', r.err); return; }
