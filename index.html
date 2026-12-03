@@ -1375,6 +1375,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
     </div>
     <div class="store-sub" data-cat="power" hidden>
       <button type="button" data-store-tab="scrolls" aria-pressed="false">Parşömen</button>
+      <button type="button" data-store-tab="potions" aria-pressed="false">İksir</button>
       <button type="button" data-store-tab="ore" aria-pressed="false">Cevher</button>
       <button type="button" data-store-tab="bag" aria-pressed="false">Çanta</button>
     </div>
@@ -1563,7 +1564,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
     <ul>
       <li>İlk girişte cinsiyetini, sınıfını (Savaşçı, Suikastçı, Okçu, Büyücü ya da Şifacı) ve karakterinin adını seçersin; tek karakterle oynarsın. İsim karakterinin başında görünür. Sonradan karakter ekranındaki “Adını değiştir” ile değiştirebilirsin.</li>
       <li>Sarı halkalı karakter sensin. Yürümek için yere ya da küçük haritaya tıkla, ya da WASD / ok tuşlarını kullan. Oyun tek ekrandır: komut düğmeleri altta, oyunun üstünde durur. G ile tarayıcıyı da tam ekran yapabilirsin; “Basit görünüm” düğmesi çocuklar için büyük simgeli sade ekranı açar. Mağaza, dükkan ve pazar pencereleri açılır; C karakter ve envanteri, Menü bu yardımı ve kayıt bilgisini açar. “Büyük harita” (H) tüm bölgeleri ve hangi canavarın nerede olduğunu gösterir; bir yere tıklarsan oraya yürürsün.</li>
-      <li>Fareyle canavara tıklamak hedefi seçer. Saldırmak için Boşluk’a veya bir beceri tuşuna bas.</li>
+      <li>Fareyle tek tık hedefi seçer, çift tık normal saldırı başlatır. Beceri tuşlarıyla da saldırabilirsin.</li>
       <li>Oto saldırı açıkken karakterin durduğunda yakındaki canavarlara saldırır. Şehrin içinde çalışmaz. X tuşu onu da kapatır.</li>
       <li>Şehir surlarla çevrilidir ve güvenlidir: canavar giremez, içeride savaşılmaz, can ve MP hızla dolar. Dışarıdayken “Şehre dön” (T) seni 3 saniyede geri getirir; yürürsen iptal olur.</li>
       <li>Alışveriş için dükkanın önündeki halkaya git; binaya tıklaman yeterli. Dükkan ekranı komut butonlarının altında açılır.</li>
@@ -2761,6 +2762,16 @@ const POTIONS = {
   mp: { name: 'MP iksiri', price: 8, auto: 0.2, restore: 0.35 }
 };
 const POTION_COOLDOWN = 6, POTION_MAX = 200;
+const STRONG_HP = { pack: 10000, price: 100, restore: 0.45, limit: 1000000 };
+const strongHpStock = g => g.potions.strongHp || 0;
+const potionStock = (g, kind) => g.potions[kind] + (kind === 'hp' ? strongHpStock(g) : 0);
+const canBuyStrongHp = g => g.gems >= STRONG_HP.price && strongHpStock(g) + STRONG_HP.pack <= STRONG_HP.limit;
+function buyStrongHp(g) {
+  if (!canBuyStrongHp(g)) return false;
+  g.gems -= STRONG_HP.price;
+  g.potions.strongHp = strongHpStock(g) + STRONG_HP.pack;
+  return true;
+}
 const DURABILITY = [60, 80, 100, 130, 180, 240]; // nadirliğe göre silah dayanıklılığı
 const ARMOR_SLOTS = ['armor', 'helmet', 'legs', 'boots', 'hands'];   // zırh parçaları da yıpranır (hasar alınca)
 const ARMOR_WEAR = 0.05;               // alınan her vuruşta rastgele bir zırh parçasından düşer
@@ -2803,18 +2814,19 @@ function buyPotion(g, kind, count) {
 
 function drinkPotion(g, m, kind) {
   // Can ya da MP doluyken de içilebilir: iksirin verdiği güç için
-  if (m.down || g.potions[kind] <= 0 || m.potionCd[kind] > 0) return false;
+  if (m.down || potionStock(g, kind) <= 0 || m.potionCd[kind] > 0) return false;
+  const strong = kind === 'hp' && strongHpStock(g) > 0;
   const max = kind === 'hp' ? maxHp(g, m) : maxMp(g, m), tonic = TONICS[kind];
-  g.potions[kind]--; m.potionCd[kind] = POTION_COOLDOWN;
+  g.potions[strong ? 'strongHp' : kind]--; m.potionCd[kind] = POTION_COOLDOWN;
   if (kind === 'hp' && DEBUFFS.some(k => m.buffs[k])) { DEBUFFS.forEach(k => delete m.buffs[k]); g.fx.push({ type: 'text', x: m.x, y: m.y - 80, text: 'Arındın', color: '#9be8a0', size: 14, t: 1.1 }); g.fx.push({ type: 'heal', x: m.x, y: m.y, t: 0.4 }); }
   const before = m[kind];
-  const restore = max * POTIONS[kind].restore;
+  const restore = max * (strong ? STRONG_HP.restore : POTIONS[kind].restore);
   m[kind] = Math.min(max, before + (kind === 'hp' ? Math.max(1, Math.round(restore)) : restore));
   const amount = m[kind] - before;
   if (kind === 'hp' && amount > 0) g.fx.push({ type: 'text', x: m.x, y: m.y - 42, text: '+' + Math.max(1, Math.round(amount)) + ' Can', color: '#9be8a0', size: 14, t: 1.1 });
   if (!m.buffs[tonic.buff]) g.fx.push({ type: 'text', x: m.x, y: m.y - 62, text: tonic.name, color: tonic.color, size: 14, t: 1.1 });
   addBuff(m, tonic.buff, TONIC_TIME, 0);
-  g.fx.push({ type: 'potion', x: m.x, y: m.y, color: kind === 'hp' ? '#ff7676' : '#74bcff', t: 0.7 });
+  g.fx.push({ type: 'potion', x: m.x, y: m.y, color: strong ? '#ffc36b' : kind === 'hp' ? '#ff7676' : '#74bcff', t: 0.7 });
   return true;
 }
 
@@ -2885,9 +2897,10 @@ function withdrawItem(g, m, id) {
   return true;
 }
 
+const canSellAt = service => service === 'merchant' || service === 'smith';
 function sellItem(g, m, id) {
   const it = m.bag.find(x => x.id === id);
-  if (serviceAt(g) !== 'merchant' || !it || !sellPrice(it)) return false;
+  if (!canSellAt(serviceAt(g)) || !it || !sellPrice(it)) return false;
   g.gold += sellPrice(it);
   g.buyback.unshift({ it: JSON.parse(JSON.stringify(it)), gold: sellPrice(it) }); g.buyback.length = Math.min(g.buyback.length, BUYBACK_MAX);
   discardItem(m, id);
@@ -3588,7 +3601,7 @@ function setHeroName(g, name) {
 
 const emptyGame = () => ({
   heroName: '',
-  level: 1, xp: 0, kills: 0, gold: START_GOLD, gems: START_GEMS, potions: { hp: START_POTIONS, mp: START_POTIONS }, autoPotion: true, recall: 0, zerk: 0, zerkT: 0, zerkPots: 0, party: null, partyNear: 0,
+  level: 1, xp: 0, kills: 0, gold: START_GOLD, gems: START_GEMS, potions: { hp: START_POTIONS, mp: START_POTIONS, strongHp: 0 }, autoPotion: true, recall: 0, zerk: 0, zerkT: 0, zerkPots: 0, party: null, partyNear: 0,
   waiting: false, auto: false, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
   ores: 0, fineOres: 0, talismans: 0, stones: {}, sstones: {}, scrolls: Object.fromEntries(Object.keys(SCROLLS).map(key => [key, 0])), effects: {}, lucky: false,
   bags: [], wardrobe: [], wardExp: {}, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
@@ -3724,7 +3737,7 @@ function attack(g, id, selectOnly = false) {
   g.openId = null;
   if (h.down || !liveMob(g, id) || (h.targetId === id && !!h.targetOnly === selectOnly)) return;
   if (g.mounted) { if (!g.fx.some(f => f.type === 'text' && f.mountNote)) g.fx.push({ type: 'text', x: h.x, y: h.y - 62, text: 'Önce in (B)', color: '#ffd9a0', size: 14, t: 1.1, mountNote: true }); return; }
-  h.targetId = id; h.targetOnly = selectOnly; h.engagedId = null; h.dest = null;
+  h.targetId = id; h.targetOnly = selectOnly; h.basicAttackId = null; h.engagedId = null; h.dest = null;
   g.recall = 0;
 }
 
@@ -5746,7 +5759,7 @@ function stepHero(g, dt, input) {
     else {
       h.state = 'Saldırıyor';
       h.engagedId = target.id;
-      if (h.cd <= 0 && !(g.manualSkill && !g.auto && g.duel?.phase !== 'fight')) strike(g, h, target);   // elle modda oto saldırı kapalıysa skile basmadan vurmaz
+      if (h.cd <= 0 && (!g.manualSkill || g.auto || h.basicAttackId === target.id || g.duel?.phase === 'fight')) strike(g, h, target);   // elle modda oto saldırı kapalıysa skile basmadan vurmaz
     }
   } else if (h.dest) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
@@ -6565,6 +6578,7 @@ function restore(data, random = Math.random) {
   g.gold = int(data.gold, 0, 1e12, 0);
   g.gems = Number.isFinite(data.gems) ? int(data.gems, 0, 1e9, 0) : START_GEMS; // elmas alanı olmayan eski kayıtlara başlangıç elması verilir
   for (const kind in POTIONS) g.potions[kind] = int(data.potions?.[kind], 0, POTION_MAX, 0);
+  g.potions.strongHp = int(data.potions?.strongHp, 0, STRONG_HP.limit, 0);
   g.autoPotion = data.autoPotion !== false;
   g.zerk = int(data.zerk, 0, ZERK_MAX, 0); g.zerkPots = int(data.zerkPots, 0, POTION_MAX, 0); g.zerkT = 0;
   g.alphaReward = int(data.alphaReward, 0, 2, 0);
@@ -13141,18 +13155,18 @@ function boot(saved) {
     }
     // HP ve MP iksirleri en sonda: tıkla ya da 8 / 9 (Q / E de çalışır)
     [['hp', '8', '#ff6b6b', '#8f1d2c'], ['mp', '9', '#6bb6ff', '#1d4a9a']].forEach(([kind, key, c1, c2], j) => {
-      const x = T.slots[SKILL_SLOTS + j].x, y = T.slots[SKILL_SLOTS + j].y, n = game.potions[kind], cx = x + size / 2, cy = y + size / 2 + 2;
-      box(ctx, x, y, size, size, 8, `rgba(30,24,38,${(0.92 * skillAlpha).toFixed(3)})`, n ? c1 : '#4a4452');
+      const x = T.slots[SKILL_SLOTS + j].x, y = T.slots[SKILL_SLOTS + j].y, n = potionStock(game, kind), cx = x + size / 2, cy = y + size / 2 + 2;
+      box(ctx, x, y, size, size, 8, `rgba(30,24,38,${(0.92 * skillAlpha).toFixed(3)})`, n ? (kind === 'hp' && strongHpStock(game) ? '#ffc36b' : c1) : '#4a4452');
       ctx.save(); ctx.globalAlpha = n ? 1 : 0.35;
       const gr = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, size * 0.3); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
       ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy + 2, size * 0.27, 0, TAU); ctx.fill();
       ctx.fillStyle = '#d9c9a8'; ctx.fillRect(cx - 3, cy - size * 0.33, 6, size * 0.14); ctx.restore();
       if (!T.phone) label(key, x + 8, y + 12, '#e8dcc0', 11);
-      label(String(n), x + size - 9, y + size - 5, '#fff', 13);
+      label(n >= 1000 ? (Math.floor(n / 100) / 10) + 'k' : String(n), x + size - (n >= 1000 ? 16 : 9), y + size - 5, '#fff', n >= 1000 ? 10 : 13);
     });
   }
 
-  let buffLast = [], buffGhost = {}, hudTopPx = -1, hudBottom = 0, hudBottomAt = 0, medalRects = [], medalMouse = null, medalTap = null, buffRects = [], buffTap = null;
+  let buffLast = [], buffGhost = {}, hudTopPx = -1, medalRects = [], medalMouse = null, medalTap = null, buffRects = [], buffTap = null;
   canvas.addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect(); medalMouse = e.pointerType === 'mouse' || e.pointerType === 'pen' ? { x: e.clientX - r.left - canvas.clientLeft, y: e.clientY - r.top - canvas.clientTop } : null;
     // imleç: canavarın üstünde kılıç, sandık/simge üstünde parıltılı ok
@@ -13170,7 +13184,7 @@ function boot(saved) {
     const mouse = medalMouse;
     const index = mouse && !bigMap && !loading && !naming ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
     if (index < 0) { skillHoverName.hidden = true; return; }
-    const name = index === SKILL_SLOTS ? 'Can İksiri' : index === SKILL_SLOTS + 1 ? 'Mana İksiri'
+    const name = index === SKILL_SLOTS ? (strongHpStock(game) ? 'Güçlü Can İksiri · ' + fmt(strongHpStock(game)) : 'Can İksiri') : index === SKILL_SLOTS + 1 ? 'Mana İksiri'
       : skillAt(game, selected(), index).skill?.name || 'Uzmanlık yuvası';
     const { slots, size } = skillSlots(w, h), slot = slots[index];
     if (skillHoverName.textContent !== name) skillHoverName.textContent = name;
@@ -13247,55 +13261,11 @@ function boot(saved) {
     shade.addColorStop(0, 'rgba(15,10,25,0)'); shade.addColorStop(1, 'rgba(15,10,25,.42)');
     ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
     const den = game.rift?.den;
-    const map = mapRect(w), boss = game.mobs.find(b => b.boss && !b.dead && (game.rift ? b.rift : !b.rift && !b.raid && !b.world && !b.war)), wm = game.rift ? null : worldMob(game);
+    const map = mapRect(w);
     drawMinimap(map);
-    { const ht = Math.round(map.y + map.h + 80); if (ht !== hudTopPx) { hudTopPx = ht; document.documentElement.style.setProperty('--hud-top', ht + 'px'); } }
-    // Boss canları ekranın üst ortasında, büyük ve sayılarıyla gösterilir
-    let bw = Math.min(520, 2 * (map.x - 12 - w / 2)), cx = w / 2;
-    if (bw < 260) { bw = Math.min(380, map.x - 24); cx = 10 + bw / 2; }
-    const bx = cx - bw / 2, big = bw >= 400;
-    let stackY = den ? 30 : 8; const BF = playerFrameLayout(w); if (BF.left && (Object.keys(game.effects).length || Object.keys(game.members[0].buffs || {}).length || game.zerkT > 0)) stackY = 52;
-    if (w <= 760) { // telefonda sol üstteki yazı kartlarının altından başla
-      const nowMs = performance.now();
-      if (nowMs - hudBottomAt > 250) { hudBottomAt = nowMs; const hr = $('hud').getBoundingClientRect(), cr = canvas.getBoundingClientRect(); hudBottom = Math.max(0, hr.bottom - cr.top); }
-      stackY = Math.max(den ? 30 : 8, hudBottom + 6);
-    }
-    if (!targetCard.hidden) stackY = Math.max(stackY, 42 + targetCard.offsetHeight);
-    if (boss && (cardSelection?.type !== 'mob' || cardSelection.id !== boss.id || targetCard.hidden)) {
-      const bh = den ? (big ? 46 : 39) : (big ? 58 : 43);
-      const ratio = Math.max(0, boss.hp / boss.stats.hp);
-      if (den) {
-        const title = big ? `${boss.stats.name} · Sv ${boss.boss}` : boss.stats.name;
-        box(ctx, bx, stackY, bw, bh, 8, '#242427f5', '#756857');
-        label(title, cx, stackY + (big ? 18 : 15), '#f2ebe0', big ? 16 : 13);
-        bar(bx + 10, stackY + bh - 17, bw - 20, 12, ratio, '#b96863', '#884246');
-        label(big ? `${fmt(Math.ceil(boss.hp))} / ${fmt(boss.stats.hp)}` : `%${Math.ceil(ratio * 100)}`, cx, stackY + bh - 7, '#fff4ea', 10);
-      } else {
-        box(ctx, bx, stackY, bw, bh, 10, 'rgba(24,19,28,.9)', '#d9a24a');
-        label(`${boss.stats.name} · ${boss.boss}. seviye`, cx, stackY + (big ? 22 : 19), '#ffd982', big ? 20 : 15, '"Alegreya SC", Georgia, serif');
-        bar(bx + 12, stackY + (big ? 31 : 23), bw - 24, big ? 19 : 14, ratio, '#ff7a62', '#a8202c');
-        label(`${fmt(Math.ceil(boss.hp))} / ${fmt(boss.stats.hp)}  ·  %${Math.ceil(ratio * 100)}`, cx, stackY + (big ? 45 : 34), '#fff', big ? 14 : 11);
-      }
-      stackY += bh + 6;
-      // Boss ekran dışındaysa yön oku
-      const x = (boss.x - cam.x) * zoom, y = (boss.y - cam.y) * zoom;
-      if (x < 0 || x > w || y < 0 || y > h) {
-        const px = Math.max(32, Math.min(w - 32, x));
-        // Sol alttaki skill çubuğunun üstüne binmesin
-        const py = Math.max(px > map.x - 20 ? map.y + map.h + 36 : stackY + 30, Math.min(h - (px < 260 ? 100 : 40), y));
-        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(y - py, x - px));
-        shape(ctx, [[19, 0], [-9, -13], [-3, 0], [-9, 13]], '#ff6a55', '#fff', 1.6); ctx.restore();
-        label('Boss', px, py > h / 2 ? py - 20 : py + 31, '#ffd7cf', 13);
-      }
-    }
-    if (wm) {
-      const bh = big ? 62 : 50, ratio = Math.max(0, wm.hp / wm.stats.hp);
-      box(ctx, bx, stackY, bw, bh, 10, 'rgba(36,20,16,.9)', '#ff8a4a');
-      label(`${wm.stats.name} · herkesin ortak bossu`, cx, stackY + (big ? 22 : 19), '#ffb37a', big ? 19 : 14, '"Alegreya SC", Georgia, serif');
-      bar(bx + 12, stackY + (big ? 31 : 27), bw - 24, big ? 20 : 15, ratio, '#ffb36b', '#b8501c');
-      label(`%${Math.ceil(ratio * 100)}`, cx, stackY + (big ? 46 : 39), '#fff', big ? 14 : 11);
-      stackY += bh + 6;
-    }
+    const ht = Math.round(map.y + map.h + 80);
+    if (ht !== hudTopPx) { hudTopPx = ht; document.documentElement.style.setProperty('--hud-top', ht + 'px'); }
+    const stackY = targetCard.hidden ? 8 : 42 + targetCard.offsetHeight;
     // Sağda, küçük haritanın altında: yuvarlak portreli karakter çerçevesi (ad, seviye, Can, Mana, Zerk), altında savaş peti, yanında etkin güçlendirmeler
     let hudFrameBottom = 0;
     {
@@ -13398,7 +13368,7 @@ function boot(saved) {
       }
     }
     medalRects = [];
-    let line = Math.max(52, stackY + 30, boss || wm ? 0 : h * 0.16);
+    let line = Math.max(52, stackY + 30, h * 0.16);
     if (w < 600) line = Math.max(line, map.y + map.h + 30 + 3 * 23 + 14);
     game.fx.filter(f => f.type === 'notice').slice(-3).forEach((f, i) => {
       f.life ??= f.t;
@@ -14401,8 +14371,8 @@ function boot(saved) {
       ${rows.map(([name, delta, suffix]) => `<span>${name}<b class="${delta > 0 ? 'gain' : delta < 0 ? 'loss' : ''}">${delta > 0 ? '+' : ''}${delta.toLocaleString('tr-TR')}${suffix}</b></span>`).join('')}</div>`;
   }
   function updateBag() {
-    const m = selected(), service = serviceAt(game), atMerchant = service === 'merchant', atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, atMerchant, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -14476,12 +14446,12 @@ function boot(saved) {
         : `<button type="button" data-act="wear" class="main"${canWear(m, it) ? '' : ' disabled'}>Giy</button>`;
       const sure = act => isArmed(it, act);
       const durability = !hasDur(it) || !it.maxDur ? '' : `<p>${durText(it)}.${isBroken(it) ? ` <strong class="warn">${isWeapon(it) ? 'Silah' : 'Zırh'} kırık, bonus vermiyor. Demircide tamir et.</strong>` : ''}</p>`;
-      const sellHint = p.worn || atMerchant ? '' : `Satış değeri ${sellPrice(it)} altın. Satmak için şehirdeki Tüccara git.`;
+      const sellHint = p.worn || canSell ? '' : `Satış değeri ${sellPrice(it)} altın. Satmak için şehirdeki Tüccara veya Demirciye git.`;
       $('item').innerHTML = `<b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${ocakRow(it)}${statBlockHTML(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}
         <div class="row">${p.worn
           ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>`
           : `${wearButtons}
-             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="sell"${atMerchant ? '' : ' disabled'}${sure('sell') ? ' class="danger"' : ''}>${sure('sell') ? 'Emin misin? ' : ''}Sat (+${sellPrice(it)} altın)</button>`}
+             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="sell"${canSell ? '' : ' disabled'}${sure('sell') ? ' class="danger"' : ''}>${sure('sell') ? 'Emin misin? ' : ''}Sat (+${sellPrice(it)} altın)</button>`}
              ${it.rs && (it.rl || 0) < RIFT_MERGE_MAX ? `<button type="button" data-act="rmerge"${m.bag.some(x => x.id !== it.id && x.rs === it.rs && x.type === it.type) ? '' : ' disabled'} title="Çantandaki aynı parçayı feda eder">Birleştir (Yarık ${it.rl || 0} → ${(it.rl || 0) + 1})</button>` : ''}<button type="button" data-act="drop"${sure('drop') ? ' class="danger"' : ''}>${sure('drop') ? 'Emin misin? At' : 'At'}</button>
              ${others.length ? `<select id="send-to" data-for="${it.id}" aria-label="Eşyayı alacak üye">${others.map(a => `<option value="${a.id}"${canWear(a, it) ? '' : ' data-no'}>${esc(memberLabel(a))}${a.bag.length >= BAG_SIZE ? ' (dolu)' : ''}</option>`).join('')}</select>
              <button type="button" data-act="send">Gönder</button>` : ''}`}
@@ -14621,7 +14591,7 @@ function boot(saved) {
         <button type="button" data-ore="1"${canO ? '' : ' disabled'}>1</button><button type="button" data-ore="10" title="Altının yettiği kadar, en fazla 10"${canO ? '' : ' disabled'}>10</button></div>`;
       const plusRow = `<div class="deal"><span title="${esc(`Eşyaya tıkla, bilgisinde “+ bas” çıkar (en fazla +${PLUS_MAX}). Altın ve Güç Cevheri harcanır; her basamakta şans düşer. +5 basarken tutmazsa eşya bir basamak düşer; +5 ve üstü eşya tutmazsa YANAR. Koruma Tılsımı ikisini de önler. Şanslar +5'ten sonra çok düşer.`)}"><b>⚒ + basma</b><small>${game.ores} cevher · ${game.talismans} tılsım · tılsım ${fmt(tp)} altın</small></span>
         <button type="button" data-talisman="1"${canT ? '' : ' disabled'}>1</button><button type="button" data-talisman="5" title="Altının yettiği kadar, en fazla 5"${canT ? '' : ' disabled'}>5</button></div>`;
-      const forgingAll = forging + oreRow + plusRow;
+      const forgingAll = '<p class="hint">Eşya satmak için çantandaki eşyayı seçip Sat’a bas.</p>' + forging + oreRow + plusRow;
       if (!list.length) return forgingAll + '<p class="hint">Tüm silahlar sağlam.</p>';
       const sum = list.reduce((a, e) => a + repairCost(e.it), 0);
       return forgingAll + `<div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
@@ -14809,6 +14779,11 @@ function boot(saved) {
     if (storeTab === 'title') return titleHTML();
     if (storeTab === 'banner') return bannerHTML();
     if (storeTab === 'apet') return apetStoreHTML();
+    if (storeTab === 'potions') return `<div class="stock"><div class="ware" style="--r:#ffb96c">
+      <div><b>Güçlü Can İksiri</b><small>${fmt(STRONG_HP.pack)} adet · İksir başına azami canın %${STRONG_HP.restore * 100}’i.</small>
+      <small>Stok ${fmt(strongHpStock(game))} · Can iksiri tuşu önce güçlü iksiri kullanır.</small></div>
+      <div class="row"><button type="button" class="main" data-strong-hp-buy${canBuyStrongHp(game) ? '' : ' disabled'}>Paketi al · ${STRONG_HP.price} elmas</button></div>
+      </div></div>`;
     if (storeTab === 'scrolls') return `<div class="stock">${Object.entries(SCROLLS).filter(([, sc]) => !sc.honor).map(([key, scroll]) => {
       const price = scrollPrice(game, key), can = game.gems >= price && game.scrolls[key] < SCROLL_MAX, block = scrollBlock(game, key);
       const state = active(game, key) ? ` · Etkin, <span data-timer="${key}"></span> kaldı` : key === 'sans' && game.lucky ? ' · Hazır, sıradaki taşta işler' : '';
@@ -14871,7 +14846,7 @@ function boot(saved) {
     $('store-open').setAttribute('aria-pressed', String(storeOpen));
     if (!storeOpen) return;
     $('store-gold').textContent = `Elmasın: ${fmt(game.gems)} 💎`;
-    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', dye: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
+    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', dye: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
     document.querySelectorAll('#store [data-store-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('cat') ? b.dataset.cat === cat : b.dataset.storeTab === storeTab)));
     document.querySelectorAll('#store .store-sub').forEach(r => { r.hidden = r.dataset.cat !== cat; });
     const html = storeHTML();
@@ -15559,15 +15534,17 @@ function boot(saved) {
     pvpUpdate(); partyUpdate();
     for (const [kind, name] of [['hp', 'HP'], ['mp', 'MP']]) {
       const button = $('use-' + kind);
-      button.querySelector('span').textContent = `${name} iksiri: ${game.potions[kind]}`;
-      button.disabled = !!who.down || !game.potions[kind] || who.potionCd[kind] > 0;
+      button.querySelector('span').textContent = kind === 'hp' && strongHpStock(game)
+        ? `Can iksiri · ${fmt(strongHpStock(game))} güçlü · ${fmt(game.potions.hp)} normal`
+        : `${name} iksiri: ${game.potions[kind]}`;
+      button.disabled = !!who.down || !potionStock(game, kind) || who.potionCd[kind] > 0;
     }
     { const zb = $('zerk'), on = game.zerkT > 0, pct = on ? game.zerkT / ZERK_TIME : game.zerk / ZERK_MAX;
       zb.style.setProperty('--p', Math.round(pct * 100) + '%'); zb.classList.toggle('ready', zerkReady(game)); zb.classList.toggle('on', on);
       zb.querySelector('span').textContent = on ? `Zerk aktif: ${Math.ceil(game.zerkT)} sn` : zerkReady(game) ? 'Zerk hazır!' : `Zerk: %${Math.floor(game.zerk)}`;
       zb.disabled = !zerkReady(game) || !!hero.down;
       const zp = $('use-zerk'); zp.querySelector('span').textContent = `Zerk iksiri: ${game.zerkPots}`; zp.disabled = !game.zerkPots || on || game.zerk >= ZERK_MAX || !!hero.down; }
-    $('auto-potion').setAttribute('aria-pressed', String(game.autoPotion)); $('use-hp').dataset.n = game.potions.hp;
+    $('auto-potion').setAttribute('aria-pressed', String(game.autoPotion)); $('use-hp').dataset.n = potionStock(game, 'hp');
     $('auto-potion').textContent = game.autoPotion ? 'Otomatik iksir: Açık' : 'Otomatik iksir: Kapalı';
     game.manualSkill = manualSkill; $('skill-mode').textContent = manualSkill ? 'Skill: Elle' : 'Skill: Oto'; $('skill-mode').setAttribute('aria-pressed', String(manualSkill));
     $('level').textContent = 'Seviye ' + game.level;
@@ -15584,12 +15561,9 @@ function boot(saved) {
       friendWatch();
       $('online').textContent = net.room ? `Şu an oyunda: sen${net.peers.length ? ' ve ' + net.peers.length + ' oyuncu' : ''}.` : '';
     }
-    const boss = game.mobs.find(m => m.boss && !m.world && !m.war);
-    $('boss').classList.toggle('live', !!boss);
-    { const ch = game.level < 30 ? STORY[game.story] : null, goal = ch ? ` ▸ Hedef: ${ch.info} (${Math.min(Math.floor(ch.val(game)), ch.need)}/${ch.need}), ödül Macera’da.` : '';
-    $('boss').textContent = boss
-      ? `Boss: ${boss.stats.name} (${boss.boss}. seviye), can %${Math.ceil(boss.hp / boss.stats.hp * 100)}. ${boss.stats.info}.`
-      : `Sıradaki boss: ${bossStats(game.nextBoss).name}. ${game.nextBoss}. seviyede deneyim çubuğu yarıya gelince çıkar.${goal}`; }
+    const ch = game.level < 30 ? STORY[game.story] : null;
+    $('boss').hidden = !ch;
+    if (ch) $('boss').textContent = `Hedef · ${ch.info} (${Math.min(Math.floor(ch.val(game)), ch.need)}/${ch.need}) · Ödül Macera’da`;
     { const { ratio, name, level } = combatProgress(game), xp = $('xp'), percent = Math.floor(ratio * 100);
       xp.setAttribute('aria-label', name === 'XP' ? 'Tecrübe' : 'Destan');
       xp.setAttribute('aria-valuenow', String(percent));
@@ -15672,6 +15646,7 @@ function boot(saved) {
   const drink = kind => { if (drinkPotion(game, selected(), kind)) saver.touch(); };
   const stopAll = () => { game.auto = false; stopAttack(game); };
 
+  let lastMobClick = null;
   // Telefonda iki parmakla yakınlaştırma / uzaklaştırma (bilgisayarda Ctrl + tekerlek)
   const pinch = new Map(); let pinchD = 0;
   const setUserZoom = z => { userZoom = Math.max(0.5, Math.min(2.2, z)); try { localStorage.setItem('bozkir-zoom', String(userZoom)); } catch {} resize(); };
@@ -15735,15 +15710,27 @@ function boot(saved) {
       .sort((a,b) => hitDistance(a,a.boss ? 100 : 16)-hitDistance(b,b.boss ? 100 : 16))[0];
     if (member && (!hit || hitDistance(member) <= hitDistance(hit, hit.boss ? 100 : 16))
       && (!peer || hitDistance(member) <= hitDistance(peer.s))) {
-      cardSelection = { type: 'member', id: member.id }; return;
+      lastMobClick = null; cardSelection = { type: 'member', id: member.id }; return;
     }
     if (peer && (!hit || hitDistance(peer.s) <= hitDistance(hit, hit.boss ? 100 : 16))) {
-      cardSelection = { type: 'peer', id: peer.o.id };
+      lastMobClick = null; cardSelection = { type: 'peer', id: peer.o.id };
       if (!peer.o.du && !peer.o.down && !samePvpParty(game, peer.o) && pvpWar(peer.o.x, peer.o.y)
         && pvpWar(game.members[0].x, game.members[0].y)) pvpSay(attackPeer(game, peer.o));
       return;
     }
-    if (hit) { cardSelection = { type: 'mob', id: hit.id }; attack(game, hit.id, e.pointerType !== 'touch'); return; }
+    if (hit) {
+      cardSelection = { type: 'mob', id: hit.id };
+      const mouse = e.pointerType === 'mouse' && e.button === 0, now = performance.now();
+      const double = mouse && lastMobClick?.id === hit.id && now - lastMobClick.at <= 400
+        && Math.hypot(sx - lastMobClick.x, sy - lastMobClick.y) <= 12;
+      lastMobClick = mouse && !double ? { id:hit.id, at:now, x:sx, y:sy } : null;
+      attack(game, hit.id, e.pointerType !== 'touch' && !double);
+      if (double && game.members[0].targetId === hit.id && !game.members[0].targetOnly) {
+        game.members[0].basicAttackId = hit.id;
+      }
+      return;
+    }
+    lastMobClick = null;
     cardSelection = null;
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
     const hitChest = game.chests.filter(k => dist({ x: k.x, y: k.y - 4 }, p) <= chestReach * (k.boss ? 1.3 : 1)).sort((a, b) => dist(a, p) - dist(b, p))[0];
@@ -16309,6 +16296,10 @@ function boot(saved) {
     if (e.detail) canvas.focus({ preventScroll: true });
   });
   $('store').addEventListener('click', e => {
+    if (e.target.closest('[data-strong-hp-buy]')) {
+      if (buyStrongHp(game)) { saver.touch(); updateStore(); updatePanel(); }
+      return;
+    }
     const button = e.target.closest('button');
     if (!button) return;
     const data = button.dataset;
