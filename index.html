@@ -10268,11 +10268,11 @@ function buildGroundItems() {
   add(TX, TY, R + 30, c => {
     oval(c, TX, TY, R + 24, R + 24, 'rgba(92,72,46,.45)');
     oval(c, TX, TY, R + 4, R + 4, '#a38c64');
-    oval(c, TX, TY, R - 30, R - 30, '#6f8c46');
-    softEllipse(c, [TX, TY, R - 60, R - 60], '134,164,80', 0.5, 0.6);
+    oval(c, TX, TY, R - 30, R - 30, '#677d52');
+    softEllipse(c, [TX, TY, R - 60, R - 60], '150,162,115', 0.45, 0.6);
   });
   for (let i = 0; i < 1100; i++) {
-    const a = rnd() * TAU, d = Math.sqrt(rnd()) * (R - 40), x = TX + Math.cos(a) * d, y = TY + Math.sin(a) * d, col = ['#f6e27a', '#f4f1e6', '#e993b4'][i % 3];
+    const a = rnd() * TAU, d = Math.sqrt(rnd()) * (R - 40), x = TX + Math.cos(a) * d, y = TY + Math.sin(a) * d, col = ['#c7b889', '#ddd4ba', '#bf9995'][i % 3];
     if (pavedAt(x - TX, y - TY) || Math.hypot(x - MARKET.x, y - MARKET.y) < MARKET.r + 8) continue;
     if (i % 5 === 0) add(x, y, 5, c => { oval(c, x, y, 2.4, 2.4, col); oval(c, x, y, 0.9, 0.9, '#c8862a'); });
     else add(x, y, 9, c => { stroke(c, [[x - 3, y - 4], [x, y + 1], [x + 1, y - 6]], 'rgba(160,196,92,.75)', 1.4); stroke(c, [[x, y + 1], [x + 4, y - 3]], 'rgba(64,102,40,.65)', 1.4); });
@@ -10296,15 +10296,21 @@ function buildGroundItems() {
       });
       if (!pavedAt(dx, dy) && !lane) continue;
       const d = Math.hypot(dx, dy), band = (d > PLAZA - 22 && d < PLAZA - 4) || (d > 108 && d < 124);
-      const col = band ? (shade > 0.5 ? '#b0735a' : '#9c624c') : shade > 0.6 ? '#bcb3a2' : shade > 0.25 ? '#a79e8e' : '#c9c0ae';
-      add(x, y, 13, c => box(c, x - 10, y - 6, 20, 12, 4, col, 'rgba(58,46,38,.4)'));
+      const col = band ? (shade > 0.5 ? '#ad9380' : '#a58b7a') : shade > 0.6 ? '#b9b4a9' : shade > 0.25 ? '#b0aba0' : '#c1bbb0';
+      add(x, y, 13, c => box(c, x - 10.7, y - 6.7, 21.4, 13.4, 2, col, 'rgba(63,57,52,.16)'));
     }
   }
   // Meydanın ortasında yıldız mozaik
   add(TX, TY - 20, 110, c => {
-    oval(c, TX, TY - 12, 100, 62, 'rgba(120,90,70,.5)'); oval(c, TX, TY - 12, 92, 55, '#d8c9a4');
-    const pts = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * TAU, r = i % 2 ? 0.45 : 1; return [TX + Math.cos(a) * 88 * r, TY - 12 + Math.sin(a) * 52 * r]; });
-    shape(c, pts, '#a8503e', '#6e3226', 1.6);
+    oval(c, TX, TY - 12, 103, 65, '#9b8e7b');
+    oval(c, TX, TY - 12, 99, 61, '#c7bcaa');
+    oval(c, TX, TY - 12, 94, 57, '#9a9b91');
+    oval(c, TX, TY - 12, 91, 54, '#bbb0a0');
+    for (let i = 0; i < 8; i++) {
+      c.save(); c.translate(TX, TY - 12); c.scale(1, 0.62); c.rotate(i * TAU / 8);
+      shape(c, [[52, 0], [64, -8], [84, 0], [64, 8]], i % 2 ? '#9d8473' : '#748483', '#938778', 1);
+      c.restore();
+    }
   });
   // Pazar meydanı: sıcak renkli kare taşlar; oyuncu tezgahları buraya kurulur
   add(MARKET.x, MARKET.y, MARKET.r + 14, c => {
@@ -10951,7 +10957,7 @@ function drawDecor(c, d, t, faded = false) {
     for (const y of [-13, -1]) stroke(c, [[-9, y], [9, y]], '#57504a', 2.4);
     oval(c, 0, -17, 8.5, 3.4, '#6e4a26');
   } else if (d.kind === 'fountain') {
-    oval(c, 0, 8, 54, 25, OUT); oval(c, 0, 8, 52, 23, '#b4ac9c'); oval(c, 0, 6, 43, 17, '#4f9fd1');
+    oval(c, 0, 8, 54, 25, OUT); oval(c, 0, 8, 52, 23, '#b4ac9c'); oval(c, 0, 6, 43, 17, '#548a94');
     for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; c.beginPath(); c.ellipse(0, 6, 10 + q * 31, 4 + q * 12, 0, 0, TAU); paint(c, null, `rgba(220,245,255,${0.7 * (1 - q)})`, 1.4); }
     box(c, -7, -24, 14, 31, 3, '#a39b8b', OUT); oval(c, 0, -24, 19, 7.5, OUT); oval(c, 0, -24, 17.5, 6, '#bdb5a4'); oval(c, 0, -25, 12, 3.6, '#6db8e4');
     for (let i = 0; i < 8; i++) {
@@ -11281,7 +11287,7 @@ function drawTownOverlay(c, t, view) {
       }
     }
     // Meydanda uçuşan yapraklar
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; t && i < 6; i++) {
       const q = (t * 0.045 + i * 0.137) % 1, x = TOWN.x - 420 * TK + ((i * 197) % 840) * TK + Math.sin(t * 0.8 + i) * 22 + q * 60, y = TOWN.y - 380 * TK + ((i * 313) % 700) * TK + q * 90;
       c.globalAlpha = Math.sin(q * Math.PI) * 0.85;
       oval(c, x, y, 3.2, 1.6, ['#f6c05a', '#e8886a', '#b8d868', '#f4a8c0'][i % 4], t * 1.6 + i);
@@ -11554,8 +11560,8 @@ const SKILL_ART = {
 
 function drawSkillIcon(c, skill) {
   const bg = c.createLinearGradient(0, 0, 0, 48);
-  bg.addColorStop(0, '#4a3f5c'); bg.addColorStop(1, '#1d1826');
-  box(c, 1, 1, 46, 46, 10, bg, skill.color);
+  bg.addColorStop(0, '#3a4147'); bg.addColorStop(1, '#242629');
+  box(c, 1, 1, 46, 46, 10, bg, '#6d655c');
   c.save(); c.translate(24, 24); c.lineCap = 'round'; c.lineJoin = 'round';
   SKILL_ART[skill.icon](c, skill.color);
   c.restore();
@@ -12078,7 +12084,18 @@ function boot(saved) {
   const mmStep = d => { mmI = Math.max(0, Math.min(MM_LEVELS.length - 1, mmI + d)); try { localStorage.setItem('bozkir-mm', String(mmI)); } catch {} };
   // küçük haritadaki dünya koordinatı: daire, karakteri ortalar
   const mmView = m => { const h = game.members[0], span = Math.max(WORLD.w, WORLD.h) / MM_LEVELS[mmI], k = m.w / span; return { h, span, k, cx: m.x + m.w / 2, cy: m.y + m.h / 2, R: m.w / 2 }; };
-  const SHOP_COLORS = { potion: '#e29bff', smith: '#ff9a4a', merchant: '#6fe0c0' };
+  const SHOP_COLORS = { potion: '#bca1ca', smith: '#d5ae7d', merchant: '#8eb6a6', depot: '#a8b5cb' };
+  const HUD_BRASS = '#a69375';
+
+  function drawShopPlaque(name, x, y, accent, active) {
+    ctx.save();
+    ctx.font = '700 13px system-ui, sans-serif';
+    const width = Math.ceil(ctx.measureText(name).width) + 32;
+    box(ctx, x - width / 2, y - 16, width, 23, 6, '#252729f5', active ? accent : '#686055');
+    oval(ctx, x - width / 2 + 11, y - 4.5, 2.7, 2.7, accent);
+    label(name, x + 5, y, '#f0ebe1', 12, 'system-ui, sans-serif');
+    ctx.restore();
+  }
 
   // Onur veren bosslar (Eşsiz Boss, Dünya Bossu): haritada altın yıldız + nabız halkası
   const starPts = (x, y, R, r) => Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r : R; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; });
@@ -12146,8 +12163,8 @@ function boot(saved) {
     const sh = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(m.x, m.y, m.w, m.h);
     ctx.restore();
     // bronz çerçeve
-    const rg = ctx.createLinearGradient(m.x, m.y, m.x + m.w, m.y + m.h); rg.addColorStop(0, '#e1b872'); rg.addColorStop(0.5, '#8a5f2c'); rg.addColorStop(1, '#c79a58');
-    ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, TAU); ctx.lineWidth = 7; ctx.strokeStyle = rg; ctx.stroke();
+    const rg = HUD_BRASS;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 2, 0, TAU); ctx.lineWidth = 3.5; ctx.strokeStyle = rg; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, R - 0.5, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = '#3a2812'; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, R + 6.5, 0, TAU); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1c0c'; ctx.stroke();
     // üst çentik
@@ -12339,13 +12356,13 @@ function boot(saved) {
       const who = selected(), F = playerFrameLayout(w), { big, r, rh, x0, fw, y0, bx, bw, zh } = F;
       const zOn = game.zerkT > 0, zr = zOn ? game.zerkT / ZERK_TIME : game.zerk / ZERK_MAX;
       const txt = (text, x, y, color, size, align = 'left', weight = 700) => { ctx.save(); ctx.textAlign = align; ctx.font = `${weight} ${size}px "Alegreya Sans", system-ui, sans-serif`; ctx.fillStyle = color; ctx.shadowColor = 'rgba(0,0,0,.9)'; if (gfxLevel() <= 1.5) { ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; } else ctx.shadowBlur = 3; ctx.fillText(text, x, y); ctx.restore(); };
-      box(ctx, x0 + r, y0 + 4, fw - r, F.fh - 8, 8, `rgba(24,19,28,${F.left ? 0.38 : 0.72})`, `rgba(163,129,74,${F.left ? 0.5 : 0.75})`);
+      box(ctx, x0 + r, y0 + 4, fw - r, F.fh - 8, 8, '#252729ef', '#746956');
       // portre
       const pcx = x0 + r + 3, pcy = y0 + F.fh / 2;
       ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, TAU); ctx.fillStyle = '#1b1624'; ctx.fill(); ctx.clip();
       const img = hudImage(portraitURL(who.role, shownLook(game, who))); if (img.complete && img.naturalWidth) ctx.drawImage(img, pcx - r, pcy - r, 2 * r, 2 * r);
       ctx.restore();
-      ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, TAU); ctx.lineWidth = 3; ctx.strokeStyle = '#a3814a'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = HUD_BRASS; ctx.stroke();
       ctx.beginPath(); ctx.arc(pcx, pcy, r - 2, 0, TAU); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,230,160,.5)'; ctx.stroke();
       // ad ve seviye
       const nm = who === game.members[0] && game.heroName ? game.heroName : memberLabel(who);
@@ -12353,9 +12370,9 @@ function boot(saved) {
       { const fs0 = sm ? 11 : big ? 13 : 11; ctx.save(); ctx.font = `800 ${fs0}px "Alegreya Sans", system-ui, sans-serif`; const room = bw - ctx.measureText(`Lv ${game.level}`).width - 6; let nn = nm; while (nn.length > 1 && ctx.measureText(nn).width > room) nn = nn.slice(0, -1); ctx.restore(); txt(nn === nm ? nm : nn.trimEnd() + '…', bx, F.yName, '#fff', fs0, 'left', 800); }
       txt(`Lv ${game.level}`, bx + bw, F.yName, '#ffd27a', sm ? 11 : big ? 13 : 11, 'right', 800);
       const hpR = who.hp / maxHp(game, who), mpR = who.mp / maxMp(game, who);
-      bar(bx, F.yHp, bw, rh, Math.max(0, Math.min(1, hpR)), '#ff7676', '#b02a3a');
+      bar(bx, F.yHp, bw, rh, Math.max(0, Math.min(1, hpR)), '#d88381', '#94494d');
       txt(`${Math.ceil(who.hp)} / ${maxHp(game, who)}`, bx + bw / 2, F.yHp + rh - 3, '#fff', sm ? 9 : big ? 11 : 9.5, 'center', 600);
-      bar(bx, F.yMp, bw, rh, Math.max(0, Math.min(1, mpR)), '#74bcff', '#2a58b0');
+      bar(bx, F.yMp, bw, rh, Math.max(0, Math.min(1, mpR)), '#82b2ca', '#466e92');
       txt(`${Math.ceil(who.mp)} / ${maxMp(game, who)}`, bx + bw / 2, F.yMp + rh - 3, '#fff', sm ? 9 : big ? 11 : 9.5, 'center', 600);
       // Zerk: portrenin sol alt kenarında 5 mavi top (her biri %20); dolunca parlar, açıkken altın renkte azalır
       {
@@ -12641,8 +12658,8 @@ function boot(saved) {
     for (const [key, shop] of Object.entries(SHOPS)) {
       if (!seen(shop)) continue;
       const here = service === key;
-      oval(ctx, shop.x, shop.y + 17, 36, 15, here ? 'rgba(143,227,148,.3)' : 'rgba(255,235,170,.14)');
-      ring(shop.x, shop.y + 17, 36, 15, here ? '#a6f2ab' : SHOP_COLORS[key], 2.4, [8, 6], calmMotion ? 0 : -clock * 12);
+      oval(ctx, shop.x, shop.y + 17, 34, 13, here ? 'rgba(144,183,158,.22)' : 'rgba(32,32,35,.16)');
+      ring(shop.x, shop.y + 17, 34, 13, here ? '#a9c7ae' : SHOP_COLORS[key], here ? 2.2 : 1.5);
     }
     if (seen(INN_NPC)) {
       const here = service === 'inn';
@@ -12714,7 +12731,7 @@ function boot(saved) {
     if (near(INN_NPC)) label(INN_NPC.name, INN_NPC.x, INN_NPC.y - 60, '#ffe39a', 17, '"Alegreya SC", Georgia, serif');
     for (const key in BUILDING) {
       const at = buildingBase(key);
-      if (near(at)) label(SHOPS[key].name, at.x, at.y - BUILDING[key].h - 8, '#ffe39a', 17, '"Alegreya SC", Georgia, serif');
+      if (near(at)) drawShopPlaque(SHOPS[key].name, at.x, at.y - BUILDING[key].h - 12, SHOP_COLORS[key], service === key);
     }
     if (game.recall > 0) drawRecall(h);
     drawDuelMarks(h);
