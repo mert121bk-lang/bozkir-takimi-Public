@@ -1185,7 +1185,8 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
   box-sizing:border-box; padding:9px; border:1px solid #8c704c; border-radius:9px;
   background:#21202af7; box-shadow:0 8px 26px #100e19aa;
 }
-#vendor-tray .vendor-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+#vendor-tray .vendor-head { display:flex; align-items:center; justify-content:space-between; gap:6px; touch-action:none; user-select:none; cursor:grab; }
+#vendor-tray.dragging .vendor-head { cursor:grabbing; }
 @media (max-width:760px) {
   #vendor-tray { left:8px; right:8px; width:auto; top:auto; bottom:calc(5px + env(safe-area-inset-bottom,0px)); max-height:45dvh; }
   html.fs:has(#vendor-tray:not([hidden])) #inv-win { top:8px; bottom:auto; max-height:calc(55dvh - 16px); overflow:auto; }
@@ -14373,6 +14374,7 @@ function boot(saved) {
   // Seçili eşya: çantada ya da üstünde olabilir
   function picked() {
     const m = selected();
+    if (isQueuedForSale(m.id, pickedId)) return null;
     const inBag = m.bag.find(it => it.id === pickedId);
     if (inBag) return { item: inBag, worn: false };
     const slot = Object.keys(m.gear).find(s => m.gear[s] && m.gear[s].id === pickedId);
@@ -14547,7 +14549,7 @@ function boot(saved) {
     vendorOpen = open && canSellAt(serviceAt(game));
     if (vendorOpen) { invOpen = true; lookMode = scrollMode = stoneMode = petMode = false; bagView = ''; }
     else { clearVendorTray(); bagView = ''; }
-    updateVendorTray();
+    updateBag();
     fsLayout();
     if (vendorOpen) {
       if (!wide) $('inv-win').scrollIntoView({ block:'nearest' });
@@ -14567,6 +14569,9 @@ function boot(saved) {
       return { ...entry, m, it, price:sellPrice(it) };
     });
   }
+  function isQueuedForSale(memberId, id) {
+    return vendorOpen && vendorTray.some(entry => entry?.memberId === memberId && entry.id === id);
+  }
   function canQueueVendor(m, id, slot, index) {
     return vendorOpen && canSellAt(serviceAt(game)) && Number.isInteger(index) && index >= 0 && index < VENDOR_TRAY_SIZE
       && !vendorTray[index] && !vendorTray.some(entry => entry?.id === id && entry.memberId === m.id)
@@ -14575,7 +14580,8 @@ function boot(saved) {
   function queueVendor(m, id, slot, index = vendorTray.indexOf(null)) {
     if (!canQueueVendor(m, id, slot, index)) return false;
     vendorTray[index] = { memberId:m.id, id, slot };
-    vendorConfirm = ''; vendorMessage = ''; updateVendorTray();
+    if (pickedId === id) pickedId = null;
+    vendorConfirm = ''; vendorMessage = ''; updateBag();
     return true;
   }
   function updateVendorTray() {
@@ -14603,8 +14609,8 @@ function boot(saved) {
   vendorPanel.addEventListener('click', e => {
     if (e.target.closest('[data-vendor-close]')) { setVendorOpen(false); $('vendor-open').focus({ preventScroll:true }); return; }
     const cell = e.target.closest('[data-vendor-slot]');
-    if (cell) { vendorTray[Number(cell.dataset.vendorSlot)] = null; vendorConfirm = ''; vendorMessage = ''; updateVendorTray(); return; }
-    if (e.target.closest('[data-vendor-clear]')) { clearVendorTray(); updateVendorTray(); return; }
+    if (cell) { vendorTray[Number(cell.dataset.vendorSlot)] = null; vendorConfirm = ''; vendorMessage = ''; updateBag(); return; }
+    if (e.target.closest('[data-vendor-clear]')) { clearVendorTray(); updateBag(); return; }
     if (!e.target.closest('[data-vendor-sell]')) return;
     const rows = vendorRows(), items = rows.filter(Boolean);
     if (!items.length || !canSellAt(serviceAt(game))) return;
@@ -14622,7 +14628,7 @@ function boot(saved) {
     updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, vendorOpen, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -14643,6 +14649,7 @@ function boot(saved) {
 
     $('gear').innerHTML = Object.entries(SLOTS).filter(([slot]) => slot !== 'gloves').map(([slot, name]) => {
       const it = m.gear[slot];
+      if (it && isQueuedForSale(m.id, it.id)) return `<div class="g-${slot}" title="${name} · Satışta"><span class="slot empty"><small>Satışta</small></span></div>`;
       return `<div class="g-${slot}" title="${name}">${it ? cell(it, false) : `<span class="slot empty" title="${name}: boş"><img src="${iconURL(emptyType[slot], 0)}" alt="" width="44" height="44"><small>${name}</small></span>`}</div>`;
     }).join('');
     {
@@ -14656,7 +14663,7 @@ function boot(saved) {
     if (bagPage >= pages) bagPage = pages - 1;
     const from = bagPage * BAG_PAGE, shown = m.bag.slice(from, from + BAG_PAGE), room = Math.max(0, Math.min(BAG_PAGE, BAG_SIZE - from) - shown.length);
     if (petMode && (lookMode || scrollMode || stoneMode)) petMode = false;
-    $('bag-pages').innerHTML = Array.from({ length: pages }, (_, i) => { const n = m.bag.slice(i * BAG_PAGE, (i + 1) * BAG_PAGE).length; return `<button type="button" role="tab" aria-selected="${!lookMode && !scrollMode && !stoneMode && !petMode && i === bagPage}" data-bag-page="${i}" title="${n} eşya">Sayfa ${i + 1}</button>`; }).join('');
+    $('bag-pages').innerHTML = Array.from({ length: pages }, (_, i) => { const n = m.bag.slice(i * BAG_PAGE, (i + 1) * BAG_PAGE).filter(it => !isQueuedForSale(m.id,it.id)).length; return `<button type="button" role="tab" aria-selected="${!lookMode && !scrollMode && !stoneMode && !petMode && i === bagPage}" data-bag-page="${i}" title="${n} eşya">Sayfa ${i + 1}</button>`; }).join('');
     $('bag-pages').innerHTML += `<button type="button" role="tab" aria-selected="${lookMode}" data-bag-page="look">Kostüm</button>`;
     $('bag-pages').innerHTML += `<button type="button" role="tab" aria-selected="${scrollMode}" data-bag-page="scroll">Parşömen</button>`;
     $('bag-pages').innerHTML += `<button type="button" role="tab" aria-selected="${stoneMode}" data-bag-page="stone">Taşlar</button>`;
@@ -14668,7 +14675,7 @@ function boot(saved) {
       let inner;
       if (k === 'cape') { const ck = game.honorLead ? 'lead' : capeWorn(game), nm = ck === 'lead' ? 'Onur Lideri Pelerini' : ck && CAPES[ck].name;
         inner = `<button type="button" class="slot${ck ? ' on' : ' empty'}" data-look-go="cape"${ck && ck !== 'lead' ? ' data-slot-off="cape"' : ''} title="${t}${nm ? ': ' + esc(nm) : ': boş (Mağaza > Pelerin)'}">${ck ? `<img src="${capeIconURL(ck)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
-      else if (k === 'gloves') { const gl = m.gear.gloves, G = gl && GLOVES[gl.type];
+      else if (k === 'gloves') { const gl = m.gear.gloves, G = gl && !isQueuedForSale(m.id, gl.id) && GLOVES[gl.type];
         inner = `<button type="button" class="slot${G ? ' on' : ' empty'}" data-look-go="gloves"${G ? ' data-slot-off="gloves"' : ''} title="${t}${G ? ': ' + esc(G.name) : ': boş'}">${G ? `<img src="${iconURL(gl.type, 3, false, 0, 0)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       else if (k === 'dye' || k === 'banner' || k === 'title') {
         const cur = k === 'dye' ? m.look.dye : k === 'banner' ? game.banner : game.sTitle, ok = cur && (k === 'dye' ? DYES[cur] : k === 'banner' ? BANNERS[cur] : STORE_TITLES[cur]);
@@ -14678,8 +14685,9 @@ function boot(saved) {
       else { const key = m.look[k], it = key && COSMETICS[k].items[key];
         inner = `<button type="button" class="slot${it ? ' on' : ' empty'}" data-look-go="${k}"${it ? ` data-slot-off="${k}"` : ''} title=""${t}${it ? ': ' + esc(cosText(k, key, it, m.gender || 'm').name) : ': boş'}">${it ? `<img src="${lookURL(m.role, { ...m.look, outfit: null, wings: null, aura: null, pet: null, gender: m.gender || 'm', [k]: key })}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       return `<div class="lkcell${game.hide[k] ? ' off' : ''}">${inner}${eyeBtn(k)}</div>`; }).join('') + `<button type="button" class="look-vis" data-look-vis aria-pressed="${!HIDE_KEYS.every(k => game.hide[k])}" title="Hepsini göster ya da gizle (bonusları sürer)">${HIDE_KEYS.every(k => game.hide[k]) ? '🚫 Hepsi görünmez' : '👁 Hepsini gizle'}</button>`;
-    $('bag').innerHTML = shown.map(it => cell(it, false, isUpgrade(m, it), canWear(m, it) ? '' : ' no')).join('')
-      + '<span class="slot empty" aria-hidden="true"></span>'.repeat(room);
+    const emptyBagCell = '<span class="slot empty" aria-hidden="true"></span>';
+    $('bag').innerHTML = shown.map(it => isQueuedForSale(m.id,it.id) ? emptyBagCell
+      : cell(it, false, isUpgrade(m, it), canWear(m, it) ? '' : ' no')).join('') + emptyBagCell.repeat(room);
 
     const p = picked();
     if (!p) { $('item').innerHTML = '<p>Ayrıntılar için bir eşyaya tıkla. ▲ işareti, giyilenden daha iyi olanı gösterir.</p>'; }
@@ -16302,11 +16310,11 @@ function boot(saved) {
   });
   { // Tüm pencereler başlığından (üst şeritten) tutulup taşınır (parti paneli gibi); konum hatırlanır, çift tıkla ilk yerine döner
     const wide = () => true; // telefonda da tutulup taşınır
-    const place = (w, x, y) => { x = Math.max(0, Math.min(innerWidth - Math.min(w.offsetWidth || 300, innerWidth), x)); y = Math.max(0, Math.min(innerHeight - 40, y)); Object.assign(w.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' }); };
+    const place = (w, x, y) => { x = Math.max(0, Math.min(innerWidth - Math.min(w.offsetWidth || 300, innerWidth), x)); y = Math.max(0, Math.min(innerHeight - (w.id === 'vendor-tray' ? Math.max(40, w.offsetHeight) : 40), y)); Object.assign(w.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto', transform: 'none' }); };
     const reset = w => { for (const k of ['left', 'top', 'right', 'bottom', 'transform', 'width', 'maxWidth']) w.style[k] = ''; };
-    document.querySelectorAll('.win').forEach(w => {
+    document.querySelectorAll('.win, #vendor-tray').forEach(w => {
       const KEY = 'bozkir-win-' + w.id; let dg = null;
-      const onHead = e => { const r = w.getBoundingClientRect(); return e.clientY - r.top < 36 && !e.target.closest('button, input, select, textarea, a, label, [data-item]'); };
+      const onHead = e => { const r = w.getBoundingClientRect(); return (w.id === 'vendor-tray' ? !!e.target.closest('.vendor-head') : e.clientY - r.top < 36) && !e.target.closest('button, input, select, textarea, a, label, [data-item]'); };
       w.addEventListener('pointerdown', e => {
         if (!wide() || e.button > 0 || !onHead(e)) return;
         const r = w.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId }; w.style.width = r.width + 'px'; w.style.maxWidth = 'calc(100vw - 8px)';
@@ -16722,7 +16730,7 @@ function boot(saved) {
       suppress = true; setTimeout(() => { suppress = false; }, 0);
       const done = t?.ok ? t.run() : false;
       d = null;
-      if (done) { pickedId = was.id; armed = null; saver.touch(); bagView = ''; updatePanel(); }
+      if (done) { pickedId = isQueuedForSale(selected().id, was.id) ? null : was.id; armed = null; saver.touch(); bagView = ''; updatePanel(); }
     };
     addEventListener('pointerup', e => finish(e, false));
     addEventListener('pointercancel', e => finish(e, true));
