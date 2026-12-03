@@ -13393,22 +13393,7 @@ function boot(saved) {
     } else if (f.type === 'shatter') {
       drawShatter(ctx, f, p);
     } else if (f.type === 'recall-break' || f.type === 'recall-portal') {
-      const broken = f.type === 'recall-break';
-      const rgb = broken ? '255,154,127' : '133,220,255';
-      const y = f.y + 17;
-      const spread = calmMotion ? 0 : easeOut(p);
-      const radius = 35 + spread * (broken ? 21 : 33);
-      ring(f.x, y, radius, radius * 0.37, `rgba(${rgb},${fade * 0.8})`, 2, broken ? [6, 9] : []);
-      if (!broken) {
-        glow(ctx, f.x, y, 44, rgb, fade * 0.34);
-        ring(f.x, y - spread * (f.arrive ? 22 : 46), radius * 0.65, radius * 0.24, `rgba(231,247,255,${fade * 0.7})`, 2);
-      }
-      if (!calmMotion) for (let i = 0; i < 8; i++) {
-        const a = i * TAU / 8;
-        const x = f.x + Math.cos(a) * radius;
-        const dy = Math.sin(a) * radius * 0.37 - spread * (i % 2 ? 19 : 8);
-        stroke(ctx, [[x, y + dy], [x + Math.cos(a) * 6, y + dy - 4]], `rgba(${rgb},${fade})`, 1.6);
-      }
+      drawTownRecallEnd(f, p, fade);
     } else if (f.type === 'portal') {
       // ışınlanma patlaması: ışık sütunu yukarı fırlar, halkalar genişler, kıvılcımlar saçılır
       const rgb = f.rgb || '150,205,255', a = k => `rgba(${rgb},${k})`, gy = f.y + 17, e = easeOut(p);
@@ -14423,6 +14408,12 @@ function boot(saved) {
       layers.push([Math.max(m.y, boss ? boss.y - 33 : 0) + (i === 0 ? 0.5 : 0), () => drawMember(m, a, i)]);
     });
     if (game.ap) layers.push([game.ap.y + 12, () => drawAPet(ctx, game.ap, clock)]);
+    if (game.recall > 0 && !game.recallTo) {
+      layers.push([h.y - 1, () => drawTownRecallGround(h, 1 - game.recall / RECALL_TIME)]);
+    }
+    for (const f of game.fx) if (f.type === 'recall-portal') {
+      layers.push([f.y - 1, () => drawEffect(f)]);
+    }
     layers.sort((a, b) => a[0] - b[0]).forEach(layer => layer[1]());
     drawTownOverlay(ctx, calmMotion ? 0 : clock, cam);
     for (const mob of game.mobs) if (!mob.dead && seen(mob)) { drawAilments(mob); drawContact(mob); }
@@ -14436,7 +14427,7 @@ function boot(saved) {
       if (near(at)) drawShopPlaque(SHOPS[key].name, at.x, at.y - BUILDING[key].h - 12, SHOP_COLORS[key], service === key);
     }
     if (game.recall > 0) drawRecall(h);
-    for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner') drawEffect(f);
+    for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner' && f.type !== 'recall-portal') drawEffect(f);
     for (const f of game.fx) if (f.type === 'text') drawEffect(f);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -14605,27 +14596,102 @@ function boot(saved) {
   }
   const h0 = () => game.members[0];
 
-  function drawTownRecall(h, progress) {
-    const x = h.x, y = h.y + 17;
-    const angle = calmMotion ? 0 : clock * 0.65;
-    oval(ctx, x, y, 41, 16, 'rgba(79,156,205,.20)');
-    ring(x, y, 41, 16, '#6fafd6', 1.5);
-    ring(x, y, 32, 12, '#547da2', 1.5);
-    ctx.beginPath();
-    ctx.ellipse(x, y, 41, 16, 0, -Math.PI / 2, -Math.PI / 2 + TAU * progress);
-    ctx.strokeStyle = '#b7ecff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    for (let i = 0; i < 6; i++) {
-      const a = angle + i * TAU / 6;
-      const px = x + Math.cos(a) * 36, py = y + Math.sin(a) * 14;
-      const color = progress * 6 >= i + 1 ? '#e6f7ff' : '#78aac9';
-      shape(ctx, [[px, py - 3], [px + 2.5, py], [px, py + 3], [px - 2.5, py]], color);
+  function townRecallArch(x, y, progress, opacity, width = 38) {
+    const lift = 26 + progress * 62;
+    const rail = (offset = 0) => {
+      const w = width + offset;
+      ctx.beginPath();
+      ctx.moveTo(x - w, y);
+      ctx.bezierCurveTo(x - w, y - lift * .56, x - w * .78, y - lift * .84, x, y - lift);
+      ctx.bezierCurveTo(x + w * .78, y - lift * .84, x + w, y - lift * .56, x + w, y);
+    };
+    const glint = ctx.createLinearGradient(x, y - lift, x, y);
+    glint.addColorStop(0, '#ffeac0');
+    glint.addColorStop(.35, '#a7ece0');
+    glint.addColorStop(1, '#4d9d9b');
+    ctx.save(); ctx.globalAlpha *= opacity;
+    rail(); ctx.closePath();
+    const inner = ctx.createLinearGradient(x, y - lift, x, y);
+    inner.addColorStop(0, 'rgba(86,188,176,.12)');
+    inner.addColorStop(1, 'rgba(47,123,128,.27)');
+    ctx.fillStyle = inner; ctx.fill();
+    rail(); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(90,199,185,.22)'; ctx.stroke();
+    rail(); ctx.lineWidth = 1.8; ctx.strokeStyle = glint; ctx.stroke();
+    rail(4); ctx.lineWidth = .9; ctx.strokeStyle = '#ccb47a'; ctx.stroke();
+    for (const n of [-1, 1]) {
+      shape(ctx, [[x+n*width-4,y],[x+n*width,y-6],[x+n*width+4,y],[x+n*width,y+3]], '#f6dc9e', '#473e35', .8);
     }
-    box(ctx, x - 68, y + 20, 136, 29, 6, '#182634f2', '#6195b8');
-    label(`Şehre dönüş · ${Math.ceil(game.recall)} sn`, x, y + 34, '#e1f4ff', 13);
-    box(ctx, x - 56, y + 42, 112, 2.5, 1, '#334b60', null);
-    if (progress > 0) box(ctx, x - 56, y + 42, 112 * progress, 2.5, 1, '#9bdfff', null);
+    const peak = y - lift;
+    shape(ctx, [[x,peak-6],[x+4,peak],[x,peak+5],[x-4,peak]], '#fce5b1', '#716446', .72);
+    ctx.restore();
+  }
+
+  function drawTownRecallGround(h, progress) {
+    const x = h.x, y = h.y + 18;
+    const turn = calmMotion ? 0 : clock * .38;
+    const ready = Math.max(0, (progress - .12) / .88);
+    oval(ctx,x,y,46,17,'rgba(32,105,108,.20)');
+    glow(ctx,x,y,45,'110,215,193',.14 + progress * .17);
+    ring(x,y,44,16,'#539e9a',1.5);
+    ring(x,y,38,13.5,'#ac925f',1.1,[3,6],turn*24);
+    if (progress > 0) {
+      ctx.beginPath();ctx.ellipse(x,y,44,16,0,-Math.PI/2,-Math.PI/2 + TAU*progress);
+      ctx.lineWidth=2.55;ctx.strokeStyle='#c9f3d7';ctx.stroke();
+    }
+    for (let i=0;i<6;i++) {
+      const a = -Math.PI/2 + i * TAU/6;
+      const px=x+Math.cos(a)*44, py=y+Math.sin(a)*16;
+      const active=progress*6>=i+1;
+      shape(ctx,[[px,py-3.6],[px+3,py],[px,py+3.6],[px-3,py]],active?'#ffe2a4':'#355b5b','#bca16c',.77);
+    }
+    if (ready > 0) townRecallArch(x,y-8,easeOut(ready),Math.min(.92, ready * 2.5));
+    if (!calmMotion) for (const side of [-1,1]) {
+      for (let i=0;i<(slow ? 3 : 6);i++) {
+        const q=(clock*.68+i*.19+(side>0?.1:0))%1;
+        const px=x+side*(43-q*6)+Math.sin(q*TAU+i)*2.5;
+        const py=y-q*(36+ready*40);
+        oval(ctx,px,py,1.15,1.75,`rgba(240,224,168,${Math.sin(q*Math.PI)*(.24+.55*progress)})`);
+      }
+    }
+  }
+
+  function drawTownRecall(h, progress) {
+    const x=h.x, y=h.y + 37;
+    box(ctx,x-66,y,132,27,6,'#18282bec','#877556');
+    box(ctx,x-62,y+5,15,15,4,'#3c524a','#ad986a');
+    const px=x-54.5;
+    stroke(ctx,[[px-4,y+13],[px,y+9],[px+4,y+13]],'#e1c894',1);
+    stroke(ctx,[[px-2.6,y+13],[px-2.6,y+17],[px+2.6,y+17],[px+2.6,y+13]],'#e1c894',1);
+    label(`Şehre dönüş · ${Math.ceil(game.recall)} sn`,x+8,y+12.8,'#f1edd1',12);
+    box(ctx,x-43,y+20.2,103,2,1,'#334e4c',null);
+    if (progress > .01) box(ctx,x-43,y+20.2,103*progress,2,1,blend(ctx,x-43,y,x+59,y,'#64b3a6','#e7cf96'),null);
+  }
+
+  function drawTownRecallEnd(f, p, fade) {
+    const broken=f.type==='recall-break', x=f.x, y=f.y+18;
+    const scatter=calmMotion ? 0 : easeOut(p);
+    if (broken) {
+      const angle = -.76 + scatter * .35;
+      for(let i=0;i<5;i++) {
+        const a=angle+i*TAU/5;
+        const px=x+Math.cos(a)*(31+scatter*22), py=y+Math.sin(a)*(11+scatter*8);
+        ctx.beginPath(); ctx.ellipse(px,py,13+scatter*5,4.5,0,a-.58,a+.54);
+        ctx.strokeStyle=`rgba(246,161,111,${fade*.84})`;ctx.lineWidth=2;ctx.stroke();
+      }
+      glow(ctx,x,y,36,'226,115,81',.22*fade);
+    } else {
+      townRecallArch(x,y-8,.86,fade*.85,f.arrive?34+scatter*7:35-scatter*12);
+      ring(x,y,35+scatter*33,12+scatter*11,`rgba(164,236,209,${fade*.74})`,2.1);
+      ring(x,y,26+scatter*22,8+scatter*8,`rgba(249,221,154,${fade*.65})`,1.1);
+    }
+    if (!calmMotion) for (let i=0;i<(slow ? 7 : 12);i++) {
+      const a=i*2.399;
+      const r=20 + scatter*(21+(i%4)*7);
+      const px=x+Math.cos(a)*r;
+      const py=y+Math.sin(a)*r*.32-scatter*(broken?12:30+(i%3)*10);
+      const rgb=broken?'255,164,114':i%3?'199,242,213':'255,223,159';
+      stroke(ctx,[[px,py],[px+Math.cos(a)*4,py-3]],`rgba(${rgb},${fade*.83})`,1.25);
+    }
   }
 
   function drawRecall(h) {
