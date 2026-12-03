@@ -34,7 +34,9 @@ window.FB_CONFIG = {
   function makeRoom(u) {
     const peerId = u.uid + '-' + tabId, base = rt.ref('oda');
     const myRef = base.child('p/' + peerId);
-    myRef.onDisconnect().remove();
+    rt.ref('.info/connected').on('value', s => {
+      if (s.val() === true) myRef.onDisconnect().remove().catch(console.warn);
+    });
     let last = 0, pend = null, timer = null;
     const push = v => myRef.set({ u: u.uid, v, t: firebase.database.ServerValue.TIMESTAMP });
     return {
@@ -15065,7 +15067,10 @@ function boot(saved) {
       onl.append(mk('div', 'Çevrimiçi oyuncular', 'grp-sub'));
       const can = amLeader() && (!game.party || mem.length + 1 < PARTY_MAX);
       for (const o of online) {
-        const row = mk('div', null, 'grp-row'); row.append(mk('span', `${o.name} (Sv ${o.lv})`));
+        const row = mk('div', null, 'grp-row');
+        const location = btn(`${o.name} (Sv ${o.lv}) · ${o.d} m`, () => setBigMap(true));
+        location.title = 'Oyuncunun konumunu büyük haritada göster';
+        row.append(location);
         const pending = party.sent.has(o.pid);
         row.append(btn(pending ? 'Gönderildi' : o.inParty ? 'Partide' : 'Davet et', () => { party.sent.set(o.pid, performance.now()); partyOut({ t: 'inv', to: o.pid }); partySay(`${o.name} oyuncusuna davet gönderildi.`); }, pending || o.inParty || !can));
         onl.append(row);
@@ -15210,12 +15215,15 @@ function boot(saved) {
 
   function sendPresence(now) {
     if (!net.room || now - net.presAt < 150 || loading) return;
-    const h = game.members[0], v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
-      r: h.role, sx: h.gender, o: shownLook(game, h).outfit, w: shownLook(game, h).wings, a: shownLook(game, h).aura, p: shownLook(game, h).pet, g: h.look.glow, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', d: h.down > 0, pv: game.flag ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp() };
+    const h = game.members[0], look = shownLook(game, h);
+    const v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
+      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', d: h.down > 0, pv: game.flag ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp() };
     const key = JSON.stringify(v);
-    if (key === net.presKey) return;
+    if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
-    Promise.resolve().then(() => net.room.presence(v)).catch(() => {});
+    Promise.resolve().then(() => net.room.presence(v)).catch(error => {
+      console.warn('Oyuncu konumu gönderilemedi', error);
+    });
   }
 
   // Dev: bu turun hasarları dinlenir, kendi hasarı en çok 3 saniyede bir yazılır
