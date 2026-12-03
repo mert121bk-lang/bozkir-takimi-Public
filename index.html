@@ -1758,6 +1758,7 @@ const inWar = (x, y) => x > OLD_W || y > OLD_H;
 // Şehir merkezi güvenli bölgedir: canavar giremez, içeride savaş olmaz
 const TK = 1.35;                      // şehir büyüklüğü çarpanı
 const TOWN = { x: 5600 * MAPK, y: 4000 * MAPK, r: Math.round(640 * TK) };
+const TOWN_GATE_HALF = 84, TOWN_WALL_HALF = 17, TOWN_WALL_HEIGHT = 49;
 const SPAWN = { x: TOWN.x, y: TOWN.y + 70 };
 const WAR_PLAZA = { x: OLD_W + 3000, y: TOWN.y, r: 560 };
 const RAID_GATE = { x: TOWN.x + 30, y: TOWN.y + TOWN.r + 235, r: 255 };
@@ -3772,6 +3773,26 @@ function moveToward(e, to, step) {
   if (d <= step) { e.x = to.x; e.y = to.y; return; }
   e.x += (to.x - e.x) / d * step;
   e.y += (to.y - e.y) / d * step;
+}
+
+// The four roads meet gaps in the same ring used to draw the walls.
+function stopAtTownWall(member, from) {
+  const dx = member.x - from.x, dy = member.y - from.y;
+  const length = Math.hypot(dx, dy), radius = Math.hypot(from.x - TOWN.x, from.y - TOWN.y);
+  const clearance = TOWN_WALL_HALF + 7;
+  if (!length || Math.abs(radius - TOWN.r) > length + clearance) return false;
+  const steps = Math.ceil(length / 4);
+  for (let i = 1; i <= steps; i++) {
+    const x = from.x + dx * i / steps - TOWN.x, y = from.y + dy * i / steps - TOWN.y;
+    const r = Math.hypot(x, y);
+    if (Math.abs(r - TOWN.r) >= clearance || Math.min(Math.abs(x), Math.abs(y)) < TOWN_GATE_HALF - 10) continue;
+    // Older saves may already be within the wall. Allow them to move out on their own side.
+    if (Math.abs(radius - TOWN.r) < clearance && (r - radius) * (radius - TOWN.r || 1) > 0) continue;
+    member.x = from.x + dx * (i - 1) / steps;
+    member.y = from.y + dy * (i - 1) / steps;
+    return true;
+  }
+  return false;
 }
 
 function makeMember(g, role, x, y, gender = 'm') {
@@ -6027,6 +6048,10 @@ function stepHero(g, dt, input) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
     if (dist(h, h.dest) < 1) h.dest = null;
   }
+  if (!g.rift && stopAtTownWall(h, before)) {
+    h.dest = h.targetId = h.engagedId = null;
+    h.state = 'Sur önünde';
+  }
   if (g.recall > 0) h.state = g.recallTo === 'war' ? 'Savaş Diyarı’na gidiyor' : g.recallTo === 'rift' ? 'Zindana gidiyor' : 'Şehre dönüyor';
   else if (h.state === 'Hazır' && inTown(h)) h.state = 'Şehirde';
   if (dist(before, h) > 0.5) h.heading = Math.atan2(h.y - before.y, h.x - before.x);
@@ -6036,8 +6061,9 @@ function stepAlly(g, dt, m, i) {
   const h = g.members[0], r = ROLES[m.role];
   const go = (to, stopAt) => {
     if (dist(m, to) <= stopAt) return false;
+    const before = { x: m.x, y: m.y };
     moveToward(m, to, r.speed * g.pace * (dist(m, h) > 260 ? 1.35 : 1) * dt);
-    return true;
+    return g.rift || !stopAtTownWall(m, before);
   };
 
   if (m.role === 'sifaci') {
@@ -11578,7 +11604,7 @@ function buildDecor() {
   const TX = TOWN.x, TY = TOWN.y, R = TOWN.r;
   const at = (kind, x, y, extra) => put(kind, TX + x * TK, TY + y * TK, extra);
   // Taş sur: dört yöndeki kapılar açıktır
-  const posts = Math.round(R * TAU / 44), gap = 84 / R;
+  const posts = Math.round(R * TAU / 44), gap = TOWN_GATE_HALF / R;
   const spot = (a, r = R) => ({ x: TX + Math.cos(a) * r, y: TY + Math.sin(a) * r });
   const turnTo = (a, q) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q)));
   const open = a => [0, 1, 2, 3].some(q => turnTo(a, q * TAU / 4) < gap);
@@ -11605,7 +11631,7 @@ function buildDecor() {
   at('house', -440, -330, { roof: '#7a5a8a', w: 124, h: 104, s: 0.95 });
   at('house', 436, -336, { roof: '#3f7a6a', w: 124, h: 104, s: 0.95 });
   at('house', -480, 330, { roof: '#a8793a', w: 124, h: 104, s: 0.9 });
-  at('house', 520, 410, { roof: '#8a3f4a', w: 124, h: 104, s: 0.9 });
+  at('house', 470, 342, { roof: '#8a3f4a', w: 124, h: 104, s: 0.9 });
   for (const [x, y, k] of [[-100, -380, 0.8], [110, -392, 0.8], [-420, 40, 0.8], [440, 60, 0.8], [-60, 420, 0.75], [250, 500, 0.7], [-330, 520, 0.7]]) at('tree', x, y, { s: k });
   for (const x of [-68, 68]) for (const y of [-486, -318, 292, 480]) at('lamp', x, y);
   for (const y of [-68, 68]) for (const x of [-486, -318]) at('lamp', x, y);
@@ -11837,7 +11863,7 @@ function masonryFace(c,a,b,height,seed) {
 }
 
 function drawWall(c,d) {
-  const len=Math.hypot(d.hx,d.hy)||1, nx=-d.hy/len*11, ny=d.hx/len*11, height=32;
+  const len=Math.hypot(d.hx,d.hy)||1, nx=-d.hy/len*TOWN_WALL_HALF, ny=d.hx/len*TOWN_WALL_HALF, height=TOWN_WALL_HEIGHT;
   const foot=[[-d.hx+nx,-d.hy+ny],[d.hx+nx,d.hy+ny],[d.hx-nx,d.hy-ny],[-d.hx-nx,-d.hy-ny]];
   shape(c,foot.map(([x,y])=>[x+9,y+7]),'#20192352');
   const faces=foot.map((a,i)=>[a,foot[(i+1)%4]]).sort((p,q)=>p[0][1]+p[1][1]-q[0][1]-q[1][1]);
@@ -11847,7 +11873,7 @@ function drawWall(c,d) {
   c.save(); c.translate(0,-height); c.rotate(angle);
   for(const k of [-0.57,0.57]){
     const x=len*k;
-    shape(c,[[x-6,-8],[x+6,-8],[x+6,8],[x-6,8]],'#caba9e','#645448',1.2);
+    shape(c,[[x-7,-12],[x+7,-12],[x+7,12],[x-7,12]],'#caba9e','#645448',1.2);
     stroke(c,[[x-5,-6],[x+5,-6]],'#e4d6b9',0.9);
   }
   c.restore();
@@ -14014,10 +14040,10 @@ function boot(saved) {
       const zOn = game.zerkT > 0, zr = zOn ? game.zerkT / ZERK_TIME : game.zerk / ZERK_MAX;
       const txt = (text, x, y, color, size, align = 'left', weight = 700) => { ctx.save(); ctx.textAlign = align; ctx.font = `${weight} ${size}px "Alegreya Sans", system-ui, sans-serif`; ctx.fillStyle = color; ctx.shadowColor = 'rgba(0,0,0,.9)'; if (gfxLevel() <= 1.5) { ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; } else ctx.shadowBlur = 3; ctx.fillText(text, x, y); ctx.restore(); };
       const accent = ROLES[who.role].color;
-      box(ctx, x0 + r, y0 + 1, fw - r, F.fh - 1, 10, '#151c28f5', '#526078');
+      box(ctx, x0 + r, y0 + 1, fw - r, F.fh - 1, 10, 'rgba(95,113,130,.24)', 'rgba(183,201,216,.44)');
       // Portre, o anda giyilen ekipman ve görünümle birlikte çizilir.
       const pcx = x0 + r + 3, pcy = y0 + F.fh / 2;
-      box(ctx, pcx - r - 2, pcy - r - 2, 2 * r + 4, 2 * r + 4, 12, '#111723', accent);
+      box(ctx, pcx - r - 2, pcy - r - 2, 2 * r + 4, 2 * r + 4, 12, 'rgba(115,137,151,.18)', accent);
       ctx.save();
       ctx.beginPath(); ctx.roundRect(pcx - r, pcy - r, 2 * r, 2 * r, 10); ctx.clip();
       const img = hudImage(portraitURL(who.role, characterAppearance(game, who), true));
@@ -14034,7 +14060,7 @@ function boot(saved) {
       let shown = nm;
       while (shown.length > 1 && ctx.measureText(shown === nm ? shown : shown + '…').width > room) shown = shown.slice(0, -1);
       ctx.restore();
-      box(ctx, bx + bw - badgeW, F.yName - 10, badgeW, 12, 4, '#3c342b');
+      box(ctx, bx + bw - badgeW, F.yName - 10, badgeW, 12, 4, 'rgba(156,123,71,.30)');
       txt(level, bx + bw - 4, F.yName, '#f7d59c', nameSize, 'right', 800);
       if (room >= 12) txt(shown === nm ? nm : shown.trimEnd() + '…', bx, F.yName, '#f1f5fb', nameSize, 'left', 800);
       const resource = (current, max, y, tag, light, shade) => {
@@ -14064,7 +14090,7 @@ function boot(saved) {
           const lines = ['Zerk', zOn ? `Açık: ${Math.ceil(game.zerkT)} sn kaldı` : zerkReady(game) ? 'Hazır: toplara tıkla' : `Dolum: %${Math.floor(game.zerk)}`];
           ctx.save(); ctx.font = '600 12.5px "Alegreya Sans", system-ui, sans-serif';
           const tw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 18, th = lines.length * 16 + 10, tx = zr2.x + zr2.w + 6, ty = zr2.y;
-          box(ctx, tx, ty, tw, th, 7, 'rgba(24,19,28,.94)', '#a3814a'); ctx.textAlign = 'left';
+          box(ctx, tx, ty, tw, th, 7, 'rgba(52,66,80,.82)', '#a3814a'); ctx.textAlign = 'left';
           lines.forEach((l, i) => { ctx.fillStyle = i ? '#fff' : '#ffe08a'; ctx.fillText(l, tx + 9, ty + 17 + i * 16); }); ctx.restore();
         }
       }
@@ -14104,12 +14130,12 @@ function boot(saved) {
       list.forEach((bf, n) => {
         const col = n % perRow, row = Math.floor(n / perRow), bx2 = buffX + col * step, by2 = top0 + row * rowH, frac = bf.max ? Math.max(0, Math.min(1, bf.t / bf.max)) : 1;
         ctx.save(); if (bf.ghost !== undefined) ctx.globalAlpha = 0.25 + 0.5 * bf.ghost * (0.6 + 0.4 * Math.sin(clock * 14));
-        box(ctx, bx2, by2, sz, sz, 6, '#161e2cf5', '#667388');
+        box(ctx, bx2, by2, sz, sz, 6, 'rgba(95,113,130,.28)', 'rgba(183,201,216,.50)');
         ctx.save(); ctx.beginPath(); ctx.roundRect(bx2 + 1, by2 + 1, sz - 2, sz - 2, 5); ctx.clip();
         ctx.globalAlpha *= 0.18; ctx.fillStyle = bf.color; ctx.fillRect(bx2, by2, sz, sz); ctx.restore();
         if (bf.medal) drawMedal(ctx, bf.medal.key, bx2 + sz / 2, by2 + sz / 2, sz - 4);
         else drawGlyph(ctx, bf.glyph || GLYPH_OF[bf.key.replace(/^[sb]/, '')] || 'orb', bx2 + sz / 2, by2 + sz / 2, sz - 4, bf.color);
-        if (bf.max) box(ctx, bx2 - 1, by2 + sz + 1, sz + 2, 11, 4, '#151c28f5');
+        if (bf.max) box(ctx, bx2 - 1, by2 + sz + 1, sz + 2, 11, 4, 'rgba(95,113,130,.24)');
         if (bf.max) txt(bf.ghost !== undefined ? '0:00' : clockText(bf.t), bx2 + sz / 2, by2 + sz + (F.left ? 9 : big ? 11 : 10), bf.ghost !== undefined ? '#ff9a9a' : '#fff', F.left ? 9 : big ? 10.5 : 9, 'center', 700);
         ctx.restore();
         buffRects.push({ key: bf.key, x: bx2, y: by2, w: sz, h: sz + (bf.max ? (F.left ? 11 : big ? 13 : 11) : 0), lines: [bf.name, bf.info, bf.medal ? `Yenilenmeye kalan: ${clockText(bf.t)} (her gece 00:00)` : bf.max ? `Kalan: ${clockText(bf.t)}${inTown(game.members[0]) && game.effects[bf.key.slice(1)] !== undefined ? ' (şehirdeyken süre durur)' : ''}` : 'Hazır'] });
@@ -14122,7 +14148,7 @@ function boot(saved) {
       if (hv) {
         ctx.save(); ctx.font = '600 13px "Alegreya Sans", system-ui, sans-serif';
         const tw = Math.min(260, Math.max(...hv.lines.map(l => ctx.measureText(l).width)) + 20), th = hv.lines.length * 17 + 12, tx = Math.max(6, Math.min(w - tw - 6, hv.x + hv.w - tw)), ty = hv.y + hv.h + 8;
-        box(ctx, tx, ty, tw, th, 8, 'rgba(24,19,28,.94)', '#a3814a');
+        box(ctx, tx, ty, tw, th, 8, 'rgba(52,66,80,.82)', '#a3814a');
         ctx.textAlign = 'left'; ctx.shadowColor = 'rgba(0,0,0,.8)'; if (gfxLevel() <= 1.5) { ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; } else ctx.shadowBlur = 2;
         hv.lines.forEach((l, i) => { ctx.fillStyle = i === 0 ? '#ffe08a' : i === hv.lines.length - 1 ? '#b9b2c4' : '#fff'; ctx.fillText(l, tx + 10, ty + 20 + i * 17, tw - 20); });
         ctx.restore();
