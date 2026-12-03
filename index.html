@@ -1377,8 +1377,31 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
 .look-perk-list .deal { flex-wrap:wrap; }
 .look-perk-list .deal > span { flex-basis:100%; }
 .look-perk-list select { flex:1 1 110px; min-width:0; font-size:11px; }
-#spirit-inv { width:100%; margin-top:4px; padding:3px 5px; font-size:11px; color:#e1d6ff; background:#342756; border-color:#8271c0; }
+#inv-win .spirit-bag-item, #inv-win .spirit-gear {
+  display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:4px 5px;
+  color:#e1d6ff; background:#2d2448; border:1px solid #6e5b98; border-radius:6px;
+  font-size:11px; margin-top:4px; width:100%; min-width:0; box-sizing:border-box;
+}
+#inv-win .spirit-gear { grid-column:1 / -1; grid-row:7; }
+#inv-win .spirit-gear:not([data-equipped]) { background:#1c2230; border-style:dashed; color:#b8b1c5; }
+#inv-win .spirit-token { display:grid; place-items:center; flex:0 0 22px; height:22px; border-radius:5px; color:#eee2ff; background:radial-gradient(#815ace,#33264a); }
+#inv-win .spirit-gear:not([data-equipped]) .spirit-token { opacity:.45; }
+#inv-win .spirit-gear-actions { display:flex; flex-wrap:wrap; gap:4px; }
+#inv-win .spirit-gear-actions button { padding:2px 4px; font-size:10px; min-height:22px; }
+#inv-win .spirit-bag-item strong { margin-left:auto; }
 #spirit-awaken { color:#e1d6ff; }
+#store-body .spirit-ware {
+  display:grid; grid-template-columns:clamp(54px,17vw,96px) minmax(0,1fr);
+  align-items:center; gap:8px; border-color:#9681c3;
+  background:radial-gradient(ellipse at 10% 35%,#4b3766,#252437 72%);
+}
+#store-body .spirit-ware .spirit-art {
+  width:100%; height:auto; aspect-ratio:1; border-radius:8px; border:1px solid #a290d2;
+  box-shadow:0 0 14px #a085ee55; box-sizing:border-box;
+}
+#store-body .spirit-ware [data-spirit-buy], #store-body .spirit-ware .store-try {
+  grid-column:1 / -1; justify-self:start;
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1694,13 +1717,23 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
           <div class="look-box" id="scroll-box" hidden></div>
           <div class="look-box" id="stone-box" hidden></div>
           <div class="look-box" id="pet-box" hidden></div>
-          <button type="button" id="spirit-inv" hidden>Gölge Uyanışı</button>
+          <button type="button" id="spirit-equip" class="spirit-bag-item" hidden>
+            <span class="spirit-token" aria-hidden="true">✦</span><span>Gölge Uyanışı</span><strong>Tak</strong>
+          </button>
           <div class="inv-gold"><span id="inv-count"></span><b id="inv-gold">0</b><small>Altın</small></div>
         </div>
         <div class="inv-doll">
           <canvas id="doll" width="224" height="224" role="img" aria-label="Hareketli karakter önizlemesi"></canvas>
           <div class="gear" id="gear"></div>
           <div class="inv-looks" id="inv-looks"></div>
+          <div id="spirit-gear" class="spirit-gear" role="group" aria-label="Uyanış yuvası">
+            <span class="spirit-token" aria-hidden="true">✦</span>
+            <span id="spirit-gear-label">Uyanış yuvası · Boş</span>
+            <div class="spirit-gear-actions">
+              <button type="button" id="spirit-unequip" hidden>Çıkar</button>
+              <button type="button" id="spirit-inv" hidden>Uyan</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="item" id="item"></div>
@@ -2135,14 +2168,24 @@ const total = (m, key) => m.stats[key] + gear(m, key); // dağıtılan puan + e�
 const SPIRIT_NAME = 'Gölge Uyanışı', SPIRIT_PRICE = 500, SPIRIT_MAX = 10;
 const SPIRIT_LIFE = 4 * 3600000, SPIRIT_ACTIVE = 15 * 60000, SPIRIT_COOLDOWN = 30 * 60000;
 const spiritOwned = (g, now = Date.now()) => (g.spirit?.expiresAt || 0) > now;
-const spiritActive = (g, now = Date.now()) => spiritOwned(g, now) && (g.spirit?.activeUntil || 0) > now;
+const spiritEquipped = (g, now = Date.now()) => spiritOwned(g, now) && g.spirit.equipped === true;
+const spiritActive = (g, now = Date.now()) => spiritEquipped(g, now) && (g.spirit?.activeUntil || 0) > now;
 const spiritPlus = g => g.spirit?.plus || 0;
 const spiritUpgradeCost = g => 100 * (spiritPlus(g) + 1);
 function buySpirit(g, now = Date.now()) {
   if (spiritOwned(g, now) || g.gold < SPIRIT_PRICE) return false;
   changeStats(g, g.members[0], () => {
     g.gold -= SPIRIT_PRICE;
-    g.spirit = { expiresAt:now + SPIRIT_LIFE, activeUntil:0, readyAt:g.spirit?.readyAt || 0, plus:0 };
+    g.spirit = { expiresAt:now + SPIRIT_LIFE, activeUntil:0, readyAt:g.spirit?.readyAt || 0, plus:0, equipped:false };
+  });
+  return true;
+}
+function setSpiritEquipped(g, equipped, now = Date.now()) {
+  const h = g.members[0];
+  if (h.down || !spiritOwned(g, now) || g.spirit.equipped === equipped) return false;
+  changeStats(g, h, () => {
+    g.spirit.equipped = equipped;
+    if (!equipped) g.spirit.activeUntil = 0;
   });
   return true;
 }
@@ -2153,14 +2196,14 @@ function upgradeSpirit(g, now = Date.now()) {
 }
 function awakenSpirit(g, now = Date.now()) {
   const h = g.members[0];
-  if (h.down || !spiritOwned(g, now) || spiritActive(g, now) || g.spirit.readyAt > now) return false;
+  if (h.down || !spiritEquipped(g, now) || spiritActive(g, now) || g.spirit.readyAt > now) return false;
   g.spirit.activeUntil = Math.min(g.spirit.expiresAt, now + SPIRIT_ACTIVE);
   g.spirit.readyAt = g.spirit.activeUntil + SPIRIT_COOLDOWN;
   g.mounted = false;
   g.fx.push({type:'revive',x:h.x,y:h.y,t:1.1},{type:'banner',text:SPIRIT_NAME,size:24,color:'#c3b8ff',t:2});
   return true;
 }
-const spiritVital = (g,m) => m === g.members[0] && spiritOwned(g) ? 1 + (15 + spiritPlus(g)) / 100 : 1;
+const spiritVital = (g,m) => m === g.members[0] && spiritEquipped(g) ? 1 + (15 + spiritPlus(g)) / 100 : 1;
 const spiritPower = (g,m) => m === g.members[0] && spiritActive(g) ? (35 + spiritPlus(g)) / 100 : 0;
 const maxHp = (g, m) => Math.round((ROLES[m.role].hp * power(g) * (1 + 0.04 * m.stats.hp) * (1 + attr(m, 'hp') / 100) + gear(m, 'hp')) * spiritVital(g,m));
 const maxMp = (g, m) => Math.round(((ROLES[m.role].mp + 4 * (g.level - 1) + 10 * m.stats.mp) * (1 + attr(m, 'mp') / 100) + gear(m, 'mp')) * spiritVital(g,m));
@@ -2740,6 +2783,23 @@ function tickApet(g, dt) {
   const p = apetActive(g); if (!p) { g.ap = null; return; }
   const h = g.members[0], A = APETS[g.apet];
   const ap = g.ap && g.ap.kind === g.apet ? g.ap : (g.ap = { kind: g.apet, x: h.x + 34, y: h.y + 16, face: 1, walk: 0, moving: 0, cd: 1.2 });
+  const ready = g.apetAttack && !h.down && !inTown(h) && !inDuel(g);
+  if (ap.strike) {
+    const hit = ap.strike;
+    hit.left -= dt;
+    const target = liveMob(g, hit.id);
+    if (!ready || (!hit.done && (!target || dist(h,target)>450))) ap.strike = null;
+    else {
+      if (target && !hit.done) { hit.x = target.x; hit.y = target.y; }
+      if (!hit.done && hit.left <= .27) {
+        hit.done = true;
+        g.fx.push({type:'pet-impact', x:target.x, y:target.y, x0:hit.fromX, y0:hit.fromY, kind:ap.kind, t:.42});
+        damageMob(g,h,target,attackPower(g,h) * (0.12 + 0.0045 * p.lv) * A.atk * apetForgeMul(p),'#c4f7e7',15);
+      }
+      if (hit.left > 0) return;
+      ap.strike = null;
+    }
+  }
   const tx = h.x + 38, ty = h.y + 16, dx = tx - ap.x, dy = ty - ap.y, d = Math.hypot(dx, dy);
   if (d > 700) { ap.x = tx; ap.y = ty; }
   else if (d > 6) { const st = Math.min(d, (150 + d * 2.4) * dt); ap.x += dx / d * st; ap.y += dy / d * st; ap.walk += st * 0.17; ap.moving = 0.15; if (Math.abs(dx) > 2) ap.face = Math.sign(dx); }
@@ -2752,6 +2812,7 @@ function tickApet(g, dt) {
       const near = mobsNear(g, h, 170).filter(x => !x.pvp && x.aggro != null);
       if (near.length) {
         ap.skill = p.evo >= 2 ? 16 : 24;
+        g.fx.push({type:'pet-impact', x:ap.x, y:ap.y, x0:h.x, y0:h.y, kind:ap.kind, t:.55});
         near.slice(0, 8).forEach(x => damageMob(g, h, x, attackPower(g, h) * (0.9 + 0.3 * p.evo) * A.atk * apetForgeMul(p), '#bff5c4', 16));
         if (p.evo >= 2) healMember(g, h, Math.round(maxHp(g, h) * 0.08));
         g.fx.push({ type: 'ring', x: h.x, y: h.y, r: 120, color: '#bff5c4', t: 0.6 }, { type: 'text', x: ap.x, y: ap.y - 40, text: 'Pet yeteneği', color: '#bff5c4', size: 14, t: 1 });
@@ -2763,8 +2824,9 @@ function tickApet(g, dt) {
   let t = liveMob(g, h.engagedId) || liveMob(g, h.targetId);
   if (!t || dist(h, t) > 420) t = g.mobs.filter(x => !x.dead && x.hp > 0 && x.aggro && !x.pvp && dist(h, x) <= 380).sort((a, b) => dist(h, a) - dist(h, b))[0];
   if (!t) return;
-  ap.cd = 1.5;
-  damageMob(g, h, t, attackPower(g, h) * (0.12 + 0.0045 * p.lv) * A.atk * apetForgeMul(p), '#bff5c4', 15);
+  ap.cd = .85;
+  ap.strike = {id:t.id,x:t.x,y:t.y,fromX:ap.x,fromY:ap.y,left:.65,done:false};
+  if (Math.abs(t.x-ap.x)>2) ap.face = Math.sign(t.x-ap.x);
 }
 // ---- Zerk: canavar kestikçe dolan bar; dolunca Tab ile açılır, kısa süre saldırı gücü verir ----
 const PARTY_MAX = 4, PARTY_XP = 0.1, PARTY_NEAR = 3000; // parti: en çok 4 kişi, yakındaki her üye için +%10 deneyim
@@ -3778,8 +3840,9 @@ function dropOre(g, mob, random = Math.random, box = null) {
 
 // ---- Ganimet kutusu: canavar altını, eşyayı, taşı ve cevheri bir kutuda bırakır; kutu açılınca çantalara girer ----
 // Kutuyu oyuncu yürüyüp açar. Işık Perisi takılıysa kutuları kendisi açar.
-const CHEST_MAX = 30, CHEST_TTL = 240, CHEST_TTL_BOSS = 600, CHEST_REACH = 64, FAIRY_DELAY = 0.9, FAIRY_PET = 'peri';
-const hasFairy = g => g.members.some(m => m.look?.pet && Object.hasOwn(PETS, m.look.pet)); // takılı herhangi bir evcil yoldaş
+const CHEST_MAX = 30, CHEST_TTL = 240, CHEST_TTL_BOSS = 600, CHEST_REACH = 64, FAIRY_DELAY = 0.9;
+const lootCompanion = g => g.members.find(m => !m.down && m.look?.pet && Object.hasOwn(PETS, m.look.pet));
+const hasFairy = g => !!lootCompanion(g);
 const chestTier = c => c.boss ? 3 : Math.max(0, ...c.items.map(it => it.rarity), c.stones.length || c.ores ? 1 : 0);
 
 function dropChest(g, mob, box) {
@@ -3814,7 +3877,7 @@ function openBox(g, c, x, y) {
 function openChest(g, id, byFairy = false) {
   const c = g.chests.find(k => k.id === id);
   if (!c) return false;
-  if (byFairy) g.fx.push({ type: 'text', x: c.x, y: c.y - 44, text: `${PETS[g.members.find(m => m.look?.pet)?.look.pet]?.name || 'Yoldaş'} açtı`, color: '#ffe9a8', size: 12, t: 1.2 });
+  if (byFairy) g.fx.push({ type: 'text', x: c.x, y: c.y - 44, text: `${PETS[g.lootPet?.kind]?.name || 'Yoldaş'} açtı`, color: '#ffe9a8', size: 12, t: 1.2 });
   const stuck = openBox(g, c, c.x, c.y);
   if (!stuck) g.chests = g.chests.filter(k => k !== c);
   return !stuck;
@@ -3829,17 +3892,45 @@ function goToChest(g, id) {
 }
 
 function tickChests(g, dt) {
-  if (!g.chests.length && g.openId == null) return;
-  const h = g.members[0], fairy = hasFairy(g), room = g.members.some(m => m.bag.length < BAG_SIZE);
+  if (!g.chests.length && g.openId == null && !g.lootPet) return;
+  const h = g.members[0], owner = lootCompanion(g), room = g.members.some(m => m.bag.length < BAG_SIZE);
   for (const c of [...g.chests]) {
     c.age += dt;
     if (c.age > (c.boss ? CHEST_TTL_BOSS : CHEST_TTL)) { g.chests = g.chests.filter(k => k !== c); g.fx.push({ type: 'text', x: c.x, y: c.y - 20, text: 'Kutu kayboldu', color: '#cfd8e8', size: 12, t: 1.4 }); if (g.openId === c.id) g.openId = null; continue; }
-    if (fairy && c.age >= FAIRY_DELAY && (room || !c.items.length) && !g.members[0].down) { if (g.openId === c.id) g.openId = null; openChest(g, c.id, true); }
   }
   if (g.openId != null) {
     const c = g.chests.find(k => k.id === g.openId);
     if (!c) g.openId = null;
     else if (!h.down && dist(h, c) <= CHEST_REACH) { g.openId = null; if (h.dest && dist(h.dest, c) < 2) h.dest = null; openChest(g, c.id); }
+  }
+  if (h.down || !owner) { g.lootPet = null; return; }
+  let run = g.lootPet;
+  if (run && (run.owner !== owner.id || run.kind !== owner.look.pet)) run = g.lootPet = null;
+  if (!run) {
+    const chest = g.chests.filter(c => c.age >= FAIRY_DELAY && (room || !c.items.length))
+      .sort((a,b) => dist(owner,a)-dist(owner,b))[0];
+    if (!chest) return;
+    const side = owner.heading == null || Math.cos(owner.heading) >= 0 ? -1 : 1;
+    const x = owner.x + side * 33, y = owner.y + 12;
+    run = g.lootPet = {owner:owner.id,kind:owner.look.pet,chest:chest.id,
+      x,y,sx:x,sy:y,tx:chest.x,ty:chest.y,elapsed:0,duration:Math.max(.28,Math.min(1.15,dist({x,y},chest)/240)),returning:false};
+  }
+  const side = owner.heading == null || Math.cos(owner.heading) >= 0 ? -1 : 1;
+  const target = run.returning ? {x:owner.x + side * 33,y:owner.y + 12} : g.chests.find(c => c.id === run.chest);
+  run.elapsed += dt;
+  const p = Math.min(1,run.elapsed/run.duration), smooth = p*p*(3-2*p);
+  if (target) {
+    run.tx=target.x; run.ty=target.y;
+    run.x=run.sx+(run.tx-run.sx)*smooth; run.y=run.sy+(run.ty-run.sy)*smooth;
+  }
+  if (run.returning) { if (p===1) g.lootPet=null; return; }
+  if (!target || p===1) {
+    if (target && (room || !target.items.length)) {
+      if (g.openId===target.id) { g.openId=null; if (h.dest && dist(h.dest,target)<2) h.dest=null; }
+      openChest(g,target.id,true);
+      g.fx.push({type:'pet-loot',x:run.x,y:run.y,t:.55});
+    }
+    Object.assign(run,{returning:true,sx:run.x,sy:run.y,elapsed:0,duration:.45});
   }
 }
 
@@ -7071,7 +7162,7 @@ function restore(data, random = Math.random) {
     const now = Date.now(), expiresAt = int(data.spirit.expiresAt, 0, now + SPIRIT_LIFE, 0);
     const activeUntil = int(data.spirit.activeUntil, 0, Math.min(expiresAt, now + SPIRIT_ACTIVE), 0);
     const readyAt = int(data.spirit.readyAt, 0, now + SPIRIT_ACTIVE + SPIRIT_COOLDOWN, 0);
-    g.spirit = { expiresAt, activeUntil, readyAt:Math.max(readyAt, activeUntil ? activeUntil + SPIRIT_COOLDOWN : 0), plus:int(data.spirit.plus,0,SPIRIT_MAX,0) };
+    g.spirit = { expiresAt, activeUntil, readyAt:Math.max(readyAt, activeUntil ? activeUntil + SPIRIT_COOLDOWN : 0), plus:int(data.spirit.plus,0,SPIRIT_MAX,0), equipped:data.spirit.equipped !== false };
   }
   g.heroName = cleanName(data.heroName);
   g.ores = int(data.ores, 0, ORE_MAX, 0);
@@ -8081,16 +8172,29 @@ const PET_ART = {
   }
 };
 const FLYING_PETS = ['laleperi','baykus', 'peri', 'ejderha', 'grifon', 'tulpar', 'yarikat'];
+function paintCompanion(c, kind, t, step) {
+  const art = PET_ART[kind];
+  if (!art) return;
+  art(c, t, step);
+  if (kind === 'tilki' || kind === 'kedi' || kind === 'kurt') {
+    stroke(c, [[3,-5],[5,0],[8,1]], '#c49c63', 1.15);
+    oval(c, 7, 1, 1.45, 1.55, '#8bedda', '#3e5a59', .7);
+  } else if (FLYING_PETS.includes(kind)) {
+    const shine = Math.sin(t*3)*.18 + .45;
+    glow(c, 0, -5, 10, '170,214,232', shine);
+    star(c, -6, -10 + Math.sin(t*4)*2, 1.8, .65, 4, '#e3fcff');
+  }
+}
 function drawPet(c, kind, t, moving) {
   const art = PET_ART[kind];
   if (!art) return;
   c.save();
   if (FLYING_PETS.includes(kind)) {
-    c.translate(-34, -29 + Math.sin(t * 3) * 3); art(c, t, 0);
+    c.translate(-34, -29 + Math.sin(t * 3) * 3); paintCompanion(c, kind, t, 0);
   } else {
-    const step = moving ? Math.sin(t * 13) : 0;
+    const step = moving ? Math.sin(t * 13) : Math.sin(t * 3) * .12;
     oval(c, -28, 18.5, 10, 3, 'rgba(0,0,0,.26)');
-    c.translate(-29, 10 - Math.abs(step) * 1.8); art(c, t, step);
+    c.translate(-29, 10 - Math.abs(step) * 1.8); c.rotate(Math.sin(t*3)*.035); paintCompanion(c, kind, t, step);
   }
   c.restore();
 }
@@ -8186,11 +8290,50 @@ const APET_ART = {
     oval(c, 12, -6.2, 1, 1.1, OUT); oval(c, 12.3, -6.5, 0.4, 0.4, '#fff');
   }
 };
-const apetIconURL = kind => toImage('ap2-' + kind, 56, c => { c.translate(28, 32); c.scale(1.1, 1.1); c.translate(0, APET_FLY.includes(kind) ? 0 : 4); APET_ART[kind](c, 0.4, 0); });
+const apetIconURL = kind => toImage('ap2-' + kind, 56, c => { c.translate(28, 32); c.scale(1.1, 1.1); c.translate(0, APET_FLY.includes(kind) ? 0 : 4); paintAttackPet(c, kind, 0.4, 0); });
+const APET_ACCENTS = {kaplan:'#f8bb75',ayi:'#b1d0df',akrep:'#f6ab73',yilan:'#adecc1',
+  golem:'#8fe8ff',anka:'#ffd38a',kristalgolem:'#bdd8ff'};
+function paintAttackPet(c, kind, t, step) {
+  APET_ART[kind](c,t,step);
+  const color = APET_ACCENTS[kind] || '#e3f2ff';
+  const metal = kind==='ayi' || kind==='golem' || kind==='kristalgolem';
+  if (metal) {
+    stroke(c,[[-7,-9],[-3,-12],[2,-11]],color,1.15);
+    for (const x of [-6,-3,5]) oval(c,x,-5,.8,.8,color);
+  } else {
+    const head = kind==='yilan' ? [11,-20] : kind==='akrep' ? [12,-3] : [14,-7];
+    oval(c,head[0],head[1],.85,.65,color);
+    stroke(c,[[head[0]-5,head[1]-4],[head[0]-2,head[1]-5]],color,1);
+  }
+}
 function drawAPet(c, ap, t) {
-  const f = APET_FLY.includes(ap.kind), y = f ? -10 + Math.sin(t * 3) * 3 : 10;
-  oval(c, ap.x, ap.y + 19, f ? 8 : 10, 3, 'rgba(0,0,0,.28)');
-  c.save(); c.translate(ap.x, ap.y + y); c.scale(-ap.face, 1); APET_ART[ap.kind](c, t + ap.walk, ap.moving > 0 ? Math.sin(t * 13) : 0); c.restore();
+  const flying = APET_FLY.includes(ap.kind), hit = ap.strike;
+  const phase = hit ? Math.max(0,Math.min(1,(.65-hit.left)/.65)) : 0;
+  const leap = Math.sin(phase*Math.PI), range = hit ? Math.hypot(hit.x-ap.x,hit.y-ap.y) : 0;
+  const reach = Math.min(170,Math.max(0,range-25)) / Math.max(1,range) * leap;
+  const x = ap.x + (hit ? (hit.x-ap.x)*reach : 0), y = ap.y + (hit ? (hit.y-ap.y)*reach : 0);
+  const lift = flying ? -10+Math.sin(t*3)*3 : 10;
+  const step = hit ? Math.sin(phase*TAU) : ap.moving>0 ? Math.sin(ap.walk) : Math.sin(t*3)*.08;
+  oval(c,x,y+19,12,3.8,'rgba(0,0,0,.29)');
+  c.save(); c.translate(x,y+lift-leap*(flying ? 16 : 10)); c.scale(ap.face*1.22,1.22);
+  c.rotate((hit ? -.24*leap : .025*Math.sin(t*4)));
+  c.scale(1+.12*leap,1-.13*leap);
+  paintAttackPet(c,ap.kind,t+ap.walk,step);
+  if (hit && phase < .58) glow(c,10,-4,12,'145,225,248',.42*leap);
+  c.restore();
+}
+function drawLootCompanion(c, run, t) {
+  const flying = FLYING_PETS.includes(run.kind), phase = run.elapsed/run.duration;
+  const hop = Math.sin(phase*Math.PI), side = Math.sign(run.tx-run.sx) || 1;
+  oval(c,run.x,run.y+7,12,3.4,'rgba(0,0,0,.26)');
+  c.save(); c.translate(run.x,run.y-(flying ? 25+hop*11 : 2+hop*5));
+  c.scale(side*1.28,1.28); c.rotate(run.returning ? .12*hop : -.18*hop);
+  paintCompanion(c,run.kind,t,flying ? 0 : Math.sin(run.elapsed*23));
+  if (run.returning) {
+    glow(c,0,-11,10,'255,219,121',.5);
+    star(c,0,-12,4,1.5,4,'#fff1b6');
+  }
+  c.restore();
 }
 
 // ---- Haleler: front false iken karakterin arkasında kalan, true iken önünde kalan parça çizilir ----
@@ -12913,7 +13056,7 @@ const portraitURL = (role, look, hud = false) => {
 
 // Mağazadaki boydan görünüm: kanat, yoldaş, hale ve silah ışıltısı da sığar
 const previewKey = (role, look, weapon) => JSON.stringify([
-  portraitKey(role, look), look.pet, look.aura, look.glow, look.gloves, weapon
+  portraitKey(role, look), look.pet, look.aura, look.glow, look.gloves, look.spirit, weapon
 ]);
 const lookURL = (role, look, weapon) => toImage('l-' + previewKey(role, look, weapon), 112,
   c => drawCharacterPreview(c, role, look, weapon, 0.62));
@@ -13751,7 +13894,7 @@ function boot(saved) {
     }
     ctx.scale(a.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     const appearance = characterAppearance(game, m);
-    if (ride) appearance.pet = null;
+    if (ride || game.lootPet?.owner === m.id) appearance.pet = null;
     appearance.spirit = i === 0 && spiritActive(game);
     if (riftSetCount(m) >= 6 && !m.look?.aura) appearance.aura = 'yarik';
     const look = { t: calmMotion ? 0 : clock + i * 0.7, look: appearance, weapon: weaponSpec(m.gear.weapon) };
@@ -13982,6 +14125,27 @@ function boot(saved) {
       oval(ctx, f.x, f.y + 10, f.r, f.r * 0.72, `rgba(255,40,40,${0.14 + 0.2 * p + 0.08 * pulse})`);
       ring(f.x, f.y + 10, f.r * (1 - 0.0 * p), f.r * 0.72, `rgba(255,90,70,${0.6 + 0.4 * pulse})`, 3);
       ring(f.x, f.y + 10, f.r * p, f.r * 0.72 * p, 'rgba(255,220,160,.7)', 2);
+    } else if (f.type === 'pet-impact') {
+      const color = APET_ACCENTS[f.kind] || '#d2f5ff', claw = f.kind==='kaplan' || f.kind==='ayi' || f.kind==='akrep';
+      ctx.save(); ctx.globalAlpha *= fade;
+      const angle = Math.atan2(f.y-f.y0,f.x-f.x0);
+      if (claw) {
+        ctx.translate(f.x,f.y-15);
+        ctx.rotate(angle*.35);
+        for (let i=-1;i<=1;i++) bend(ctx,-16+i*5,9,-3+i*5,-6,13+i*5,-14,color,2.5);
+      } else {
+        stroke(ctx,[[f.x0,f.y0-10],[f.x,f.y-15]],color,2.5);
+        star(ctx,f.x,f.y-15,8+p*10,3.5,4,color);
+      }
+      ctx.restore();
+      ring(f.x,f.y+6,13+p*23,6+p*8,color,2*fade);
+    } else if (f.type === 'pet-loot') {
+      ctx.save(); ctx.globalAlpha *= fade;
+      for (let i=0;i<5;i++) {
+        const a=i*TAU/5;
+        star(ctx,f.x+Math.cos(a)*p*23,f.y-8-p*18+Math.sin(a)*p*9,3,1,4,'#ffe7a2');
+      }
+      ctx.restore();
     } else if (f.type === 'ring') {
       const r = f.r * (0.25 + 0.75 * easeOut(p));
       oval(ctx, f.x, f.y + 10, r, r * 0.72, `rgba(255,120,60,${0.3 * fade})`);
@@ -15035,7 +15199,9 @@ function boot(saved) {
       const boss = game.mobs.find(b => b.boss && dist(b, m) < 80 && m.y > b.y - 40);
       layers.push([Math.max(m.y, boss ? boss.y - 33 : 0) + (i === 0 ? 0.5 : 0), () => drawMember(m, a, i)]);
     });
-    if (game.ap) layers.push([game.ap.y + 12, () => drawAPet(ctx, game.ap, clock)]);
+    if (game.ap) layers.push([game.ap.y + 12, () => drawAPet(ctx, game.ap, calmMotion ? 0 : clock)]);
+    const collector = game.lootPet;
+    if (collector && !(game.mounted && collector.owner === h.id) && seen(collector)) layers.push([collector.y + 10, () => drawLootCompanion(ctx, collector, calmMotion ? 0 : clock)]);
     if (game.recall > 0 && !game.recallTo) {
       layers.push([h.y - 1, () => drawTownRecallGround(h, 1 - game.recall / RECALL_TIME)]);
     }
@@ -16314,10 +16480,11 @@ function boot(saved) {
     if (storeTab === 'banner') return bannerHTML();
     if (storeTab === 'apet') return apetStoreHTML();
     if (storeTab === 'spirit') {
-      const owned = spiritOwned(game);
-      return `<div class="stock"><div class="ware" data-preview-spirit="1"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
+      const owned = spiritOwned(game), m = selected();
+      const image = lookURL(m.role, { ...characterAppearance(game, m), spirit:true }, weaponSpec(m.gear.weapon));
+      return `<div class="stock"><div class="ware spirit-ware" data-preview-spirit="1"><img class="spirit-art" src="${image}" width="112" height="112" alt="Gölge Uyanışı biçimindeki karakter"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
         <small>${spiritDescription(owned ? spiritPlus(game) : 0)}</small><small>4 saat ömür · 15 dakika dönüşüm · bitince 30 dakika bekleme</small>
-        <small>Demirci’de altınla +${SPIRIT_MAX} seviyesine kadar güçlendirilebilir.</small></div>
+        <small>Envanterdeki Uyanış yuvasına takılır. Demirci’de altınla +${SPIRIT_MAX} seviyesine kadar güçlendirilebilir.</small></div>
         <button type="button" data-spirit-buy${owned || game.gold < SPIRIT_PRICE ? ' disabled' : ''}>${owned ? 'Sende var' : SPIRIT_PRICE + ' altın'}</button></div></div>`;
     }
     if (storeTab === 'potions') return `<div class="stock">${['strongHp','strongMp'].map(key => {
@@ -17121,13 +17288,24 @@ function boot(saved) {
     $('gold').textContent = `${fmt(game.gold)} altın`;
     $('recall').disabled = !!hero.down || inTown(hero) || game.recall > 0 || inDuel(game);
     {
-      const now = Date.now(), s = game.spirit, owned = spiritOwned(game,now);
+      const now = Date.now(), s = game.spirit, owned = spiritOwned(game,now), equipped = spiritEquipped(game,now);
+      const heroSelected = selected() === hero;
+      $('spirit-gear').hidden = !heroSelected;
+      $('spirit-gear').toggleAttribute('data-equipped', equipped);
+      $('spirit-equip').hidden = !heroSelected || !owned || equipped;
+      $('spirit-equip').disabled = !!hero.down;
+      $('spirit-unequip').hidden = !heroSelected || !equipped;
+      $('spirit-unequip').disabled = !!hero.down;
+      const gearLabel = equipped ? `Gölge Uyanışı +${s.plus}` : 'Uyanış yuvası · Boş';
+      if ($('spirit-gear-label').textContent !== gearLabel) $('spirit-gear-label').textContent = gearLabel;
       for (const id of ['spirit-awaken', 'spirit-inv']) {
-        const button = $(id);
-        button.hidden = !owned;
-        if (!owned) continue;
+        const button = $(id), inventory = id === 'spirit-inv';
+        button.hidden = !equipped || (inventory && !heroSelected);
+        if (button.hidden) continue;
         const active = spiritActive(game,now), wait = Math.max(0,s.readyAt-now);
-        const text = active ? `Gölge etkin · ${mmss(Math.ceil((s.activeUntil-now)/1000))}` : wait ? `Gölge beklemede · ${mmss(Math.ceil(wait/1000))}` : `Gölge Uyanışı +${s.plus}`;
+        const time = active ? mmss(Math.ceil((s.activeUntil-now)/1000)) : mmss(Math.ceil(wait/1000));
+        const text = inventory ? (active ? 'Etkin · ' + time : wait ? 'Bekle · ' + time : 'Uyan') :
+          active ? 'Gölge etkin · ' + time : wait ? 'Gölge beklemede · ' + time : gearLabel;
         button.disabled = !!hero.down || active || wait > 0;
         if (button.textContent !== text) button.textContent = text;
         button.title = `Eşya süresi: ${Math.ceil((s.expiresAt-now)/60000)} dk · ${spiritDescription(s.plus)}`;
@@ -17244,7 +17422,7 @@ function boot(saved) {
     if (pet && APET_ART[pet]) {
       c.translate(56, 65);
       c.scale(1.55, 1.55);
-      APET_ART[pet](c, t, 0);
+      paintAttackPet(c, pet, t, Math.sin(t*3)*.14);
     } else {
       drawCharacterPreview(c, m.role, look, weapon, t, true);
       if (banner) drawWavingBanner(c, 35, 91, banner, t, -1);
@@ -17840,6 +18018,8 @@ function boot(saved) {
     saver.touch(); roster = ''; updatePanel();
   });
   on($('warp'), () => startRecall(game, 'war'));
+  on($('spirit-equip'), () => { if (setSpiritEquipped(game, true)) { saver.touch(); updatePanel(); } });
+  on($('spirit-unequip'), () => { if (setSpiritEquipped(game, false)) { saver.touch(); updatePanel(); } });
   for (const id of ['spirit-awaken', 'spirit-inv']) {
     on($(id), () => { if (awakenSpirit(game)) { saver.touch(); updatePanel(); } });
   }
