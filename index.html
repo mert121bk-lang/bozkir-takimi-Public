@@ -916,6 +916,14 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 #sheet-more { display: grid; gap: 6px; padding: 6px; background: #12141d; border: 1px solid #2c2f40; border-radius: 6px; }
 #sheet-more[hidden] { display: none; }
 #gm-panel { box-sizing: border-box; max-width: calc(100vw - 24px); max-height: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 760px), (pointer: coarse) {
+  #gm-panel input, #gm-panel select {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
 .gm-panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #1b2233; color: #ffe08a; }
 #gm-close { min-width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
 #dock-toggle { display: none; }
@@ -1447,7 +1455,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
       <li>Oto saldırı açıkken karakterin durduğunda yakındaki canavarlara saldırır. Şehrin içinde çalışmaz. X tuşu onu da kapatır.</li>
       <li>Şehir surlarla çevrilidir ve güvenlidir: canavar giremez, içeride savaşılmaz, can ve MP hızla dolar. Dışarıdayken “Şehre dön” (T) seni 3 saniyede geri getirir; yürürsen iptal olur.</li>
       <li>Alışveriş için dükkanın önündeki halkaya git; binaya tıklaman yeterli. Dükkan ekranı komut butonlarının altında açılır.</li>
-      <li>İksirci HP ve MP iksiri satar. Bir iksir canın ya da MP’nin %35’ini doldurur ve 12 saniye güç verir: HP iksiri saldırı +%15 ve savunma +%8, MP iksiri büyü gücü +%15 ve saldırı hızı +%10. Aynı iksiri yine içmek süreyi baştan başlatır, güç katlanmaz; ikisi birlikte işleyebilir. Can ya da MP doluyken de içilebilir. Q ve E seçili karaktere içirir. Otomatik iksir açıkken savaşta can %45’in, MP %20’nin altına inince kendiliğinden içilir; aynı karakter 6 saniyede bir içebilir. </li>
+      <li>İksirci HP ve MP iksiri satar. HP iksiri azami canın %40’ını, MP iksiri azami MP’nin %35’ini yeniler ve 12 saniye güç verir: HP iksiri saldırı +%15 ve savunma +%8, MP iksiri büyü gücü +%15 ve saldırı hızı +%10. Aynı iksiri yine içmek süreyi baştan başlatır, güç katlanmaz; ikisi birlikte işleyebilir. Can ya da MP doluyken de içilebilir. Q ve E seçili karaktere içirir. Otomatik iksir açıkken savaşta can %45’in, MP %20’nin altına inince kendiliğinden içilir; aynı karakter 6 saniyede bir içebilir. </li>
       <li>Silahlar vurdukça (şifacının asası iyileştirdikçe) yıpranır. Dayanıklılığı biten silah bonus vermez. Demirci tamir eder.</li>
       <li>Canavarlar altını, eşyayı, taşı ve cevheri bir ganimet kutusunda bırakır. Kutu, içindekinin en nadir eşyasına göre renklenir (boss kutusu daha büyük ve altın renklidir). Kutuya tıkla, karakterin yürüyüp açar; küçük haritada sarı kare olarak görünür. Açılmayan kutu birkaç dakika sonra kaybolur. Çantalar doluysa eşyalar kutuda kalır, yer açıp yeniden açarsın. Mağazadan bir evcil yoldaş (tilki, kedi, baykuş, peri ya da ejderha) alıp takarsan yoldaşın kutuları kendisi açar ve her şeyi çantalara ekler.</li>
       <li>Canavarlar altın bırakır. Her karakterin 40 slotluk çantası vardır. Acemiden efsaneye her eşya Tüccara satılabilir: tek tek çantadan, ya da toplu halde. Toplu satışta hangi grupların gideceğini sen seçersin. “İyi eşyaları sakla” açıkken birine daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar korunur. Epik ya da efsane eşya satarken ikinci tıklama istenir.</li>
@@ -2634,10 +2642,10 @@ const GOLD = { kurt: [3, 6], orumcek: [3, 7], iskelet: [5, 9], akrep: [6, 10], g
   domuz: [4, 7], haydut: [10, 15], mantar: [11, 17], hayalet: [12, 18], ifrit: [15, 22], drake: [19, 28],
   kaktus: [5, 8], ayi: [7, 11], harpi: [10, 15], kristal: [16, 24] };
 const POTIONS = {
-  hp: { name: 'HP iksiri', price: 12, auto: 0.45 }, // auto: bu oranın altında kendiliğinden içilir
-  mp: { name: 'MP iksiri', price: 8, auto: 0.2 }
+  hp: { name: 'HP iksiri', price: 12, auto: 0.45, restore: 0.4 }, // auto: bu oranın altında kendiliğinden içilir
+  mp: { name: 'MP iksiri', price: 8, auto: 0.2, restore: 0.35 }
 };
-const POTION_SHARE = 0.35, POTION_COOLDOWN = 6, POTION_MAX = 200;
+const POTION_COOLDOWN = 6, POTION_MAX = 200;
 const DURABILITY = [60, 80, 100, 130, 180, 240]; // nadirliğe göre silah dayanıklılığı
 const ARMOR_SLOTS = ['armor', 'helmet', 'legs', 'boots', 'hands'];   // zırh parçaları da yıpranır (hasar alınca)
 const ARMOR_WEAR = 0.15;               // alınan her vuruşta rastgele bir zırh parçasından düşer
@@ -2684,7 +2692,11 @@ function drinkPotion(g, m, kind) {
   const max = kind === 'hp' ? maxHp(g, m) : maxMp(g, m), tonic = TONICS[kind];
   g.potions[kind]--; m.potionCd[kind] = POTION_COOLDOWN;
   if (kind === 'hp' && DEBUFFS.some(k => m.buffs[k])) { DEBUFFS.forEach(k => delete m.buffs[k]); g.fx.push({ type: 'text', x: m.x, y: m.y - 80, text: 'Arındın', color: '#9be8a0', size: 14, t: 1.1 }); g.fx.push({ type: 'heal', x: m.x, y: m.y, t: 0.4 }); }
-  m[kind] = Math.min(max, m[kind] + max * POTION_SHARE);
+  const before = m[kind];
+  const restore = max * POTIONS[kind].restore;
+  m[kind] = Math.min(max, before + (kind === 'hp' ? Math.max(1, Math.round(restore)) : restore));
+  const amount = m[kind] - before;
+  if (kind === 'hp' && amount > 0) g.fx.push({ type: 'text', x: m.x, y: m.y - 42, text: '+' + Math.max(1, Math.round(amount)) + ' Can', color: '#9be8a0', size: 14, t: 1.1 });
   if (!m.buffs[tonic.buff]) g.fx.push({ type: 'text', x: m.x, y: m.y - 62, text: tonic.name, color: tonic.color, size: 14, t: 1.1 });
   addBuff(m, tonic.buff, TONIC_TIME, 0);
   g.fx.push({ type: 'potion', x: m.x, y: m.y, color: kind === 'hp' ? '#ff7676' : '#74bcff', t: 0.7 });
@@ -4614,8 +4626,27 @@ const refundSkills = m => { m.skillUps = noSkills(); };
 
 const living = g => g.members.filter(m => !m.down);
 const mobsNear = (g, at, radius) => g.mobs.filter(x => !x.dead && dist(at, x) <= radius);
-// Saldırı skilleri yalnızca ana karakterin vurduğu hedef menzildeyken kullanılır
-const focus = (g, m, reach) => { const h0 = g.members[0], t = liveMob(g, h0.engagedId) || liveMob(g, h0.targetId); return t && !inTown(m) && dist(m, t) <= reach ? t : null; };
+// Elle kullanım gerekirse menzildeki en yakın hedefi seçer. Oto kullanım mevcut hedefi izler.
+function focus(g, m, reach) {
+  if (inTown(m)) return null;
+  const h = g.members[0], target = liveMob(g, h.engagedId) || liveMob(g, h.targetId);
+  if (target && dist(m, target) <= reach) return target;
+  if (!g.castManual || g.mounted) return null;
+  if (g.duel?.phase === 'fight') {
+    const foe = liveMob(g, DUEL_FOE);
+    return foe && dist(m, foe) <= reach ? foe : null;
+  }
+  let best = null, limit = reach;
+  for (const mob of g.mobs) {
+    if (mob.dead || (g.rift?.den && !mob.den)) continue;
+    const distance = dist(m, mob);
+    if (distance <= limit && (!best || distance < limit)) {
+      best = mob;
+      limit = distance;
+    }
+  }
+  return best;
+}
 // Atılış türü skiller hedefsiz de basılır: elle basınca bakılan yöne atılır (oto modda hedef şart)
 function dashFree(g, m, len, color) {
   const a = Number.isFinite(m.heading) ? m.heading : 0, from = { x: m.x, y: m.y };
@@ -13328,7 +13359,7 @@ function boot(saved) {
     })() + Object.entries(POTIONS).map(([kind, potion]) => {
       const price = potionPrice(game, kind), can = game.gold >= price && game.potions[kind] < POTION_MAX;
       const tonic = TONICS[kind];
-      return `<div class="deal"><span title="${esc(`${kind === 'hp' ? 'Canın' : 'MP’nin'} %35’ini doldurur. Ayrıca ${TONIC_TIME} saniye ${tonic.name}: ${tonic.info}.`)}"><b>${kind === 'hp' ? '❤️' : '💧'} ${potion.name}</b><small>${fmt(price)} altın · sende ${game.potions[kind]}</small></span>
+      return `<div class="deal"><span title="${esc(`${kind === 'hp' ? 'Canın' : 'MP’nin'} %${Math.round(potion.restore * 100)}’ini doldurur. Ayrıca ${TONIC_TIME} saniye ${tonic.name}: ${tonic.info}.`)}"><b>${kind === 'hp' ? '❤️' : '💧'} ${potion.name}</b><small>${fmt(price)} altın · sende ${game.potions[kind]}</small></span>
         <button type="button" data-buy="${kind}" data-count="1"${can ? '' : ' disabled'}>1</button>
         <button type="button" data-buy="${kind}" data-count="10" title="Altının yettiği kadar, en fazla 10"${can ? '' : ' disabled'}>10</button></div>`;
     }).join('') + '<p class="hint">Üstüne gelince ayrıntı görünür. Sayılar: kaç tane alacağın.</p>';
