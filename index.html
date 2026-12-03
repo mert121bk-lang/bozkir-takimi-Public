@@ -839,6 +839,9 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 #chat-log .sys { color: #cfc8b4; font-style: normal; }
 #chat-pmbar, #chat-fbar { padding: 0 6px 3px; gap: 4px; }
 #chat-box select, #chat-box #chat-input { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.14); color: #f4f0e0; font: 11px var(--body); padding: 1px 6px; border-radius: 3px; }
+@media (max-width: 760px), (pointer: coarse) {
+  #chat-box #chat-input, #chat-box select { font-size: 16px; }
+}
 #chat-box button:not(.tab):not(.x):not(.who) { padding: 1px 7px; font-size: 10.5px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.16); color: #f4f0e0; }
 #chat-form { padding: 2px 5px 3px; border-top: 1px solid rgba(255,255,255,.08); gap: 4px; }
 #chat-note { padding: 0 7px 2px; font-size: 9.5px; color: #bdb59f; text-shadow: 1px 1px 0 #000; }
@@ -14792,6 +14795,7 @@ function boot(saved) {
   const CHAT_MAX = 140, CHAT_KEEP = 80;
   const chatClean = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX) : '';
   const chatLog = $('chat-log'), chatInput = $('chat-input'), chatTo = $('chat-to');
+  const touchChat = matchMedia('(pointer: coarse)');
   function chatPeer(pid) { return net.peers.find(p => p.pid === pid); }
   // ---- Arkadaş listesi (yerel: kayıtta durur; çevrimiçi durumu odadaki oyunculardan gelir) ----
   const isFriend = pid => !!pid && game.friends.some(f => f.pid === pid);
@@ -14875,7 +14879,7 @@ function boot(saved) {
   }
   function chatOpen(on, focus = true) {
     chat.open = on; $('chat-box').hidden = !on; $('chat-fab').hidden = on; $('chat-fab').setAttribute('aria-expanded', String(on));
-    if (on) { chatSync(); if (focus) chatInput.focus(); } else { chatInput.blur(); canvas.focus({ preventScroll: true }); chatBadges(); }
+    if (on) { chatSync(); if (focus) chatInput.focus({ preventScroll: true }); } else { chatInput.blur(); canvas.focus({ preventScroll: true }); chatBadges(); }
   }
   function chatPush(list, m) { list.push(m); if (list.length > CHAT_KEEP) list.shift(); }
   function chatHear(msg, kind) {
@@ -14919,7 +14923,7 @@ function boot(saved) {
     room.on('chat', m => chatHear(m, 'all'));
     room.on('pm', m => chatHear(m, 'pm'));
   }
-  $('chat-fab').addEventListener('click', () => chatOpen(true));
+  $('chat-fab').addEventListener('click', () => chatOpen(true, !touchChat.matches));
   $('chat-x').addEventListener('click', () => chatOpen(false));
   { // saydamlık ayarı ve sürükle-bırak (konum ve ayar bu tarayıcıda hatırlanır)
     const box = $('chat-box'), host = $('chat'), sl = $('chat-alpha'), KA = 'bozkir-chat-alpha', KP = 'bozkir-chat-konum';
