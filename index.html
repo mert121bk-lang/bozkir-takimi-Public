@@ -1132,6 +1132,23 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
 
 .sb-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 2px 0; border-bottom: 1px dotted var(--line); }
 .sb-row b { color: #cfe6ff; font-weight: 600; } .sb-row b.sb-hl { color: #7fe3ff; } .sb-row i { color: #8fe394; font-style: normal; }
+/* The action rows stay outside the canvas skill panel. */
+html.fs #dock, html.fs:not(.simple) #dock {
+  left: 8px; right: 8px; top: auto; bottom: var(--combat-dock-bottom, 76px);
+  display: grid; justify-content: center; gap: 4px; padding: 0;
+  max-height: min(27dvh, max(34px, calc(100dvh - var(--combat-dock-bottom, 76px) - 12px)));
+  overflow: auto; box-sizing: border-box; background: transparent; pointer-events: none;
+}
+html.fs #dock .row, html.fs:not(.simple) #dock .row {
+  position: static; width: auto; transform: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+}
+html.fs #dock .row button { margin: 0; }
+html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
+@media (max-width:760px), (max-height:519px) {
+  html.fs #dock, html.fs:not(.simple) #dock { pointer-events: auto; background: #18141de0; }
+  html.fs.dock-hide #dock { pointer-events: none; background: transparent; }
+  html.fs.dock-hide #dock .dk-nav, html.fs.dock-hide #dock .dk-menu { display: none; }
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -3743,19 +3760,19 @@ function arriveTown(g) {
 
 // ---- Gök Yarığı mantığı ----
 const RIFT_TIERS = [
-  { hp: 1.6, dmg: 1.3, xp: 1.5, need: 0 }, { hp: 2.4, dmg: 1.7, xp: 2, need: 5 }, { hp: 3.6, dmg: 2.2, xp: 3, need: 10 },
-  { hp: 5.4, dmg: 2.9, xp: 4, need: 15 }, { hp: 8, dmg: 3.8, xp: 5, need: 20 }];
+  { hp: 1.6, dmg: 1.3, xp: 1.5 }, { hp: 2.4, dmg: 1.7, xp: 2 }, { hp: 3.6, dmg: 2.2, xp: 3 },
+  { hp: 5.4, dmg: 2.9, xp: 4 }, { hp: 8, dmg: 3.8, xp: 5 }];
 const RIFT_TIME = 1800, RIFT_KEY_MAX = 20;
 function addRiftKey(g, n = 1) { g.riftKeys = Math.min(RIFT_KEY_MAX, g.riftKeys + n); }
 // Girişin neden olmadığını söyler; '' ise girilebilir
-function riftBlock(g, tier) {
+function riftBlock(g, tier, continuing = false) {
   const t = RIFT_TIERS[tier - 1], h = g.members[0];
   if (!t) return 'Kademe seç';
   if (g.level < LEVEL_CAP) return `Yalnız ${LEVEL_CAP}. seviyede girilir`;
-  if (g.rift) return 'Zaten Yarık’tasın';
+  if (g.rift && !(continuing && g.rift.done && !g.rift.tower && g.rift.tier + 1 === tier)) return 'Zaten Yarık’tasın';
   if (h.down || inDuel(g)) return 'Şu an girilemez';
+  if (tier > (g.stat.riftBest || 0) + 1) return `Önce Kademe ${tier - 1} tamamlanmalı`;
   if (g.riftKeys < 1) return 'Yarık Anahtarın yok';
-  if (g.par < t.need) return `Bu kademe için Destan ${t.need} gerekir`;
   return '';
 }
 function startRift(g, tier) {
@@ -3763,6 +3780,12 @@ function startRift(g, tier) {
   if (why) { g.fx.push({ type: 'banner', text: why, color: '#ffb4a8', size: 22, t: 2.4 }); return false; }
   g.riftPick = tier;
   return startRecall(g, 'rift');
+}
+function continueRift(g) {
+  const tier = (g.rift?.tier || 0) + 1;
+  if (!g.rift?.done || g.recall > 0 || riftBlock(g, tier, true)) return false;
+  endRift(g, '', true);
+  return startRift(g, tier);
 }
 const RIFT_STAGE = { x: RIFT_IN.x + 525, y: RIFT_IN.y, left: -610, right: 640, top: -385, bottom: 385 };
 const RIFT_WAVES = [
@@ -3823,6 +3846,7 @@ function riftDrop(g, chance, announce = true) {
 function riftBossKilled(g) {
   if (g.rift.done) return;
   const tier = g.rift.tier;
+  const keyReward = tier >= 4 || (tier < RIFT_TIERS.length && tier > (g.stat.riftBest || 0));
   g.rift.mark = null; g.rift.t = Math.max(g.rift.t, 8);
   riftDrop(g, Math.min(1, 0.3 + 0.2 * tier));
   if (tier >= 3) riftDrop(g, 0.1 * tier);
@@ -3831,9 +3855,10 @@ function riftBossKilled(g) {
   const gems = 4 * tier, talis = tier >= 3 ? tier - 2 : 0;
   g.gems = Math.min(1e9, g.gems + gems); g.talismans = Math.min(TALISMAN_MAX, g.talismans + talis);
   g.ores = Math.min(ORE_MAX, g.ores + 4 * tier);
-  if (tier >= 4) addRiftKey(g, 1);
+  if (keyReward) addRiftKey(g, 1);
   g.xp += Math.round(parNeed(g.par) * 0.12 * tier); capXp(g);
-  g.fx.push({ type: 'banner', text: `GÖK YARIĞI TAMAMLANDI · +${gems} elmas${talis ? `, +${talis} tılsım` : ''}, +${4 * tier} maden${tier >= 4 ? ', +1 anahtar' : ''}`, color: '#ffd873', size: 22, t: 4 });
+  if (tier < RIFT_TIERS.length) g.fx.push({ type: 'banner', text: `Kademe ${tier} tamamlandı · Yarık menüsünden devam et`, color: '#e5c5ff', size: 21, t: 5 });
+  g.fx.push({ type: 'banner', text: `GÖK YARIĞI TAMAMLANDI · +${gems} elmas${talis ? `, +${talis} tılsım` : ''}, +${4 * tier} maden${keyReward ? ', +1 anahtar' : ''}`, color: '#ffd873', size: 22, t: 4 });
 }
 // ---- Sonsuz Kule: Yarık arenasında kat kat yükselen canavarlar; her 10. katta boss; günde 3 hak, anahtar gerekmez ----
 const TOWER_TRIES = 3, TOWER_TIME = 600, TOWER_TIME_ADD = 45, TOWER_TIME_MAX = 900, TOWER_NEED = 14;
@@ -6418,7 +6443,7 @@ const round1 = v => Math.round(v * 10) / 10;
 function serialize(g) {
   const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
-    v: SAVE_VERSION, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
+    v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
     autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '',
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
@@ -6542,6 +6567,9 @@ function restore(data, random = Math.random) {
   g.stat.raidClaim = int(data.stat?.raidClaim, 0, 1e9, 0);
   g.stat.flagClaim = int(data.stat?.flagClaim, -1, 1e9, -1);
   g.stat.riftBest = int(data.stat?.riftBest, 0, 5, 0); g.stat.riftSet = int(data.stat?.riftSet, 0, 1e6, 0); g.stat.towerBest = int(data.stat?.towerBest, 0, 9999, 0); g.stat.hizBest = int(data.stat?.hizBest, 0, 9999, 0); g.stat.rushBest = int(data.stat?.rushBest, 0, 9999, 0); g.stat.wkBoss = int(data.stat?.wkBoss, 0, 9999, 0); g.stat.rare = int(data.stat?.rare, 0, 1e6, 0); g.stat.uniq = int(data.stat?.uniq, 0, 1e6, 0); g.stat.daily = int(data.stat?.daily, 0, 1e6, 0);
+  if (data.riftProgressV !== 1 && g.stat.riftBest > 0 && g.stat.riftBest < RIFT_TIERS.length && g.riftKeys === 0) {
+    addRiftKey(g, 1);
+  }
   { const sk = data.streak || {}; g.streak = { day: /^\d{4}-\d\d-\d\d$/.test(sk.day) ? sk.day : '', n: int(sk.n, 0, 999, 0) }; }
   g.seenAt = Number.isFinite(data.seenAt) && data.seenAt > 0 ? Math.floor(data.seenAt) : 0;
   g.book = {}; for (const k of Object.keys(KINDS)) if (Number.isFinite(data.book?.[k])) g.book[k] = Math.max(0, Math.min(1e6, Math.floor(data.book[k])));
@@ -12842,8 +12870,14 @@ function boot(saved) {
   { const sl = $('skill-alpha'), K = 'bozkir-skill-alpha';
     try { const v = Number(localStorage.getItem(K)); if (localStorage.getItem(K) !== null && v >= 15 && v <= 100) { skillAlpha = v / 100; sl.value = String(v); } } catch {}
     sl.addEventListener('input', () => { skillAlpha = Number(sl.value) / 100; try { localStorage.setItem(K, sl.value); } catch {} }); }
+  let dockBottom = -1;
   function drawSkillBar(w, h) {
     const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size;
+    const bottom = Math.ceil(h - area.y + 9);
+    if (bottom !== dockBottom) {
+      dockBottom = bottom;
+      document.documentElement.style.setProperty('--combat-dock-bottom', bottom + 'px');
+    }
     const { ratio, name, level } = combatProgress(game);
     const pct = Math.floor(ratio * 100);
     ctx.save();
@@ -14625,16 +14659,19 @@ function boot(saved) {
     const panel = $('rift-panel');
     $('rift-open').setAttribute('aria-pressed', String(!panel.hidden));
     if (panel.hidden) return;
-    const sig = [game.riftKeys, game.par, game.level, !!r, r && r.tier, game.recall > 0, game.stat.rift, game.stat.towerBest, towerTriesLeft(game), JSON.stringify(game.modeTry), JSON.stringify(game.wkb), game.stat.hizBest, game.stat.rushBest, game.dailyDay, r?.floor, r?.wave, r?.phase, r?.done].join('|');
+    const sig = [game.riftKeys, game.par, game.level, !!r, r && r.tier, game.recall > 0, game.stat.rift, game.stat.riftBest, game.stat.towerBest, towerTriesLeft(game), JSON.stringify(game.modeTry), JSON.stringify(game.wkb), game.stat.hizBest, game.stat.rushBest, game.dailyDay, r?.floor, r?.wave, r?.phase, r?.done].join('|');
     if (!force && sig === riftSig) return; riftSig = sig;
     const names = ['Çırak', 'Usta', 'Efsane', 'Kâbus', 'Yıkım'];
+    const next = r?.done && !r.tower && r.tier > 0 && r.tier < RIFT_TIERS.length ? r.tier + 1 : 0;
+    const nextBlock = next ? riftBlock(game, next, true) : '';
+    const adeptHint = '<small>Önerilen güç · Destan 5 (isteğe bağlı)</small>';
     $('rift-body').innerHTML = `<div class="rift-finale"><small>FİNAL ZİNDANI</small><strong>Gök Yarığı</strong><span>Kırık Geçit · Yıldız Köprüsü · Tutulma Tahtı</span></div>
       <small style="display:block">Yarık Anahtarı: <b>${game.riftKeys}/${RIFT_KEY_MAX}</b> · yendiğin Yarık bossu: <b>${game.stat.rift}</b></small>
-      <small style="display:block">Her giriş 1 anahtar harcar ve ${RIFT_TIME / 60} dakika sürer. Yalnız ${LEVEL_CAP}. seviyede girilir. Üç karşılaşmadan sonra Göğün Son Muhafızı’nın üç aşaması başlar. Düşersen ya da süre dolarsa şehre dönersin.</small>
-      <small style="display:block">Anahtar kazanma: Savaş Diyarı bossu (%25), dünya bossu, günlük görevlerin hepsi, Kademe 4-5 bossu.</small>
-      ${r ? `<small style="display:block;color:#ffe08a">Şu an ${r.tower ? `Kule’desin: Kat ${r.floor}` : `Yarık’tasın: Kademe ${r.tier}`}, kalan ${mmss(r.t)}.</small><button type="button" data-rift-leave>Yarık’tan çık (şehre dön)</button>` :
+      <small style="display:block">Her giriş 1 anahtar harcar ve ${RIFT_TIME / 60} dakika sürer. Yalnız ${LEVEL_CAP}. seviyede girilir. Her zafer sıradaki kademeyi açar. Üç karşılaşmadan sonra Göğün Son Muhafızı’nın üç aşaması başlar. Düşersen ya da süre dolarsa şehre dönersin.</small>
+      <small style="display:block">Anahtar kazanma: Savaş Diyarı bossu (%25), dünya bossu, günlük görevlerin hepsi, Kademe 1–4’te ilk zafer, Kademe 4–5 bossu.</small>
+      ${r ? `<small style="display:block;color:#ffe08a">Şu an ${r.tower ? `Kule’desin: Kat ${r.floor}` : `Yarık’tasın: Kademe ${r.tier}`}, kalan ${mmss(r.t)}.</small>${next ? `<div class="deal"><span><b>Sonraki kademe · ${names[next - 1]}</b><small>${esc(nextBlock || 'Ödüllerini toplayınca devam et. Giriş 1 anahtar harcar.')}</small>${next === 2 ? adeptHint : ''}</span><button class="main" type="button" data-rift-next${nextBlock || game.recall > 0 ? ' disabled' : ''}>Kademe ${next}’ye geç</button></div>` : ''}<button type="button" data-rift-leave>Yarık’tan çık (şehre dön)</button>` :
       RIFT_TIERS.map((t, i) => { const why = riftBlock(game, i + 1);
-        return `<div class="deal"><span><b style="color:#d9b8ff">Kademe ${i + 1} · ${names[i]}</b><small>Canavar gücü ×${t.hp} can, Destan puanı ×${t.xp}${t.need ? ` · Destan ${t.need} gerekir` : ''}</small></span><button type="button" data-rift-go="${i + 1}"${why || game.recall > 0 ? ' disabled' : ''} title="${esc(why)}">Gir</button></div>`; }).join('')}
+        return `<div class="deal"><span><b style="color:#d9b8ff">Kademe ${i + 1} · ${names[i]}</b><small>Canavar gücü ×${t.hp} can, Destan puanı ×${t.xp} · ${i + 1 <= game.stat.riftBest ? 'Tamamlandı' : why ? esc(why) : 'Açık'}</small>${i === 1 ? adeptHint : ''}</span><button type="button" data-rift-go="${i + 1}"${why || game.recall > 0 ? ' disabled' : ''} title="${esc(why)}">Gir</button></div>`; }).join('')}
       ${r ? '' : `<div class="deal"><span><b style="color:#ffd873">Sonsuz Kule</b><small>Anahtar gerekmez, günde ${TOWER_TRIES} hak (kalan ${towerTriesLeft(game)}). Obsidyen burçları kat kat tırman. Her 10. katta Kule Muhafızı bekler. En yüksek kat: <b>${game.stat.towerBest || 0}</b>. Yarık seti ve Yarık Anahtarı düşebilir.</small></span><button type="button" data-tower-go${towerBlock(game) || game.recall > 0 ? ' disabled' : ''} title="${esc(towerBlock(game))}">Kuleye gir</button></div>`}
       ${r ? '' : [[-2, 'Hız Kulesi', `${HIZ_TIME / 60} dakika, katlar hızlı geçildikçe +${HIZ_ADD} sn eklenir. Bakır zeminde parlayan enerji şeritlerinden kaç. En yüksek kat: <b>${game.stat.hizBest || 0}</b>. Tamamlanan her 2 kat için 1 elmas.`, `kalan ${modeTriesLeft(game, 'hiz')}/${MODE_TRIES}`],
         [-3, 'Boss Rush', `Kızıl arenada dört farklı rakip sırayla gelir. Her boss +${RUSH_ADD} sn, 5’te bir tılsım, Yarık seti şansı. En yüksek: <b>${game.stat.rushBest || 0}</b>.`, `kalan ${modeTriesLeft(game, 'rush')}/${MODE_TRIES}`],
@@ -14825,6 +14862,10 @@ function boot(saved) {
     { const mb = e.target.closest('[data-mode-go]'); if (mb) { startMode(game, Number(mb.dataset.modeGo)); $('rift-panel').hidden = true; updateRift(true); return; } }
     if (e.target.closest('[data-daily-go]')) { startDaily(game); $('rift-panel').hidden = true; updateRift(true); return; }
     if (e.target.closest('[data-tower-go]')) { startTower(game); $('rift-panel').hidden = true; updateRift(true); return; }
+    if (e.target.closest('[data-rift-next]')) {
+      if (continueRift(game)) { $('rift-panel').hidden = true; saver.touch(); }
+      updateRift(true); return;
+    }
     if (e.target.closest('[data-rift-leave]')) { startRecall(game); $('rift-panel').hidden = true; }
   });
   // ---- Başarım paneli ----
