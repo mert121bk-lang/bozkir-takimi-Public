@@ -5145,7 +5145,7 @@ const CLASS_SKILLS = {
       } }
   ],
   buyucu: [
-    { icon: 'blast', name: 'Ateş Topu', color: '#ffa14a', mp: 20, cd: 6,
+    { icon: 'blast', name: 'Ateş Topu', mageArt: 'fireball', color: '#ffa14a', mp: 20, cd: 6,
       info: r => `Hedefe ateş topu atar: hasar ${pct(2 * grow(r))}. Çevresindekiler ${pct(1 * grow(r))} alır.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.buyucu.range + 10);
@@ -5156,19 +5156,19 @@ const CLASS_SKILLS = {
           mobsNear(g, at, 75).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 2 : 1, rank), '#ffa14a', x === t ? 19 : 15));
         });
       } },
-    { icon: 'frost', name: 'Buz Halkası', color: '#9fdcff', mp: 26, cd: 14,
+    { icon: 'frost', name: 'Buz Halkası', mageArt: 'frost', color: '#9fdcff', mp: 26, cd: 14,
       info: r => `Çevrene buz dalgası yayar: canavarlar ${secs(1.6 + 0.12 * (r - 1))} donar (bossta yarısı) ve ${pct(1.3 * grow(r))} hasar alır.`,
       plan: (g, m) => focus(g, m, 130) && (rank => {
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 130, color: '#9fdcff', rgb: '150,215,255', t: 0.7 });
         mobsNear(g, m, 130).forEach(x => { stunMob(x, 1.6 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.3, rank), '#9fdcff', 16); });
       }) },
-    { icon: 'mana', name: 'Mana Kalkanı', color: '#6cb6ff', mp: 30, cd: 24,
+    { icon: 'mana', name: 'Mana Kalkanı', mageArt: 'mana', color: '#6cb6ff', mp: 30, cd: 24,
       info: r => `Canın %75 altındayken 10 sn dayanan bir kalkan kurar. Kalkan en yüksek canının ${pct(0.45 * grow(r))} kadarını soğurur.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.75 && !m.shield && (rank => {
         m.shield = { hp: maxHp(g, m) * 0.45 * grow(rank), t: 10 };
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 55, color: '#6cb6ff', rgb: '108,182,255', t: 0.7 });
       }) },
-    { icon: 'lightning', name: 'Zincirleme Yıldırım', color: '#8fd0ff', mp: 38, cd: 12,
+    { icon: 'lightning', name: 'Zincirleme Yıldırım', mageArt: 'chain', color: '#8fd0ff', mp: 38, cd: 12,
       info: r => `Hedefe yıldırım düşürür, yakındaki 3 canavara sıçrar. Her biri ${pct(1.8 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.buyucu.range + 10);
@@ -5179,7 +5179,7 @@ const CLASS_SKILLS = {
           hit.forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.8, rank), '#8fd0ff', 18));
         });
       } },
-    { icon: 'meteor', name: 'Meteor', color: '#ff8a4a', mp: 60, cd: 26,
+    { icon: 'meteor', name: 'Meteor', mageArt: 'meteor', color: '#ff8a4a', mp: 60, cd: 26,
       info: r => `Gökten dev bir meteor düşürür: merkezde hasar ${pct(4.5 * grow(r))}, çevresinde ${pct(3 * grow(r))}.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.buyucu.range + 10);
@@ -5354,11 +5354,11 @@ const SPEC_DEFS = {
     { icon: 'rain', name: 'Ok Sağanağı', color: '#9fe0ff', mp: 36, cd: 18, kind: 'aoe', atTarget: true, r: 140, ratio: 2.6, reach: 330, text: 'Hedef bölgeye ok yağdırır.' },
     { icon: 'multi', name: 'Çılgın Çekiş', color: '#ff9fd0', mp: 30, cd: 24, kind: 'buff', buffs: [['frenzy', 0.65, 8]], text: '8 sn saldırı hızın %65 artar.' }],
   alev: [
-    { icon: 'blast', name: 'Alev Dalgası', color: '#ffa14a', mp: 40, cd: 14, kind: 'aoe', atTarget: true, r: 150, ratio: 2.8, reach: 320, text: 'Hedef çevresinde alev patlaması.' },
-    { icon: 'meteor', name: 'Cehennem Yağmuru', color: '#ff6b3a', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 170, ratio: 4.6, reach: 320, text: 'Gökten ateş yağar: geniş alanda büyük hasar.' }],
+    { icon: 'blast', name: 'Alev Dalgası', mageArt: 'wave', color: '#ffa14a', mp: 40, cd: 14, kind: 'aoe', atTarget: true, r: 150, ratio: 2.8, reach: 320, text: 'Hedef çevresinde alev patlaması.' },
+    { icon: 'meteor', name: 'Cehennem Yağmuru', mageArt: 'inferno', color: '#ff6b3a', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 170, ratio: 4.6, reach: 320, text: 'Gökten ateş yağar: geniş alanda büyük hasar.' }],
   bilge: [
-    { icon: 'mana', name: 'Zihin Burgusu', color: '#6cb6ff', mp: 24, cd: 16, kind: 'nuke', ratio: 3.6, stun: 1.6, mana: 0.15, reach: 320, text: 'Hedefi sersemletir, hasar verir ve MP’nin %15’ini geri verir.' },
-    { icon: 'lightning', name: 'Zaman Bükümü', color: '#c7e0ff', mp: 20, cd: 26, kind: 'buff', buffs: [['frenzy', 0.5, 9]], mana: 0.25, text: '9 sn saldırı hızın %50 artar, MP’nin %25’i dolar.' }],
+    { icon: 'mana', name: 'Zihin Burgusu', mageArt: 'mind', color: '#6cb6ff', mp: 24, cd: 16, kind: 'nuke', ratio: 3.6, stun: 1.6, mana: 0.15, reach: 320, text: 'Hedefi sersemletir, hasar verir ve MP’nin %15’ini geri verir.' },
+    { icon: 'lightning', name: 'Zaman Bükümü', mageArt: 'time', color: '#c7e0ff', mp: 20, cd: 26, kind: 'buff', buffs: [['frenzy', 0.5, 9]], mana: 0.25, text: '9 sn saldırı hızın %50 artar, MP’nin %25’i dolar.' }],
   sifa: [
     { icon: 'groupheal', name: 'Hayat Pınarı', color: '#8fe394', mp: 40, cd: 20, kind: 'heal', heal: 3.2, text: 'Tüm takımı güçlü iyileştirir.' },
     { icon: 'shield', name: 'Kutsal Kalkan', color: '#ffe9a8', mp: 44, cd: 26, kind: 'heal', heal: 0, shield: 3.5, text: 'Tüm takıma 10 sn dayanan kalkan verir.' }],
@@ -5408,7 +5408,7 @@ function specAct(g, m, d, t, rank) {
   if (d.mana) m.mp = Math.min(maxMp(g, m), m.mp + maxMp(g, m) * d.mana);
 }
 const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list]) => [key, list.map((d, i) => ({
-  icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, spec: true, slot: i, kind: d.kind,
+  icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, spec: true, slot: i, kind: d.kind, mageArt: d.mageArt,
   info: r => `${d.text} Güç ${pct(grow(r))}${i === 0 ? ' (90. ve 110. seviyede güçlenir)' : ' (110. seviyede güçlenir)'}.`,
   plan: (g, m) => {
     const t = focus(g, m, d.reach || 180);
@@ -5447,10 +5447,10 @@ function runSkill(g, m, skill, act, rank) {
   const n0 = g.fx.length, ctx = g.skillCtx = { role: m.role, color: skill.color, hits: [] };
   try { act(rank); } finally { g.skillCtx = null; }
   const added = g.fx.splice(n0), lg = added.find(f => LEGACY_SKILL_FX.has(f.type)), at = ctx.hits[0] || (lg ? [lg.x, lg.y] : [m.x, m.y]);
-  g.fx.push(...added.filter(f => !LEGACY_SKILL_FX.has(f.type)));
+  g.fx.push(...added.filter(f => !LEGACY_SKILL_FX.has(f.type) && !(skill.mageArt === 'fireball' && (f.type === 'arrow' || f.type === 'bolt'))));
   const motion = skillMotion(skill);
   const duration = SIG_TIME[skill.icon] || 0.72;
-  g.fx.push({ type: 'sig', memberId: m.id, motion, spec: !!skill.spec, life: duration, icon: skill.icon, role: m.role, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: duration });
+  g.fx.push({ type: 'sig', memberId: m.id, motion, spec: !!skill.spec, life: duration, mageArt: skill.mageArt, icon: skill.icon, role: m.role, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: duration });
 }
 
 // Skilleri oyuncu kendisi basar (castSkillNow, tuşlar 1-7); elle modu kapalıyken kahraman skilleri kendiliğinden kullanır
@@ -10347,6 +10347,7 @@ const SKILL_FX = {
   },
   // ---- Skill imzası: her skilin kendi büyük animasyonu (f.icon'a göre). f: { x,y: merkez, cx,cy: kahraman, tx,ty: hedef, hits, r, ang, pts, x2,y2, color } ----
   sig(c, f, p, calm = false) {
+    if (f.mageArt) { drawMageSpell(c, f, p, calm); return; }
     const { color: col, icon, motion, cx, cy } = f, rgb = fxRgb(col);
     const release = motion === 'shot' ? 0.15 : 0.17;
     const art = SIG[icon] || SIG.burst;
@@ -12088,7 +12089,146 @@ const SKILL_ART = {
   revive(c,col) { SKILL_ART.eagle(c,col); skillCross(c,0,0,9,'#fff6c7'); hoop(c,0,-12,7,3,col,1.5); }
 };
 
-const skillIconKey = skill => skill.icon + ':' + skill.color + ':' + Number(!!skill.spec);
+function mageRock(c, x, y, size, color) {
+  c.save(); c.translate(x,y); c.scale(size,size);
+  skillFire(c,-3,-10,-0.63,color);
+  shape(c,[[-11,1],[-6,-7],[2,-9],[10,-3],[10,5],[3,11],[-6,8]],
+    blend(c,-8,-9,8,10,'#ffe3a3',color,'#512734'),'#261524',1.3);
+  stroke(c,[[-5,-5],[1,-2],[-2,3],[5,6]],'#fff2b6',1.35);
+  c.restore();
+}
+
+function mageShield(c, x, y, size, p) {
+  c.save(); c.translate(x,y); c.scale(size,size);
+  const shell = [[0,-22],[16,-14],[20,1],[14,15],[0,21],[-14,15],[-20,1],[-16,-14]];
+  shape(c,shell,'#327cff32','#68c9ff',1.8);
+  stroke(c,[shell[5],shell[6],shell[7],shell[0],shell[1]],'#eefbff',1.5);
+  for(const side of [-1,1]) {
+    stroke(c,[[side*16,-14],[side*9,-3],[side*12,8],[side*14,15]],'#8bdfff',0.85);
+    const a=p*TAU+side*Math.PI/2;
+    skillShard(c,Math.cos(a)*15,Math.sin(a)*15,a,2.1,3.7,'#72ddff');
+  }
+  c.restore();
+}
+
+function mageClock(c,x,y,size,p) {
+  c.save(); c.translate(x,y); c.scale(size,size);
+  oval(c,0,0,17,17,'#292052ba');
+  hoop(c,0,0,18,18,'#bbaaef',2);
+  for(let i=0;i<12;i++){
+    const a=i*TAU/12, r=i%3 ? 13.8 : 11.5;
+    stroke(c,[[Math.cos(a)*r,Math.sin(a)*r],[Math.cos(a)*17,Math.sin(a)*17]],i%3?'#a9b5ff':'#ffdfa0',1.3);
+  }
+  const a=p*TAU-1.57;
+  stroke(c,[[Math.cos(a)*13,Math.sin(a)*13],[0,0],[-7,-4]],'#fff3b9',2.3);
+  star(c,0,0,4,1.5,4,'#fffdf0');
+  c.restore();
+}
+
+function mageBolt(c,x,y,tx,ty,seed,color) {
+  const dx=tx-x, dy=ty-y, length=Math.hypot(dx,dy)||1;
+  const pts=[[x,y]];
+  for(let i=1;i<6;i++){
+    const q=i/6, offset=Math.sin(seed*3+i*7)*Math.min(13,length*0.14);
+    pts.push([x+dx*q-dy/length*offset,y+dy*q+dx/length*offset]);
+  }
+  pts.push([tx,ty]);
+  stroke(c,pts,color,5); stroke(c,pts,'#eefaff',1.65);
+}
+
+function mageBurst(c,x,y,r,p,color,ice=false) {
+  const out=Math.max(3,r*easeOut(p)), count=ART_LITE ? 6 : 10;
+  hoop(c,x,y+7,out,out*0.57,color,3.4*(1-p)+1);
+  hoop(c,x,y+7,out*0.81,out*0.47,ice ? '#eafcff' : '#ffe6aa',1.3);
+  for(let i=0;i<count;i++){
+    const a=i*TAU/count, xx=x+Math.cos(a)*out, yy=y+7+Math.sin(a)*out*0.57;
+    if(ice) skillShard(c,xx,yy,a*0.28,4+4*(1-p),8+10*(1-p),color);
+    else star(c,xx,yy-(6+i%3*4)*Math.sin(p*Math.PI),3+5*(1-p),1.8,4,i%2?color:'#ffe9ab');
+  }
+}
+
+function drawMageSpell(c,f,p,calm) {
+  const { mageArt:key,x,y,cx,cy,color }=f;
+  c.save(); c.lineCap='round'; c.lineJoin='round';
+  if(calm) {
+    c.globalAlpha=(1-p)*0.85;
+    const r=12+Math.min(f.r||45,95)*easeOut(p);
+    hoop(c,x,y+9,r,r*0.55,color,2.5);
+    if(key==='mana') mageShield(c,x,y-12,0.86,0);
+    if(key==='time') mageClock(c,x,y-17,0.8,0);
+    c.restore(); return;
+  }
+  c.globalAlpha=Math.min(1,(1-p)*3.2);
+  if(key==='fireball') {
+    if(p<0.48) {
+      const q=easeOut(p/0.48), xx=cx+(x-cx)*q, yy=cy+(y-cy)*q-11-Math.sin(q*Math.PI)*19;
+      c.save(); c.translate(xx,yy); c.rotate(Math.atan2(y-cy,x-cx)+Math.PI/2);
+      c.scale(0.93,0.93); skillFire(c,0,0,0,color); c.restore();
+    } else mageBurst(c,x,y,f.r||75,(p-0.48)/0.52,color);
+  } else if(key==='frost' || key==='wave') {
+    mageBurst(c,x,y,f.r||130,p,color,key==='frost');
+    if(key==='wave') for(let i=0;i<3;i++){
+      const q=Math.max(0,p-i*0.13), r=Math.max(3,(f.r||150)*q);
+      hoop(c,x,y+8,r,r*0.57,i===0?'#ff6d69':'#ffcd6b',4.3*(1-p)+1);
+    }
+  } else if(key==='mana') {
+    mageShield(c,x,y-13,0.55+0.77*easeOut(p),p);
+  } else if(key==='chain') {
+    const points=f.pts?.length>1 ? f.pts : [[cx,cy-16],[x,y-6]];
+    const reached=Math.min(points.length-1,1+Math.floor(p*8));
+    for(let i=1;i<=reached;i++){
+      const [sx,sy]=points[i-1], [tx,ty]=points[i];
+      mageBolt(c,sx,sy,tx,ty,Math.floor(p*20)+i,color);
+      star(c,tx,ty,8,2,4,'#f8ffff',color);
+    }
+  } else if(key==='meteor' || key==='inferno') {
+    const count=key==='meteor' ? 1 : ART_LITE ? 3 : 5;
+    for(let i=0;i<count;i++){
+      const q=(p-i*0.075)/0.62;
+      if(q<0) continue;
+      const offset=i===0 ? 0 : (i%2?1:-1)*(24+i*12), yy=y+Math.abs(offset)*0.15;
+      if(q<1) {
+        hoop(c,x+offset,yy+8,16,8,'#ffc07c',1.4);
+        mageRock(c,x+offset+(1-q)*76,yy-(1-q)*150,i===0&&count===1 ? 1.5 : 0.85,color);
+      } else mageBurst(c,x+offset,yy,count===1 ? f.r||130 : 42,Math.min(1,(q-1)*1.6),color);
+    }
+  } else if(key==='mind') {
+    const q=Math.min(1,p/0.58), xx=cx+(x-cx)*q, yy=cy+(y-cy)*q-13;
+    for(let i=0;i<3;i++) hoop(c,xx,yy,13+i*5,8+i*3,i%2?'#efdbff':color,2.5,p*8+i,p*8+i+3.3);
+    if(q===1) star(c,x,y-12,13*(1-p)+3,2.5,6,'#f5e0ff',color);
+  } else if(key==='time') {
+    mageClock(c,x,y-19,0.65+0.9*easeOut(p),p*2.2);
+    hoop(c,x,y+14,18+36*p,8+14*p,'#e4c3ff',1.7);
+  }
+  c.restore();
+}
+
+function drawMageIcon(c,key,col) {
+  if(key==='mana') mageShield(c,0,0,0.85,0.2);
+  else if(key==='time') mageClock(c,0,0,0.92,0.27);
+  else if(key==='meteor' || key==='inferno') {
+    if(key==='meteor') mageRock(c,-3,5,1.1,col);
+    else for(const [x,y] of [[-10,4],[0,9],[11,1]]) mageRock(c,x,y,0.51,col);
+  } else if(key==='fireball') {
+    c.save(); c.scale(0.91,0.91); skillFire(c,0,0,-0.46,col); c.restore();
+    oval(c,4,4,5,5,'#fff3b0');
+  } else if(key==='wave') {
+    for(const x of [-8,0,8]) {
+      c.save(); c.translate(x,1);c.scale(0.55,0.78);skillFire(c,0,0,-0.17,col);c.restore();
+    }
+  } else if(key==='frost') {
+    for(const [x,y,a] of [[-10,5,-0.6],[0,-1,0],[10,5,0.55]]) skillShard(c,x,y,a,5,x===0?15:9,col);
+    hoop(c,0,9,16,6,'#b5f3ff',1.8,0,Math.PI);
+  } else if(key==='chain') {
+    mageBolt(c,-15,-12,0,0,1,col);mageBolt(c,0,0,16,-8,2,'#789bff');mageBolt(c,0,0,10,14,3,'#aebaff');
+    star(c,0,0,7,2.1,4,'#f4fbff');
+  } else if(key==='mind') {
+    for(let i=0;i<3;i++) hoop(c,0,0,10+3*i,6+i*4,i%2?'#f5d5ff':col,2.2,i*1.1,i*1.1+4.2);
+    skillShard(c,0,0,0,4,7,'#e4bbff');
+  }
+}
+
+const skillIconKey = skill => (skill.mageArt || skill.icon) + ':' + skill.color + ':' + Number(!!skill.spec);
 function paintSkillIcon(c, skill) {
   const col = skill.color;
   const backing = c.createRadialGradient(24, 22, 3, 24, 23, 29);
@@ -12101,7 +12241,8 @@ function paintSkillIcon(c, skill) {
   stroke(c, [[7,9],[7,7],[11,5],[20,5]], '#fff4c0a0', 1.15);
   for (const [x,y,r] of [[9,14,2.4],[37,14,2.6],[9,34,2],[38,32,2.8]]) star(c,x,y,r,r/3,4,col+'b8');
   c.save(); c.translate(24, 23); c.lineCap = 'round'; c.lineJoin = 'round';
-  SKILL_ART[skill.icon](c, col);
+  if (skill.mageArt) drawMageIcon(c, skill.mageArt, col);
+  else SKILL_ART[skill.icon](c, col);
   c.restore();
   if (skill.spec) shape(c, [[20,42],[24,38],[28,42],[24,45]], '#fff1c2', '#644422', 1);
   else stroke(c, [[17,42],[24,43],[31,42]], col, 1);
