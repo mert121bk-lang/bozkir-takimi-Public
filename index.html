@@ -2855,7 +2855,7 @@ function drinkPotion(g, m, kind) {
   const key = potionKey(g, kind), potion = POTION_VARIANTS[key];
   const max = kind === 'hp' ? maxHp(g, m) : maxMp(g, m), tonic = TONICS[kind];
   g.potions[key]--; m.potionCd[kind] = POTION_COOLDOWN;
-  if (kind === 'hp' && DEBUFFS.some(k => m.buffs[k])) { DEBUFFS.forEach(k => delete m.buffs[k]); g.fx.push({ type: 'text', x: m.x, y: m.y - 80, text: 'Arındın', color: '#9be8a0', size: 14, t: 1.1 }); g.fx.push({ type: 'heal', x: m.x, y: m.y, t: 0.4 }); }
+  if (kind === 'hp' && DEBUFFS.some(k => m.buffs[k])) { DEBUFFS.forEach(k => delete m.buffs[k]); g.fx.push({ type: 'text', x: m.x, y: m.y - 80, text: 'Arındın', color: '#9be8a0', size: 14, t: 1.1 }); g.fx.push({ type: 'heal', x: m.x, y: m.y, x2: m.x, y2: m.y, t: 0.4 }); }
   const before = m[kind];
   const restore = max * potion.restore;
   m[kind] = Math.min(max, before + (kind === 'hp' ? Math.max(1, Math.round(restore)) : restore));
@@ -12618,6 +12618,8 @@ function boot(saved) {
   const decor = buildDecor(), tiles = createTiles(), miniMap = buildMiniMap(900);
   const SET = { sfx: true, vib: true, cur: true, calm: false, gfx: 0, fps: 0 };
   try { Object.assign(SET, JSON.parse(localStorage.getItem('bozkir-ayar') || '{}')); } catch {}
+  if (![0, 1, 2].includes(SET.gfx)) SET.gfx = 0;
+  if (![0, 30, 60].includes(SET.fps)) SET.fps = 0;
   const saveSet = () => { try { localStorage.setItem('bozkir-ayar', JSON.stringify(SET)); } catch {} };
   const osCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let calmMotion = osCalm || !!SET.calm;
@@ -12635,10 +12637,13 @@ function boot(saved) {
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w <= 0 || h <= 0) return;
     dpr = Math.min(window.devicePixelRatio || 1, dprCap(), Math.sqrt(1.1e6 / Math.max(1, w * h)));
     zoom = (w >= 1500 ? 1.4 : w >= 720 ? 1.2 : 1) * userZoom;
     cam.w = w / zoom; cam.h = h / zoom;
-    canvas.width = w * dpr; canvas.height = h * dpr;
+    const pixelWidth = Math.max(1, Math.round(w * dpr)), pixelHeight = Math.max(1, Math.round(h * dpr));
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -12913,15 +12918,21 @@ function boot(saved) {
       }
       ctx.globalAlpha = 1;
     } else if (f.type === 'heal') {
-      ctx.globalAlpha = fade;
-      ctx.beginPath(); ctx.moveTo(f.x, f.y - 20); ctx.quadraticCurveTo((f.x + f.x2) / 2, Math.min(f.y, f.y2) - 62, f.x2, f.y2 - 6);
-      ctx.strokeStyle = 'rgba(120,255,165,.45)'; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = '#e3ffe9'; ctx.lineWidth = 2; ctx.stroke();
-      glow(ctx, f.x2, f.y2, 30, '110,255,150', 0.75);
-      for (const [dx, k] of [[-13, 0], [2, 12], [14, 4]]) {
-        const y = f.y2 + 8 - p * 30 - k;
-        stroke(ctx, [[f.x2 + dx - 4, y], [f.x2 + dx + 4, y]], '#c4ffd2', 2.6); stroke(ctx, [[f.x2 + dx, y - 4], [f.x2 + dx, y + 4]], '#c4ffd2', 2.6);
+      const x2 = Number.isFinite(f.x2) ? f.x2 : f.x;
+      const y2 = Number.isFinite(f.y2) ? f.y2 : f.y;
+      ctx.save(); ctx.globalAlpha = fade;
+      if (x2 !== f.x || y2 !== f.y) {
+        ctx.beginPath(); ctx.moveTo(f.x, f.y - 20); ctx.quadraticCurveTo((f.x + x2) / 2, Math.min(f.y, y2) - 62, x2, y2 - 6);
+        ctx.strokeStyle = 'rgba(120,255,165,.45)'; ctx.lineWidth = 8; ctx.stroke();
+        ctx.strokeStyle = '#e3ffe9'; ctx.lineWidth = 2; ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      glow(ctx, x2, y2, 30, '110,255,150', 0.6 * fade);
+      for (const [dx, k] of [[-13, 0], [2, 12], [14, 4]]) {
+        const y = y2 + 8 - p * 30 - k;
+        stroke(ctx, [[x2 + dx - 4, y], [x2 + dx + 4, y]], '#c4ffd2', 2.6);
+        stroke(ctx, [[x2 + dx, y - 4], [x2 + dx, y + 4]], '#c4ffd2', 2.6);
+      }
+      ctx.restore();
     } else if (f.type === 'warn' && game.rift?.den) {
       // Dış çizgi daima gerçek hasar sınırını gösterir. İç çizgi kalan süreyle küçülür.
       oval(ctx, f.x, f.y + 10, f.r, f.r * 0.72, 'rgba(198,54,52,.26)');
@@ -13855,14 +13866,15 @@ function boot(saved) {
     const h = game.members[0], w = canvas.clientWidth, height = canvas.clientHeight;
     cam.x = clampCam(h.x, cam.w, WORLD.w); cam.y = clampCam(h.y, cam.h, WORLD.h);
     const den = game.rift?.den ? game.rift : null;
+    if (w <= 0 || height <= 0 || ctx.isContextLost?.()) return;
     if (!calmMotion && game.fx.some(f => !f.shaken &&
       (den ? f.type === 'ring' && f.heavy : ['ring', 'quake', 'lightning', 'bash', 'blast'].includes(f.type)) &&
-      (f.shaken = true))) shake = den ? 0.14 : 0.28;
+      (f.shaken = true))) shake = den ? 0.09 : 0.17;
     shake = Math.max(0, shake - dt);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#1b2230'; ctx.fillRect(0, 0, w, height);
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
-    ctx.translate(-cam.x + Math.sin(clock * 90) * shake * 12, -cam.y + Math.cos(clock * 75) * shake * 9);
+    ctx.translate(-cam.x + Math.sin(clock * 31) * shake * 8, -cam.y + Math.cos(clock * 24) * shake * 5);
     const arena = game.rift && !den ? game.rift : null;
     if (den) drawDenFloor(den.floor);
     else if (arena) drawRiftStage(arena);
@@ -15722,7 +15734,7 @@ function boot(saved) {
     if (cap < 60 && now - last < 1000 / cap - 3) return;
     try { frameBody(now, cap); errRun = 0; } catch (e) {
       console.error(e); errRun++;
-      if (errRun === 20) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#400;color:#fff;padding:8px;font:12px sans-serif;border-radius:8px'; d.textContent = 'Hata: ' + (e && e.message) + ' — Ayarlar > Grafik kalitesi: Düşük dene.'; document.body.appendChild(d); setTimeout(() => d.remove(), 15000); }
+      if (errRun === 20) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#400;color:#fff;padding:8px;font:12px sans-serif;border-radius:8px'; d.textContent = 'Hata: ' + (e && e.message) + ' — Oyun bir kareyi tamamlayamadı.'; document.body.appendChild(d); setTimeout(() => d.remove(), 15000); }
     }
   }
   let errRun = 0;
