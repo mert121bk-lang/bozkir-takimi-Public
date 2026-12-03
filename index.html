@@ -7,6 +7,7 @@
 #rift-panel .rift-finale strong { font-size:clamp(22px,5vw,32px); line-height:1.1; }
 #rift-panel .rift-finale span { font-size:12px; }
 #rift-hud:not([hidden]) { box-sizing:border-box; max-width:calc(100vw - 18px); overflow:hidden; text-overflow:ellipsis; }
+.combat-progress-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -146,8 +147,6 @@ main { max-width: 980px; margin: 0 auto; padding-block: 16px 28px;
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 h1 { font: 700 26px/1.1 var(--display); margin: 0; }
 .stats { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
-.xp { width: 120px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-.xp i { display: block; height: 100%; background: var(--lead); width: 0; }
 canvas { display: block; width: 100%; height: clamp(340px, 60vh, 560px); border: 1px solid var(--line); border-radius: 6px; touch-action: none; cursor: crosshair; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 button { font: 500 15px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
@@ -161,13 +160,8 @@ html.fs canvas { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 10
 html.fs #hud { position: fixed; z-index: 5; top: 8px; left: 8px; bottom: 112px; width: 260px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 html.fs #hud > * { pointer-events: auto; }
 html.fs header { display: none; }
-#lvbar { display: none; }
-html.fs #lvbar { display: block; position: fixed; z-index: 7; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: min(340px, 46vw); height: 18px; border-radius: 9px; background: rgba(18,14,24,.82); border: 1px solid #a3814a; overflow: hidden; pointer-events: none; }
-#lvbar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #c98a1c, #ffd15c); transition: width .3s; }
-#lvbar span { position: relative; display: block; text-align: center; font: 700 12px/16px var(--body); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
 html.fs h1 { font-size: 18px; }
 html.fs .stats { gap: 4px 12px; }
-html.fs .xp { width: 90px; }
 html.fs #hud > p, html.fs #hud .dev-row, html.fs #hud #effects { max-width: none; min-height: 0; padding: 5px 8px; font-size: 13px; line-height: 1.3; background: rgba(23,29,42,.84); border: 1px solid var(--line); border-radius: 8px; }
 html.fs #hud .dev-row p { flex: 1 1 100%; padding: 0; }
 html.fs #hud > p:empty, html.fs #hud > p[hidden] { display: none; }
@@ -189,8 +183,6 @@ html.fs .win .sheet-head { padding-right: 36px; }
 html.fs .win-x { display: block; position: absolute; top: 6px; right: 8px; z-index: 1; padding: 2px 9px; line-height: 1.2; }
 html.fs .fs-off { display: none !important; }
 @media (max-height: 520px) {
-  html.fs #lvbar { left: 6px; right: 6px; width: auto; transform: none; height: 14px; bottom: 2px; border-radius: 7px; border-width: 1px; }
-  html.fs #lvbar span { font-size: 10px; line-height: 12px; letter-spacing: .2px; }
   html.fs #chat.chat { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
   #joy { bottom: 96px; width: 100px; height: 100px; }
 }
@@ -290,8 +282,6 @@ html.touch #joy { display: block; }
   html.fs #chat.chat { bottom: 6px; right: 6px; }
   html.fs #chat-fab { padding: 4px 9px; font-size: 11.5px; }
   html.fs #chat-fab kbd { display: none; }
-  html.fs #lvbar { left: 6px; right: 6px; width: auto; transform: none; height: 14px; bottom: 2px; border-radius: 7px; border-width: 1px; border-color: rgba(163,129,74,.7); background: rgba(18,14,24,.7); }
-  html.fs #lvbar span { font-size: 10px; line-height: 12px; letter-spacing: .2px; }
   html.fs #chat.chat { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
   html.fs .win { font-size: 12.5px; padding: 8px 10px; }
   html.fs .win button { padding: 4px 9px; font-size: 12.5px; }
@@ -357,8 +347,6 @@ p { margin: 0; color: var(--muted); max-width: 70ch; }
 header { padding: 10px 14px; border: 1px solid var(--bronze); border-radius: 10px; background: linear-gradient(var(--raise), var(--panel)); box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07); }
 h1 { color: var(--lead); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0,0,0,.45); font-size: 28px; }
 #level { background: linear-gradient(#ffd06a, #d9942a); color: var(--bg); font-weight: 700; padding: 3px 12px; border-radius: 99px; }
-.xp { width: 150px; height: 12px; border: 1px solid var(--bronze); border-radius: 99px; background: var(--sink); }
-.xp i { background: linear-gradient(#ffe39a, #e29a25); transition: width .25s; }
 canvas { height: clamp(390px, 66vh, 620px); border: 2px solid var(--bronze); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 button { background: linear-gradient(var(--raise), var(--panel)); box-shadow: 0 2px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06); border-radius: 8px; }
 button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
@@ -654,7 +642,6 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
   header { padding: 8px 10px; gap: 6px; }
   h1 { font-size: 24px; }
   .stats { gap: 8px; font-size: 14px; }
-  .xp { width: 64px; }
   .gear { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1224,7 +1211,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
     <h1>Bozkır Takımı</h1>
     <div class="stats">
       <span id="level">Seviye 1</span>
-      <span class="xp" aria-hidden="true"><i id="xp"></i></span>
+      <span id="xp" class="combat-progress-label" role="progressbar" aria-label="Tecrübe" aria-valuenow="0"></span>
       <span id="gold" title="Altın">0 altın</span>
       <span id="kills">Av: 0</span>
       <span id="mobs">Canavar: 800</span>
@@ -1241,7 +1228,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
     </button>
     <button id="first-guide-toggle" type="button" aria-label="İlk macerayı küçült" title="İlk macerayı küçült" aria-expanded="true" aria-controls="first-guide-action">−</button>
   </aside>
-  <div id="lvbar" aria-hidden="true"><i></i><span>Seviye 1</span></div>
+  
   <div id="joy" aria-label="Yürüme çubuğu"><i></i></div>
   <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, saldırmak için canavara tıkla."></canvas>
 
@@ -12760,6 +12747,11 @@ function boot(saved) {
   // Seçili karakterin 5 skilli: kilit, bekleme süresi ve MP durumu
   const touchUI = (w, h) => w <= 760 || h < 520;
   // Telefonda skiller ve iksirler sağ altta, joystick'in karşısında küçük bir kümedir; bilgisayarda alt çubuktur
+  const combatProgress = g => {
+    const destan = g.level >= LEVEL_CAP, complete = destan && g.par >= PAR_MAX;
+    const ratio = complete ? 1 : destan ? g.parXp / parNeed(g.par) : g.xp / xpNeed(g);
+    return { ratio: Math.max(0, Math.min(1, ratio)), name: destan ? 'Destan' : 'XP', level: destan ? g.par : g.level };
+  };
   const skillSlots = (w, h) => {
     const n = SKILL_SLOTS + 2;   // 5 sınıf skilli + 2 uzmanlık skilli + Can ve MP iksiri
     if (touchUI(w, h)) {
@@ -12767,10 +12759,13 @@ function boot(saved) {
       // [sütun, alttan satır]; baş parmağa yakın olan önce; son ikisi Can ve MP iksiri
       const cells = land ? [[4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [4, 1], [3, 1], [2, 1], [1, 1]] : [[2, 0], [1, 0], [2, 1], [1, 1], [0, 0], [2, 2], [1, 2], [0, 1], [0, 2]];
       const x0 = w - 10 - cols * size - (cols - 1) * gap, yb = h - bottom - size;
-      return { size, phone: true, slots: cells.map(([c, r]) => ({ x: x0 + c * (size + gap), y: yb - r * (size + gap) })), rect: { x: x0 - 4, y: yb - (rows - 1) * (size + gap) - 4, w: cols * size + (cols - 1) * gap + 8, h: rows * size + (rows - 1) * gap + 8 } };
+      return { size, phone: true, slots: cells.map(([c, r]) => ({ x: x0 + c * (size + gap), y: yb - r * (size + gap) })), rect: { x: x0 - 4, y: yb - (rows - 1) * (size + gap) - 29, w: cols * size + (cols - 1) * gap + 8, h: rows * size + (rows - 1) * gap + 33 } };
     }
-    const size = w >= 1500 ? 42 : w >= 600 ? 38 : 34, bo = 0, area = { x: 6, y: h - size - 34 - bo, w: n * size + (n - 1) * 6 + 12, h: size + 30 };
-    return { size, phone: false, slots: Array.from({ length: n }, (_, i) => ({ x: 12 + i * (size + 6), y: h - size - 10 - bo })), rect: area };
+    const size = w >= 1500 ? 46 : 40, gap = 4, progressWidth = 142;
+    const width = progressWidth + n * size + (n - 1) * gap + 19;
+    const x = Math.round((w - width) / 2), y = h - size - 19;
+    return { size, phone: false, slots: Array.from({ length: n }, (_, i) => ({ x: x + progressWidth + 13 + i * (size + gap), y: y + 5 })),
+      rect: { x, y, w: width, h: size + 10 } };
   };
   const skillBarRect = (w, h) => { const t = skillSlots(w, h); return { size: t.size, ...t.rect }; };
   const skillSlotAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.slots.findIndex(s => sx >= s.x && sx <= s.x + t.size && sy >= s.y && sy <= s.y + t.size); };
@@ -12815,10 +12810,28 @@ function boot(saved) {
     try { const v = Number(localStorage.getItem(K)); if (localStorage.getItem(K) !== null && v >= 15 && v <= 100) { skillAlpha = v / 100; sl.value = String(v); } } catch {}
     sl.addEventListener('input', () => { skillAlpha = Number(sl.value) / 100; try { localStorage.setItem(K, sl.value); } catch {} }); }
   function drawSkillBar(w, h) {
-    const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size, y0 = T.slots[0].y;
-    if (!T.phone) {
-      box(ctx, area.x, area.y, area.w, area.h, 9, `rgba(24,19,28,${(0.78 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${skillAlpha.toFixed(3)})`);
-      label(memberLabel(m), 12 + (area.w - 12) / 2, y0 - 8, ROLES[m.role].color, 13);
+    const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size;
+    const { ratio, name, level } = combatProgress(game);
+    const pct = Math.floor(ratio * 100);
+    ctx.save();
+    ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
+    box(ctx, area.x, area.y, area.w, area.h, 6, '#1b1a20', '#b09873');
+    box(ctx, area.x + 2, area.y + 2, area.w - 4, area.h - 4, 5, null, '#51483e');
+    ctx.restore();
+    const px = area.x + 7, pw = T.phone ? area.w - 14 : 132, py = area.y + (T.phone ? 12 : 16);
+    label(name + ' · ' + (name === 'Destan' ? level : 'Sv ' + level), px + pw * 0.29, py, '#e9d7b6', 10);
+    label('%' + pct, px + pw - 17, py, '#edfae3', 11);
+    const meterY = py + 4, meterH = T.phone ? 7 : 15;
+    box(ctx, px, meterY, pw, meterH, 2, '#111919', '#5b6550');
+    const segments = 10, span = (pw - 4) / segments;
+    const meter = ctx.createLinearGradient(0, meterY, 0, meterY + meterH);
+    meter.addColorStop(0, '#a6cb80'); meter.addColorStop(1, '#466b47');
+    for (let i = 0; i < segments; i++) {
+      const progress = Math.min(1, Math.max(0, ratio * segments - i));
+      if (progress) {
+        ctx.fillStyle = meter;
+        ctx.fillRect(px + 2 + i * span, meterY + 2, (span - 1) * progress, meterH - 4);
+      }
     }
     for (let i = 0; i < SKILL_SLOTS; i++) {
       const { x, y } = T.slots[i], { skill, rank } = skillAt(game, m, i), wait = skillWait(m, i);
@@ -15139,10 +15152,11 @@ function boot(saved) {
     $('boss').textContent = boss
       ? `Boss: ${boss.stats.name} (${boss.boss}. seviye), can %${Math.ceil(boss.hp / boss.stats.hp * 100)}. ${boss.stats.info}.`
       : `Sıradaki boss: ${bossStats(game.nextBoss).name}. ${game.nextBoss}. seviyede deneyim çubuğu yarıya gelince çıkar.${goal}`; }
-    { const atCap = game.level >= LEVEL_CAP, fr = atCap ? (game.par >= PAR_MAX ? 1 : game.parXp / parNeed(game.par)) : game.xp / xpNeed(game);
-      $('xp').style.width = (fr * 100) + '%';
-      const lv = $('lvbar'); lv.firstElementChild.style.width = (fr * 100) + '%';
-      lv.lastElementChild.textContent = atCap ? `Destan ${game.par} · %${Math.floor(fr * 100)}` : `Sv ${game.level} · %${Math.floor(fr * 100)}`; }
+    { const { ratio, name, level } = combatProgress(game), xp = $('xp'), percent = Math.floor(ratio * 100);
+      xp.setAttribute('aria-label', name === 'XP' ? 'Tecrübe' : 'Destan');
+      xp.setAttribute('aria-valuenow', String(percent));
+      xp.setAttribute('aria-valuetext', (name === 'XP' ? 'Seviye ' : 'Destan ') + level + ', yüzde ' + percent);
+    }
     $('auto').setAttribute('aria-pressed', String(!!game.auto));
     $('auto').firstChild.textContent = game.auto ? 'Oto saldırı: Açık' : 'Oto saldırı: Kapalı';
     $('wait').setAttribute('aria-pressed', String(game.waiting));
