@@ -1,5 +1,13 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#rift-panel .rift-finale {
+  display:grid; gap:3px; padding:14px; margin-bottom:8px; border:1px solid #906bb8;
+  border-radius:10px; color:#f8ead9; background:radial-gradient(ellipse at 95% 0%,#72437e,#231c3d 65%,#161425);
+}
+#rift-panel .rift-finale small { color:#ffd99a; letter-spacing:.12em; }
+#rift-panel .rift-finale strong { font-size:clamp(22px,5vw,32px); line-height:1.1; }
+#rift-panel .rift-finale span { font-size:12px; }
+#rift-hud:not([hidden]) { box-sizing:border-box; max-width:calc(100vw - 18px); overflow:hidden; text-overflow:ellipsis; }
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3750,7 +3758,7 @@ function arriveTown(g) {
 const RIFT_TIERS = [
   { hp: 1.6, dmg: 1.3, xp: 1.5, need: 0 }, { hp: 2.4, dmg: 1.7, xp: 2, need: 5 }, { hp: 3.6, dmg: 2.2, xp: 3, need: 10 },
   { hp: 5.4, dmg: 2.9, xp: 4, need: 15 }, { hp: 8, dmg: 3.8, xp: 5, need: 20 }];
-const RIFT_TIME = 1800, RIFT_COUNT = 220, RIFT_BOSS_KILLS = 40, RIFT_KEY_MAX = 20;
+const RIFT_TIME = 1800, RIFT_KEY_MAX = 20;
 function addRiftKey(g, n = 1) { g.riftKeys = Math.min(RIFT_KEY_MAX, g.riftKeys + n); }
 // Girişin neden olmadığını söyler; '' ise girilebilir
 function riftBlock(g, tier) {
@@ -3769,12 +3777,31 @@ function startRift(g, tier) {
   g.riftPick = tier;
   return startRecall(g, 'rift');
 }
-function spawnRiftMob(g, i, random = Math.random) {
-  const t = RIFT_TIERS[g.rift.tier - 1], kind = WAR_KINDS[i % WAR_KINDS.length], base = scaledKind(kind, LEVEL_CAP);
-  const k = { ...base, hp: Math.round(base.hp * t.hp), dmg: Math.round(base.dmg * t.dmg), xp: Math.round(base.xp * t.xp) };
-  let x, y;
-  do { x = RIFT.x0 + 800 + random() * (RIFT.x1 - RIFT.x0 - 1400); y = RIFT.y0 + 300 + random() * (RIFT.y1 - RIFT.y0 - 600); } while (Math.hypot(x - RIFT_IN.x, y - RIFT_IN.y) < 650);
-  g.mobs.push({ id: g.nextId++, kind, lv: LEVEL_CAP, k, x, y, homeX: x, homeY: y, hp: k.hp, cd: 0, dead: 0, aggro: null, rift: true });
+const RIFT_STAGE = { x: RIFT_IN.x + 525, y: RIFT_IN.y, left: -610, right: 640, top: -385, bottom: 385 };
+const RIFT_WAVES = [
+  { name: 'Kırık Geçit', count: 10, offset: -230, spread: 140 },
+  { name: 'Yıldız Köprüsü', count: 14, offset: 30, spread: 240 },
+  { name: 'Tutulma Tahtı', count: 16, offset: 300, spread: 275 }
+];
+function riftStyle(r) {
+  return r.daily ? 'daily' : r.weekly ? 'weekly' : r.mode || (r.tower ? 'tower' : 'final');
+}
+function riftSpawn(i, count, offset, spread, random) {
+  const angle = i * Math.PI * 2 / count;
+  return { x: RIFT_STAGE.x + offset + Math.cos(angle) * spread * 0.7 + random() * 20,
+    y: RIFT_STAGE.y + Math.sin(angle) * spread * 0.86 + random() * 20 - 10 };
+}
+function spawnRiftWave(g, wave, random = Math.random) {
+  const r = g.rift, spec = RIFT_WAVES[wave], tier = RIFT_TIERS[r.tier - 1];
+  g.mobs = g.mobs.filter(m => !m.rift);
+  r.wave = wave; r.kills = 0; r.need = spec.count;
+  for (let i = 0; i < spec.count; i++) {
+    const kind = WAR_KINDS[(i + wave * 2) % WAR_KINDS.length], base = scaledKind(kind, LEVEL_CAP);
+    const k = { ...base, hp: Math.round(base.hp * tier.hp), dmg: Math.round(base.dmg * tier.dmg), xp: Math.round(base.xp * tier.xp) };
+    const { x, y } = riftSpawn(i, spec.count, spec.offset, spec.spread, random);
+    g.mobs.push({ id: g.nextId++, kind, lv: LEVEL_CAP, k, x, y, homeX: x, homeY: y, hp: k.hp, cd: 0, dead: 0, aggro: null, rift: true });
+  }
+  g.fx.push({ type: 'banner', text: (wave + 1) + '/3 · ' + spec.name, color: '#e5ceff', size: 25, t: 3 });
 }
 function beginRift(g) {
   if (g.riftPick === DEN_PICK || g.riftPick === DEN_MASTER_PICK) return beginDen(g, g.riftPick === DEN_MASTER_PICK);
@@ -3783,17 +3810,15 @@ function beginRift(g) {
   if (g.riftPick <= -2) return beginMode(g, g.riftPick);
   const tier = g.riftPick;
   g.riftKeys--; g.rift = { tier, t: RIFT_TIME, kills: 0, boss: false };
-  g.mobs = g.mobs.filter(m => !m.rift);
-  for (let i = 0; i < RIFT_COUNT; i++) spawnRiftMob(g, i);
-  g.mobs.forEach(m => { m.aggro = null; });
-  g.fx.push({ type: 'banner', text: `Gök Yarığı · Kademe ${tier}`, color: '#d9b8ff', size: 28, t: 3 });
+  spawnRiftWave(g, 0);
 }
 function spawnRiftBoss(g) {
   const t = RIFT_TIERS[g.rift.tier - 1], base = bossStats(LEVEL_CAP);
-  const stats = { ...base, name: `Yarık Efendisi (K${g.rift.tier})`, hp: Math.round(base.hp * t.hp * 2.5), dmg: Math.round(base.dmg * t.dmg), xp: Math.round(base.xp * t.xp * 3) };
-  const x = (RIFT.x0 + RIFT.x1) / 2 + 700, y = (RIFT.y0 + RIFT.y1) / 2;
+  const stats = { ...base, name: `Göğün Son Muhafızı (K${g.rift.tier})`, hp: Math.round(base.hp * t.hp * 2.5), dmg: Math.round(base.dmg * t.dmg), xp: Math.round(base.xp * t.xp * 3) };
+  g.mobs = g.mobs.filter(m => !m.rift);
+  const x = RIFT_STAGE.x + 355, y = RIFT_STAGE.y;
   g.mobs.push({ id: g.nextId++, boss: LEVEL_CAP, rift: true, stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 0, slam: 4, dead: 0, aggro: null });
-  g.rift.boss = true;
+  g.rift.boss = true; g.rift.phase = 1; g.rift.hazardIn = 4;
   g.fx.push({ type: 'banner', text: stats.name + ' ortaya çıktı!', color: '#ff9ac8', size: 28, t: 3.2 });
 }
 // Yarık seti düşmesi: sıradan canavardan küçük, bossdan büyük şansla; parça takımdan rastgele bir üyenin setinden gelir
@@ -3809,7 +3834,9 @@ function riftDrop(g, chance, announce = true) {
   return it;
 }
 function riftBossKilled(g) {
+  if (g.rift.done) return;
   const tier = g.rift.tier;
+  g.rift.mark = null; g.rift.t = Math.max(g.rift.t, 8);
   riftDrop(g, Math.min(1, 0.3 + 0.2 * tier));
   if (tier >= 3) riftDrop(g, 0.1 * tier);
   seasonAdd(g, 15);
@@ -3819,7 +3846,7 @@ function riftBossKilled(g) {
   g.ores = Math.min(ORE_MAX, g.ores + 4 * tier);
   if (tier >= 4) addRiftKey(g, 1);
   g.xp += Math.round(parNeed(g.par) * 0.12 * tier); capXp(g);
-  g.fx.push({ type: 'banner', text: `Yarık Efendisi yenildi: +${gems} elmas${talis ? `, +${talis} tılsım` : ''}, +${4 * tier} maden${tier >= 4 ? ', +1 anahtar' : ''}`, color: '#ffd873', size: 22, t: 4 });
+  g.fx.push({ type: 'banner', text: `GÖK YARIĞI TAMAMLANDI · +${gems} elmas${talis ? `, +${talis} tılsım` : ''}, +${4 * tier} maden${tier >= 4 ? ', +1 anahtar' : ''}`, color: '#ffd873', size: 22, t: 4 });
 }
 // ---- Sonsuz Kule: Yarık arenasında kat kat yükselen canavarlar; her 10. katta boss; günde 3 hak, anahtar gerekmez ----
 const TOWER_TRIES = 3, TOWER_TIME = 600, TOWER_TIME_ADD = 45, TOWER_TIME_MAX = 900, TOWER_NEED = 14;
@@ -3869,13 +3896,19 @@ function beginMode(g, pick) {
   else { const w = wkState(g); w.tries++; g.rift = { ...base, weekly: true, label: wkBossName(), t: WK_TIME }; }
   spawnTowerFloor(g, 1);
 }
+const RUSH_OPPONENTS = [
+  { name: 'Demir Cellat', art: 4, skills: ['zirh'] },
+  { name: 'Kül Hükümdarı', art: 8, skills: ['alan'], reach: 160 },
+  { name: 'Buz Kehaneti', art: 3, skills: ['emme'] },
+  { name: 'Son Gardiyan', art: 9, skills: ['avci', 'ofke'] }
+];
 function spawnModeBoss(g, f) {
   const r = g.rift, lv = LEVEL_CAP, base = bossStats(lv);
   let stats, hp;
   if (r.weekly) { stats = { ...base, name: wkBossName(), hp: Math.round(base.hp * WK_HP_MUL), dmg: Math.round(base.dmg * 1.6), xp: Math.round(base.xp * 20) }; hp = Math.max(1, Math.round(stats.hp * g.wkb.hp)); }
-  else { const m = towerMul(f); stats = { ...base, name: `Boss Rush · ${f}. Boss`, hp: Math.round(base.hp * m.hp * 2.2), dmg: Math.round(base.dmg * m.dmg * 1.1), xp: Math.round(base.xp * m.xp * 3) }; hp = stats.hp; }
-  r.floor = f; r.kills = 0; r.need = 0; r.boss = true; r.bossDead = false;
-  const x = (RIFT.x0 + RIFT.x1) / 2 + 700, y = (RIFT.y0 + RIFT.y1) / 2;
+  else { const m = towerMul(f), opponent = RUSH_OPPONENTS[(f - 1) % RUSH_OPPONENTS.length]; stats = { ...base, ...opponent, hp: Math.round(base.hp * m.hp * 2.2), dmg: Math.round(base.dmg * m.dmg * 1.1), xp: Math.round(base.xp * m.xp * 3) }; hp = stats.hp; }
+  r.floor = f; r.kills = 0; r.need = 0; r.boss = true; r.bossDead = false; r.mark = null; r.hazardIn = 5;
+  const x = RIFT_STAGE.x + 300, y = RIFT_STAGE.y;
   g.mobs.push({ id: g.nextId++, boss: lv, rift: true, stats, x, y, homeX: x, homeY: y, hp, cd: 0, slam: 4, dead: 0, aggro: null });
   g.mobs.forEach(m => { m.aggro = null; });
   g.fx.push({ type: 'banner', text: r.weekly ? `${stats.name}!` : `Boss Rush · ${f}. Boss`, color: '#ff9ac8', size: 28, t: 2.4 });
@@ -3908,18 +3941,18 @@ function spawnTowerFloor(g, f, random = Math.random) {
   if (r.weekly || r.mode === 'rush') { spawnModeBoss(g, f); return; }
   const mul = rule ? { hp: rule.hp * (1 + 0.15 * (f - 1)), dmg: rule.dmg * (1 + 0.1 * (f - 1)), xp: rule.xp } : towerMul(f);
   const bossFloor = r.daily ? f === DAILY_FLOORS : f % 10 === 0;
-  const count = bossFloor ? 40 : rule ? Math.round((10 + f * 3) * rule.cnt * 4) : (TOWER_NEED + Math.min(10, f >> 1)) * 3 + 24;
-  r.floor = f; r.kills = 0; r.need = bossFloor ? 0 : rule ? Math.max(3, Math.round(count / 4 * 0.75)) : TOWER_NEED + Math.min(10, f >> 1); r.boss = bossFloor; r.bossDead = false;
+  const count = bossFloor ? 0 : rule ? Math.max(3, Math.round((10 + f * 3) * rule.cnt * 0.75)) : TOWER_NEED + Math.min(10, f >> 1);
+  r.floor = f; r.kills = 0; r.need = count; r.boss = bossFloor; r.bossDead = false;
+  r.mark = null; r.hazardIn = 5;
   for (let i = 0; i < count; i++) {
     const kind = WAR_KINDS[(i + f) % WAR_KINDS.length], base = scaledKind(kind, lv);
     const k = { ...base, hp: Math.round(base.hp * mul.hp), dmg: Math.round(base.dmg * mul.dmg), xp: Math.round(base.xp * mul.xp) };
-    let x, y;
-    do { x = RIFT.x0 + 800 + random() * (RIFT.x1 - RIFT.x0 - 1400); y = RIFT.y0 + 300 + random() * (RIFT.y1 - RIFT.y0 - 600); } while (Math.hypot(x - RIFT_IN.x, y - RIFT_IN.y) < 650);
+    const { x, y } = riftSpawn(i, count, r.mode === "hiz" ? (f % 2 ? -110 : 180) : 40, r.mode === "hiz" ? 150 : 280, random);
     g.mobs.push({ id: g.nextId++, kind, lv, k, x, y, homeX: x, homeY: y, hp: k.hp, cd: 0, dead: 0, aggro: null, rift: true });
   }
   if (bossFloor) {
     const base = bossStats(lv), stats = { ...base, skills: rule?.boss ? [...rule.boss] : base.skills, name: r.daily ? `Zindan Efendisi` : `Kule Muhafızı (Kat ${f})`, hp: Math.round(base.hp * mul.hp * 3), dmg: Math.round(base.dmg * mul.dmg), xp: Math.round(base.xp * mul.xp * 3) };
-    const x = (RIFT.x0 + RIFT.x1) / 2 + 700, y = (RIFT.y0 + RIFT.y1) / 2;
+    const x = RIFT_STAGE.x + 300, y = RIFT_STAGE.y;
     g.mobs.push({ id: g.nextId++, boss: lv, rift: true, stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 0, slam: 4, dead: 0, aggro: null });
   }
   g.mobs.forEach(m => { m.aggro = null; });
@@ -4284,7 +4317,7 @@ const STORY = [
   { name: 'Demir Kapılar', text: 'Savaş Diyarı’nın kapıları açılıyor. Orada yalnız güçlüler konuşuyor; kılıçların dili hiç yalan söylemez.', need: 60, info: '60. seviyeye ulaş', val: g => g.level, rew: { gems: 4 } },
   { name: 'Savaşın Tadı', text: 'Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”', need: 1, info: 'Bir düello kazan', val: g => g.pvp.w, rew: { gems: 4, tal: 1 } },
   { name: 'Zirveye Yürüyüş', text: 'Gök yarılıyor gibi. Seviye 110’a ulaşan, göğün çatlağını görebilecek.', need: 110, info: '110. seviyeye ulaş', val: g => g.level, rew: { gems: 8, key: 1 } },
-  { name: 'Gök Yarığı', text: 'Yarığın ötesinde mor bir ışık yanıp sönüyor. Yarık Efendisi seni bekliyor; onu yenmeden geri dönüş yok.', need: 1, info: 'Yarık Efendisi’ni yen', val: g => g.stat.rift, rew: { gems: 10, tal: 2 } },
+  { name: 'Gök Yarığı', text: 'Kırık Geçit’i aş ve Tutulma Tahtı’na ulaş. Göğün Son Muhafızı seni bekliyor.', need: 1, info: 'Göğün Son Muhafızı’nı yen', val: g => g.stat.rift, rew: { gems: 10, tal: 2 } },
   { name: 'Sonsuz Merdiven', text: 'Yarığın içinden bir kule yükseliyor; katları ve muhafızları var. Tırmanan, göğün sırrını duyacak.', need: 10, info: 'Sonsuz Kule’de 10. kata çık', val: g => g.stat.towerBest, rew: { gems: 12, tal: 2 } },
   { name: 'Yıldızların Efendisi', text: 'Kam gülümsüyor: “Bozkır uyandı; artık sen onun türküsüsün.” Destanın başlıyor.', need: 10, info: 'Destan seviyesi 10', val: g => g.par, rew: { gems: 20, tal: 3, key: 2 } }
 ];
@@ -4594,6 +4627,36 @@ function endRift(g, text = '', teleport = true) {
   }
   if (text) g.fx.push({ type: 'banner', text, color: '#ffb4a8', size: 24, t: 3 });
 }
+function tickRiftArena(g, dt) {
+  const r = g.rift, style = riftStyle(r), h = g.members[0];
+  if (r.done || (!r.boss && style !== 'hiz')) return;
+  const boss = r.boss ? g.mobs.find(m => m.rift && m.boss && !m.dead) : null;
+  if (r.boss && !boss) return;
+  if (style === 'final') {
+    const ratio = boss.hp / boss.stats.hp, phase = ratio <= 0.33 ? 3 : ratio <= 0.66 ? 2 : 1;
+    if (phase !== r.phase) {
+      r.phase = phase; r.hazardIn = 0.7; r.mark = null;
+      g.fx.push({ type: 'banner', text: phase === 3 ? 'III · Son Tutulma' : 'II · Yıldız Yağmuru', color: '#f6d69b', size: 25, t: 3 });
+    }
+  }
+  if (r.mark) {
+    r.mark.t -= dt;
+    if (r.mark.t > 0) return;
+    const { x, y, rad, line } = r.mark;
+    for (const m of g.members) {
+      if (m.down || (line ? Math.abs(m.y - y) > rad : Math.hypot(m.x - x, m.y - y) > rad)) continue;
+      hurtMember(g, m, Math.max(1, Math.round((boss?.stats.dmg || 50) * 0.65)));
+    }
+    r.mark = null;
+    return;
+  }
+  r.hazardIn -= dt;
+  if (r.hazardIn > 0) return;
+  const line = style === 'hiz' || (style === 'final' && r.phase === 3) || (style === 'rush' && r.floor % 2 === 0);
+  const rad = line ? 58 : style === 'final' && r.phase === 2 ? 145 : 112;
+  r.mark = { x: h.x, y: h.y, rad, line, t: line ? 1.35 : 1.6 };
+  r.hazardIn = style === 'final' && r.phase >= 2 ? 3.1 : style === 'weekly' ? 4.2 : 5.5;
+}
 function riftTick(g, dt) {
   const h = g.members[0], r = g.rift;
   if (!r) { if (inRift(h.x, h.y)) endRift(g, '', true); return; }   // anahtarsız ya da bozuk kayıtla içeride kalanlar şehre döner
@@ -4603,7 +4666,21 @@ function riftTick(g, dt) {
   if (r.t <= 0) { if (r.den) endRift(g, 'Kurt İni’nin süresi doldu'); else if (r.mode === 'hiz') hizFinish(g); else endRift(g, 'Yarık’ın süresi doldu'); return; }
   if (r.den) tickDen(g, dt);
   else if (r.tower) { if (!r.boss && r.kills >= r.need) towerClear(g); }
-  else if (!r.boss && r.kills >= RIFT_BOSS_KILLS) spawnRiftBoss(g);
+  else if (!r.boss && r.kills >= r.need) {
+    if (r.wave + 1 < RIFT_WAVES.length) spawnRiftWave(g, r.wave + 1);
+    else spawnRiftBoss(g);
+  }
+  if (g.rift !== r) return;
+  if (!r.den) {
+    tickRiftArena(g, dt);
+    const { x, y, left, right, top, bottom } = RIFT_STAGE;
+    const dx = Math.min(x + right, Math.max(x + left, h.x)) - h.x;
+    const dy = Math.min(y + bottom, Math.max(y + top, h.y)) - h.y;
+    if (dx || dy) {
+      g.members.forEach(m => { m.x += dx; m.y += dy; m.holdX = m.x; m.holdY = m.y; });
+      h.dest = null;
+    }
+  }
   if (!inRift(h.x, h.y, -40)) {   // Yarık'tan çıkılamaz
     const x = Math.max(RIFT.x0 + 60, Math.min(RIFT.x1 - 60, h.x)), y = Math.max(RIFT.y0 + 60, Math.min(RIFT.y1 - 60, h.y)), dx = x - h.x, dy = y - h.y;
     g.members.forEach(m => { m.x += dx; m.y += dy; m.holdX = m.x; m.holdY = m.y; });
@@ -5515,7 +5592,7 @@ function kill(g, mob) {
     return;
   }
   if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
-  mob.dead = mob.rare ? RARE_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
+  mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
   g.fx.push({ type: 'shatter', x: mob.x, y: mob.y, ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: mob.boss ? 1.1 : 0.7 });
   seasonAdd(g, mob.boss ? 4 : 0.04);
   if (g.guild) { if (mob.boss) g.gq.b = Math.min(1e5, g.gq.b + 1); else g.gq.k = Math.min(1e6, g.gq.k + 1); }
@@ -5598,7 +5675,7 @@ function stepHero(g, dt, input) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
     if (dist(h, h.dest) < 1) h.dest = null;
   }
-  if (g.recall > 0) h.state = g.recallTo === 'war' ? 'Savaş Diyarı’na gidiyor' : g.recallTo === 'rift' ? 'Gök Yarığı’na gidiyor' : 'Şehre dönüyor';
+  if (g.recall > 0) h.state = g.recallTo === 'war' ? 'Savaş Diyarı’na gidiyor' : g.recallTo === 'rift' ? 'Zindana gidiyor' : 'Şehre dönüyor';
   else if (h.state === 'Hazır' && inTown(h)) h.state = 'Şehirde';
   if (dist(before, h) > 0.5) h.heading = Math.atan2(h.y - before.y, h.x - before.x);
 }
@@ -10347,7 +10424,7 @@ ARENA_THEMES.push(
   { ...ARENA_THEMES[0], rim: '#2a0608', floor: '#5a2428', inner: '#42181c', glow: '255,40,50', ring: '#ff3a46', disc: '#3a0e12', torch: 'rgba(255,70,80,1)' });
 function regionAt(x, y) {
   if (Math.hypot(x - TOWN.x, y - TOWN.y) < TOWN.r) return 'Şehir Merkezi';
-  if (inRift(x, y)) return 'Gök Yarığı';
+  if (inRift(x, y)) return 'Yarık Bölgesi';
   if (inWar(x, y) && inRuins(x, y)) return 'Kadim Harabeler';
   if (Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 40) return 'Savaş Meydanı';
   for (const b of WBOSSES) { const a = ARENAS[b.arena]; if (Math.hypot(x - a.x, y - a.y) < a.r + 60) return b.region; }
@@ -12362,10 +12439,12 @@ function boot(saved) {
     const tint = MOB_TINTS[mob.id % MOB_TINTS.length];
     const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
     if (mob.boss) {
-      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
+      const finalBoss = mob.rift && game.rift && !game.rift.den && riftStyle(game.rift) === 'final';
+      const rushBoss = mob.rift && game.rift?.mode === 'rush';
+      const index = rushBoss ? mob.stats.art : mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
       const ancient = !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
       const pulse = Math.sin(clock * 3) * 3;
-      const big = mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
+      const big = finalBoss ? 1.35 : mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
       glow(ctx, mob.x, mob.y + 16, 62 * big, mob.world ? WB_GLOW[wbIndex(mob.world)] : mob.uniq ? '255,90,170' : ancient ? '190,120,255' : '255,180,60', 0.38);
       ring(mob.x, mob.y + 22 * big, (42 + pulse) * big, (15 + pulse / 3) * big, mob.world ? ARENA_THEMES[WBOSSES[wbIndex(mob.world)].arena].ring : mob.uniq ? '#ff7ad0' : ancient ? '#d4a2ff' : '#ffc34d', 2.5, [14, 7], clock * 20);
       groundShadow(ctx, mob.x, mob.y + 22 * big, 38 * big, 11 * big, 0.45);
@@ -12373,7 +12452,8 @@ function boot(saved) {
       const lunge = swing == null ? 0 : Math.sin(swing * Math.PI) * 7;
       ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy); ctx.scale(a.face * 1.7 * big, 1.7 * big);
       body(c => {
-        if (mob.den) drawWolf(c, pose(a, swing), { color: '#52616f', dark: '#323942', belly: '#bac1bc', eye: '#f1b486', mane: '#a4acb1', ironCollar: true });
+        if (finalBoss) drawFinalGuardian(c, game.rift.phase, calmMotion ? 0 : clock);
+        else if (mob.den) drawWolf(c, pose(a, swing), { color: '#52616f', dark: '#323942', belly: '#bac1bc', eye: '#f1b486', mane: '#a4acb1', ironCollar: true });
         else BOSS_ART[index](c, pose(a, swing));
       });
       ctx.restore();
@@ -12604,6 +12684,19 @@ function boot(saved) {
   }
   function drawMinimapRaw(ctx, m) {
     const V = mmView(m), { h: hero, k, cx, cy, R } = V, night = isNight(game);
+    if (game.rift && !game.rift.den) {
+      const { x, y, left, right, top, bottom } = RIFT_STAGE, style = riftStyle(game.rift);
+      const [, floor, rim, light, shade] = riftThemes[style];
+      const scale = (R - 6) * 2 / (right - left);
+      const point = e => [cx + (e.x - x) * scale, cy + (e.y - y) * scale];
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+      ctx.fillStyle = shade; ctx.fillRect(m.x, m.y, m.w, m.h);
+      box(ctx, cx + left * scale, cy + top * scale, (right - left) * scale, (bottom - top) * scale, 5, floor, rim);
+      for (const mob of game.mobs) if (mob.rift && !mob.dead) oval(ctx, ...point(mob), mob.boss ? 4 : 1.7, mob.boss ? 4 : 1.7, mob.boss ? '#ff9978' : rim);
+      oval(ctx, ...point(hero), 3, 3, light);
+      ctx.restore();
+      return;
+    }
     const at = e => [cx + (e.x - hero.x) * k, cy + (e.y - hero.y) * k];
     const edge = e => { const [x, y] = at(e), dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), lim = R - 7; return d > lim ? [cx + dx / d * lim, cy + dy / d * lim] : [x, y]; };
     // zemin: dünya haritasından karakterin çevresi, daireye kırpılır
@@ -13110,6 +13203,166 @@ function boot(saved) {
     ctx.drawImage(layer, x - layer.width / 2, y - layer.height / 2);
   }
 
+  const riftStageLayers = new Map();
+  const riftThemes = {
+    final: ['#0b0921', '#332254', '#a692f1', '#ffda91', '#171232'],
+    tower: ['#0d1720', '#23343c', '#a2b9c2', '#dae4e6', '#12212a'],
+    hiz: ['#1c1212', '#452823', '#d7804b', '#ffce77', '#29191a'],
+    rush: ['#200e1b', '#522133', '#d76376', '#ffab91', '#2e1422'],
+    weekly: ['#0a1a22', '#24434c', '#61c5bc', '#cef7dc', '#102833'],
+    daily: ['#131b16', '#344632', '#91ba77', '#eddea5', '#222d20']
+  };
+  function riftStageLayer(style) {
+    if (riftStageLayers.has(style)) return riftStageLayers.get(style);
+    const layer = document.createElement('canvas');
+    layer.width = 1500; layer.height = 1030;
+    const c = layer.getContext('2d');
+    const [voidColor, floor, rim, light, shade] = riftThemes[style];
+    const final = style === 'final';
+    const board = [[-630,-285],[-535,-402],[514,-402],[655,-277],[655,282],[525,404],[-528,404],[-630,290]];
+    c.translate(750, 515);
+    const wash = c.createRadialGradient(230, -65, 20, 0, 0, 780);
+    wash.addColorStop(0, floor); wash.addColorStop(1, voidColor);
+    c.fillStyle = wash; c.fillRect(-750, -515, 1500, 1030);
+    let state = 711 + style.length;
+    const random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < 170; i++) {
+      const x = random() * 1500 - 750, y = random() * 1030 - 515;
+      c.globalAlpha = 0.15 + random() * 0.42;
+      oval(c, x, y, random() * 2.1 + 0.4, 0.8, rim);
+    }
+    c.globalAlpha = 1;
+    c.save();
+    c.translate(0, 24); shape(c, board, shade, rim + '42', 4);
+    c.restore();
+    const stone = c.createLinearGradient(0, -400, 0, 400);
+    stone.addColorStop(0, shade); stone.addColorStop(0.55, floor); stone.addColorStop(1, shade);
+    shape(c, board, stone, rim, 4);
+    c.save();
+    c.clip();
+    if (style === 'hiz') {
+      for (let x = -650; x < 650; x += 105) {
+        c.fillStyle = x % 2 ? floor : shade; c.fillRect(x, -410, 98, 820);
+        c.fillStyle = rim + '60'; c.fillRect(x, -410, 3, 820);
+        for (let y = -350; y < 400; y += 95) shape(c, [[x+28,y-15],[x+70,y],[x+28,y+15],[x+48,y]], rim + '44', rim + '69', 1);
+      }
+    } else {
+      for (let row = -8; row < 8; row++) for (let col = -10; col < 10; col++) {
+        const x = col * 96 + (row % 2) * 48, y = row * 57;
+        const q = 2 + random() * 7;
+        shape(c, [[x+q,y+2],[x+92,y],[x+94,y+52],[x,y+54]], random() > 0.65 ? rim + '0d' : shade + '64', rim + '1e', 1);
+      }
+    }
+    if (final) {
+      c.fillStyle = voidColor + 'aa'; c.fillRect(-160, -410, 182, 820);
+      for (let y = -375; y <= 375; y += 50) {
+        shape(c, [[-150,y],[-69,y-34],[12,y],[-69,y+34]], rim + '28', rim + '38', 1);
+      }
+      for (let i = 0; i < 45; i++) oval(c, -155 + random() * 170, (random() - 0.5) * 805, 1.4, 1.4, light);
+      shape(c, [[-325,-88],[150,-117],[207,0],[150,117],[-325,88]], shade, rim, 3);
+      for (let x = -314; x < 150; x += 30) {
+        c.fillStyle = rim + '22'; c.fillRect(x, -74, 3, 148);
+        shape(c, [[x,-10],[x+10,0],[x,10],[x-10,0]], light + '6b');
+      }
+    }
+    const cx = final ? 315 : 80;
+    const radius = final ? 258 : style === 'tower' ? 246 : 290;
+    for (const size of [radius, radius - 12, radius - 48, radius * 0.54]) {
+      c.beginPath(); c.ellipse(cx, 0, size, size * 0.72, 0, 0, 2 * Math.PI);
+      c.strokeStyle = size === radius ? rim + 'cc' : rim + '46';
+      c.lineWidth = size === radius ? 3 : 1.5; c.stroke();
+    }
+    for (let i = 0; i < (style === 'weekly' ? 12 : 8); i++) {
+      const a = i * Math.PI / (style === 'weekly' ? 6 : 4);
+      const x = cx + Math.cos(a) * (radius - 28), y = Math.sin(a) * (radius - 28) * 0.72;
+      shape(c, [[x,y-14],[x+8,y],[x,y+14],[x-8,y]], light + '99', rim, 1);
+    }
+    if (style === 'weekly') {
+      oval(c, 80, 0, 102, 86, rim + '54'); oval(c, 116, -18, 98, 81, floor);
+    } else if (style === 'rush') {
+      for (const sign of [-1, 1]) shape(c, [[60-sign*105,-125],[80+sign*125,106],[80+sign*120,125],[60-sign*121,-120]], rim + '68', light + '74', 2);
+    } else if (style === 'tower') {
+      for (const x of [-350, -70, 210, 490]) {
+        c.fillStyle = shade; c.fillRect(x - 20, -390, 40, 116);
+        shape(c, [[x-24,-279],[x,-258],[x+24,-279],[x+24,-298],[x-24,-298]], floor, rim, 2);
+      }
+    } else if (style === 'daily') {
+      for (let i = 0; i < 28; i++) {
+        const x = random()*1060-530, y = (random() > 0.5 ? -1 : 1)*(250 + random()*135);
+        shape(c, [[x-22,y+9],[x-16,y-18],[x+4,y-25],[x+19,y-3],[x+22,y+12]], shade, rim + '68', 2);
+        oval(c, x+2,y+7,10,3,light + '52');
+      }
+    }
+    c.restore();
+    if (final) {
+      for (const y of [-245, 245]) for (const x of [-447, -199, 145, 487]) {
+        oval(c, x, y, 61, 21, voidColor);
+        shape(c, [[x-28,y],[x-17,y-65],[x,y-113],[x+22,y-67],[x+30,y]], shade, rim, 2);
+        shape(c, [[x,y-94],[x+9,y-63],[x,y-28],[x-9,y-63]], light, rim, 1);
+      }
+    }
+    if (riftStageLayers.size >= 2) riftStageLayers.delete(riftStageLayers.keys().next().value);
+    riftStageLayers.set(style, layer);
+    return layer;
+  }
+
+  function drawRiftStage(r) {
+    const style = riftStyle(r), layer = riftStageLayer(style), { x, y, left, right } = RIFT_STAGE;
+    const [voidColor, , rim, light] = riftThemes[style];
+    ctx.fillStyle = voidColor;
+    ctx.fillRect(cam.x - 20, cam.y - 20, cam.w + 40, cam.h + 40);
+    ctx.drawImage(layer, x - layer.width / 2, y - layer.height / 2);
+    if (style === 'final') {
+      const cx = x + 357, cy = y - 147, energy = calmMotion ? 0.65 : 0.65 + 0.16 * Math.sin(clock * 2);
+      if (!r.boss) {
+        const spec = RIFT_WAVES[r.wave];
+        label(spec.name, x + spec.offset, y - 125, light, 17);
+      }
+      const tint = r.done ? '#ffd989' : r.phase === 3 ? '#ff829a' : '#c0a0ff';
+      ctx.save();
+      ctx.globalAlpha = energy;
+      glow(ctx, cx, cy, 152, r.done ? '255,203,110' : '176,126,255', 0.45);
+      ring(cx, cy, 88, 88, tint, 4, [29, 11], calmMotion ? 0 : -clock * 21);
+      ring(cx, cy, 108, 108, light, 1.5, [4, 17], calmMotion ? 0 : clock * 12);
+      oval(ctx, cx, cy, 81, 81, voidColor);
+      shape(ctx, [[cx-7,cy-82],[cx+26,cy-18],[cx+4,cy-8],[cx+27,cy+19],[cx-12,cy+77],[cx+1,cy+25],[cx-21,cy-10],[cx+1,cy-25]], tint, '#fff0c7', 2);
+      ctx.restore();
+      label(r.done ? 'GÖĞÜN MÜHRÜ KAPANDI' : 'TUTULMA TAHTI', cx, cy + 119, light, 16);
+    }
+    if (!r.mark) return;
+    const m = r.mark;
+    ctx.strokeStyle = '#ffb47c'; ctx.lineWidth = 3;
+    if (m.line) {
+      const width = right - left;
+      ctx.fillStyle = '#bb352a90'; ctx.fillRect(x + left, m.y - m.rad, width, m.rad * 2);
+      ctx.strokeRect(x + left, m.y - m.rad, width, m.rad * 2);
+    } else {
+      oval(ctx, m.x, m.y, m.rad, m.rad, '#bb352a84');
+      ring(m.x, m.y, m.rad, m.rad, '#ffb47c', 3);
+    }
+    ring(m.x, m.y, 19, 19, rim, 2);
+    label('Alanın dışına çık', m.x, m.y - 25, '#ffe4bc', 14);
+  }
+
+  function drawFinalGuardian(c, phase, t) {
+    const edge = phase === 3 ? '#fe91a5' : '#d4baff';
+    const gold = '#f5d898';
+    const bob = Math.sin(t * 2) * 2;
+    c.save(); c.translate(0, bob);
+    for (const side of [-1, 1]) {
+      c.save(); c.scale(side, 1);
+      shape(c, [[10,-30],[30,-68],[62,-87],[51,-52],[69,-57],[47,-27],[65,-25],[26,4]], '#29203f', edge, 1.2);
+      shape(c, [[15,-27],[41,-62],[27,-30],[48,-35],[23,-10]], '#754d9e', gold, 0.7);
+      shape(c, [[12,-29],[29,-35],[37,-20],[28,-10],[33,9],[20,19],[16,6]], '#4d385e', gold, 1);
+      c.restore();
+    }
+    shape(c, [[-19,-31],[0,-43],[19,-31],[17,-5],[23,19],[5,14],[0,25],[-5,14],[-23,19],[-17,-5]], '#21192f', edge, 1.4);
+    shape(c, [[0,-32],[8,-19],[0,-8],[-8,-19]], edge, '#fff5d9', 1);
+    shape(c, [[-12,-39],[-17,-59],[-7,-51],[0,-66],[7,-51],[17,-59],[12,-39],[0,-33]], '#3a284d', gold, 1.2);
+    c.fillStyle = '#fff4cf'; c.fillRect(-7,-46,14,2);
+    c.restore();
+  }
+
   function draw(dt = 0) {
     clock += dt;
     const h = game.members[0], w = canvas.clientWidth, height = canvas.clientHeight;
@@ -13123,15 +13376,10 @@ function boot(saved) {
     ctx.fillStyle = '#1b2230'; ctx.fillRect(0, 0, w, height);
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
     ctx.translate(-cam.x + Math.sin(clock * 90) * shake * 12, -cam.y + Math.cos(clock * 75) * shake * 9);
+    const arena = game.rift && !den ? game.rift : null;
     if (den) drawDenFloor(den.floor);
+    else if (arena) drawRiftStage(arena);
     else tiles.draw(ctx, { x: cam.x - 16, y: cam.y - 16, w: cam.w + 32, h: cam.h + 32 }, Math.min(dpr * zoom, 1.5));
-    if (!den && cam.x + cam.w > RIFT.x0 && cam.x < RIFT.x1 && cam.y + cam.h > RIFT.y0 && cam.y < RIFT.y1) {   // Gök Yarığı: mor-kızıl gökyüzü örtüsü ve titreyen sınır
-      const rx = Math.max(RIFT.x0, cam.x - 8), ry = Math.max(RIFT.y0, cam.y - 8), rr = Math.min(RIFT.x1, cam.x + cam.w + 8), rb = Math.min(RIFT.y1, cam.y + cam.h + 8);
-      ctx.fillStyle = 'rgba(70,20,110,.38)'; ctx.fillRect(rx, ry, rr - rx, rb - ry);
-      ctx.fillStyle = 'rgba(255,60,120,.10)'; ctx.fillRect(rx, ry, rr - rx, rb - ry);
-      const pulse = calmMotion ? 0.7 : 0.55 + 0.35 * Math.sin(clock * 3);
-      ctx.strokeStyle = `rgba(217,184,255,${pulse})`; ctx.lineWidth = 14; ctx.setLineDash([60, 40]); ctx.strokeRect(RIFT.x0, RIFT.y0, RIFT.x1 - RIFT.x0, RIFT.y1 - RIFT.y0); ctx.setLineDash([]);
-    }
 
     const seen = e => e.x > cam.x - 90 && e.x < cam.x + cam.w + 90 && e.y > cam.y - 100 && e.y < cam.y + cam.h + 110;
     // Dükkanın önünde durulacak yer
@@ -13197,7 +13445,7 @@ function boot(saved) {
     // Binalar büyük olduğu için ekrana giriş payları daha geniş tutulur
     const near = d => { const m = d.reach || 110; return d.x > cam.x - m && d.x < cam.x + cam.w + m && d.y > cam.y - 70 && d.y < cam.y + cam.h + Math.max(190, (d.h || 0) + 20); };
     for (const d of decor) {
-      if (den || !near(d)) continue;
+      if (den || arena || !near(d)) continue;
       const faded = !!d.w && game.members.some(m => Math.abs(m.x - d.x) < d.w / 2 + 4 && m.y < d.y - 6 && m.y + 16 > d.y - d.h);
       layers.push([d.y, () => drawDecor(ctx, d, calmMotion ? 0 : clock, faded)]);
     }
@@ -13210,7 +13458,7 @@ function boot(saved) {
         if (a.say && dist(a, h) < 95 && (!talker || dist(a, h) < dist(talker, h))) talker = a;
       }
     }
-    for (const o of den ? [] : net.peers) {
+    for (const o of game.rift ? [] : net.peers) {
       const s = peerMotion(o, dt), du = game.duel;
       if (du && du.pid === o.pid) { du.foe.x = s.x; du.foe.y = s.y; }
       if (seen(s)) layers.push([s.y, () => drawPeer(o, s)]);
@@ -13221,7 +13469,7 @@ function boot(saved) {
       layers.push([k.y, () => { ctx.save(); ctx.translate(k.x, k.y); const sc = k.boss ? 1.35 : 1; ctx.scale(sc, sc); drawChestArt(ctx, chestTier(k), calmMotion ? 0 : clock + k.id, fade); ctx.restore(); }]);
     }
     // Gizli sandıklar yalnız yakından parıldar; toplama noktaları bitki, cevher ya da kristal olarak görünür
-    if (!inTown(h)) {
+    if (!arena && !inTown(h)) {
       HIDDEN_SPOTS.forEach((sp, i) => { if (!game.hid.got.includes(i) && dist(h, sp) < 420) layers.push([sp.y, () => drawHidden(sp, calmMotion ? 0 : clock)]); });
       NODE_SPOTS.forEach((sp, i) => { if (seen(sp)) layers.push([sp.y, () => drawNode(sp, game.nodeT[i] > 0, calmMotion ? 0 : clock)]); });
     }
@@ -13254,7 +13502,7 @@ function boot(saved) {
     for (const f of game.fx) if (f.type === 'text') drawEffect(f);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!den) drawNightRain(w, height);
+    if (!game.rift) drawNightRain(w, height);
     drawHud(w, height);
   }
 
@@ -13410,7 +13658,7 @@ function boot(saved) {
     }
     // yukarıdan inen ince halkalar
     for (const k of [0, 0.33, 0.66]) { const q = (t * 0.8 + k) % 1; ring(gx, gy - 130 + q * 130, 36 * (0.4 + q * 0.6), 14 * (0.4 + q * 0.6), col(0.6 * (1 - q)), 2); }
-    label(`${game.recallTo === 'war' ? 'Savaş Diyarı’na gidiliyor' : game.recallTo === 'rift' ? 'Gök Yarığı’na gidiliyor' : 'Şehre dönülüyor'} ${Math.ceil(game.recall)}`, h.x, h.y - 100, '#e4f3ff', 15);
+    label(`${game.recallTo === 'war' ? 'Savaş Diyarı’na gidiliyor' : game.recallTo === 'rift' ? 'Zindana gidiliyor' : 'Şehre dönülüyor'} ${Math.ceil(game.recall)}`, h.x, h.y - 100, '#e4f3ff', 15);
   }
 
   const selected = () => game.members.find(m => m.id === selectedId) || game.members[0];
@@ -14309,7 +14557,7 @@ function boot(saved) {
       ${(() => { const S = net.siraDocs || [], top = (key, label) => { const r = S.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 5); return `<div style="font-size:12px"><b>${label}</b>${r.length ? r.map((x, i) => `<div style="${x.pid === game.pid ? 'color:#ffe08a' : ''}">${i + 1}. ${esc(x.name)} · ${x[key]}</div>`).join('') : '<div style="color:#9a93a8">Henüz kimse yok.</div>'}</div>`; };
         return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${top('lv', 'Seviye')}${top('tw', 'Kule katı')}${top('bs', 'Boss')}</div>`; })()}
       <b style="color:#d9b8ff;margin-top:6px">Yarık ligi (bu hafta)</b>
-      ${d(`Puanın: <b>${game.lg.n}</b> · Yarık canavarı +1, Yarık Efendisi +20×kademe. ${rank.length ? rank.map((r, i) => `${medals[i]} ${esc(r.name)} (${r.n})`).join(' · ') : 'Bu hafta henüz kimse puan almadı.'}`)}
+      ${d(`Puanın: <b>${game.lg.n}</b> · Yarık canavarı +1, Göğün Son Muhafızı +20×kademe. ${rank.length ? rank.map((r, i) => `${medals[i]} ${esc(r.name)} (${r.n})`).join(' · ') : 'Bu hafta henüz kimse puan almadı.'}`)}
       ${d(`İlk 3 (en az ${LG_MIN} puan): ${LG_REWARDS.map((r, i) => `${medals[i]} ${r.gems} elmas + ${r.keys} anahtar`).join(' ')}. Hafta bitince otomatik gelir.`)}`;
   }
   for (const id of ['book-panel', 'rift-panel']) $(id).addEventListener('click', e => { if (e.target.closest('[data-pclose]')) { $(id).hidden = true; $(id === 'book-panel' ? 'book-open' : 'rift-open').setAttribute('aria-pressed', 'false'); } });
@@ -14327,25 +14575,26 @@ function boot(saved) {
     $('den-choice').hidden = !r?.den || r.stage !== 'choice';
     const denGoals = { pack: 'İlk sürüyü yen', howl: 'Uluyan Kurdu durdur', second: 'İkinci sürüyü yen', choice: 'Yolunu seç', trap: 'Kırmızı alandan çık', guard: 'Muhafızı yen', boss: 'İnin Bekçisi’ni yen', victory: 'Tamamlandı' };
     hud.hidden = !r;
-    if (r) hud.textContent = r.den ? `${r.master ? 'Usta İni' : 'Kurt İni'} ${r.floor}/3 · ${r.master && r.stage === 'boss' ? 'Muhafızı yen' : denGoals[r.stage]} · ${mmss(r.t)}` : r.daily ? `Zindan ${r.floor}/${DAILY_FLOORS} · ${mmss(r.t)} · ${r.boss ? 'Efendi!' : `${Math.min(r.kills, r.need)}/${r.need}`}` : r.weekly ? `${r.label} · ${mmss(r.t)} · Efendi %${Math.max(1, Math.ceil(((game.mobs.find(m => m.rift && m.boss)?.hp || 0) / ((game.mobs.find(m => m.rift && m.boss)?.stats.hp) || 1)) * 100))}` : r.tower ? `${r.label || 'Kule'} Kat ${r.floor} · ${mmss(r.t)} · ${r.boss ? 'Muhafız!' : `${Math.min(r.kills, r.need)}/${r.need}`}` : `Yarık K${r.tier} · ${mmss(r.t)} · ${r.boss ? 'Boss!' : `${Math.min(r.kills, RIFT_BOSS_KILLS)}/${RIFT_BOSS_KILLS}`}`;
+    if (r) hud.textContent = r.den ? `${r.master ? 'Usta İni' : 'Kurt İni'} ${r.floor}/3 · ${r.master && r.stage === 'boss' ? 'Muhafızı yen' : denGoals[r.stage]} · ${mmss(r.t)}` : r.daily ? `Zindan ${r.floor}/${DAILY_FLOORS} · ${mmss(r.t)} · ${r.boss ? 'Efendi!' : `${Math.min(r.kills, r.need)}/${r.need}`}` : r.weekly ? `${r.label} · ${mmss(r.t)} · Efendi %${Math.max(1, Math.ceil(((game.mobs.find(m => m.rift && m.boss)?.hp || 0) / ((game.mobs.find(m => m.rift && m.boss)?.stats.hp) || 1)) * 100))}` : r.tower ? `${r.label || 'Kule'} Kat ${r.floor} · ${mmss(r.t)} · ${r.boss ? 'Muhafız!' : `${Math.min(r.kills, r.need)}/${r.need}`}` : `Yarık K${r.tier} · ${mmss(r.t)} · ${r.done ? 'Zafer' : r.boss ? `Muhafız ${r.phase}/3` : `Dalga ${r.wave + 1}/3 · ${r.kills}/${r.need}`}`;
     const panel = $('rift-panel');
     $('rift-open').setAttribute('aria-pressed', String(!panel.hidden));
     if (panel.hidden) return;
-    const sig = [game.riftKeys, game.par, game.level, !!r, r && r.tier, game.recall > 0, game.stat.rift, game.stat.towerBest, towerTriesLeft(game), JSON.stringify(game.modeTry), JSON.stringify(game.wkb), game.stat.hizBest, game.stat.rushBest].join('|');
+    const sig = [game.riftKeys, game.par, game.level, !!r, r && r.tier, game.recall > 0, game.stat.rift, game.stat.towerBest, towerTriesLeft(game), JSON.stringify(game.modeTry), JSON.stringify(game.wkb), game.stat.hizBest, game.stat.rushBest, game.dailyDay, r?.floor, r?.wave, r?.phase, r?.done].join('|');
     if (!force && sig === riftSig) return; riftSig = sig;
     const names = ['Çırak', 'Usta', 'Efsane', 'Kâbus', 'Yıkım'];
-    $('rift-body').innerHTML = `<b style="color:#d9b8ff">Gök Yarığı</b>
+    $('rift-body').innerHTML = `<div class="rift-finale"><small>FİNAL ZİNDANI</small><strong>Gök Yarığı</strong><span>Kırık Geçit · Yıldız Köprüsü · Tutulma Tahtı</span></div>
       <small style="display:block">Yarık Anahtarı: <b>${game.riftKeys}/${RIFT_KEY_MAX}</b> · yendiğin Yarık bossu: <b>${game.stat.rift}</b></small>
-      <small style="display:block">Her giriş 1 anahtar harcar ve ${RIFT_TIME / 60} dakika sürer. Yalnız ${LEVEL_CAP}. seviyede girilir. Canavarlar Destan puanını kat kat verir; ${RIFT_BOSS_KILLS} canavar kesince Yarık Efendisi çıkar. Düşersen ya da süre dolarsa şehre dönersin.</small>
+      <small style="display:block">Her giriş 1 anahtar harcar ve ${RIFT_TIME / 60} dakika sürer. Yalnız ${LEVEL_CAP}. seviyede girilir. Üç karşılaşmadan sonra Göğün Son Muhafızı’nın üç aşaması başlar. Düşersen ya da süre dolarsa şehre dönersin.</small>
       <small style="display:block">Anahtar kazanma: Savaş Diyarı bossu (%25), dünya bossu, günlük görevlerin hepsi, Kademe 4-5 bossu.</small>
       ${r ? `<small style="display:block;color:#ffe08a">Şu an ${r.tower ? `Kule’desin: Kat ${r.floor}` : `Yarık’tasın: Kademe ${r.tier}`}, kalan ${mmss(r.t)}.</small><button type="button" data-rift-leave>Yarık’tan çık (şehre dön)</button>` :
       RIFT_TIERS.map((t, i) => { const why = riftBlock(game, i + 1);
         return `<div class="deal"><span><b style="color:#d9b8ff">Kademe ${i + 1} · ${names[i]}</b><small>Canavar gücü ×${t.hp} can, Destan puanı ×${t.xp}${t.need ? ` · Destan ${t.need} gerekir` : ''}</small></span><button type="button" data-rift-go="${i + 1}"${why || game.recall > 0 ? ' disabled' : ''} title="${esc(why)}">Gir</button></div>`; }).join('')}
-      ${r ? '' : `<div class="deal"><span><b style="color:#ffd873">Sonsuz Kule</b><small>Anahtar gerekmez, günde ${TOWER_TRIES} hak (kalan ${towerTriesLeft(game)}). Her katta daha güçlü canavarlar; her 10. katta Kule Muhafızı. En yüksek kat: <b>${game.stat.towerBest || 0}</b>. Yarık seti ve Yarık Anahtarı düşebilir.</small></span><button type="button" data-tower-go${towerBlock(game) || game.recall > 0 ? ' disabled' : ''} title="${esc(towerBlock(game))}">Kuleye gir</button></div>`}
-      ${r ? '' : [[-2, 'Hız Kulesi', `${HIZ_TIME / 60} dakika, katlar hızlı geçildikçe +${HIZ_ADD} sn eklenir. Ne kadar yükselirsin? En yüksek kat: <b>${game.stat.hizBest || 0}</b>. Bitince kat başına 2 elmas.`, `kalan ${modeTriesLeft(game, 'hiz')}/${MODE_TRIES}`],
-        [-3, 'Boss Rush', `Her katta tek ve güçlü bir boss. Her boss +${RUSH_ADD} sn, 5’te bir tılsım, Yarık seti şansı. En yüksek: <b>${game.stat.rushBest || 0}</b>.`, `kalan ${modeTriesLeft(game, 'rush')}/${MODE_TRIES}`],
-        [-4, `Haftanın Efendisi: ${wkBossName()}`, `Haftada bir dev boss; canı koşular arasında korunur (haftada ${WK_TRIES} hak, her biri ${WK_TIME / 60} dk). Ödül: 10 elmas, 5 tılsım, 2 anahtar, kesin Yarık seti.`, wkState(game).done ? 'yenildi ✓' : `can %${Math.ceil(wkState(game).hp * 100)} · hak ${WK_TRIES - wkState(game).tries}/${WK_TRIES}`]]
+      ${r ? '' : `<div class="deal"><span><b style="color:#ffd873">Sonsuz Kule</b><small>Anahtar gerekmez, günde ${TOWER_TRIES} hak (kalan ${towerTriesLeft(game)}). Obsidyen burçları kat kat tırman. Her 10. katta Kule Muhafızı bekler. En yüksek kat: <b>${game.stat.towerBest || 0}</b>. Yarık seti ve Yarık Anahtarı düşebilir.</small></span><button type="button" data-tower-go${towerBlock(game) || game.recall > 0 ? ' disabled' : ''} title="${esc(towerBlock(game))}">Kuleye gir</button></div>`}
+      ${r ? '' : [[-2, 'Hız Kulesi', `${HIZ_TIME / 60} dakika, katlar hızlı geçildikçe +${HIZ_ADD} sn eklenir. Bakır zeminde parlayan enerji şeritlerinden kaç. En yüksek kat: <b>${game.stat.hizBest || 0}</b>. Tamamlanan her 2 kat için 1 elmas.`, `kalan ${modeTriesLeft(game, 'hiz')}/${MODE_TRIES}`],
+        [-3, 'Boss Rush', `Kızıl arenada dört farklı rakip sırayla gelir. Her boss +${RUSH_ADD} sn, 5’te bir tılsım, Yarık seti şansı. En yüksek: <b>${game.stat.rushBest || 0}</b>.`, `kalan ${modeTriesLeft(game, 'rush')}/${MODE_TRIES}`],
+        [-4, `Haftanın Efendisi: ${wkBossName()}`, `Ay mabedinde hedeflenen alandan kaç. Dev bossun canı koşular arasında korunur (haftada ${WK_TRIES} hak, her biri ${WK_TIME / 60} dk). Ödül: 10 elmas, 5 tılsım, 2 anahtar, kesin Yarık seti.`, wkState(game).done ? 'yenildi ✓' : `can %${Math.ceil(wkState(game).hp * 100)} · hak ${WK_TRIES - wkState(game).tries}/${WK_TRIES}`]]
         .map(([pk, name, info, st]) => `<div class="deal"><span><b style="color:#ff9ac8">${name}</b><small>${info}</small><small>${st}</small></span><button type="button" data-mode-go="${pk}"${modeBlock(game, pk) || game.recall > 0 ? ' disabled' : ''} title="${esc(modeBlock(game, pk))}">Gir</button></div>`).join('')}
+      ${r ? '' : `<div class="deal"><span><b style="color:#cbe4b4">Günlük Zindan · ${DAILY_RULES[dailyRuleOf()].name}</b><small>${DAILY_FLOORS} kat · Günün kuralıyla Mühürlü Harabeler.</small></span><button type="button" data-daily-go${dailyBlock(game) || game.recall > 0 ? ' disabled' : ''} title="${esc(dailyBlock(game))}">Gir</button></div>`}
       ${r ? '' : `<small style="display:block">${riftBlock(game, 1) || (game.recall > 0 ? 'Işınlanıyorsun…' : 'Bir kademe seç: ışınlanma birkaç saniye sürer.')}</small>`}`;
   }
   // ---- Lonca ve takas paneli ----
@@ -14528,6 +14777,7 @@ function boot(saved) {
     const go = e.target.closest('[data-rift-go]');
     if (go) { startRift(game, +go.dataset.riftGo); $('rift-panel').hidden = true; updateRift(true); return; }
     { const mb = e.target.closest('[data-mode-go]'); if (mb) { startMode(game, Number(mb.dataset.modeGo)); $('rift-panel').hidden = true; updateRift(true); return; } }
+    if (e.target.closest('[data-daily-go]')) { startDaily(game); $('rift-panel').hidden = true; updateRift(true); return; }
     if (e.target.closest('[data-tower-go]')) { startTower(game); $('rift-panel').hidden = true; updateRift(true); return; }
     if (e.target.closest('[data-rift-leave]')) { startRecall(game); $('rift-panel').hidden = true; }
   });
