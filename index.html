@@ -1178,7 +1178,18 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
 #potion-stacks img { display:block; width:100%; height:100%; pointer-events:none; }
 #potion-stacks small { position:absolute; bottom:0; right:2px; color:white; background:#16131ddd; pointer-events:none; }
 .potion-ware-icon { width:44px; height:44px; flex:none; }
-#vendor-tray { grid-column:1 / -1; padding:6px; margin:4px 0; border:1px solid #8c704c; border-radius:7px; background:#21202aeF; }
+#vendor-open:not([hidden]) { align-self:start; margin:3px 0; }
+#vendor-tray {
+  position:fixed; left:8px; top:calc(8px + env(safe-area-inset-top,0px)); z-index:42;
+  width:min(348px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
+  box-sizing:border-box; padding:9px; border:1px solid #8c704c; border-radius:9px;
+  background:#21202af7; box-shadow:0 8px 26px #100e19aa;
+}
+#vendor-tray .vendor-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+@media (max-width:760px) {
+  #vendor-tray { left:8px; right:8px; width:auto; top:auto; bottom:calc(5px + env(safe-area-inset-bottom,0px)); max-height:45dvh; }
+  html.fs:has(#vendor-tray:not([hidden])) #inv-win { top:8px; bottom:auto; max-height:calc(55dvh - 16px); overflow:auto; }
+}
 #vendor-tray .vendor-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; margin:4px 0; }
 #vendor-tray [data-vendor-slot] { position:relative; display:grid; place-items:center; min-width:0; padding:0; aspect-ratio:1; max-height:39px; border:1px solid #625441; border-radius:4px; background:#181720; }
 #vendor-tray img { width:min(100%,37px); height:auto; pointer-events:none; }
@@ -1407,8 +1418,10 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
       <button type="button" data-go="inn">🍺 Hancı</button>
       <button type="button" data-market-go>🏪 Pazar</button>
     </div>
+    <button type="button" id="vendor-open" class="main" aria-controls="vendor-tray" aria-expanded="false" hidden>Eşya Sat</button>
     <div id="shop-body"></div>
   </section>
+  <section id="vendor-tray" role="region" aria-label="Eşya satış penceresi" hidden></section>
 
   <section class="sheet win win-left" id="market" aria-labelledby="market-name" hidden>
     <div class="sheet-head"><h2 id="market-name">Pazar meydanı</h2><strong id="market-gold"></strong></div>
@@ -1463,7 +1476,6 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
     <div class="view" id="view-bag">
       <p id="loot-note"></p>
       <div class="pouch" id="pouch"></div>
-      <section id="vendor-tray" aria-label="Satış tepsisi" hidden></section>
       <div class="inv">
         <div class="inv-bag">
           <div class="inv-pages" id="bag-pages" role="tablist" aria-label="Envanter sayfaları"></div>
@@ -12626,7 +12638,7 @@ function boot(saved) {
   window.claude?.hot?.snapshot?.(() => (loading ? {} : { game, ...saver.identity() }));
 
   function swapGame(next) {
-    clearVendorTray();
+    vendorOpen = false; clearVendorTray();
     cardSelection = null;
     game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
     roster = bagView = skillView = shopView = storeView = ''; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
@@ -14530,7 +14542,19 @@ function boot(saved) {
     }).join('');
   }
   const vendorTray = Array(VENDOR_TRAY_SIZE).fill(null), vendorPanel = $('vendor-tray');
-  let vendorPlace = null, vendorConfirm = '', vendorSignature = '', vendorMessage = '';
+  let vendorPlace = null, vendorConfirm = '', vendorSignature = '', vendorMessage = '', vendorOpen = false;
+  function setVendorOpen(open) {
+    vendorOpen = open && canSellAt(serviceAt(game));
+    if (vendorOpen) { invOpen = true; lookMode = scrollMode = stoneMode = petMode = false; bagView = ''; }
+    else { clearVendorTray(); bagView = ''; }
+    updateVendorTray();
+    fsLayout();
+    if (vendorOpen) {
+      if (!wide) $('inv-win').scrollIntoView({ block:'nearest' });
+      vendorPanel.querySelector('[data-vendor-close]')?.focus({ preventScroll:true });
+    }
+  }
+  $('vendor-open').addEventListener('click', () => setVendorOpen(true));
   function clearVendorTray() {
     vendorTray.fill(null); vendorConfirm = ''; vendorMessage = ''; vendorSignature = '';
   }
@@ -14544,7 +14568,7 @@ function boot(saved) {
     });
   }
   function canQueueVendor(m, id, slot, index) {
-    return canSellAt(serviceAt(game)) && Number.isInteger(index) && index >= 0 && index < VENDOR_TRAY_SIZE
+    return vendorOpen && canSellAt(serviceAt(game)) && Number.isInteger(index) && index >= 0 && index < VENDOR_TRAY_SIZE
       && !vendorTray[index] && !vendorTray.some(entry => entry?.id === id && entry.memberId === m.id)
       && !!vendorItem(m, id, slot);
   }
@@ -14557,7 +14581,11 @@ function boot(saved) {
   function updateVendorTray() {
     const place = serviceAt(game);
     if (place !== vendorPlace) { clearVendorTray(); vendorPlace = place; }
-    vendorPanel.hidden = !canSellAt(place);
+    const canSell = canSellAt(place);
+    if (!canSell) vendorOpen = false;
+    $('vendor-open').hidden = !canSell;
+    $('vendor-open').setAttribute('aria-expanded', String(vendorOpen));
+    vendorPanel.hidden = !vendorOpen;
     if (vendorPanel.hidden) return;
     const rows = vendorRows(), items = rows.filter(Boolean);
     const key = JSON.stringify(rows.map(r => r ? [r.memberId, r.id, r.slot, r.price] : null));
@@ -14565,7 +14593,7 @@ function boot(saved) {
     if (signature === vendorSignature) return;
     vendorSignature = signature;
     const total = items.reduce((sum,r) => sum + r.price, 0);
-    vendorPanel.innerHTML = `<strong>Satış tepsisi · ${items.length}/${VENDOR_TRAY_SIZE}</strong>
+    vendorPanel.innerHTML = `<div class="vendor-head"><strong>Eşya sat · ${items.length}/${VENDOR_TRAY_SIZE}</strong><button type="button" data-vendor-close aria-label="Satış penceresini kapat">✕</button></div>
       <p class="vendor-caption">Eşyayı sürükle ya da envanterde Satışa ekle’ye bas. Çıkarmak için yuvaya tıkla.</p>
       <div class="vendor-grid">${rows.map((r,i) => `<button type="button" data-vendor-slot="${i}" aria-label="${esc(r ? itemName(r.it) + ' · Tepsiden çıkar' : 'Boş satış yuvası ' + (i + 1))}" title="${esc(r ? itemName(r.it) + ' · ' + fmt(r.price) + ' altın' : 'Eşyayı buraya bırak')}">${r ? `<img src="${iconURL(r.it.type, r.it.rarity, r.it.starter, r.it.plus, lookCode(r.it))}" alt="">` : ''}</button>`).join('')}</div>
       <div class="row"><button type="button" class="${vendorConfirm === key ? 'danger' : 'main'}" data-vendor-sell${items.length ? '' : ' disabled'}>${vendorConfirm === key ? 'Satışı onayla' : 'Sat'} · ${fmt(total)} altın</button>
@@ -14573,6 +14601,7 @@ function boot(saved) {
       <small role="status">${esc(vendorMessage || (vendorConfirm === key ? 'Tepside giyili veya değerli eşya var.' : ''))}</small>`;
   }
   vendorPanel.addEventListener('click', e => {
+    if (e.target.closest('[data-vendor-close]')) { setVendorOpen(false); $('vendor-open').focus({ preventScroll:true }); return; }
     const cell = e.target.closest('[data-vendor-slot]');
     if (cell) { vendorTray[Number(cell.dataset.vendorSlot)] = null; vendorConfirm = ''; vendorMessage = ''; updateVendorTray(); return; }
     if (e.target.closest('[data-vendor-clear]')) { clearVendorTray(); updateVendorTray(); return; }
@@ -14593,7 +14622,7 @@ function boot(saved) {
     updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, vendorOpen, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -14670,9 +14699,9 @@ function boot(saved) {
       const sellHint = p.worn || canSell ? '' : `Satış değeri ${sellPrice(it)} altın. Satmak için şehirdeki Tüccara veya Demirciye git.`;
       $('item').innerHTML = `<b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${ocakRow(it)}${statBlockHTML(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}
         <div class="row">${p.worn
-          ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>${canSell && sellPrice(it) ? '<button type="button" data-act="vendor">Satışa ekle</button>' : ''}`
+          ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>${canSell && vendorOpen && sellPrice(it) ? '<button type="button" data-act="vendor">Satışa ekle</button>' : ''}`
           : `${wearButtons}
-             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="vendor"${canSell ? '' : ' disabled'}>Satışa ekle (+${sellPrice(it)} altın)</button>`}
+             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="vendor"${canSell && vendorOpen ? '' : ' disabled'}>Satışa ekle (+${sellPrice(it)} altın)</button>`}
              ${it.rs && (it.rl || 0) < RIFT_MERGE_MAX ? `<button type="button" data-act="rmerge"${m.bag.some(x => x.id !== it.id && x.rs === it.rs && x.type === it.type) ? '' : ' disabled'} title="Çantandaki aynı parçayı feda eder">Birleştir (Yarık ${it.rl || 0} → ${(it.rl || 0) + 1})</button>` : ''}<button type="button" data-act="drop"${sure('drop') ? ' class="danger"' : ''}>${sure('drop') ? 'Emin misin? At' : 'At'}</button>
              ${others.length ? `<select id="send-to" data-for="${it.id}" aria-label="Eşyayı alacak üye">${others.map(a => `<option value="${a.id}"${canWear(a, it) ? '' : ' data-no'}>${esc(memberLabel(a))}${a.bag.length >= BAG_SIZE ? ' (dolu)' : ''}</option>`).join('')}</select>
              <button type="button" data-act="send">Gönder</button>` : ''}`}
@@ -14812,7 +14841,7 @@ function boot(saved) {
         <button type="button" data-ore="1"${canO ? '' : ' disabled'}>1</button><button type="button" data-ore="10" title="Altının yettiği kadar, en fazla 10"${canO ? '' : ' disabled'}>10</button></div>`;
       const plusRow = `<div class="deal"><span title="${esc(`Eşyaya tıkla, bilgisinde “+ bas” çıkar (en fazla +${PLUS_MAX}). Altın ve Güç Cevheri harcanır; her basamakta şans düşer. +5 basarken tutmazsa eşya bir basamak düşer; +5 ve üstü eşya tutmazsa YANAR. Koruma Tılsımı ikisini de önler. Şanslar +5'ten sonra çok düşer.`)}"><b>⚒ + basma</b><small>${game.ores} cevher · ${game.talismans} tılsım · tılsım ${fmt(tp)} altın</small></span>
         <button type="button" data-talisman="1"${canT ? '' : ' disabled'}>1</button><button type="button" data-talisman="5" title="Altının yettiği kadar, en fazla 5"${canT ? '' : ' disabled'}>5</button></div>`;
-      const forgingAll = '<p class="hint">Satış için envanterdeki 16 yuvalı tepsiyi kullan.</p>' + forging + oreRow + plusRow;
+      const forgingAll = '<p class="hint">Satış penceresini açmak için Eşya Sat’a bas.</p>' + forging + oreRow + plusRow;
       if (!list.length) return forgingAll + '<p class="hint">Tüm silahlar sağlam.</p>';
       const sum = list.reduce((a, e) => a + repairCost(e.it), 0);
       return forgingAll + `<div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
@@ -15978,7 +16007,7 @@ function boot(saved) {
     }
     if ($('market').hidden) dismissed.market = false;
     const showStore = !$('store').hidden;
-    const showShop = !showStore && !$('shop').hidden && ((!!svc && dismissed.shop !== svc) || cityOpen);
+    const showShop = !vendorOpen && !showStore && !$('shop').hidden && ((!!svc && dismissed.shop !== svc) || cityOpen);
     const showMarket = !showStore && !showShop && !$('market').hidden && !dismissed.market;
     off($('store'), !showStore); off($('shop'), !showShop); off($('market'), !showMarket); off($('sheet'), !sheetOpen); off($('inv-win'), !invOpen); $('sheet').classList.toggle('shift', sheetOpen && invOpen);
     $('menu').classList.toggle('open', menuOpen);
@@ -16312,6 +16341,7 @@ function boot(saved) {
     if (e.code === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); chatOpen(true); chatInput.focus(); return; }
     if (e.code === 'KeyH' && !e.repeat && e.target.tagName !== 'INPUT') { setBigMap(!bigMap); return; }
     if (e.code === 'Escape' && bigMap) { setBigMap(false); return; }
+    if (e.code === 'Escape' && vendorOpen) { e.preventDefault(); setVendorOpen(false); return; }
     if (e.code === 'KeyG' && !e.repeat) { toggleBrowserFs(); return; }
     if (e.code === 'KeyC' && wide && !e.repeat) { sheetOpen = !sheetOpen; fsLayout(); return; }
     if (e.code === 'KeyF' && wide && !e.repeat) { invOpen = !invOpen; fsLayout(); return; }
