@@ -1155,6 +1155,22 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
   background: #1d1825; color: #ffebc7; font: 700 13px/1.3 var(--body);
   max-width: calc(100vw - 16px); text-align: center; box-sizing: border-box;
 }
+#target-card {
+  position:fixed; z-index:8; top:calc(33px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+  width:min(240px,calc(100vw - 20px)); box-sizing:border-box; padding:6px 8px 7px;
+  background:#1c1d25f5; border:1px solid #9b815c; border-radius:8px; color:#f5e6c8; pointer-events:none;
+  font:600 12px/1.2 var(--body);
+}
+#target-card-head { display:flex; gap:7px; align-items:center; }
+#target-card-kind { width:20px; height:20px; flex:none; border-radius:5px; }
+#target-card-name { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#target-card-close { pointer-events:auto; padding:0; width:28px; height:27px; line-height:1; }
+#target-card-hp { height:6px; background:#38242c; margin-top:4px; border-radius:3px; overflow:hidden; }
+#target-card-hp i { display:block; height:100%; background:linear-gradient(#efa27f,#a74750); }
+#target-card[data-player] #target-card-hp i { background:linear-gradient(#a8da98,#59844f); }
+#target-card-meta { display:block; margin-top:5px; color:#d5c5ad; }
+#target-card-status { display:flex; flex-wrap:wrap; gap:3px; margin-top:5px; }
+#target-card-status img { width:20px; height:20px; }
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1254,7 +1270,13 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
   
   <div id="joy" aria-label="Yürüme çubuğu"><i></i></div>
   <div id="skill-hover-name" role="tooltip" hidden></div>
-  <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, saldırmak için canavara tıkla."></canvas>
+  <section id="target-card" aria-label="Seçili hedef" hidden>
+    <div id="target-card-head"><img id="target-card-kind" alt=""><strong id="target-card-name"></strong><button id="target-card-close" type="button" aria-label="Hedef kartını kapat">✕</button></div>
+    <div id="target-card-hp" role="progressbar" aria-label="Can"><i></i></div>
+    <small id="target-card-meta"></small>
+    <div id="target-card-status" hidden></div>
+  </section>
+  <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, hedef seçmek için canavara tıkla."></canvas>
 
   <div id="quest-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6a1;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(320px,calc(100vw - 24px))"><div id="quest-body"></div></div>
   <div id="ach-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #e9c8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 420px);overflow:auto"><div id="ach-body"></div></div>
@@ -1541,7 +1563,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
     <ul>
       <li>İlk girişte cinsiyetini, sınıfını (Savaşçı, Suikastçı, Okçu, Büyücü ya da Şifacı) ve karakterinin adını seçersin; tek karakterle oynarsın. İsim karakterinin başında görünür. Sonradan karakter ekranındaki “Adını değiştir” ile değiştirebilirsin.</li>
       <li>Sarı halkalı karakter sensin. Yürümek için yere ya da küçük haritaya tıkla, ya da WASD / ok tuşlarını kullan. Oyun tek ekrandır: komut düğmeleri altta, oyunun üstünde durur. G ile tarayıcıyı da tam ekran yapabilirsin; “Basit görünüm” düğmesi çocuklar için büyük simgeli sade ekranı açar. Mağaza, dükkan ve pazar pencereleri açılır; C karakter ve envanteri, Menü bu yardımı ve kayıt bilgisini açar. “Büyük harita” (H) tüm bölgeleri ve hangi canavarın nerede olduğunu gösterir; bir yere tıklarsan oraya yürürsün.</li>
-      <li>Bir canavara tıklayınca ona saldırırsın.</li>
+      <li>Fareyle canavara tıklamak hedefi seçer. Saldırmak için Boşluk’a veya bir beceri tuşuna bas.</li>
       <li>Oto saldırı açıkken karakterin durduğunda yakındaki canavarlara saldırır. Şehrin içinde çalışmaz. X tuşu onu da kapatır.</li>
       <li>Şehir surlarla çevrilidir ve güvenlidir: canavar giremez, içeride savaşılmaz, can ve MP hızla dolar. Dışarıdayken “Şehre dön” (T) seni 3 saniyede geri getirir; yürürsen iptal olur.</li>
       <li>Alışveriş için dükkanın önündeki halkaya git; binaya tıklaman yeterli. Dükkan ekranı komut butonlarının altında açılır.</li>
@@ -3567,7 +3589,7 @@ function setHeroName(g, name) {
 const emptyGame = () => ({
   heroName: '',
   level: 1, xp: 0, kills: 0, gold: START_GOLD, gems: START_GEMS, potions: { hp: START_POTIONS, mp: START_POTIONS }, autoPotion: true, recall: 0, zerk: 0, zerkT: 0, zerkPots: 0, party: null, partyNear: 0,
-  waiting: false, auto: true, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
+  waiting: false, auto: false, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
   ores: 0, fineOres: 0, talismans: 0, stones: {}, sstones: {}, scrolls: Object.fromEntries(Object.keys(SCROLLS).map(key => [key, 0])), effects: {}, lucky: false,
   bags: [], wardrobe: [], wardExp: {}, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
   pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, pending: {}, mail: [],
@@ -3697,17 +3719,19 @@ function moveTo(g, x, y) {
   g.openId = null;
 }
 
-function attack(g, id) {
+function attack(g, id, selectOnly = false) {
   const h = g.members[0];
   g.openId = null;
-  if (h.down || !liveMob(g, id) || h.targetId === id) return;
+  if (h.down || !liveMob(g, id) || (h.targetId === id && !!h.targetOnly === selectOnly)) return;
   if (g.mounted) { if (!g.fx.some(f => f.type === 'text' && f.mountNote)) g.fx.push({ type: 'text', x: h.x, y: h.y - 62, text: 'Önce in (B)', color: '#ffd9a0', size: 14, t: 1.1, mountNote: true }); return; }
-  h.targetId = id; h.engagedId = null; h.dest = null;
+  h.targetId = id; h.targetOnly = selectOnly; h.engagedId = null; h.dest = null;
   g.recall = 0;
 }
 
 function attackNearest(g) {
   const h = g.members[0];
+  const selected = liveMob(g, h.targetId);
+  if (selected && h.targetOnly) { attack(g, selected.id); return; }
   let best = null;
   for (const m of g.mobs) {
     if (!m.dead && dist(h, m) < 800 && (!best || dist(h, m) < dist(h, best))) best = m;
@@ -3722,13 +3746,14 @@ function targetNext(g) {
   const list = g.mobs.filter(m => !m.dead && dist(h, m) < 800).sort((a, b) => dist(h, a) - dist(h, b));
   if (!list.length) return false;
   const i = list.findIndex(m => m.id === h.targetId);
-  attack(g, list[(i + 1) % list.length].id);
+  attack(g, list[(i + 1) % list.length].id, true);
   return true;
 }
 
 function stopAttack(g) {
   const h = g.members[0];
   h.targetId = h.engagedId = h.dest = null;
+  h.targetOnly = false;
 }
 
 // Savaş Diyarı 91. seviyeden önce kapalıdır: içeri girenler sınırın hemen dışına geri itilir
@@ -5494,6 +5519,7 @@ function castSkillNow(g, m, i) {
   return true;
 }
 function castSkills(g, m) {
+  if (g.members[0].targetOnly && liveMob(g, g.members[0].targetId)) return;
   if (m.castGap > 0 || g.duel?.phase === 'fight' || isBroken(m.gear.weapon) || (g.manualSkill && m === g.members[0])) return;   // elle modda kahraman skillerini kendisi basar
   for (let i = SKILL_SLOTS - 1; i >= 0; i--) {
     const { skill, rank } = skillAt(g, m, i);
@@ -5715,7 +5741,7 @@ function stepHero(g, dt, input) {
     h.x = Math.max(20, Math.min(WORLD.w - 20, h.x + input.dx / len * r.speed * g.pace * dt));
     h.y = Math.max(20, Math.min(WORLD.h - 20, h.y + input.dy / len * r.speed * g.pace * dt));
     h.state = 'Yürüyor';
-  } else if (target) {
+  } else if (target && (!h.targetOnly || target.pvp)) {
     if (dist(h, target) > r.range + standOff(target) || inTown(h)) { moveToward(h, target, r.speed * g.pace * dt); h.state = 'Hedefe gidiyor'; }
     else {
       h.state = 'Saldırıyor';
@@ -12481,6 +12507,7 @@ function boot(saved) {
   window.claude?.hot?.snapshot?.(() => (loading ? {} : { game, ...saver.identity() }));
 
   function swapGame(next) {
+    cardSelection = null;
     game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
     roster = bagView = skillView = shopView = storeView = ''; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
   }
@@ -13032,7 +13059,7 @@ function boot(saved) {
     kan: ['Kan Coşkusu', () => `Saldırı +%${TONICS.hp.perks.atkp}, savunma +%${TONICS.hp.perks.def}.`], zihin: ['Zihin Coşkusu', () => `Büyü gücü +%${TONICS.mp.perks.magp}, saldırı hızı +%${TONICS.mp.perks.haste}.`], bloom: ['Yenilenme', () => 'Canın zamanla yenilenir.']
   };
   // Buf simgeleri: harf yerine küçük çizimler
-  const GLYPH_OF = { zehir: 'skull', yavas: 'snow', sersem: 'bolt', guc: 'sword', onurguc: 'sword', rally: 'sword', eagle: 'sword', keskin: 'burst', onurkeskin: 'burst', koruma: 'shield', onurkalkan: 'shield', stance: 'shield', wall: 'shield', taunt: 'shield', ruzgar: 'wing', onurhiz: 'wing', frenzy: 'wing', tecrube: 'star', servet: 'coin', onurkazan: 'crown', sans: 'clover', kan: 'drop', zihin: 'orb', bloom: 'leaf', zerk: 'flame' };
+  const GLYPH_OF = { zehir: 'skull', yavas: 'snow', sersem: 'bolt', guc: 'sword', onurguc: 'sword', rally: 'sword', eagle: 'sword', keskin: 'burst', onurkeskin: 'burst', koruma: 'shield', onurkalkan: 'shield', stance: 'shield', wall: 'shield', taunt: 'shield', ruzgar: 'wing', onurhiz: 'wing', frenzy: 'wing', tecrube: 'star', servet: 'coin', onurkazan: 'crown', sans: 'clover', kan: 'drop', zihin: 'orb', bloom: 'leaf', shield: 'shield', zerk: 'flame' };
   function drawGlyph(c, kind, cx, cy, s, col) {
     c.save(); c.translate(cx, cy); c.scale(s / 20, s / 20); c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 1.6; c.strokeStyle = 'rgba(20,14,26,.9)'; c.fillStyle = '#fff';
     const P = pts => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); c.stroke(); };
@@ -13156,7 +13183,66 @@ function boot(saved) {
     if (skillHoverName.style.top !== top) skillHoverName.style.top = top;
   }
   canvas.addEventListener('pointerleave', () => { medalMouse = null; skillHoverName.hidden = true; });
+  let cardSelection = null, cardSignature = '';
+  const targetCard = $('target-card');
+  $('target-card-close').addEventListener('click', () => { cardSelection = null; targetCard.hidden = true; });
+  function targetStatusIds(g, m) {
+    return [...new Set([
+      ...Object.keys(m.buffs || {}).filter(k => m.buffs[k].t > 0),
+      ...(m === g.members[0] ? Object.keys(g.effects).filter(k => g.effects[k] > 0) : []),
+      ...(m.shield ? ['shield'] : []), ...(m === g.members[0] && zerkOn(g) ? ['zerk'] : [])
+    ])].filter(k => Object.hasOwn(GLYPH_OF, k)).slice(0, 12);
+  }
+  function targetBadge(key, glyph, color) {
+    return toImage('target:' + key + ':' + color, 24, c => {
+      box(c, 1, 1, 22, 22, 4, '#292635', color);
+      drawGlyph(c, glyph, 12, 12, 18, color);
+    });
+  }
+  function updateTargetCard() {
+    if (!cardSelection || loading || naming || bigMap) { targetCard.hidden = true; return; }
+    const { type, id } = cardSelection;
+    const subject = type === 'mob' ? liveMob(game, id) : type === 'member'
+      ? game.members.find(m => m.id === id) : net.peers.find(p => p.id === id);
+    if (!subject || (type === 'peer' && game.rift)) { cardSelection = null; targetCard.hidden = true; return; }
+    let name, level, kind, color, glyph, percent, statuses = [];
+    if (type === 'mob') {
+      name = kindOf(subject).name; level = subject.boss || subject.lv || 1;
+      kind = subject.boss ? 'Boss' : subject.rare ? 'Nadir canavar' : 'Canavar';
+      glyph = subject.boss ? 'crown' : 'skull'; color = subject.boss ? '#efc980' : '#e4ab98';
+      percent = Math.floor(100 * subject.hp / kindOf(subject).hp);
+    } else {
+      const role = ROLES[subject.role];
+      name = type === 'member' ? memberLabel(subject) : subject.name;
+      level = type === 'member' ? game.level : subject.lv;
+      kind = role.name; color = role.color; glyph = 'shield';
+      percent = subject.down ? 0 : type === 'member' ? Math.floor(100 * subject.hp / maxHp(game, subject)) : subject.hp;
+      statuses = type === 'member' ? targetStatusIds(game, subject) : subject.statuses || [];
+    }
+    percent = Math.max(0, Math.min(100, percent));
+    const sig = JSON.stringify([type,name,level,kind,color,percent,statuses]);
+    targetCard.hidden = false;
+    if (sig === cardSignature) return;
+    cardSignature = sig;
+    targetCard.toggleAttribute('data-player', type !== 'mob');
+    $('target-card-kind').src = targetBadge(glyph, glyph, color);
+    $('target-card-name').textContent = name;
+    $('target-card-meta').textContent = `Sv ${level} · ${kind} · Can %${percent}`;
+    const hp = $('target-card-hp');
+    hp.setAttribute('aria-valuenow', String(percent));
+    hp.firstElementChild.style.width = percent + '%';
+    const row = $('target-card-status');
+    row.replaceChildren();
+    for (const key of statuses) {
+      const img = document.createElement('img'), color = BUFF_COLORS[key]?.[1] || '#d9b87d';
+      img.alt = img.title = BUFF_NAMES[key]?.[0] || SCROLLS[key]?.name || ({ shield:'Kalkan', zerk:'Zerk' }[key]) || key;
+      img.src = targetBadge(key, GLYPH_OF[key], color);
+      row.append(img);
+    }
+    row.hidden = statuses.length === 0;
+  }
   function drawHud(w, h) {
+    updateTargetCard();
     const shade = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
     shade.addColorStop(0, 'rgba(15,10,25,0)'); shade.addColorStop(1, 'rgba(15,10,25,.42)');
     ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
@@ -13174,7 +13260,8 @@ function boot(saved) {
       if (nowMs - hudBottomAt > 250) { hudBottomAt = nowMs; const hr = $('hud').getBoundingClientRect(), cr = canvas.getBoundingClientRect(); hudBottom = Math.max(0, hr.bottom - cr.top); }
       stackY = Math.max(den ? 30 : 8, hudBottom + 6);
     }
-    if (boss) {
+    if (!targetCard.hidden) stackY = Math.max(stackY, 42 + targetCard.offsetHeight);
+    if (boss && (cardSelection?.type !== 'mob' || cardSelection.id !== boss.id || targetCard.hidden)) {
       const bh = den ? (big ? 46 : 39) : (big ? 58 : 43);
       const ratio = Math.max(0, boss.hp / boss.stats.hp);
       if (den) {
@@ -15574,6 +15661,12 @@ function boot(saved) {
 
   const toggleAuto = () => {
     game.auto = !game.auto;
+    const hero = game.members[0];
+    if (!game.auto && liveMob(game, hero.targetId) && game.duel?.phase !== 'fight') {
+      attack(game, hero.targetId, true);
+    } else if (game.auto && hero.targetOnly && liveMob(game, hero.targetId) && !inTown(hero) && !game.recall) {
+      attack(game, hero.targetId);
+    }
     if (game.auto && inTown(game.members[0])) game.fx.push({ type: 'banner', text: 'Oto saldırı şehir dışında çalışır', color: '#9fd4ff', size: 20, t: 2.5 });
   };
   const drink = kind => { if (drinkPotion(game, selected(), kind)) saver.touch(); };
@@ -15634,10 +15727,24 @@ function boot(saved) {
     }
     const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
     const reach = e.pointerType === 'touch' ? 36 : 26;
-    const foe = net.peers.filter(o => !o.du && !o.down && !samePvpParty(game, o) && pvpWar(o.x, o.y)).map(o => ({ o, s: net.seen.get(o.id) })).filter(v => v.s && dist(v.s, p) <= reach + 12).sort((a, b) => dist(a.s, p) - dist(b.s, p))[0];
-    if (foe && pvpWar(game.members[0].x, game.members[0].y)) { pvpSay(attackPeer(game, foe.o)); return; }
-    const hit = game.mobs.filter(m => !m.dead && dist(m, p) <= reach).sort((a, b) => dist(a, p) - dist(b, p))[0];
-    if (hit) { attack(game, hit.id); return; }
+    const hitDistance = (o, height = 25) => Math.hypot(o.x - p.x, p.y - Math.max(o.y - height, Math.min(o.y, p.y)));
+    const member = game.members.filter(m => hitDistance(m) <= reach).sort((a,b) => hitDistance(a)-hitDistance(b))[0];
+    const peer = game.rift ? null : net.peers.map(o => ({ o, s: net.seen.get(o.id) }))
+      .filter(v => v.s && hitDistance(v.s) <= reach + 9).sort((a,b) => hitDistance(a.s)-hitDistance(b.s))[0];
+    const hit = game.mobs.filter(m => skillTargetAllowed(game,m) && hitDistance(m, m.boss ? 100 : 16) <= reach)
+      .sort((a,b) => hitDistance(a,a.boss ? 100 : 16)-hitDistance(b,b.boss ? 100 : 16))[0];
+    if (member && (!hit || hitDistance(member) <= hitDistance(hit, hit.boss ? 100 : 16))
+      && (!peer || hitDistance(member) <= hitDistance(peer.s))) {
+      cardSelection = { type: 'member', id: member.id }; return;
+    }
+    if (peer && (!hit || hitDistance(peer.s) <= hitDistance(hit, hit.boss ? 100 : 16))) {
+      cardSelection = { type: 'peer', id: peer.o.id };
+      if (!peer.o.du && !peer.o.down && !samePvpParty(game, peer.o) && pvpWar(peer.o.x, peer.o.y)
+        && pvpWar(game.members[0].x, game.members[0].y)) pvpSay(attackPeer(game, peer.o));
+      return;
+    }
+    if (hit) { cardSelection = { type: 'mob', id: hit.id }; attack(game, hit.id, e.pointerType !== 'touch'); return; }
+    cardSelection = null;
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
     const hitChest = game.chests.filter(k => dist({ x: k.x, y: k.y - 4 }, p) <= chestReach * (k.boss ? 1.3 : 1)).sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (hitChest) { goToChest(game, hitChest.id); return; }
@@ -16463,7 +16570,7 @@ function boot(saved) {
     look.cape = isCape(v.cp) ? v.cp : null;
     look.equipmentArt = validEquipmentArt(v.eq);
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100) };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -16906,7 +17013,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
-      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp() };
+      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h) };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
