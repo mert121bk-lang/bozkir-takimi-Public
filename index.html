@@ -1402,6 +1402,26 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
 #store-body .spirit-ware [data-spirit-buy], #store-body .spirit-ware .store-try {
   grid-column:1 / -1; justify-self:start;
 }
+/* Keep game shortcuts inside Settings on both layouts. */
+#set-open {
+  position:fixed; z-index:12; left:max(8px,env(safe-area-inset-left,0px));
+  bottom:calc(8px + env(safe-area-inset-bottom,0px)); min-height:38px;
+  padding:5px 12px; background:#202437ef; color:#efe4ff; border-color:#a18dbf;
+}
+#set-panel {
+  top:clamp(8px,6dvh,54px)!important; max-height:calc(100dvh - 62px);
+  box-sizing:border-box; overflow:auto; overscroll-behavior:contain;
+}
+#settings-shortcuts { display:grid; gap:8px; min-width:0; }
+#settings-shortcuts .row { display:flex; flex-wrap:wrap; gap:4px; }
+#settings-shortcuts .row > b { flex-basis:100%; color:#bcd1ee; font-size:12px; }
+#settings-shortcuts button { padding:4px 7px; font-size:11px; min-height:30px; }
+#settings-shortcuts button.main { background:var(--lead); }
+#settings-shortcuts :is(#sheet-open,#inv-open,#menu-open):not([hidden]) { display:inline-flex; }
+@media (max-width:760px), (max-height:519px) {
+  #settings-shortcuts button { min-height:36px; }
+  #settings-shortcuts kbd { display:none; }
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1526,26 +1546,23 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
     <button type="button" data-set="fps"></button>
     <button type="button" data-set="simple"></button>
     <label style="display:flex;gap:8px;align-items:center;font-size:12px">Yakınlaştırma <input id="set-zoom" type="range" min="50" max="220" step="5" style="flex:1"></label>
-  </div>
-  <div id="backup-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9fd4ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px))"><b style="color:#9fd4ff">Kayıt yedeği</b><small>“Yedek oluştur” kaydını bir metne çevirir; bu metni bir yere sakla. Başka tarayıcıda metni kutuya yapıştırıp “Yedekten yükle” de.</small><textarea id="backup-text" rows="5" spellcheck="false" style="width:100%;box-sizing:border-box;font:11px monospace"></textarea><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="backup-make">Yedek oluştur</button><button type="button" id="backup-load">Yedekten yükle</button><button type="button" id="report-copy">Hata bilgisini kopyala</button></div><small id="backup-note"></small></div>
-  <div id="tour" hidden style="position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:60;background:#1b2233f7;border:1px solid #ffd873;border-radius:12px;padding:12px 14px;width:min(420px,calc(100vw - 24px));display:grid;gap:8px"><b id="tour-title" style="color:#ffd873"></b><span id="tour-text" style="line-height:1.45"></span><div style="display:flex;gap:6px;justify-content:space-between;align-items:center"><small id="tour-n"></small><span><button type="button" id="tour-skip">Atla</button> <button type="button" id="tour-next">İleri</button></span></div></div>
-  <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
-  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
-  <button id="dock-toggle" type="button" aria-controls="dock" aria-expanded="false" title="Düğmeleri göster / gizle" aria-label="Düğmeleri göster / gizle">☰</button>
-  <div id="dock">
-  <div class="row dk-combat">
+  <div id="settings-shortcuts">
+  <div class="row dk-combat" role="group" aria-label="Savaş">
+    <b>Savaş</b>
     <button id="attack" class="sk main" title="Boşluk: yakındakine saldır · Z: en yakın düşmanı işaretle (tekrar basınca sıradaki)">Yakındakine saldır<kbd>Boşluk</kbd></button>
     <button id="auto" aria-pressed="false" class="sk">Oto saldırı: Kapalı<kbd>R</kbd></button>
     <button type="button" id="pet-attack" class="sk" aria-pressed="false" hidden>Pet saldırısı: Kapalı</button>
     <button id="wait" aria-pressed="false" class="pot-hid">Takım beklesin<kbd>Y</kbd></button>
     <button id="stop">Saldırıyı bırak<kbd>X</kbd></button>
   </div>
-  <div class="row dk-nav">
+  <div class="row dk-nav" role="group" aria-label="Yolculuk">
+    <b>Yolculuk</b>
     <button id="recall" class="sk">Şehre dön<kbd>T</kbd></button>
     <button id="mount" title="Taktığın at ya da grifona binip iner (savaş dışında hızlı yolculuk)" class="sk">Bin<kbd>B</kbd></button>
     <button id="warp" title="Seni PvP’nin açık olduğu Savaş Meydanı’na ışınlar">Savaş Diyarı’na git</button>
   </div>
-  <div class="row dk-menu">
+  <div class="row dk-menu" role="group" aria-label="Kısayollar">
+    <b>Kısayollar</b>
     <button id="use-hp" title="Seçili karakter HP iksiri içer: can dolar, 12 saniye saldırı +%15 ve savunma +%8" class="pot-hid"><span>HP iksiri: 10</span><kbd>Q</kbd></button>
     <button id="use-mp" class="pot-hid" title="Seçili karakter MP iksiri içer: MP dolar, 12 saniye büyü gücü +%15 ve saldırı hızı +%10"><span>MP iksiri: 10</span><kbd>E</kbd></button>
     <button id="zerk" class="sk zerk pot-hid" title="Canavar kestikçe dolar; dolunca açılır ve kısa süre saldırı gücünü artırır"><i></i><span>Zerk: %0</span><kbd>Tab</kbd></button>
@@ -1560,7 +1577,6 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
     <button id="adv-open" class="sk" aria-pressed="false" aria-controls="adv-panel" title="Günlük zindan, sezon ödül yolu ve hikâye">Macera</button>
     <button id="book-open" class="sk" aria-pressed="false" aria-controls="book-panel" title="Giriş serin, koleksiyon defterin, unvanların ve Yarık ligi">Defter</button>
     <button id="ach-open" aria-pressed="false" aria-controls="ach-panel" title="Başarımların ve ilerlemen">Başarım</button>
-    <button id="set-open" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
     <button id="backup-open" aria-pressed="false" aria-controls="backup-panel" title="Kaydını metin olarak yedekle ya da geri yükle">Yedek</button>
     <button id="tour-open" title="Kısa tanıtımı yeniden göster">Rehber</button>
     <button id="quest-open" class="sk" aria-pressed="false" aria-controls="quest-panel" title="Her gün yenilenen görevler">Görev</button>
@@ -1575,6 +1591,12 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
     <label class="alpha-row" title="Yetenek çubuğunun arka plan saydamlığı: sola saydam, sağa belirgin (skiller sabit kalır)">Çubuk zemini <input id="skill-alpha" type="range" min="15" max="100" step="5" value="100" aria-label="Yetenek çubuğu saydamlığı"></label>
   </div>
   </div>
+  </div>
+  <div id="backup-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9fd4ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px))"><b style="color:#9fd4ff">Kayıt yedeği</b><small>“Yedek oluştur” kaydını bir metne çevirir; bu metni bir yere sakla. Başka tarayıcıda metni kutuya yapıştırıp “Yedekten yükle” de.</small><textarea id="backup-text" rows="5" spellcheck="false" style="width:100%;box-sizing:border-box;font:11px monospace"></textarea><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="backup-make">Yedek oluştur</button><button type="button" id="backup-load">Yedekten yükle</button><button type="button" id="report-copy">Hata bilgisini kopyala</button></div><small id="backup-note"></small></div>
+  <div id="tour" hidden style="position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:60;background:#1b2233f7;border:1px solid #ffd873;border-radius:12px;padding:12px 14px;width:min(420px,calc(100vw - 24px));display:grid;gap:8px"><b id="tour-title" style="color:#ffd873"></b><span id="tour-text" style="line-height:1.45"></span><div style="display:flex;gap:6px;justify-content:space-between;align-items:center"><small id="tour-n"></small><span><button type="button" id="tour-skip">Atla</button> <button type="button" id="tour-next">İleri</button></span></div></div>
+  <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
+  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
+    <button id="set-open" type="button" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
   <p id="effects" class="effects" hidden></p>
 
   <section class="sheet win win-left" id="store" aria-labelledby="store-name" hidden>
@@ -14368,9 +14390,9 @@ function boot(saved) {
   const skillSlots = (w, h) => {
     const n = SKILL_SLOTS + 3;   // 5 sınıf skilli + 2 uzmanlık skilli + Can ve MP iksiri
     if (touchUI(w, h)) {
-      const land = h < 520, size = land ? 34 : 38, gap = 5, bottom = land ? 56 : 132, cols = land ? 5 : 3, rows = land ? 2 : 4;
-      // [sütun, alttan satır]; baş parmağa yakın olan önce; son ikisi Can ve MP iksiri
-      const cells = land ? [[4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [4, 1], [3, 1], [2, 1], [1, 1], [0, 1]] : [[2, 0], [1, 0], [2, 1], [1, 1], [0, 0], [2, 2], [1, 2], [0, 1], [0, 2], [2, 3]];
+      const land = h < 520, size = land ? 30 : Math.max(27, Math.min(32, Math.floor(w * .083)));
+      const gap = 4, bottom = land ? 44 : 87, cols = 5, rows = 2;
+      const cells = [[4,0],[3,0],[2,0],[1,0],[0,0],[4,1],[3,1],[2,1],[1,1],[0,1]];
       const x0 = w - 10 - cols * size - (cols - 1) * gap, yb = h - bottom - size;
       return { size, phone: true, slots: cells.map(([c, r]) => ({ x: x0 + c * (size + gap), y: yb - r * (size + gap) })), rect: { x: x0 - 4, y: yb - (rows - 1) * (size + gap) - 29, w: cols * size + (cols - 1) * gap + 8, h: rows * size + (rows - 1) * gap + 33 } };
     }
@@ -14422,14 +14444,8 @@ function boot(saved) {
   { const sl = $('skill-alpha'), K = 'bozkir-skill-alpha';
     try { const v = Number(localStorage.getItem(K)); if (localStorage.getItem(K) !== null && v >= 15 && v <= 100) { skillAlpha = v / 100; sl.value = String(v); } } catch {}
     sl.addEventListener('input', () => { skillAlpha = Number(sl.value) / 100; try { localStorage.setItem(K, sl.value); } catch {} }); }
-  let dockBottom = -1;
   function drawSkillBar(w, h) {
     const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size;
-    const bottom = Math.ceil(h - area.y + 9);
-    if (bottom !== dockBottom) {
-      dockBottom = bottom;
-      document.documentElement.style.setProperty('--combat-dock-bottom', bottom + 'px');
-    }
     const { ratio, name, level } = combatProgress(game);
     const pct = Math.floor(ratio * 100);
     ctx.save();
@@ -17933,6 +17949,14 @@ function boot(saved) {
       draw(); keepFocus();
     });
     $('set-zoom').addEventListener('input', e => { setUserZoom(+e.target.value / 100); });
+    $('settings-shortcuts').addEventListener('click', e => {
+      const id = e.target.closest('button')?.id;
+      if (!id || !['attack','stop','recall','warp','mount','store-open','honor-open','rift-open','guild-open',
+        'adv-open','book-open','ach-open','backup-open','tour-open','quest-open','gm-open','map-open',
+        'sheet-open','inv-open','forge-open','menu-open'].includes(id)) return;
+      P.hidden = true;
+      $('set-open').setAttribute('aria-pressed', 'false');
+    });
     $('set-open').addEventListener('click', () => {
       P.hidden = !P.hidden;
       if (!P.hidden) { for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'adv-panel', 'guild-panel', 'rift-panel']) { const o = $(id); if (o) o.hidden = true; } draw(); }
@@ -18060,7 +18084,7 @@ function boot(saved) {
   for (const id of ['quest-panel', 'ach-panel', 'backup-panel', 'honor-panel', 'set-panel']) {
     const panel = $(id); if (!panel) continue;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'panel-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat');
-    x.addEventListener('click', () => { panel.hidden = true; document.querySelectorAll('#dock button[aria-controls="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', 'false')); keepFocus(); });
+    x.addEventListener('click', () => { panel.hidden = true; document.querySelectorAll('#settings-shortcuts button[aria-controls="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', 'false')); keepFocus(); });
     panel.prepend(x);
   }
   $('honor-open').addEventListener('click', () => { $('honor-panel').hidden = !$('honor-panel').hidden; if (!$('honor-panel').hidden) { $('quest-panel').hidden = true; $('backup-panel').hidden = true; $('ach-panel').hidden = true; } updateHonor(true); });
@@ -18792,13 +18816,6 @@ function boot(saved) {
       fab.addEventListener('pointerup', fend); fab.addEventListener('pointercancel', fend);
       fab.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
       fab.style.touchAction = 'none'; }
-  }
-  { // ekrandaki düğme kalabalığı baştan gizli; ☰ ile açılır, klavye kısayolları hep çalışır
-    const K = matchMedia('(max-width: 760px)').matches ? 'bozkir-dock-mobile' : 'bozkir-dock', root = document.documentElement, t = $('dock-toggle');
-    let hide = true; try { hide = localStorage.getItem(K) !== 'show'; } catch {}
-    const apply = () => { root.classList.toggle('dock-hide', hide); t.setAttribute('aria-expanded', String(!hide)); };
-    apply();
-    t.addEventListener('click', e => { hide = !hide; apply(); try { localStorage.setItem(K, hide ? 'hide' : 'show'); } catch {} if (e.detail) canvas.focus({ preventScroll: true }); });
   }
   try { if (innerWidth > 760) chatOpen(true, false); } catch {} // masaüstünde sohbet baştan açık, saydam
   for (const t of document.querySelectorAll('.chat-head .tab')) t.addEventListener('click', () => { chat.tab = t.dataset.tab; chatSync(); chatInput.focus(); });
