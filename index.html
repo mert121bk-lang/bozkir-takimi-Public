@@ -77,9 +77,18 @@ html.fs #npc-depot { top:8px; }
   gap:6px; padding:8px; box-sizing:border-box;
 }
 html.fs #inv-win.win-right {
-  width:min(465px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
+  width:min(525px,calc(100vw - 16px)); right:8px; left:auto; max-height:none; overflow:clip;
 }
-html.fs:has(#vendor-tray:not([hidden])) #inv-win.win-right { max-height:calc(55dvh - 16px); }
+html.fs:has(#vendor-tray:not([hidden])) #inv-win.win-right { max-height:none; overflow:clip; }
+#inv-win { max-width:100%; overflow:clip; }
+#inv-win :is(.row,.pouch) { flex-wrap:wrap; min-width:0; }
+#inv-win :is(button,select,input) { max-width:100%; }
+#inv-win #item { overflow-wrap:anywhere; }
+#inv-win #item .item-nav { display:flex; flex-wrap:wrap; gap:4px; }
+#inv-win #item .item-nav button[aria-pressed="true"] { border-color:#779cb5; background:#2b4358; }
+#inv-win #item .item-page { display:grid; gap:4px; align-content:start; min-width:0; }
+#inv-win #item .item-page p { margin:0; }
+#inv-win[data-item-open] #view-bag > :is(.inv,.row,#loot-note,#pouch) { display:none; }
 #inv-win .sheet-head { margin:0; padding:2px 28px 5px 2px; }
 #inv-win .sheet-head h2 { font-size:15px; margin:0; }
 #inv-win #view-bag, html.fs #inv-win #view-bag { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
@@ -92,12 +101,12 @@ html.fs #inv-win #view-bag > #item, html.fs #inv-win #view-bag > .row { grid-row
 html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-row:auto; }
 #inv-win .inv-doll { gap:4px; }
 #inv-win .inv-doll #doll {
-  max-width:136px; background:radial-gradient(ellipse at 50% 55%,#364958,#202936 66%,#171e29);
+  max-width:150px; background:radial-gradient(ellipse at 50% 55%,#364958,#202936 66%,#171e29);
   border:1px solid #354155; box-sizing:border-box; border-radius:12px;
 }
-#inv-win .inv-doll .gear > div { width:var(--gear-size,32px); }
+#inv-win .inv-doll .gear > div { width:var(--gear-size,37px); }
 #inv-win .inv-doll .gear .slot {
-  box-sizing:border-box; width:100%; height:var(--gear-size,32px); border-radius:6px; padding:1px;
+  box-sizing:border-box; width:100%; height:var(--gear-size,37px); border-radius:6px; padding:1px;
 }
 #inv-win .inv-bag > .bag { grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px; padding:3px; border-radius:6px; }
 #inv-win .inv-bag > .bag .slot { aspect-ratio:1; border-radius:4px; padding:1px; }
@@ -122,8 +131,8 @@ html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-r
 #inv-win #pouch { gap:3px; margin:0; }
 #inv-win #pouch .chip { font-size:10px; padding:2px 5px; }
 @media (max-width:520px) {
-  #inv-win { --gear-size:clamp(23px,7vw,30px); padding:6px; }
-  #inv-win .inv-bag > .bag { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  #inv-win { --gear-size:clamp(26px,8vw,34px); padding:7px; }
+  #inv-win .inv-bag > .bag { grid-template-columns:repeat(6,minmax(0,1fr)); }
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -12532,10 +12541,11 @@ function characterAppearance(g, m) {
 
 const PORTRAIT_FIELDS = ['gender', 'outfit', 'wings', 'dye', 'skin', 'hair', 'equipmentArt', 'cape', 'lead'];
 const portraitKey = (role, look) => [role, ...PORTRAIT_FIELDS.map(field => look?.[field] ?? '')].join(':');
-const portraitURL = (role, look) => {
+const portraitURL = (role, look, hud = false) => {
   const cls = Object.hasOwn(LOOKS, role) ? role : 'savasci';
   const outfit = Object.hasOwn(OUTFIT_LOOKS, look?.outfit) ? look.outfit : null;
-  return toImage('p-' + portraitKey(cls, look), 52, c => {
+  return toImage((hud ? 'p-hud-' : 'p-') + portraitKey(cls, look), hud ? 104 : 52, c => {
+    if (hud) c.scale(2, 2);
     const g = c.createRadialGradient(26, 18, 2, 26, 27, 35);
     const palette = outfit ? OUTFIT_LOOKS[outfit] : LOOKS[cls];
     g.addColorStop(0, tone(palette.body, -0.16));
@@ -12545,8 +12555,9 @@ const portraitURL = (role, look) => {
     c.save();
     c.beginPath(); c.roundRect(1, 1, 50, 50, 9); c.clip();
     const worn = Object.fromEntries(PORTRAIT_FIELDS.map(field => [field, look?.[field]]));
-    c.translate(24.5, 47);
-    c.scale(1.15, 1.15);
+    c.translate(hud ? 25 : 24.5, hud ? 49 : 47);
+    const scale = hud ? 1.24 : 1.15;
+    c.scale(scale, scale);
     drawHuman(c, cls, { ...STILL, t: 0.3, look: { ...worn, outfit }, portrait: true });
     c.restore();
   });
@@ -13219,7 +13230,7 @@ function boot(saved) {
   function swapGame(next) {
     vendorOpen = false; clearVendorTray();
     cardSelection = null;
-    game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
+    game = next; selectedId = game.members[0].id; itemDetailsOpen = false; pickedId = null; armed = null; forge = null; sellArmed = '';
     roster = bagView = skillView = shopView = storeView = ''; npcOpen = npcPending = null; depotPages.stored = depotPages.bag = 0; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
   }
 
@@ -13790,7 +13801,7 @@ function boot(saved) {
   const skillBarRect = (w, h) => { const t = skillSlots(w, h); return { size: t.size, ...t.rect }; };
   const skillSlotAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.slots.findIndex(s => sx >= s.x && sx <= s.x + t.size && sy >= s.y && sy <= s.y + t.size); };
   const playerFrameLayout = w => {
-    const map = mapRect(w), big = w >= 600, left = w > 760, r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6, fw = left ? 204 : map.w + 12, petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
+    const map = mapRect(w), big = w >= 600, left = w > 760, r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6 - (big ? 0 : 44), fw = left ? 204 : map.w + (big ? 12 : 56), petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
     const bx = x0 + 2 * r + 10, bw = x0 + fw - 7 - bx, yName = y0 + (left ? 11 : big ? 13 : 11), yHp = y0 + (left ? 15 : big ? 18 : 15), yMp = yHp + rh + 3, yZ = yMp + rh + 3, fh = yMp + rh + 9 - y0;
     return { map, big, left, r, rh, zh, x0, fw, y0, petY, petH, bx, bw, yName, yHp, yMp, yZ, fh, bottom: y0 + fh };
   };
@@ -14002,24 +14013,39 @@ function boot(saved) {
       const who = selected(), F = playerFrameLayout(w), { big, r, rh, x0, fw, y0, bx, bw, zh } = F;
       const zOn = game.zerkT > 0, zr = zOn ? game.zerkT / ZERK_TIME : game.zerk / ZERK_MAX;
       const txt = (text, x, y, color, size, align = 'left', weight = 700) => { ctx.save(); ctx.textAlign = align; ctx.font = `${weight} ${size}px "Alegreya Sans", system-ui, sans-serif`; ctx.fillStyle = color; ctx.shadowColor = 'rgba(0,0,0,.9)'; if (gfxLevel() <= 1.5) { ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1; } else ctx.shadowBlur = 3; ctx.fillText(text, x, y); ctx.restore(); };
-      box(ctx, x0 + r, y0 + 4, fw - r, F.fh - 8, 8, '#252729ef', '#746956');
-      // portre
+      const accent = ROLES[who.role].color;
+      box(ctx, x0 + r, y0 + 1, fw - r, F.fh - 1, 10, '#151c28f5', '#526078');
+      // Portre, o anda giyilen ekipman ve görünümle birlikte çizilir.
       const pcx = x0 + r + 3, pcy = y0 + F.fh / 2;
-      ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, TAU); ctx.fillStyle = '#1b1624'; ctx.fill(); ctx.clip();
-      const img = hudImage(portraitURL(who.role, characterAppearance(game, who))); if (img.complete && img.naturalWidth) ctx.drawImage(img, pcx - r, pcy - r, 2 * r, 2 * r);
+      box(ctx, pcx - r - 2, pcy - r - 2, 2 * r + 4, 2 * r + 4, 12, '#111723', accent);
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(pcx - r, pcy - r, 2 * r, 2 * r, 10); ctx.clip();
+      const img = hudImage(portraitURL(who.role, characterAppearance(game, who), true));
+      if (img.complete && img.naturalWidth) ctx.drawImage(img, pcx - r, pcy - r, 2 * r, 2 * r);
       ctx.restore();
-      ctx.beginPath(); ctx.arc(pcx, pcy, r, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = HUD_BRASS; ctx.stroke();
-      ctx.beginPath(); ctx.arc(pcx, pcy, r - 2, 0, TAU); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,230,160,.5)'; ctx.stroke();
-      // ad ve seviye
+
       const nm = who === game.members[0] && game.heroName ? game.heroName : memberLabel(who);
-      const sm = F.left;
-      { const fs0 = sm ? 11 : big ? 13 : 11; ctx.save(); ctx.font = `800 ${fs0}px "Alegreya Sans", system-ui, sans-serif`; const room = bw - ctx.measureText(`Lv ${game.level}`).width - 6; let nn = nm; while (nn.length > 1 && ctx.measureText(nn).width > room) nn = nn.slice(0, -1); ctx.restore(); txt(nn === nm ? nm : nn.trimEnd() + '…', bx, F.yName, '#fff', fs0, 'left', 800); }
-      txt(`Lv ${game.level}`, bx + bw, F.yName, '#ffd27a', sm ? 11 : big ? 13 : 11, 'right', 800);
-      const hpR = who.hp / maxHp(game, who), mpR = who.mp / maxMp(game, who);
-      bar(bx, F.yHp, bw, rh, Math.max(0, Math.min(1, hpR)), '#d88381', '#94494d');
-      txt(`${Math.ceil(who.hp)} / ${maxHp(game, who)}`, bx + bw / 2, F.yHp + rh - 3, '#fff', sm ? 9 : big ? 11 : 9.5, 'center', 600);
-      bar(bx, F.yMp, bw, rh, Math.max(0, Math.min(1, mpR)), '#82b2ca', '#466e92');
-      txt(`${Math.ceil(who.mp)} / ${maxMp(game, who)}`, bx + bw / 2, F.yMp + rh - 3, '#fff', sm ? 9 : big ? 11 : 9.5, 'center', 600);
+      const sm = F.left, nameSize = big ? 12 : 10;
+      const level = `Sv ${game.level}`;
+      ctx.save();
+      ctx.font = `800 ${nameSize}px "Alegreya Sans", system-ui, sans-serif`;
+      const badgeW = Math.ceil(ctx.measureText(level).width) + 8;
+      const room = bw - badgeW - 4;
+      let shown = nm;
+      while (shown.length > 1 && ctx.measureText(shown === nm ? shown : shown + '…').width > room) shown = shown.slice(0, -1);
+      ctx.restore();
+      box(ctx, bx + bw - badgeW, F.yName - 10, badgeW, 12, 4, '#3c342b');
+      txt(level, bx + bw - 4, F.yName, '#f7d59c', nameSize, 'right', 800);
+      if (room >= 12) txt(shown === nm ? nm : shown.trimEnd() + '…', bx, F.yName, '#f1f5fb', nameSize, 'left', 800);
+      const resource = (current, max, y, tag, light, shade) => {
+        bar(bx, y, bw, rh, Math.max(0, Math.min(1, current / max)), light, shade);
+        const text = `${Math.ceil(current)} / ${max}`;
+        const baseline = y + rh - 2.5;
+        if (bw > 100) txt(tag, bx + 5, baseline, '#fff', 9, 'left', 800);
+        txt(text, bx + bw / 2 + (bw > 100 ? 8 : 0), baseline, '#fff', bw < 76 ? 8 : 10, 'center', 800);
+      };
+      resource(who.hp, maxHp(game, who), F.yHp, 'CAN', '#cf636e', '#84283e');
+      resource(who.mp, maxMp(game, who), F.yMp, 'MANA', '#589bd8', '#284c91');
       // Zerk: portrenin sol alt kenarında 5 mavi top (her biri %20); dolunca parlar, açıkken altın renkte azalır
       {
         const N = 5, orad = sm ? 4.2 : 5, ringR = r + orad + 1, unit = zOn ? zr * N : game.zerk / ZERK_MAX * N;
@@ -14070,15 +14096,20 @@ function boot(saved) {
         buffLast = list.filter(b => !b.ghost).map(b => ({ ...b }));
         for (const [k, g] of Object.entries(buffGhost)) { if (nowG > g.until || cur.has(k)) delete buffGhost[k]; else list.push({ ...g, ghost: Math.max(0, (g.until - nowG) / 1600) }); } }
       buffRects = [];
-      const sz = F.left ? 20 : big ? 28 : 22, step = sz + (F.left ? 11 : 4), rowH = sz + (F.left ? 12 : big ? 15 : 13), perRow = F.left ? 14 : Math.max(3, Math.floor((fw - 4) / step)), top0 = F.left ? y0 + 4 : hudFrameBottom + 8;
+      const sz = F.left ? 22 : big ? 26 : 22, step = sz + 5, rowH = sz + 14;
+      const buffX = F.left ? x0 + fw + 8 : x0 + 3;
+      const rowWidth = F.left ? map.x - buffX - 8 : fw - 4;
+      const perRow = Math.max(1, Math.floor((rowWidth + 5) / step));
+      const top0 = F.left ? y0 + 4 : hudFrameBottom + 8;
       list.forEach((bf, n) => {
-        const col = n % perRow, row = Math.floor(n / perRow), bx2 = (F.left ? x0 + fw + 8 : x0 + 3) + col * step, by2 = top0 + row * rowH, frac = bf.max ? Math.max(0, Math.min(1, bf.t / bf.max)) : 1;
+        const col = n % perRow, row = Math.floor(n / perRow), bx2 = buffX + col * step, by2 = top0 + row * rowH, frac = bf.max ? Math.max(0, Math.min(1, bf.t / bf.max)) : 1;
         ctx.save(); if (bf.ghost !== undefined) ctx.globalAlpha = 0.25 + 0.5 * bf.ghost * (0.6 + 0.4 * Math.sin(clock * 14));
-        box(ctx, bx2, by2, sz, sz, 6, `rgba(24,19,28,${F.left ? 0.45 : 0.85})`, bf.color);
+        box(ctx, bx2, by2, sz, sz, 6, '#161e2cf5', '#667388');
         ctx.save(); ctx.beginPath(); ctx.roundRect(bx2 + 1, by2 + 1, sz - 2, sz - 2, 5); ctx.clip();
-        ctx.globalAlpha = 0.28; ctx.fillStyle = bf.color; ctx.fillRect(bx2, by2, sz, sz); ctx.restore();
+        ctx.globalAlpha *= 0.18; ctx.fillStyle = bf.color; ctx.fillRect(bx2, by2, sz, sz); ctx.restore();
         if (bf.medal) drawMedal(ctx, bf.medal.key, bx2 + sz / 2, by2 + sz / 2, sz - 4);
         else drawGlyph(ctx, bf.glyph || GLYPH_OF[bf.key.replace(/^[sb]/, '')] || 'orb', bx2 + sz / 2, by2 + sz / 2, sz - 4, bf.color);
+        if (bf.max) box(ctx, bx2 - 1, by2 + sz + 1, sz + 2, 11, 4, '#151c28f5');
         if (bf.max) txt(bf.ghost !== undefined ? '0:00' : clockText(bf.t), bx2 + sz / 2, by2 + sz + (F.left ? 9 : big ? 11 : 10), bf.ghost !== undefined ? '#ff9a9a' : '#fff', F.left ? 9 : big ? 10.5 : 9, 'center', 700);
         ctx.restore();
         buffRects.push({ key: bf.key, x: bx2, y: by2, w: sz, h: sz + (bf.max ? (F.left ? 11 : big ? 13 : 11) : 0), lines: [bf.name, bf.info, bf.medal ? `Yenilenmeye kalan: ${clockText(bf.t)} (her gece 00:00)` : bf.max ? `Kalan: ${clockText(bf.t)}${inTown(game.members[0]) && game.effects[bf.key.slice(1)] !== undefined ? ' (şehirdeyken süre durur)' : ''}` : 'Hazır'] });
@@ -15259,7 +15290,8 @@ function boot(saved) {
 
   // Envanter yalnızca içeriği değişince yeniden çizilir, yoksa tıklamalar ve açık liste kaybolur
   let bagPage = 0;
-  const BAG_PAGE = 40;
+  const BAG_PAGE = 30;
+  let itemPage = "info", itemDetailsOpen = false;
   function itemComparison(m, item, slot) {
     const rows = previewGearSwap(game, m, item, slot).filter(row => row[1] !== null);
     return `<div class="gear-compare"><strong>Takınca · ${SLOTS[slot]}</strong>
@@ -15310,13 +15342,13 @@ function boot(saved) {
   const vendorTray = Array(VENDOR_TRAY_SIZE).fill(null), vendorPanel = $('vendor-tray');
   let vendorPlace = null, vendorConfirm = '', vendorSignature = '', vendorMessage = '', vendorOpen = false;
   function setVendorOpen(open) {
+    if (open) itemDetailsOpen = false;
     vendorOpen = open && npcOpen === serviceAt(game) && canSellAt(npcOpen);
     if (vendorOpen) { vendorPlace = npcOpen; invOpen = true; lookMode = scrollMode = stoneMode = petMode = false; bagView = ''; }
     else { clearVendorTray(); bagView = ''; }
     updateBag();
     fsLayout();
     if (vendorOpen) {
-      if (!wide) $('inv-win').scrollIntoView({ block:'nearest' });
       vendorPanel.querySelector('[data-vendor-close]')?.focus({ preventScroll:true });
     }
   }
@@ -15391,7 +15423,7 @@ function boot(saved) {
     updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, itemDetailsOpen, itemPage, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -15453,8 +15485,10 @@ function boot(saved) {
       : cell(it, false, isUpgrade(m, it), canWear(m, it) ? '' : ' no')).join('') + emptyBagCell.repeat(room);
 
     const p = picked();
-    $('item').hidden = !p;
-    if (!p) { $('item').innerHTML = ''; }
+    const showItem = !!p && itemDetailsOpen;
+    $('inv-win').toggleAttribute('data-item-open', showItem);
+    $('item').hidden = !showItem;
+    if (!showItem) { $('item').innerHTML = ''; }
     else {
       const it = p.item, slots = slotsFor(it), main = targetSlot(m, it);
       const others = game.members.filter(a => a !== m);
@@ -15469,15 +15503,20 @@ function boot(saved) {
       const sure = act => isArmed(it, act);
       const durability = !hasDur(it) || !it.maxDur ? '' : `<p>${durText(it)}.${isBroken(it) ? ` <strong class="warn">${isWeapon(it) ? 'Silah' : 'Zırh'} kırık, bonus vermiyor. Demircide tamir et.</strong>` : ''}</p>`;
       const sellHint = p.worn || canSell ? '' : `Satış değeri ${sellPrice(it)} altın. Satmak için şehirdeki Tüccara veya Demirciye git.`;
-      $('item').innerHTML = `<b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${ocakRow(it)}${statBlockHTML(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}
-        <div class="row">${p.worn
+      const detailsNav = [['info', 'Bilgi'], ['upgrade', 'Geliştir'], ['actions', 'İşlemler']];
+      $('item').innerHTML = `<div class="item-nav"><button type="button" data-item-back>‹ Çantaya dön</button>${detailsNav.map(([key, name]) =>
+        `<button type="button" data-item-page="${key}" aria-pressed="${itemPage === key}">${name}</button>`).join('')}</div>
+        <b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b>
+        <div class="item-page"${itemPage !== 'info' ? ' hidden' : ''}><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${statBlockHTML(it)}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}</div>
+        <div class="item-page"${itemPage !== 'upgrade' ? ' hidden' : ''}>${ocakRow(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}</div>
+        <div class="item-page"${itemPage !== 'actions' ? ' hidden' : ''}><div class="row">${p.worn
           ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>${canSell && vendorOpen && sellPrice(it) ? '<button type="button" data-act="vendor">Satışa ekle</button>' : ''}`
           : `${wearButtons}
              ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="vendor"${canSell && vendorOpen ? '' : ' disabled'}>Satışa ekle (+${sellPrice(it)} altın)</button>`}
              ${it.rs && (it.rl || 0) < RIFT_MERGE_MAX ? `<button type="button" data-act="rmerge"${m.bag.some(x => x.id !== it.id && x.rs === it.rs && x.type === it.type) ? '' : ' disabled'} title="Çantandaki aynı parçayı feda eder">Birleştir (Yarık ${it.rl || 0} → ${(it.rl || 0) + 1})</button>` : ''}<button type="button" data-act="drop"${sure('drop') ? ' class="danger"' : ''}>${sure('drop') ? 'Emin misin? At' : 'At'}</button>
              ${others.length ? `<select id="send-to" data-for="${it.id}" aria-label="Eşyayı alacak üye">${others.map(a => `<option value="${a.id}"${canWear(a, it) ? '' : ' data-no'}>${esc(memberLabel(a))}${a.bag.length >= BAG_SIZE ? ' (dolu)' : ''}</option>`).join('')}</select>
              <button type="button" data-act="send">Gönder</button>` : ''}`}
-        </div>${sellHint ? `<p>${sellHint}</p>` : ''}${marketRow(it, p.worn)}`;
+        </div>${sellHint ? `<p>${sellHint}</p>` : ''}${marketRow(it, p.worn)}</div>`;
       const first = others.find(a => canWear(a, it) && a.bag.length < BAG_SIZE);
       if ($('send-to') && first) $('send-to').value = first.id;
       if ($('send-to') && chosen && chosen.item === String(it.id) && others.some(a => String(a.id) === chosen.value)) $('send-to').value = chosen.value;
@@ -17331,7 +17370,7 @@ function boot(saved) {
       const bought = game.stock.find(it => it.id === Number(data.ware)), owner = bought && buyItem(game, bought.id);
       if (owner) {
         game.lootNote = `${itemName(bought)} satın alındı, ${memberLabel(owner)} çantasında.`;
-        selectedId = owner.id; pickedId = bought.id; armed = null; invOpen = true; fsLayout();
+        selectedId = owner.id; pickedId = bought.id; itemPage = 'info'; itemDetailsOpen = true; armed = null; invOpen = true; fsLayout();
       }
     } else if ('restock' in data) refreshStock(game);
     else if (data.smithTab) { smithTab = ['main', 'materials', 'sock'].includes(data.smithTab) ? data.smithTab : 'main'; }
@@ -17350,7 +17389,6 @@ function boot(saved) {
     }
     else if ('forge' in data) {
       invOpen = true; fsLayout(); updatePanel();
-      $('view-bag').closest('.sheet').scrollIntoView({ block: 'start', behavior: calmMotion ? 'auto' : 'smooth' });
     } else if (data.hanClaim) {
       if (claimHan(game, Number(data.hanClaim))) { shopView = ''; saver.touch(); }
     }
@@ -17508,12 +17546,13 @@ function boot(saved) {
   $('view-bag').addEventListener('change', e => { if (e.target.dataset.act === 'to') { listTo = e.target.value; updatePanel(); } });
   $('view-bag').addEventListener('click', e => {
     const slot = e.target.closest('[data-item]'), act = e.target.closest('[data-act]');
-    if (slot) { pickedId = Number(slot.dataset.item); armed = null; }
+    const tab = e.target.closest('[data-item-page]');
+    if (tab) itemPage = tab.dataset.itemPage;
+    else if (e.target.closest('[data-item-back]')) { itemDetailsOpen = false; pickedId = null; }
+    else if (slot) { pickedId = Number(slot.dataset.item); armed = null; itemPage = 'actions'; itemDetailsOpen = true; }
     else if (act) { if (act.tagName === 'INPUT' || act.tagName === 'SELECT') return; itemAction(act.dataset.act); saver.touch(); }
     else return;
     updatePanel();
-    // Telefonda eşya bilgisi 40 kutunun altında kalır; görünmüyorsa oraya kaydırılır
-    if (slot && $('item').getBoundingClientRect().top > window.innerHeight - 120) $('item').scrollIntoView({ block: 'nearest', behavior: calmMotion ? 'auto' : 'smooth' });
   });
   // ---- Sürükle-bırak: çanta → giyim yuvası (giy), giyilen → çanta (çıkar), çanta içinde yer değiştir, yüzükleri takas et ----
   {
