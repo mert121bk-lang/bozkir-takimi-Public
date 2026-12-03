@@ -754,7 +754,7 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
   .pvp.min { width: auto; max-width: 120px; }
   .pvp.min .pvp-head span { display: none; }
   .pvp p { font-size: 11px; margin: 2px 0; }
-  .pvp > div > button, #pvp-flag { padding: 3px 6px; font-size: 11px; min-height: 0; }
+  .pvp > div > button { padding: 3px 6px; font-size: 11px; min-height: 0; }
   .pvp-row { font-size: 11px; gap: 4px; }
   .pvp-row button { padding: 2px 7px; font-size: 11px; min-height: 0; }
   .pvp-bars { font-size: 11px; margin: 3px 0; gap: 2px 6px; }
@@ -915,6 +915,33 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 #view-stats .row button, #sheet-more .row button { padding: 3px 9px; font-size: 11.5px; }
 #sheet-more { display: grid; gap: 6px; padding: 6px; background: #12141d; border: 1px solid #2c2f40; border-radius: 6px; }
 #sheet-more[hidden] { display: none; }
+#pvp.pvp {
+  width: min(246px, calc(100vw - 16px)); max-height: min(42dvh, 310px);
+  box-sizing: border-box; padding: 8px; background: #252729f5;
+  border: 1px solid #796c5f; border-radius: 10px; opacity: 1;
+  box-shadow: 0 6px 18px #10121755;
+}
+#pvp.pvp.min:not(.in-fight) { width: max-content; max-width: min(180px, calc(100vw - 16px)); }
+#pvp.pvp .pvp-head { align-items: center; gap: 8px; }
+#pvp.pvp .pvp-head strong { color: #f2e6d7; font-size: 13px; }
+#pvp.pvp .pvp-head span { color: #ded1bf; white-space: nowrap; }
+#pvp.pvp .pvp-head button { min-width: 28px; min-height: 28px; }
+#pvp.pvp .pvp-row { padding: 4px 5px; border-radius: 6px; background: #33363a; }
+#pvp.pvp .pvp-row span strong { display: block; overflow: hidden; text-overflow: ellipsis; color: #f4ede6; }
+#pvp.pvp .pvp-row span small { color: #d0c5b9; font-size: 10px; }
+#pvp.pvp .pvp-row button { min-width: 56px; min-height: 32px; }
+#pvp.pvp .pvp-row button:enabled { background: #563b3e; border-color: #94676a; color: #fff0e9; }
+#pvp.pvp .pvp-bars { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 8px; margin: 7px 0; }
+#pvp.pvp .pvp-bars span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#pvp.pvp .pvp-bars .bar { height: 7px; }
+#pvp.pvp .pvp-bars .bar b { background: #92b7a3; }
+#pvp.pvp .pvp-bars .bar.foe b { background: #d78379; }
+#pvp.pvp #pvp-duel-text { color: #eee0d2; font-weight: 700; }
+@media (max-width: 760px), (pointer: coarse) {
+  #pvp.pvp { width: min(192px, calc(100vw - 16px)); }
+  #pvp.pvp .pvp-head button { min-width: 34px; min-height: 34px; }
+  #pvp.pvp .pvp-row button { min-height: 36px; }
+}
 #gm-panel { box-sizing: border-box; max-width: calc(100vw - 24px); max-height: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 760px), (pointer: coarse) {
   #gm-panel input, #gm-panel select {
@@ -1369,11 +1396,10 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
     <div class="pvp-head"><strong>⚔ Savaş Diyarı</strong><span id="pvp-stats"></span><button type="button" id="pvp-min" aria-expanded="true" aria-label="Paneli küçült" title="Paneli küçült">–</button></div>
     <div id="pvp-duel" hidden>
       <p id="pvp-duel-text"></p>
-      <div class="pvp-bars"><span>Sen</span><i class="bar"><b id="pvp-me"></b></i><span id="pvp-foe-name">Rakip</span><i class="bar foe"><b id="pvp-foe"></b></i></div>
+      <div class="pvp-bars"><span>Sen</span><span id="pvp-foe-name">Rakip</span><i class="bar"><b id="pvp-me"></b></i><i class="bar foe"><b id="pvp-foe"></b></i></div>
       <button type="button" id="pvp-giveup">Teslim ol</button>
     </div>
     <div id="pvp-idle">
-      <button type="button" id="pvp-flag" aria-pressed="false">⚔ Meydan okuyorum: Kapalı</button>
       <p id="pvp-help"></p>
       <p id="pvp-note" hidden></p>
       <div id="pvp-list" role="list"></div>
@@ -1461,7 +1487,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
       <li>Canavarlar altın bırakır. Her karakterin 40 slotluk çantası vardır. Acemiden efsaneye her eşya Tüccara satılabilir: tek tek çantadan, ya da toplu halde. Toplu satışta hangi grupların gideceğini sen seçersin. “İyi eşyaları sakla” açıkken birine daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar korunur. Epik ya da efsane eşya satarken ikinci tıklama istenir.</li>
       <li>Seviye bölgeleri: Eski harita şehirden dışa doğru yuvarlak halkalarla 9 bölgeye ayrılır (1-10, 11-20 … 81-90); canavarlar durdukları yerin seviyesindedir, uzaklaştıkça güçlenir ve daha çok deneyim verir. Savaş Diyarı’nın tamamı 91-110 bölgesidir ve 91. seviyeden önce girilemez. Orada 8 farklı canavar yaşar, deneyim %30 fazladır; 92’den 110’a ikişer seviye arayla 10 boss sahada durur (ölünce 5 dakikada yeniden doğar) ve üç dünya bossu çıkar: Kül Hakanı, Gece Mütevellisi ve çok güçlü Cehennem Efendisi.</li>
       <li>Harita 11 bölgeden oluşur. 1. seviyede 800 canavar vardır; her seviyede 18 tane eklenir (en fazla 1200). Eski harita ilk sürümün 2,25 katı genişliğindedir; doğusuna ve güneyine eklenen Savaş Diyarı haritanın yüzölçümünü 2 katına çıkardı; Büyük harita (H) ve “Şehre dön” (T) uzun yolları kısaltır. On altı tür vardır: şehrin çevresinde Bozkır Kurdu ve Yaban Domuzu, batıdaki Kara Orman’da Zehirli Örümcek, güneydeki Batık Harabeler’de İskelet Savaşçı, doğudaki çölde Çöl Akrebi, dört Golem Kayalığında Taş Golem, kuzeyde Buz Devi; daha uzakta Haydut Bozkırı (batı), Mantar Vadisi (kuzeybatı), Lav Toprakları (kuzeydoğu), Lanetli Topraklar (güneybatı) ve Ejder Kanyonu (güneydoğu). Haritanın boşluklarına dört yeni tür yerleşti: çöl kıyılarında Dikenli Kaktüs, ormanlık ve karlı yamaçlarda Kara Ayı, yüksek kıyılarda Kaya Harpisi, uzak uçlarda Kristal Nöbetçi. Uzaktakiler çok daha güçlüdür, daha çok deneyim, altın ve Güç Cevheri verir. Deneyim çubuğu yarıya gelince boss çıkar; kırmızı ok yönünü gösterir.</li>
-      <li>Savaş Diyarı (haritanın kızıl doğu ve güney bölgesi) PvP alanıdır; başka yerde oyuncular birbirine dokunamaz. Orada “Meydan okuyorum” işaretini açan oyuncuya, başka bir oyuncu panelden “Saldır” diyerek ya da sahnede ona tıklayarak hemen saldırabilir; işaret rızadır. İki takım dövüşür, ama skilleri oyuncular kendisi basar (1–5 tuşları ya da skill kutuları, seçili karakter için); ana karakterin düşerse ya da takımın canı biterse kaybedersin. Kaybedenin eşyası ve altını gitmez, kazanan 10 onur alır (aynı rakipten 15 dakikada bir). Teslim olabilir ya da alandan kaçarak kaybedebilirsin. “Savaş Diyarı’na git” düğmesi takımı Savaş Meydanı’na ışınlar. Savaş Diyarı’nda da canavar vardır ve onlar da kutu bırakır.</li>
+      <li>Savaş Diyarı’nda PvP otomatik açıktır. Listeden Saldır’a basarak veya yakındaki parti dışı oyuncuya dokunarak çatışma başlatabilirsin. Şehir ve Gök Yarığı güvenli bölgelerdir.</li>
       <li>Sohbet: sağ alttaki “Sohbet” düğmesi ya da Enter tuşu açar. “Genel” sekmesi o an oyunda olan herkesle konuşur, “Özel” sekmesi seçtiğin oyuncuya yazar (genel sohbette bir adın üstüne tıklayınca ona özel yazarsın). Mesajlar kaydedilmez, yalnızca o an çevrimiçi olanlar görür; rahatsız edeni “Sustur” ile kapatabilirsin.</li>
       <li>Görev düğmesi her gün yenilenen 3 görev verir; üçünü de alırsan ek ödül gelir. Onur düğmesi düello onuruyla buf satar. Müzik düğmesi müziği ve ses efektlerini Açık, Kısık, Kapalı arasında değiştirir. Yedek düğmesi kaydını metin olarak verir, o metni başka tarayıcıda “Yedekten yükle” ile geri açabilirsin. En yüksek seviye 110’dur; 91’den sonra her seviye çok daha fazla deneyim ister.</li>
       <li>Seviyen canavarın seviyesinden 4’ten fazla yüksekse o canavar her fark için %12 daha az deneyim verir (en az %3). Bu yüzden seviye atladıkça daha uzak, daha güçlü bölgelere gitmen gerekir. Küçük haritadaki kırmızı yazı çok güçlü, gri yazı çok zayıf canavarı gösterir.</li>
@@ -2648,9 +2674,9 @@ const POTIONS = {
 const POTION_COOLDOWN = 6, POTION_MAX = 200;
 const DURABILITY = [60, 80, 100, 130, 180, 240]; // nadirliğe göre silah dayanıklılığı
 const ARMOR_SLOTS = ['armor', 'helmet', 'legs', 'boots', 'hands'];   // zırh parçaları da yıpranır (hasar alınca)
-const ARMOR_WEAR = 0.15;               // alınan her vuruşta rastgele bir zırh parçasından düşer
+const ARMOR_WEAR = 0.05;               // alınan her vuruşta rastgele bir zırh parçasından düşer
 const hasDur = it => !!it && (it.slot === 'weapon' || ARMOR_SLOTS.includes(it.slot));
-const WEAR = 0.2;                      // her vuruşta (şifacıda her iyileştirmede) azalan miktar
+const WEAR = 0.06;                      // her vuruşta (şifacıda her iyileştirmede) azalan miktar
 
 const inTown = e => dist(e, TOWN) < TOWN.r;
 const serviceAt = g => {
@@ -2714,7 +2740,7 @@ function wearArmor(g, m) {
 function wearWeapon(g, m) {
   const w = m.gear.weapon;
   if (!w || w.starter || w.dur <= 0) return;
-  w.dur = Math.max(0, Math.round((w.dur - WEAR) * 10) / 10);
+  w.dur = Math.max(0, Math.round((w.dur - WEAR) * 100) / 100);
   if (!w.dur) {
     g.fx.push({ type: 'banner', text: ROLES[m.role].name + ' silahı kırıldı, demirciye git', color: '#ffb4a8', size: 20, t: 3.5 });
   }
@@ -5727,8 +5753,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   }
   g.mobs.forEach(mob => stepMob(g, dt, mob));
   if (g.level < WAR_LEVEL && inWar(h.x, h.y) && !(g.rift?.den && inRift(h.x, h.y, 40))) warGate(g);
-  if (g.flag && (h.down || !pvpWar(h.x, h.y))) g.flag = false;
-  if (g.challenge && (g.challenge.t -= dt) <= 0) g.challenge = null;
+  if (g.pvpPending && ((g.pvpPending.t -= dt) <= 0 || h.down || !pvpWar(h.x, h.y))) g.pvpPending = null;
   for (const pid in g.duelSeen) if ((g.duelSeen[pid] -= dt) <= 0) delete g.duelSeen[pid];
   stepDuel(g, dt, input);
   g.members.forEach((m, i) => {
@@ -5750,60 +5775,61 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   g.fx = g.fx.filter(f => f.t > 0);
 }
 
-// ---- PvP: Savaş Diyarı'nda düello ----
-// Savaş Diyarı, haritanın eski sınırının doğusu ve güneyidir; yalnızca orada düello yapılır.
-// 1) Oyuncu "Meydan okuyorum" işaretini açar (g.flag). İşaret rızadır: kimse işaretlemeden dövüştürülemez.
-// 2) Yakındaki başka bir oyuncu ona listeden ya da sahnede tıklayarak saldırır. İşaretli oyuncu otomatik kabul eder; saldırı hemen başlar.
-// 3) 1 saniye hazırlıktan sonra iki takım birbirine saldırır. Her oyuncu kendi canının hakemidir:
-//    skilleri oyuncu kendisi basar; vurduğun hasarı rakibe iletirsin, rakip kendi takımına uygular. Ana karakterin düşerse ya da takım canı biterse kaybedersin.
-// Kaybedenin eşyası ya da altını gitmez; kazanan onur puanı alır. Mesajlar g.out kuyruğuna yazılır, ağ katmanı gönderir.
-const DUEL_FOE = -77, DUEL_COUNT = 1, DUEL_MAX = 120, DUEL_RANGE = 2400, DUEL_ASK = 8, DUEL_END = 5, DUEL_SILENT = 12;
+// ---- Savaş Diyarı: otomatik PvP ----
+// Ağ paketi iki tarafta savaş durumunu başlatır. Oyuncu onayı gerekmez.
+const DUEL_FOE = -77, DUEL_MAX = 120, DUEL_RANGE = 2400, PVP_CONNECT_TIMEOUT = 8, DUEL_END = 5, DUEL_SILENT = 12;
 const PVP_DMG = 1, DUEL_WIN = 10, DUEL_PLAY = 2, DUEL_REPEAT = 900;
 const inDuel = g => !!g.duel && g.duel.phase !== 'over';
 const teamHp = g => { let hp = 0, max = 0; for (const m of g.members) { max += maxHp(g, m); if (!m.down) hp += Math.max(0, m.hp); } return { hp, max }; };
 const duelBanner = (g, text, color = '#ffb39c', size = 26, t = 2.6) => g.fx.push({ type: 'banner', text, color, size, t });
 
-function setFlag(g, on) {
-  const h = g.members[0];
-  if (inDuel(g) || (on && (h.down || !pvpWar(h.x, h.y)))) return false;
-  g.flag = !!on;
-  return true;
-}
+const samePvpParty = (g, peer) => !!g.party?.id && g.party.id === peer?.pt;
 
-// peer: { pid, name, lv, x, y, pv (meydan okuyor), du (düelloda) }. Boş metin = başladı, dolu metin = nedeni.
-function challengePeer(g, peer) {
+function attackPeer(g, peer) {
   const h = g.members[0];
-  if (inDuel(g) || h.down || !pvpWar(h.x, h.y)) return 'Düello için Savaş Diyarı’nda ayakta olmalısın.';
-  if (g.party && peer?.pt === g.party.id) return 'Parti arkadaşına saldıramazsın.';
-  if (!peer || !peer.pv || !pvpWar(peer.x, peer.y)) return 'Bu oyuncu meydan okumaya açık değil.';
-  if (peer.du) return 'Bu oyuncu şu an düelloda.';
-  if (Math.hypot(peer.x - h.x, peer.y - h.y) > DUEL_RANGE) return 'Biraz yaklaş, bu oyuncu çok uzakta.';
-  g.challenge = { pid: peer.pid, name: peer.name, t: DUEL_ASK };
+  if (inDuel(g) || h.down || !pvpWar(h.x, h.y)) return 'Saldırmak için Savaş Diyarı’nda ayakta ve boşta olmalısın.';
+  if (g.pvpPending) return 'Çatışma bağlantısı kuruluyor…';
+  if (!peer || peer.pid === g.pid || !pvpWar(peer.x, peer.y) || peer.down) return 'Bu oyuncuya şu an saldırılamıyor.';
+  if (samePvpParty(g, peer)) return 'Parti arkadaşına saldıramazsın.';
+  if (peer.du) return 'Bu oyuncu şu an savaşıyor.';
+  if (dist(peer, h) > DUEL_RANGE) return 'Biraz yaklaş, bu oyuncu çok uzakta.';
+  g.pvpPending = { pid: peer.pid, t: PVP_CONNECT_TIMEOUT };
   g.out.push({ t: 'ch', to: peer.pid });
   return '';
 }
 
 function beginDuel(g, from) {
-  stopAttack(g); g.recall = 0; g.auto = false; g.challenge = null; g.flag = true;
+  stopAttack(g); g.recall = 0; g.auto = false; g.pvpPending = null;
   const t = teamHp(g);
-  g.duel = { pid: from.pid, name: from.name, lv: from.lv, phase: 'count', t: DUEL_COUNT, time: 0, dealt: 0, taken: 0, out: 0, outT: 0, hpT: 0, seen: 0, budget: 4, left: 0, result: null,
+  g.duel = { pid: from.pid, name: from.name, lv: from.lv, phase: 'fight', time: 0, dealt: 0, taken: 0, out: 0, outT: 0, hpT: 0, seen: 0, budget: 4, left: 0, result: null,
     foe: { id: DUEL_FOE, pvp: true, x: from.x, y: from.y, hp: 1, max: 1, dead: 0, flash: 0, boss: 0 } };
   g.out.push({ t: 'hp', to: from.pid, hp: Math.round(t.hp), max: Math.round(t.max) });
-  duelBanner(g, 'Düello: ' + from.name);
+  duelBanner(g, 'Savaş başladı · ' + from.name);
 }
 
 // Ağdan gelen düello mesajı. from: gönderenin oyuncu bilgisi (ağ katmanı kimliği bağlantıdan alır, mesajdan değil)
 function pvpMessage(g, from, d) {
   if (!d || typeof d !== 'object' || d.to !== g.pid || !from || from.pid === g.pid) return;
   const h = g.members[0], du = g.duel, live = du && du.pid === from.pid && du.phase !== 'over';
+  if (samePvpParty(g, from)) {
+    if (live) endDuel(g, 'draw', true);
+    if (g.pvpPending?.pid === from.pid) g.pvpPending = null;
+    if (d.t === 'ch') g.out.push({ t: 'no', to: from.pid });
+    return;
+  }
   if (d.t === 'ch') {
-    const ok = !(g.party && from.pt === g.party.id) && g.flag && !h.down && !inDuel(g) && pvpWar(h.x, h.y) && pvpWar(from.x, from.y) && Math.hypot(from.x - h.x, from.y - h.y) <= DUEL_RANGE * 1.3;
-    if (ok) { beginDuel(g, from); g.out.push({ t: 'ok', to: from.pid }); } else g.out.push({ t: 'no', to: from.pid });
+    const canStart = !h.down && !inDuel(g) && (!g.pvpPending || g.pvpPending.pid === from.pid)
+      && pvpWar(h.x, h.y) && pvpWar(from.x, from.y) && dist(from, h) <= DUEL_RANGE * 1.3;
+    if (live || canStart) {
+      if (!live) beginDuel(g, from);
+      g.out.push({ t: 'ok', to: from.pid });
+    } else g.out.push({ t: 'no', to: from.pid });
   } else if (d.t === 'ok') {
-    if (g.challenge && g.challenge.pid === from.pid && !inDuel(g) && !h.down && pvpWar(h.x, h.y)) beginDuel(g, from);
-    else g.out.push({ t: 'end', to: from.pid, r: 'quit' });
+    if (live) return;
+    if (g.pvpPending?.pid === from.pid && !inDuel(g) && !h.down && pvpWar(h.x, h.y) && pvpWar(from.x, from.y)) beginDuel(g, from);
+    else g.out.push({ t: 'end', to: from.pid, r: 'draw' });
   } else if (d.t === 'no') {
-    if (g.challenge && g.challenge.pid === from.pid) { g.challenge = null; duelBanner(g, from.name + ' meydan okumanı şu an kabul edemedi', '#ffd9a0', 20); }
+    if (g.pvpPending?.pid === from.pid) { g.pvpPending = null; duelBanner(g, from.name + ' ile çatışma başlatılamadı', '#ffd9a0', 20); }
   } else if (d.t === 'hp') {
     if (live && Number.isFinite(d.hp) && Number.isFinite(d.max) && d.max > 0) { du.foe.max = Math.min(1e9, d.max); du.foe.hp = Math.max(0, Math.min(du.foe.max, d.hp)); du.seen = 0; }
   } else if (d.t === 'hit') {
@@ -5843,7 +5869,7 @@ function endDuel(g, result, send) {
   if (!d || d.phase === 'over') return;
   if (send) g.out.push({ t: 'end', to: d.pid, r: result === 'lose' ? 'lose' : result === 'flee' ? 'flee' : result === 'draw' ? 'draw' : 'quit' });
   d.phase = 'over'; d.result = result; d.left = DUEL_END; d.out = 0;
-  g.flag = false; g.challenge = null;
+  g.pvpPending = null;
   stopAttack(g); g.mobs.forEach(m => { m.aggro = null; });
   const win = result === 'win' || result === 'left', lose = result === 'lose' || result === 'flee';
   let honor = 0;
@@ -5868,10 +5894,6 @@ function stepDuel(g, dt, input) {
   if (d.phase === 'over') { if ((d.left -= dt) <= 0) g.duel = null; return; }
   d.seen += dt; d.budget = Math.min(12, d.budget + dt * 8);
   if ((d.hpT -= dt) <= 0) { d.hpT = 0.5; const t = teamHp(g); g.out.push({ t: 'hp', to: d.pid, hp: Math.round(t.hp), max: Math.round(t.max) }); }
-  if (d.phase === 'count') {
-    if ((d.t -= dt) <= 0) { d.phase = 'fight'; d.time = 0; duelBanner(g, 'Başla!', '#ff9a7a', 30, 1.2); }
-    return;
-  }
   d.time += dt;
   if (d.out > 0 && (d.outT -= dt) <= 0) { g.out.push({ t: 'hit', to: d.pid, d: Math.round(d.out) }); d.out = 0; d.outT = 0.25; }
   if (!pvpWar(h.x, h.y)) return endDuel(g, 'flee', true);
@@ -7812,7 +7834,10 @@ function drawHuman(c, variant, o) {
   }
 
   if (outfit) drawOutfitTrim(c, outfit, bob, L);
-  else classBody(c, role, o, bob, L, variant, female);
+  else {
+    classBody(c, role, o, bob, L, variant, female);
+    drawClassInsignia(c, variant, bob);
+  }
   // Omuzluklar
   if (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || (!female && (outfit || role === 'suikastci' || role === 'okcu'))) {
     const metal = outfit ? [tone(L.trim, 0.3), tone(L.trim, -0.35)] : role === 'suikastci' || role === 'okcu' ? ['#a8794a', '#5d3a20'] : role === 'hero' ? ['#fff0a8', '#c98a1c'] : ['#eef2f9', '#6f788c'];
@@ -8071,6 +8096,23 @@ const BOSS_FLAIR = [
 ];
 
 // ---- Karakterlere ek sınıf detayları (özel kıyafet yokken) ----
+const CLASS_INSIGNIA = {
+  savasci: ['#cfd5db', [[-3, -2], [3, -2], [3, 1], [0, 4], [-3, 1]]],
+  suikastci: ['#c7b5d9', [[0, -3], [3, 0], [0, 3], [-3, 0]]],
+  okcu: ['#b5dbc4', [[0, -4], [3, 1], [1, 1], [1, 4], [-1, 4], [-1, 1], [-3, 1]]],
+  buyucu: ['#a9c4e9', [[0, -4], [1, -1], [4, 0], [1, 1], [0, 4], [-1, 1], [-4, 0], [-1, -1]]],
+  sifaci: ['#c8ddbb', [[-1, -3], [1, -3], [1, -1], [3, -1], [3, 1], [1, 1], [1, 3], [-1, 3], [-1, 1], [-3, 1], [-3, -1], [-1, -1]]],
+  mizrakli: ['#e5c490', [[0, -5], [2, -1], [1, 0], [1, 4], [-1, 4], [-1, 0], [-2, -1]]],
+  kam: ['#b6d2a6', [[0, -4], [3, -3], [3, 0], [0, 4], [-3, 2], [-3, -1]]]
+};
+function drawClassInsignia(c, variant, bob) {
+  const emblem = CLASS_INSIGNIA[variant];
+  if (!emblem) return;
+  const [ink, outline] = emblem;
+  oval(c, 1, -3 + bob, 5.1, 5.2, '#252b32');
+  shape(c, outline.map(([x, y]) => [x + 1, y - 3 + bob]), ink, '#465057', 0.6);
+}
+
 function classBody(c, role, o, bob, L, variant = role, female = false) {
   if (role === 'hero') {
     const w = Math.sin(o.t * 4) * 1.6 + (o.moving ? 2.5 : 0);
@@ -8359,7 +8401,7 @@ function tufts(c, pts, depth, fill, line, width = 1.4) {
 const lungeOf = (o, reach) => o.swing == null ? 0 : Math.sin(o.swing * Math.PI) * reach;
 
 function drawWolf(c, o, look = {}) {
-  const { color = '#77707f', dark = '#4c4655', belly = '#c4bbc8', eye = '#ffd23f', mane } = look;
+  const { color = '#76808a', dark = '#3b4550', belly = '#b6babb', eye = '#e8c170', mane } = look;
   const { step, bob } = gait(o);
   const bite = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
   c.save();
@@ -8377,6 +8419,9 @@ function drawWolf(c, o, look = {}) {
   curve(c, [-16, -1 + bob], [[-15, -10 + bob, -6, -8 + bob], [0, -13 + bob, 8, -13 + bob], [18, -9 + bob, 17, 2 + bob], [14, 12 + bob, 3, 10 + bob], [-3, 6 + bob, -9, 8 + bob], [-17, 8 + bob, -16, -1 + bob]], blend(c, 0, -13, 0, 11, tone('#' + color.slice(1), 0.14), color, dark), OUT, 1.7);
   curve(c, [-4, 6 + bob], [[5, 11 + bob, 13, 7 + bob], [16, 2 + bob], [6, 5 + bob, -4, 6 + bob]], belly, null);
   for (const [x, y] of [[-12, -6], [-7, -7.5], [-1, -10]]) shape(c, [[x - 3.4, y + 3 + bob], [x - 2, y - 3.6 + bob], [x + 3, y + 1 + bob]], dark, OUT, 1);
+  // Işığı yakalayan sırt çizgisi ve omuz kürkü.
+  stroke(c, [[-15, -5 + bob], [-10, -8 + bob], [-4, -8 + bob], [3, -11 + bob]], '#c9d2d566', 1.7);
+  shape(c, [[-6, -7 + bob], [2, -10 + bob], [10, -8 + bob], [6, -1 + bob], [0, 1 + bob]], '#e2e7e325');
   // Boyun yelesi
   tufts(c, [[2, -11 + bob], [11, -17 + bob], [16, -9 + bob], [15, 3 + bob], [7, 7 + bob], [3, -1 + bob]], 3.2, mane || color, OUT, 1.3);
   if (mane) shape(c, [[1, -10], [3, -22], [8, -15], [12, -25], [15, -15], [10, -8]].map(([x, y]) => [x, y + bob]), mane, OUT, 1.2);
@@ -8404,7 +8449,7 @@ function drawWolf(c, o, look = {}) {
 function drawSpider(c, o) {
   const { step, bob } = gait(o);
   const strike = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
-  const body = '#3d2c4e', light = '#6a4a82', venom = '#b6f05a';
+  const body = '#30293d', light = '#745381', venom = '#b6d67c';
   c.save(); c.translate(strike * 7, -strike * 2);
   const walk = o.moving ? o.walk : o.t * 1.6;
   const legs = (far) => {
@@ -8427,6 +8472,7 @@ function drawSpider(c, o) {
   const sheen = c.createRadialGradient(-19, -16 + bob, 1, -15, -8 + bob, 19);
   sheen.addColorStop(0, light); sheen.addColorStop(1, 'rgba(61,44,78,0)');
   oval(c, -15, -8 + bob, 14.4, 13.4, sheen);
+  for (const x of [-25, -19, -13]) stroke(c, [[x - 2, -18 + bob], [x + 1, -15 + bob], [x + 2, -11 + bob]], '#b398c178', 1.4);
   shape(c, [[-24, -17], [-15, -12], [-6, -17], [-11, -8], [-6, -1], [-15, -6], [-24, -1], [-19, -8]].map(([x, y]) => [x, y + bob]), venom, OUT, 1.1);
   for (const [x, y] of [[-26, -8], [-15, -19], [-15, 2]]) oval(c, x, y + bob, 2, 2, venom);
   glow(c, -15, -8 + bob, 18, '182,240,90', 0.22 + Math.sin(o.t * 3) * 0.08);
@@ -8463,7 +8509,9 @@ function drawSkeleton(c, o) {
   box(c, -6, 2.2 + bob, 12.2, 2.6, 1, '#4a2f1c', OUT);
   // Paslı omuzluk
   c.beginPath(); c.ellipse(-8, -9.4 + bob, 5, 4.4, -0.35, Math.PI * 0.9, Math.PI * 2.1); c.closePath(); paint(c, '#8a6a52', OUT, 1.3);
-  oval(c, -8.4, -10.4 + bob, 1.2, 1.2, '#d09a5e');
+  shape(c, [[-12, -10 + bob], [-15, -14 + bob], [-8, -17 + bob], [-3, -12 + bob], [-6, -8 + bob]], '#626572', '#302c36', 1.1);
+  stroke(c, [[-13, -14 + bob], [-8, -16 + bob], [-5, -13 + bob]], '#c1a684', 1.2);
+  oval(c, -8.4, -11.4 + bob, 1.2, 1.2, '#d09a5e');
   // Kafatası
   const hy = -20 + bob;
   const chatter = Math.abs(Math.sin(o.t * 3.4)) * 0.8 + (sw == null ? 0 : 2);
@@ -8577,6 +8625,8 @@ function drawGolem(c, o, look = {}) {
   };
   arm(-1);
   rock([[-17, -14], [-5, -22], [13, -19], [20, -5], [15, 9], [4, 13], [-12, 11], [-21, -2]].map(([x, y]) => [x, y + bob]), color);
+  stroke(c, [[-13, -12 + bob], [-7, -7 + bob], [-11, -2 + bob], [-8, 3 + bob]], dark, 2);
+  stroke(c, [[11, -11 + bob], [8, -5 + bob], [15, -1 + bob]], '#f8dfbd52', 1.3);
   // Omuz kristalleri
   for (const [x, y, h, lean] of [[-14, -13, 15, -7], [-8, -17, 10, -2], [13, -15, 13, 6]]) {
     glow(c, x + lean * 0.6, y - h * 0.6 + bob, 9, rgb, 0.3 + pulse * 0.25);
@@ -8819,7 +8869,7 @@ function drawImp(c, o) {
 function drawDrake(c, o) {
   const { step, bob } = gait(o);
   const breath = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
-  const skin = '#c2452e', dark = '#7a2218', light = '#f08050', belly = '#f6d382', horn = '#f4e9c8';
+  const skin = '#af533d', dark = '#582e32', light = '#e39767', belly = '#dabe88', horn = '#ede0bc';
   const flap = Math.sin(o.t * (o.moving ? 7 : 2.6)) * 0.24;
   const wing = (x, y, k, a, b, bone) => { c.save(); c.translate(x, y); c.scale(-k, k); c.rotate(flap - 0.2); batWing(c, a, b, bone); c.restore(); };
   c.save(); c.translate(breath * 4, 0);
@@ -9890,7 +9940,24 @@ const SKILL_FX = {
   sig(c, f, p) {
     const draw = SIG[f.icon] || SIG.burst;
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-    draw(c, f, p, { a: Math.max(0, 1 - p), e: easeOut(p), rgb: fxRgb(f.color), col: f.color });
+    const a = Math.max(0, 1 - p), e = easeOut(p), col = f.color;
+    if (p < 0.28 && Number.isFinite(f.cx) && Number.isFinite(f.cy)) {
+      const rise = p / 0.28, radius = 13 + rise * 15;
+      c.save(); c.globalAlpha *= (1 - rise) * 0.42;
+      c.beginPath(); c.ellipse(f.cx, f.cy + 14, radius, radius * 0.39, 0, 0, TAU);
+      paint(c, null, col, 1.6); c.restore();
+    }
+    draw(c, f, p, { a, e, rgb: fxRgb(col), col });
+    if (p < 0.64 && f.hits?.length) {
+      const burst = p / 0.64;
+      c.save(); c.globalAlpha *= (1 - burst) * 0.72;
+      for (const [x, y] of f.hits.slice(0, ART_LITE ? 1 : 2)) {
+        const radius = 4 + 9 * easeOut(burst);
+        stroke(c, [[x - radius, y - 12], [x - 3, y - 12]], col, 1.7);
+        stroke(c, [[x + 3, y - 12], [x + radius, y - 12]], col, 1.7);
+      }
+      c.restore();
+    }
     c.restore();
   }
 };
@@ -11560,8 +11627,11 @@ const SKILL_ART = {
 
 function drawSkillIcon(c, skill) {
   const bg = c.createLinearGradient(0, 0, 0, 48);
-  bg.addColorStop(0, '#3a4147'); bg.addColorStop(1, '#242629');
-  box(c, 1, 1, 46, 46, 10, bg, '#6d655c');
+  bg.addColorStop(0, '#424b55'); bg.addColorStop(0.53, '#2e343c'); bg.addColorStop(1, '#20252b');
+  box(c, 1, 1, 46, 46, 9, bg, '#766d63');
+  box(c, 4, 4, 40, 40, 7, null, '#a6afbd38');
+  shape(c, [[7, 7], [18, 7], [7, 18]], '#ecf1ff18');
+  box(c, 17, 42, 14, 2, 1, skill.color);
   c.save(); c.translate(24, 24); c.lineCap = 'round'; c.lineJoin = 'round';
   SKILL_ART[skill.icon](c, skill.color);
   c.restore();
@@ -11571,7 +11641,17 @@ const skillIconURL = skill => toImage('s-' + skill.icon, 48, c => drawSkillIcon(
 const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`i-${type}-${starter ? 'a' : rarity}${plus && ITEM_TYPES[type].slot === 'weapon' ? 'p' + Math.min(8, plus) : ''}${look && ITEM_TYPES[type].slot === 'weapon' ? 'l' + look : ''}`, 48, c => {
   const col = RARITIES[rarity].color;
   const rgb = ['213,219,230', '108,182,255', '199,146,255', '255,161,74', '255,93,148', '197,139,255'][rarity];
-  glow(c, 24, 24, 24, rgb, rarity ? 0.5 : 0.18);
+  const backing = blend(c, 0, 2, 0, 46, '#42464e', '#22262b');
+  box(c, 1, 1, 46, 46, 8, backing, '#756e64');
+  box(c, 3, 3, 42, 42, 6, null, col + '68');
+  glow(c, 24, 24, 21, rgb, rarity ? 0.35 : 0.13);
+  if (rarity > 0 && !starter) {
+    const marks = Math.min(5, rarity);
+    for (let i = 0; i < marks; i++) {
+      const x = 24 + (i - (marks - 1) / 2) * 4;
+      shape(c, [[x, 42], [x + 1.4, 43.5], [x, 45], [x - 1.4, 43.5]], col);
+    }
+  }
   c.translate(24, 24);
   if (type === 'kilic' || type === 'hancer' || type === 'yay' || type === 'asa' || type === 'sifaasa' || type === 'mizrak' || type === 'totem') {
     // Silah simgesi, takımın elindeki silahla aynı çizimdir
@@ -11901,7 +11981,8 @@ function boot(saved) {
     const tint = MOB_TINTS[mob.id % MOB_TINTS.length];
     const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
     if (mob.boss) {
-      const index = mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length, ancient = !mob.world && !mob.uniq && mob.boss > BOSSES.length;
+      const index = mob.den ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
+      const ancient = !mob.den && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
       const pulse = Math.sin(clock * 3) * 3;
       const big = mob.world ? 1.6 : mob.uniq ? 1.35 : 1;
       glow(ctx, mob.x, mob.y + 16, 62 * big, mob.world ? WB_GLOW[wbIndex(mob.world)] : mob.uniq ? '255,90,170' : ancient ? '190,120,255' : '255,180,60', 0.38);
@@ -11910,7 +11991,10 @@ function boot(saved) {
       // Saldırırken kurbanına doğru atılır
       const lunge = swing == null ? 0 : Math.sin(swing * Math.PI) * 7;
       ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy); ctx.scale(a.face * 1.7 * big, 1.7 * big);
-      body(c => BOSS_ART[index](c, pose(a, swing)));
+      body(c => {
+        if (mob.den) drawWolf(c, pose(a, swing), { color: '#52616f', dark: '#323942', belly: '#bac1bc', eye: '#f1b486', mane: '#a4acb1' });
+        else BOSS_ART[index](c, pose(a, swing));
+      });
       ctx.restore();
       if (ancient) for (let i = 0; i < 6; i++) {
         const p = (clock * 0.5 + i / 6) % 1;
@@ -12146,7 +12230,7 @@ function boot(saved) {
     for (const [key, shop] of Object.entries(SHOPS)) { const [x, y] = at(shop); box(ctx, x - 2.5, y - 2.5, 5, 5, 1, SHOP_COLORS[key], OUT); }
     { const [x, y] = at(INN_NPC); box(ctx, x - 2.5, y - 2.5, 5, 5, 1, '#ffd873', OUT); }
     for (const a of game.members.slice(1)) oval(ctx, ...at(a), 1.8, 1.8, '#9fdcff');
-    for (const o of net.peers) { oval(ctx, ...at(o), 2.6, 2.6, '#201a24'); oval(ctx, ...at(o), 2, 2, game.party && o.pt === game.party.id ? '#7dff8a' : o.pv ? '#ff7a6a' : '#7fe0ff'); }
+    for (const o of net.peers) { oval(ctx, ...at(o), 2.6, 2.6, '#201a24'); oval(ctx, ...at(o), 2, 2, pvpAppearance(o).color); }
     for (const kk of game.chests) { const [x, y] = at(kk); box(ctx, x - 2, y - 2, 4, 4, 1, kk.boss ? '#ffb347' : '#ffe08a', OUT); }
     if (net.wbCycle >= 0 && wbHp(net.wbCycle) - net.wbOthers - (game.wb?.cycle === net.wbCycle ? game.wb.dmg : 0) > 0) { const [x, y] = edge(wbArena(net.wbCycle)); honorStar(x, y, 6.5, '#ff9a4a'); }
     { const u = uniqSpot(); if (u) { const [x, y] = edge(u); honorStar(x, y, 6.5, '#ffd24a'); } }
@@ -12734,7 +12818,6 @@ function boot(saved) {
       if (near(at)) drawShopPlaque(SHOPS[key].name, at.x, at.y - BUILDING[key].h - 12, SHOP_COLORS[key], service === key);
     }
     if (game.recall > 0) drawRecall(h);
-    drawDuelMarks(h);
     for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner') drawEffect(f);
     for (const f of game.fx) if (f.type === 'text') drawEffect(f);
 
@@ -12849,7 +12932,7 @@ function boot(saved) {
       if (now) honorStar(ax, ay - 10, 8, '#ff9a4a'); else { oval(ctx, ax, ay - 9, 3.4, 3.4, '#201a24'); oval(ctx, ax, ay - 9, 2.6, 2.6, ARENA_THEMES[b.arena].ring); }
       label(b.region + (now ? ' · şimdi' : ''), ax, ay + 5, now ? '#ffd9a0' : '#c8a98a', size + (now ? 1 : 0), '"Alegreya SC", Georgia, serif');
     }
-    for (const o of net.peers) { const [x, y] = at(o.x, o.y); oval(ctx, x, y, 4, 4, '#201a24'); oval(ctx, x, y, 3, 3, o.pv ? '#ff7a6a' : '#7fe0ff'); label(o.name, x, y + 16, o.pv ? '#ffb39c' : '#9fe6ff', 11); }
+    for (const o of net.peers) { const [x, y] = at(o.x, o.y); oval(ctx, x, y, 4, 4, '#201a24'); const { color } = pvpAppearance(o); oval(ctx, x, y, 3, 3, color); label(o.name, x, y + 16, color, 11); }
     for (const wbm of game.mobs) if (wbm.war && !wbm.dead) { const [x, y] = at(wbm.x, wbm.y); shape(ctx, [[x, y - 4.5], [x + 4.5, y], [x, y + 4.5], [x - 4.5, y]], '#ff7a6a', '#fff', 1); }
     { const u = uniqSpot(); if (u) { const [x, y] = at(u.x, u.y); honorStar(x, y, 9, '#ffd24a'); label('★ Eşsiz: ' + u.name, x, y + 21, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); if (u.region) label(u.region, x, y + 34, '#d9c28a', 10.5); } }
     const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq);
@@ -14423,8 +14506,8 @@ function boot(saved) {
     }
     const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
     const reach = e.pointerType === 'touch' ? 36 : 26;
-    const foe = net.peers.filter(o => o.pv && !o.du).map(o => ({ o, s: net.seen.get(o.id) })).filter(v => v.s && dist(v.s, p) <= reach + 12).sort((a, b) => dist(a.s, p) - dist(b.s, p))[0];
-    if (foe && pvpWar(game.members[0].x, game.members[0].y)) { pvpSay(challengePeer(game, foe.o) || 'Saldırı başladı…'); return; }
+    const foe = net.peers.filter(o => !o.du && !o.down && !samePvpParty(game, o) && pvpWar(o.x, o.y)).map(o => ({ o, s: net.seen.get(o.id) })).filter(v => v.s && dist(v.s, p) <= reach + 12).sort((a, b) => dist(a.s, p) - dist(b.s, p))[0];
+    if (foe && pvpWar(game.members[0].x, game.members[0].y)) { pvpSay(attackPeer(game, foe.o)); return; }
     const hit = game.mobs.filter(m => !m.dead && dist(m, p) <= reach).sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (hit) { attack(game, hit.id); return; }
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
@@ -15595,6 +15678,7 @@ function boot(saved) {
   // Her karede: oyunun biriktirdiği düello mesajları gönderilir; rakip bağlantıdan düşerse düello biter
   function pvpPump(dt) {
     if (loading || naming) return;
+    if (inDuel(game) && net.peers.some(peer => peer.pid === game.duel.pid && samePvpParty(game, peer))) endDuel(game, 'draw', true);
     if (game.out.length) {
       const list = game.out.splice(0);
       if (net.room) for (const m of list) Promise.resolve(net.room.emit('pvp', m)).catch(err => { if (err?.code === 'not_permitted') pvpSay('Bu hesap düello mesajı gönderemiyor.'); });
@@ -15605,16 +15689,17 @@ function boot(saved) {
   }
   function pvpUpdate() {
     const h = game.members[0], war = pvpWar(h.x, h.y), duel = game.duel;
-    if (wasWar !== null && war !== wasWar) duelBanner(game, war ? 'Savaş Diyarı: burada düello yapılır' : 'Güvenli bölgeye döndün', war ? '#ff9a7a' : '#bfe8c0', 24, 3);
+    if (wasWar !== null && war !== wasWar) duelBanner(game, war ? 'Savaş Diyarı · PvP otomatik açık' : 'Güvenli bölgeye döndün', war ? '#ff9a7a' : '#bfe8c0', 24, 3);
     wasWar = war;
     pvpEl.hidden = !(war || duel);
+    pvpEl.classList.toggle('in-fight', !!duel);
     if (pvpEl.hidden) return;
-    $('pvp-stats').textContent = `Z ${game.pvp.w} · Y ${game.pvp.l} · Onur ${game.pvp.honor}`;
+    $('pvp-stats').textContent = `${game.pvp.honor} Onur`;
+    $('pvp-stats').title = `${game.pvp.w} zafer · ${game.pvp.l} yenilgi`;
     $('pvp-duel').hidden = !duel; $('pvp-idle').hidden = !!duel;
     if (duel) {
       const me = teamHp(game), f = duel.foe;
-      $('pvp-duel-text').textContent = duel.phase === 'count' ? `Saldırı: ${duel.name} (Sv ${duel.lv}) · hazır ol…`
-        : duel.phase === 'fight' ? `${duel.name} ile savaştasın · skilleri sen bas (1–5 ya da skill kutuları) · ${Math.max(0, Math.ceil(DUEL_MAX - duel.time))} sn`
+      $('pvp-duel-text').textContent = duel.phase === 'fight' ? `Çatışma · ${mmss(Math.max(0, Math.ceil(DUEL_MAX - duel.time)))}`
         : { win: 'Düelloyu kazandın!', left: 'Rakip ayrıldı, kazandın.', lose: 'Düelloyu kaybettin.', flee: 'Alandan kaçtın, kaybettin.', draw: 'Düello berabere.' }[duel.result] || 'Düello bitti.';
       $('pvp-foe-name').textContent = duel.name;
       $('pvp-me').style.width = Math.max(0, me.hp / Math.max(1, me.max) * 100) + '%';
@@ -15623,34 +15708,32 @@ function boot(saved) {
       return;
     }
     const noteOn = pvpNote && performance.now() - pvpNoteAt < 7000;
-    const rows = net.peers.filter(p => p.pv && !p.du && pvpWar(p.x, p.y) && !(game.party && p.pt === game.party.id)).map(p => ({ pid: p.pid, name: p.name, lv: p.lv, d: Math.round(Math.hypot(p.x - h.x, p.y - h.y)) })).sort((a, b) => a.d - b.d).slice(0, 12);
-    const key = JSON.stringify([game.flag, !!h.down, rows, game.challenge?.pid || '', noteOn ? pvpNote : '']);
+    const rows = net.peers.filter(p => !p.du && !p.down && !samePvpParty(game, p) && pvpWar(p.x, p.y)).map(p => ({ pid: p.pid, name: p.name, lv: p.lv, d: Math.round(Math.hypot(p.x - h.x, p.y - h.y)) })).sort((a, b) => a.d - b.d).slice(0, 12);
+    const key = JSON.stringify([!!h.down, rows, game.pvpPending?.pid || '', noteOn ? pvpNote : '']);
     if (key === pvpKey) return;
     pvpKey = key;
-    $('pvp-flag').setAttribute('aria-pressed', String(game.flag));
-    $('pvp-flag').textContent = game.flag ? '⚔ Meydan okuyorum: Açık' : '⚔ Meydan okuyorum: Kapalı';
-    $('pvp-flag').disabled = !!h.down;
-    $('pvp-help').textContent = game.flag ? 'İşaretin açık: Savaş Diyarı’ndaki oyuncular sana hemen saldırabilir. İşareti kapatınca kimse sana saldıramaz.'
-      : 'İşaretini açarsan oyuncular sana saldırabilir. Birine saldırmak için aşağıdaki listeden ya da sahnede ona tıkla; yalnızca işareti açık oyunculara saldırılır.';
+    $('pvp-help').textContent = 'Parti dışındaki oyunculara saldırabilirsin.';
     $('pvp-note').hidden = !noteOn; $('pvp-note').textContent = noteOn ? pvpNote : '';
     pvpList.textContent = '';
-    if (!rows.length) { const p = document.createElement('p'); p.textContent = net.room ? 'Şu an meydan okuyan oyuncu yok.' : 'Çok oyunculu bağlantı yok; düello için başka oyuncu görünmez.'; pvpList.append(p); }
+    if (!rows.length) { const p = document.createElement('p'); p.textContent = net.room ? 'Saldırılabilecek oyuncu yok.' : 'Çok oyunculu bağlantı yok; düello için başka oyuncu görünmez.'; pvpList.append(p); }
     for (const r of rows) {
       const row = document.createElement('div'); row.className = 'pvp-row'; row.setAttribute('role', 'listitem');
-      const name = document.createElement('span'); name.textContent = `${r.name} (Sv ${r.lv}) · ${r.d} m`;
+      const name = document.createElement('span');
+      const label = document.createElement('strong'); label.textContent = r.name;
+      const details = document.createElement('small'); details.textContent = `Sv ${r.lv} · ${r.d} m`;
+      name.append(label, details);
       const b = document.createElement('button'); b.type = 'button'; b.dataset.pid = r.pid;
-      const waiting = game.challenge?.pid === r.pid;
-      b.textContent = waiting ? 'Bekleniyor…' : r.d > DUEL_RANGE ? 'Uzak' : 'Saldır';
-      b.disabled = waiting || r.d > DUEL_RANGE || !!h.down;
+      const connecting = game.pvpPending?.pid === r.pid;
+      b.textContent = connecting ? 'Bağlanıyor…' : r.d > DUEL_RANGE ? 'Uzak' : 'Saldır';
+      b.disabled = !!game.pvpPending || r.d > DUEL_RANGE || !!h.down;
       row.append(name, b); pvpList.append(row);
     }
   }
   pvpList.addEventListener('click', e => {
     const b = e.target.closest('button[data-pid]'); if (!b) return;
     const peer = net.peers.find(p => p.pid === b.dataset.pid);
-    pvpSay(challengePeer(game, peer) || 'Meydan okuma gönderildi, cevap bekleniyor…');
+    pvpSay(attackPeer(game, peer));
   });
-  $('pvp-flag').addEventListener('click', () => { if (!setFlag(game, !game.flag)) pvpSay('Meydan okuma işareti yalnızca Savaş Diyarı’nda, ayaktayken açılır.'); pvpKey = ''; });
   $('pvp-giveup').addEventListener('click', () => surrender(game));
   { pvpEl.classList.add('min'); $('pvp-min').textContent = '+'; $('pvp-min').setAttribute('aria-expanded', 'false'); }   // telefonda başta küçük, oyunu kapatmaz
   // Meydan okuma paneli de parti gibi başlığından sürüklenir; konum hatırlanır, başlığa çift tıklayınca eski yerine döner
@@ -15694,7 +15777,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
-      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', d: h.down > 0, pv: game.flag ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp() };
+      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp() };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -16050,10 +16133,26 @@ function boot(saved) {
     else s.moving -= dt;
     return s;
   }
+  const PVP_APPEARANCE = {
+    ally: { color: '#a4c9ab', mark: '◆ ' },
+    target: { color: '#f0988a', mark: '⚔ ' },
+    hostile: { color: '#d99a8b', mark: '⚔ ' },
+    neutral: { color: '#a6bfca', mark: '' }
+  };
+  function pvpAppearance(peer) {
+    if (samePvpParty(game, peer)) return PVP_APPEARANCE.ally;
+    if (game.duel?.pid === peer.pid && inDuel(game)) return PVP_APPEARANCE.target;
+    const h = game.members[0];
+    if (!peer.down && pvpWar(h.x, h.y) && pvpWar(peer.x, peer.y)) return PVP_APPEARANCE.hostile;
+    return PVP_APPEARANCE.neutral;
+  }
+
   function drawPeer(p, s) {
     oval(ctx, s.x, s.y + 19, 16, 6, 'rgba(0,0,0,.3)');
-    const mate = !!game.party && p.pt === game.party.id;
-    ring(s.x, s.y + 18, 22, 9, mate ? '#7dff8a' : p.pv ? '#ff6a4a' : '#7fe0ff', p.pv || mate ? 3 : 2, [6, 5], clock * 10);
+    const appearance = pvpAppearance(p);
+    const activeTarget = appearance === PVP_APPEARANCE.target;
+    ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, '#212123', activeTarget ? 5 : 3.5);
+    ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, appearance.color, activeTarget ? 3 : 1.8);
     const zk = p.zk && !p.down;
     if (zk) zerkFx(s.x, s.y);
     ctx.save(); ctx.translate(s.x, s.y - 1.5);
@@ -16061,9 +16160,16 @@ function boot(saved) {
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { t: calmMotion ? 0 : clock, walk: s.walk, moving: s.moving > 0, swing: null, look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
     ctx.restore();
-    label(`${mate ? '👥 ' : p.pv || p.du ? '⚔ ' : ''}${p.name} · Sv ${p.lv}`, s.x, s.y - 58, mate ? '#aaffb4' : p.pv || p.du ? '#ffb39c' : '#9fe6ff', 12);
+    const name = appearance.mark + p.name + ' · Sv ' + p.lv;
+    if (activeTarget) {
+      ctx.save(); ctx.font = '700 12px system-ui, sans-serif';
+      const width = Math.ceil(ctx.measureText(name).width) + 14;
+      box(ctx, s.x - width / 2, s.y - 75, width, 22, 5, '#252529f5', '#9b655f');
+      label(name, s.x, s.y - 60, appearance.color, 12, 'system-ui, sans-serif');
+      ctx.restore();
+    } else label(name, s.x, s.y - 58, appearance.color, 12);
     const lead = net.monthLead?.pid === p.pid;
-    let ly = 72;
+    let ly = activeTarget ? 89 : 72;
     if (lead) { label('★ Onur Lideri ★', s.x, s.y - ly, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
     if (zk) label('ZERK', s.x, s.y - ly, '#ff6a4a', 13, '"Alegreya SC", Georgia, serif');
@@ -16071,13 +16177,7 @@ function boot(saved) {
     if (du && du.pid === p.pid && du.phase !== 'over') {
       const k = Math.max(0, Math.min(1, du.foe.hp / Math.max(1, du.foe.max)));
       const by = s.y - ly - 14; box(ctx, s.x - 26, by, 52, 7, 3, 'rgba(0,0,0,.6)', null); box(ctx, s.x - 25, by + 1, 50 * k, 5, 2, '#e0684f', null);
-    } else if (p.du) label('düelloda', s.x, s.y - 72, '#ffb39c', 11);
-  }
-  function drawDuelMarks(h) {
-    const d = game.duel;
-    if (game.flag && !d) { ring(h.x, h.y + 18, 30, 12, '#ff6a4a', 3, [7, 5], clock * 14); label('⚔ Meydan okuyor', h.x, h.y - 100, '#ff9a7a', 14); }
-    if (d && d.phase === 'count') label(`Düello ${Math.ceil(d.t)}`, h.x, h.y - 100, '#ffb39c', 22);
-    if (d && d.phase === 'fight') ring(d.foe.x, d.foe.y + 18, 34, 14, '#ff6a4a', 3, [8, 5], clock * 16);
+    }
   }
   const STALL_COLORS = ['#c4544a', '#4a8ac4', '#d9a23a', '#5aa86a', '#9a5ac4', '#c46a9a', '#4ab0a8', '#c4844a'];
   function drawStall(x, y, name, color) {
