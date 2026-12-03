@@ -519,9 +519,9 @@ html.fs .chat { bottom: 104px; }
 #chat-form { display: flex; gap: 6px; padding: 6px 8px 8px; border-top: 1px solid var(--line); }
 #chat-input { flex: 1; min-width: 0; }
 #chat-note { display: block; padding: 0 10px 8px; color: var(--muted); font-size: 12px; }
-.pvp { position: fixed; right: 8px; bottom: 64px; z-index: 13; width: min(300px, calc(100vw - 16px)); max-height: 46vh; overflow: auto; padding: 8px 10px 10px; background: rgba(38,22,26,.97); border: 1px solid #8a3c36; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.6); font-family: var(--body); font-size: 14px; }
-.pvp[hidden] { display: none; }
-html.fs .pvp { right: auto; left: 8px; bottom: auto; top: 8px; max-height: 50vh; }
+
+
+
 .grp { position: fixed; left: 8px; top: 120px; z-index: 13; width: min(260px, calc(100vw - 16px)); max-height: 42vh; overflow: auto; padding: 8px 10px 10px; background: rgba(22,34,28,.97); border: 1px solid #3c8a56; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
 .grp[hidden] { display: none; }
 .grp-head { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; cursor: grab; touch-action: none; user-select: none; }
@@ -538,20 +538,20 @@ html.fs .pvp { right: auto; left: 8px; bottom: auto; top: 8px; max-height: 50vh;
 .grp-row .bar b { display: block; height: 100%; background: #5fd47a; }
 .grp-sub { margin: 8px 0 2px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 #party-leave { width: 100%; margin-top: 6px; }
-.pvp-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; }
-.pvp-head span { color: var(--muted); font-size: 12px; margin-left: auto; }
-.pvp-head button { padding: 0 8px; font-size: 16px; line-height: 20px; }
-.pvp.min #pvp-idle { display: none; }
-.pvp p { margin: 4px 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
-.pvp > div > button { width: 100%; }
-#pvp-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.pvp-row { display: flex; gap: 6px; align-items: center; }
-.pvp-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pvp-row button { padding: 4px 10px; font-size: 13px; }
-.pvp-bars { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; margin: 6px 0; font-size: 13px; }
-.pvp .bar { display: block; height: 10px; border-radius: 5px; background: rgba(0,0,0,.4); overflow: hidden; }
-.pvp .bar b { display: block; height: 100%; width: 100%; background: #6fd08a; transition: width .2s; }
-.pvp .bar.foe b { background: #e0684f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .naming { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(14,12,22,.86); }
 .naming[hidden] { display: none; }
 .auth { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; overflow: auto; background: radial-gradient(ellipse at 50% 30%, #2a2340 0%, #14111f 70%); }
@@ -749,19 +749,19 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 
 /* Telefon: Parti ve Savaş Diyarı panelleri küçük, oyunu kapatmaz (stil sayfasının sonunda, her şeyi ezer) */
 @media all {
-  .pvp, html.fs .pvp { width: min(158px, calc(100vw - 16px)); left: auto; right: 8px; top: auto; bottom: 150px; padding: 4px 6px 6px; border-radius: 8px; background: rgba(38,22,26,.82); box-shadow: none; max-height: 28vh; opacity: .93; }
-  .pvp-head { margin-bottom: 2px; gap: 4px; }
-  .pvp-head strong { font-size: 11px; font-weight: 600; }
-  .pvp-head span { font-size: 10px; }
-  .pvp-head button { padding: 0 6px; font-size: 13px; line-height: 16px; min-height: 0; }
-  .pvp.min { width: auto; max-width: 120px; }
-  .pvp.min .pvp-head span { display: none; }
-  .pvp p { font-size: 11px; margin: 2px 0; }
-  .pvp > div > button { padding: 3px 6px; font-size: 11px; min-height: 0; }
-  .pvp-row { font-size: 11px; gap: 4px; }
-  .pvp-row button { padding: 2px 7px; font-size: 11px; min-height: 0; }
-  .pvp-bars { font-size: 11px; margin: 3px 0; gap: 2px 6px; }
-  .pvp .bar { height: 6px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
   .grp { width: min(150px, calc(100vw - 16px)); top: 96px; padding: 4px 6px 6px; border-radius: 8px; background: rgba(22,34,28,.8); box-shadow: none; max-height: 30vh; opacity: .92; }
   .grp-head { margin-bottom: 2px; gap: 4px; }
   .grp-head strong { font-size: 11px; font-weight: 600; }
@@ -779,7 +779,7 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
   .grp { left: auto; right: 8px; top: 268px; }
 }
 @media (max-width: 760px), (max-height: 520px) {
-  .pvp, html.fs .pvp { left: 8px; right: auto; bottom: 310px; }
+
   .grp { left: 8px; right: auto; top: 96px; }
 }
 @media (max-height: 520px) { html.fs .pvp { bottom: 206px; } }
@@ -918,33 +918,6 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 #view-stats .row button, #sheet-more .row button { padding: 3px 9px; font-size: 11.5px; }
 #sheet-more { display: grid; gap: 6px; padding: 6px; background: #12141d; border: 1px solid #2c2f40; border-radius: 6px; }
 #sheet-more[hidden] { display: none; }
-#pvp.pvp {
-  width: min(246px, calc(100vw - 16px)); max-height: min(42dvh, 310px);
-  box-sizing: border-box; padding: 8px; background: #252729f5;
-  border: 1px solid #796c5f; border-radius: 10px; opacity: 1;
-  box-shadow: 0 6px 18px #10121755;
-}
-#pvp.pvp.min:not(.in-fight) { width: max-content; max-width: min(180px, calc(100vw - 16px)); }
-#pvp.pvp .pvp-head { align-items: center; gap: 8px; }
-#pvp.pvp .pvp-head strong { color: #f2e6d7; font-size: 13px; }
-#pvp.pvp .pvp-head span { color: #ded1bf; white-space: nowrap; }
-#pvp.pvp .pvp-head button { min-width: 28px; min-height: 28px; }
-#pvp.pvp .pvp-row { padding: 4px 5px; border-radius: 6px; background: #33363a; }
-#pvp.pvp .pvp-row span strong { display: block; overflow: hidden; text-overflow: ellipsis; color: #f4ede6; }
-#pvp.pvp .pvp-row span small { color: #d0c5b9; font-size: 10px; }
-#pvp.pvp .pvp-row button { min-width: 56px; min-height: 32px; }
-#pvp.pvp .pvp-row button:enabled { background: #563b3e; border-color: #94676a; color: #fff0e9; }
-#pvp.pvp .pvp-bars { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 8px; margin: 7px 0; }
-#pvp.pvp .pvp-bars span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#pvp.pvp .pvp-bars .bar { height: 7px; }
-#pvp.pvp .pvp-bars .bar b { background: #92b7a3; }
-#pvp.pvp .pvp-bars .bar.foe b { background: #d78379; }
-#pvp.pvp #pvp-duel-text { color: #eee0d2; font-weight: 700; }
-@media (max-width: 760px), (pointer: coarse) {
-  #pvp.pvp { width: min(192px, calc(100vw - 16px)); }
-  #pvp.pvp .pvp-head button { min-width: 34px; min-height: 34px; }
-  #pvp.pvp .pvp-row button { min-height: 36px; }
-}
 #item .gear-compare { display: grid; gap: 3px; margin: 8px 0; padding: 8px; border: 1px solid #756b59; border-radius: 8px; background: #25292e; }
 #item .gear-compare span { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 #item .gear-compare b.gain { color: #a3d6b1; }
@@ -1349,7 +1322,7 @@ html.simple #pet-attack::after { content:attr(data-state); }
   <div class="row dk-nav">
     <button id="recall" class="sk">Şehre dön<kbd>T</kbd></button>
     <button id="mount" title="Taktığın at ya da grifona binip iner (savaş dışında hızlı yolculuk)" class="sk">Bin<kbd>B</kbd></button>
-    <button id="warp" title="Seni Savaş Meydanı’na ışınlar: orada oyuncular düello için buluşur">Savaş Diyarı’na git</button>
+    <button id="warp" title="Seni PvP’nin açık olduğu Savaş Meydanı’na ışınlar">Savaş Diyarı’na git</button>
   </div>
   <div class="row dk-menu">
     <button id="use-hp" title="Seçili karakter HP iksiri içer: can dolar, 12 saniye saldırı +%15 ve savunma +%8" class="pot-hid"><span>HP iksiri: 10</span><kbd>Q</kbd></button>
@@ -1519,19 +1492,7 @@ html.simple #pet-attack::after { content:attr(data-state); }
   </section>
 
 
-  <section id="pvp" class="pvp" hidden aria-label="Savaş Diyarı düellosu">
-    <div class="pvp-head"><strong>⚔ Savaş Diyarı</strong><span id="pvp-stats"></span><button type="button" id="pvp-min" aria-expanded="true" aria-label="Paneli küçült" title="Paneli küçült">–</button></div>
-    <div id="pvp-duel" hidden>
-      <p id="pvp-duel-text"></p>
-      <div class="pvp-bars"><span>Sen</span><span id="pvp-foe-name">Rakip</span><i class="bar"><b id="pvp-me"></b></i><i class="bar foe"><b id="pvp-foe"></b></i></div>
-      <button type="button" id="pvp-giveup">Teslim ol</button>
-    </div>
-    <div id="pvp-idle">
-      <p id="pvp-help"></p>
-      <p id="pvp-note" hidden></p>
-      <div id="pvp-list" role="list"></div>
-    </div>
-  </section>
+
 
   <section id="grp-panel" class="grp" hidden aria-label="Parti">
     <div class="grp-head"><strong>👥 Parti</strong><span id="party-info"></span><button type="button" id="party-min" aria-expanded="true" aria-label="Paneli küçült" title="Paneli küçült">–</button></div>
@@ -1615,7 +1576,7 @@ html.simple #pet-attack::after { content:attr(data-state); }
       <li>Canavarlar altın bırakır. Her karakterin 40 slotluk çantası vardır. Acemiden efsaneye her eşya Tüccara satılabilir: tek tek çantadan, ya da toplu halde. Toplu satışta hangi grupların gideceğini sen seçersin. “İyi eşyaları sakla” açıkken birine daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar korunur. Epik ya da efsane eşya satarken ikinci tıklama istenir.</li>
       <li>Seviye bölgeleri: Eski harita şehirden dışa doğru yuvarlak halkalarla 9 bölgeye ayrılır (1-10, 11-20 … 81-90); canavarlar durdukları yerin seviyesindedir, uzaklaştıkça güçlenir ve daha çok deneyim verir. Savaş Diyarı’nın tamamı 91-110 bölgesidir ve 91. seviyeden önce girilemez. Orada 8 farklı canavar yaşar, deneyim %30 fazladır; 92’den 110’a ikişer seviye arayla 10 boss sahada durur (ölünce 5 dakikada yeniden doğar) ve üç dünya bossu çıkar: Kül Hakanı, Gece Mütevellisi ve çok güçlü Cehennem Efendisi.</li>
       <li>Harita 11 bölgeden oluşur. 1. seviyede 800 canavar vardır; her seviyede 18 tane eklenir (en fazla 1200). Eski harita ilk sürümün 2,25 katı genişliğindedir; doğusuna ve güneyine eklenen Savaş Diyarı haritanın yüzölçümünü 2 katına çıkardı; Büyük harita (H) ve “Şehre dön” (T) uzun yolları kısaltır. On altı tür vardır: şehrin çevresinde Bozkır Kurdu ve Yaban Domuzu, batıdaki Kara Orman’da Zehirli Örümcek, güneydeki Batık Harabeler’de İskelet Savaşçı, doğudaki çölde Çöl Akrebi, dört Golem Kayalığında Taş Golem, kuzeyde Buz Devi; daha uzakta Haydut Bozkırı (batı), Mantar Vadisi (kuzeybatı), Lav Toprakları (kuzeydoğu), Lanetli Topraklar (güneybatı) ve Ejder Kanyonu (güneydoğu). Haritanın boşluklarına dört yeni tür yerleşti: çöl kıyılarında Dikenli Kaktüs, ormanlık ve karlı yamaçlarda Kara Ayı, yüksek kıyılarda Kaya Harpisi, uzak uçlarda Kristal Nöbetçi. Uzaktakiler çok daha güçlüdür, daha çok deneyim, altın ve Güç Cevheri verir. Deneyim çubuğu yarıya gelince boss çıkar; kırmızı ok yönünü gösterir.</li>
-      <li>Savaş Diyarı’nda PvP otomatik açıktır. Listeden Saldır’a basarak veya yakındaki parti dışı oyuncuya dokunarak çatışma başlatabilirsin. Şehir ve Gök Yarığı güvenli bölgelerdir.</li>
+      <li>Savaş Diyarı’na girer girmez PvP açıktır. Yakındaki parti dışı oyuncuya tıklayarak veya dokunarak saldırabilirsin. Parti arkadaşlarına hasar veremezsin. Şehir ve Gök Yarığı güvenli bölgelerdir.</li>
       <li>Sohbet: sağ alttaki “Sohbet” düğmesi ya da Enter tuşu açar. “Genel” sekmesi o an oyunda olan herkesle konuşur, “Özel” sekmesi seçtiğin oyuncuya yazar (genel sohbette bir adın üstüne tıklayınca ona özel yazarsın). Mesajlar kaydedilmez, yalnızca o an çevrimiçi olanlar görür; rahatsız edeni “Sustur” ile kapatabilirsin.</li>
       <li>Görev düğmesi her gün yenilenen 3 görev verir; üçünü de alırsan ek ödül gelir. Onur düğmesi düello onuruyla buf satar. Müzik düğmesi müziği ve ses efektlerini Açık, Kısık, Kapalı arasında değiştirir. Yedek düğmesi kaydını metin olarak verir, o metni başka tarayıcıda “Yedekten yükle” ile geri açabilirsin. En yüksek seviye 110’dur; 91’den sonra her seviye çok daha fazla deneyim ister.</li>
       <li>Seviyen canavarın seviyesinden 4’ten fazla yüksekse o canavar her fark için %12 daha az deneyim verir (en az %3). Bu yüzden seviye atladıkça daha uzak, daha güçlü bölgelere gitmen gerekir. Küçük haritadaki kırmızı yazı çok güçlü, gri yazı çok zayıf canavarı gösterir.</li>
@@ -3907,7 +3868,7 @@ function interruptRecallOnDamage(g, member) {
 
 function arriveTown(g) {
   const city = !g.recallTo;
-  const h = g.members[0], from = { x: h.x, y: h.y }, rgb = g.recallTo === 'war' ? '255,150,110' : g.recallTo === 'rift' ? '200,150,255' : '150,205,255', rift = g.recallTo === 'rift' && !riftBlockAny(g, g.riftPick), war = g.recallTo === 'war', at = rift ? RIFT_IN : war ? { x: WAR_PLAZA.x - WAR_PLAZA.r - 90, y: WAR_PLAZA.y } : SPAWN;
+  const h = g.members[0], from = { x: h.x, y: h.y }, rgb = g.recallTo === 'war' ? '255,150,110' : g.recallTo === 'rift' ? '200,150,255' : '150,205,255', rift = g.recallTo === 'rift' && !riftBlockAny(g, g.riftPick), war = g.recallTo === 'war', at = rift ? RIFT_IN : war ? { x: WAR_PLAZA.x - WAR_PLAZA.r + 112, y: WAR_PLAZA.y } : SPAWN;
   if (!rift && g.rift) endRift(g, '', false);
   g.recall = 0; g.recallTo = null; g.waiting = false;
   stopAttack(g);
@@ -6293,7 +6254,7 @@ function pvpMessage(g, from, d) {
   if (!d || typeof d !== 'object' || d.to !== g.pid || !from || from.pid === g.pid) return;
   const h = g.members[0], du = g.duel, live = du && du.pid === from.pid && du.phase !== 'over';
   if (samePvpParty(g, from)) {
-    if (live) endDuel(g, 'draw', true);
+    if (live) endDuel(g, 'draw', true, false);
     if (g.pvpPending?.pid === from.pid) g.pvpPending = null;
     if (d.t === 'ch') g.out.push({ t: 'no', to: from.pid });
     return;
@@ -6314,7 +6275,7 @@ function pvpMessage(g, from, d) {
   } else if (d.t === 'hp') {
     if (live && Number.isFinite(d.hp) && Number.isFinite(d.max) && d.max > 0) { du.foe.max = Math.min(1e9, d.max); du.foe.hp = Math.max(0, Math.min(du.foe.max, d.hp)); du.seen = 0; }
   } else if (d.t === 'hit') {
-    if (live && du.phase === 'fight' && du.budget >= 1) { du.budget -= 1; duelHurt(g, d.d); }
+    if (live && du.phase === 'fight' && !h.down && pvpWar(h.x, h.y) && pvpWar(from.x, from.y) && du.budget >= 1) { du.budget -= 1; duelHurt(g, d.d); }
   } else if (d.t === 'end') {
     if (live) endDuel(g, ['lose', 'flee', 'quit'].includes(d.r) && du.phase === 'fight' ? 'win' : 'draw', false);
   }
@@ -6345,7 +6306,7 @@ function pvpHit(g, member, foe, raw, color, size) {
   g.fx.push({ type: 'text', x: foe.x, y: foe.y - 24, text: crit ? dmg + '!' : String(dmg), color: crit ? '#ffcf3d' : color, size: crit ? size + 6 : size, t: crit ? 0.9 : 0.7 });
 }
 
-function endDuel(g, result, send) {
+function endDuel(g, result, send, restore = true) {
   const d = g.duel;
   if (!d || d.phase === 'over') return;
   if (send) g.out.push({ t: 'end', to: d.pid, r: result === 'lose' ? 'lose' : result === 'flee' ? 'flee' : result === 'draw' ? 'draw' : 'quit' });
@@ -6358,7 +6319,7 @@ function endDuel(g, result, send) {
   else if (lose) { g.pvp.l++; honor = DUEL_PLAY; }
   honor = addDuelHonor(g, honor);
   d.honor = honor;
-  for (const m of g.members) {
+  if (restore) for (const m of g.members) {
     if (m.down) revive(g, m, 0.4);
     else m.hp = Math.max(m.hp, Math.round(maxHp(g, m) * (win ? 0.4 : 0.25)));
   }
@@ -6366,18 +6327,16 @@ function endDuel(g, result, send) {
   duelBanner(g, text + (honor ? ` +${honor} onur` : ''), win ? '#ffe08a' : '#ffb39c', 28, 3.2);
 }
 
-const surrender = g => endDuel(g, 'lose', true);
-
 function stepDuel(g, dt, input) {
   const d = g.duel;
   if (!d) return;
   const h = g.members[0];
   if (d.phase === 'over') { if ((d.left -= dt) <= 0) g.duel = null; return; }
+  if (!pvpWar(h.x, h.y)) return endDuel(g, 'flee', true);
   d.seen += dt; d.budget = Math.min(12, d.budget + dt * 8);
   if ((d.hpT -= dt) <= 0) { d.hpT = 0.5; const t = teamHp(g); g.out.push({ t: 'hp', to: d.pid, hp: Math.round(t.hp), max: Math.round(t.max) }); }
   d.time += dt;
   if (d.out > 0 && (d.outT -= dt) <= 0) { g.out.push({ t: 'hit', to: d.pid, d: Math.round(d.out) }); d.out = 0; d.outT = 0.25; }
-  if (!pvpWar(h.x, h.y)) return endDuel(g, 'flee', true);
   if (d.time >= DUEL_MAX) return endDuel(g, 'draw', true);
   if (d.seen > DUEL_SILENT) return endDuel(g, 'left', false);
   if (h.hp <= 0 || teamHp(g).hp <= 0) return endDuel(g, 'lose', true);
@@ -10718,7 +10677,7 @@ const BIOMES = {
   cursed:   { name: 'Lanetli Topraklar', areas: [[1900, 6750, 1650, 1190]], rgb: '78,68,92', mini: '#564a68' },
   canyon:   { name: 'Ejder Kanyonu', areas: [[9650, 6750, 1700, 1230]], rgb: '164,90,58', mini: '#a65a3a' },
   swamp:    { name: 'Batık Harabeler', areas: [[5600, 6900, 2200, 1400], [5600, 5850, 1000, 520], [6950, 5500, 600, 420]], rgb: '70,76,62', mini: '#4c5442' },
-  war:      { name: 'Savaş Diyarı', areas: [], rgb: '104,66,58', mini: '#68423a' }   // alanı elipsle değil inWar ile belirlenir
+  war:      { name: 'Savaş Diyarı', areas: [], rgb: '77,44,47', mini: '#743b42' }   // alanı elipsle değil inWar ile belirlenir
 };
 for (const b of Object.values(BIOMES)) b.areas = b.areas.map(a => a.map(v => v * MAPK));
 const inArea = ([cx, cy, rx, ry], x, y, k) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < k * k;
@@ -10815,17 +10774,35 @@ function buildGroundItems() {
       });
     }
   }
-  // Savaş Meydanı: kızıl halkalı taş zemin, ortada çapraz kılıçlar
-  add(WAR_PLAZA.x, WAR_PLAZA.y, WAR_PLAZA.r + 80, c => {
-    const { x, y, r } = WAR_PLAZA, q = 0.86;
-    oval(c, x, y + 6, r + 26, (r + 26) * q, 'rgba(10,4,6,.35)');
-    oval(c, x, y, r + 10, (r + 10) * q, '#2c1a1c');
-    oval(c, x, y, r, r * q, '#6c5a56');
-    oval(c, x, y, r * 0.72, r * 0.72 * q, '#54424a');
-    for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; stroke(c, [[x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74 * q], [x + Math.cos(a) * r * 0.98, y + Math.sin(a) * r * 0.98 * q]], 'rgba(20,10,12,.45)', 2); }
-    c.beginPath(); c.ellipse(x, y, r * 0.5, r * 0.5 * q, 0, 0, TAU); paint(c, null, 'rgba(255,90,70,.5)', 5);
-    for (const sg of [-1, 1]) stroke(c, [[x - sg * r * 0.3, y - r * 0.26], [x + sg * r * 0.3, y + r * 0.26]], 'rgba(255,200,150,.6)', 9);
-    c.beginPath(); c.ellipse(x, y, r, r * q, 0, 0, TAU); paint(c, null, '#ff6a4a', 6);
+  // Arena floor is baked into terrain tiles, so the carvings never run every frame.
+  add(WAR_PLAZA.x, WAR_PLAZA.y, WAR_PLAZA.r + 90, c => {
+    const { x, y, r } = WAR_PLAZA, q = .86;
+    oval(c,x,y+8,r+33,(r+33)*q,'#231e27');
+    oval(c,x,y,r+15,(r+15)*q,'#6d393b');
+    oval(c,x,y,r,r*q,blend(c,x-r,y-r,x+r,y+r,'#635058','#473a48','#3b303c'));
+    oval(c,x,y,r*.75,r*.75*q,'#392e38');
+    const trace = (k,color,lw) => { c.beginPath(); c.ellipse(x,y,r*k,r*k*q,0,0,TAU); paint(c,null,color,lw); };
+    trace(.99,'#241c25',12);trace(.96,'#c48262',4);trace(.77,'#a15954',5);trace(.49,'#ad7b60',4);trace(.46,'#251d26',4);
+    for(let i=0;i<32;i++) {
+      const a=i*TAU/32, v=Math.cos(a), w=Math.sin(a)*q;
+      const t=(i%3)*.035;
+      stroke(c,[[x+v*r*.79,y+w*r*.79],[x+v*r*(.91+t),y+w*r*(.91+t)]],i%4===0?'#d5946c':'#29212a',i%4===0?4:2.3);
+      if(i%4===0) shape(c,[[x+v*r*.87,y+w*r*.87-7],[x+v*r*.87+7,y+w*r*.87],[x+v*r*.87,y+w*r*.87+7],[x+v*r*.87-7,y+w*r*.87]],'#dd966c','#33212a',1.3);
+    }
+    for(let i=0;i<15;i++) {
+      const a=(i+.16)*TAU/15, v=Math.cos(a), w=Math.sin(a)*q;
+      const sx=x+v*r*.76, sy=y+w*r*.76;
+      const pieces=[[sx,sy],[x+v*r*.68-w*17,y+w*r*.68+v*17],[x+v*r*.64+w*7,y+w*r*.64-v*7],[x+v*r*.58-w*9,y+w*r*.58+v*9]];
+      stroke(c,pieces,'#251c26',4);stroke(c,pieces.map(([px,py])=>[px,py+.85]),'#a45852',1.5);
+    }
+    for(const sign of [-1,1]) {
+      c.save();c.translate(x,y);c.rotate(sign*.70);
+      shape(c, [[-9,90],[9,90],[17,-40],[0,-154],[-17,-40]],'#ab776f','#251d26',4);
+      stroke(c,[[0,73],[0,-129]],'#d5a089',2.5);
+      box(c,-32,68,64,10,3,'#be9076','#32242e',2.4);
+      box(c,-5,77,10,36,2,'#503d48','#251d26',1.8);
+      c.restore();
+    }
   });
   // Renk dalgalanmaları
   const SHADES = {
@@ -11392,12 +11369,18 @@ function buildDecor() {
     if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.4) continue;
     put(i % 2 ? 'torch' : 'pillar', x, y, { s: i % 2 ? 1.1 : 1.3 });
   }
-  put('signpost', WAR_PLAZA.x - WAR_PLAZA.r - 70, WAR_PLAZA.y + 140, { text: 'SAVAŞ', skull: true });
+  put('warStandard', WAR_PLAZA.x - WAR_PLAZA.r - 8, WAR_PLAZA.y - 92, { s: 1.35, warGate: true });
+  put('warStandard', WAR_PLAZA.x - WAR_PLAZA.r - 8, WAR_PLAZA.y + 92, { s: 1.35, warGate: true });
+  for (const [ox,oy] of [[.52,-.47],[.19,-.69],[.69,.43],[-.28,.64]]) {
+    put('warStandard', WAR_PLAZA.x + ox * WAR_PLAZA.r, WAR_PLAZA.y + oy * WAR_PLAZA.r, { s: 1.12 });
+  }
   // Savaş Diyarı sınırı: aralıklı meşaleler; yol girişlerinde uyarı levhası
   for (let y = 200; y < OLD_H; y += 520) if (Math.abs(y - TOWN.y) > 150) put('torch', OLD_W, y, { s: 1.15 });
   for (let x = 200; x < OLD_W; x += 520) if (Math.abs(x - TOWN.x) > 150) put('torch', x, OLD_H, { s: 1.15 });
-  put('signpost', OLD_W - 150, TOWN.y - 120, { text: 'PVP', skull: true });
-  put('signpost', TOWN.x + 150, OLD_H - 120, { text: 'PVP', skull: true });
+  put('warStandard', OLD_W, TOWN.y - 108, { s: 1.32, warGate: true });
+  put('warStandard', OLD_W, TOWN.y + 108, { s: 1.32, warGate: true });
+  put('warStandard', TOWN.x - 108, OLD_H, { s: 1.32, warGate: true });
+  put('warStandard', TOWN.x + 108, OLD_H, { s: 1.32, warGate: true });
   for (const l of LANDMARKS) list.push({ s: 1, ...l, landmark: true });
 
   // ---- Şehir ----
@@ -12040,6 +12023,23 @@ function drawDecor(c, d, t, faded = false) {
     box(c, -7, -6, 14, 11, 3, '#6e625e', OUT); limb(c, [[0, -4], [0, -34]], '#463a38', 4.4); shape(c, [[-9, -34], [9, -34], [6, -42], [-6, -42]], '#5a4c48', OUT, 1.4);
     glow(c, 0, -50, 36 + Math.sin(t * 8 + d.x) * 3, '255,110,40', 0.55);
     for (const [h, w, col, k] of [[22, 7, '#e84c0c', 0], [16, 5, '#ff8a18', 2], [10, 3, '#ffd848', 4]]) { const f = Math.sin(t * 11 + k + d.x) * 2.6; curve(c, [-w, -41], [[-w - 1, -41 - h * 0.5, f, -41 - h], [w * 0.4, -41 - h * 0.45, w, -41]], col, null); }
+  } else if (d.kind === 'warStandard') {
+    const wave = t ? Math.sin(t * 3.35 + d.x * .02) * 3.2 : 0;
+    oval(c,0,4,30,10,'#24182491');
+    shape(c,[[-16,4],[-11,-52],[-5,-61],[4,-56],[10,-65],[16,-51],[17,3]],
+      blend(c,-15,-55,17,4,'#716176','#302733','#251c2a'),'#241a24',1.5);
+    stroke(c,[[-8,-48],[-6,-23],[-11,-9]],'#987879',1.1);
+    limb(c,[[0,2],[0,-88]],'#6d4949',3.3);
+    stroke(c,[[-19,-80],[21,-80]],'#bc875e',2.9);
+    shape(c,[[0,-85],[-4,-91],[0,-99],[4,-91]],'#c9a077','#382737',.8);
+    curve(c,[-16,-78],[[0,-76,17,-79],[17,-56,19+wave,-38],[6+wave,-44,0,-34],[-9,-44,-17+wave,-39],[-16,-54,-16,-78]],
+      blend(c,-17,-75,19,-42,'#8b3d4b','#c66462','#642c40'),'#3b2434',1.25);
+    stroke(c,[[-15,-75],[-15,-56],[-15+wave,-42]],'#df9b72',.8);
+    for (const dir of [-1,1]) stroke(c,[[dir*-6,-64],[dir*6,-52]],'#f2c9a1',1.75);
+    if (d.warGate) {
+      box(c,-22,-30,44,13,2,'#3b242e','#ac6f61',1);
+      c.font='bold 9px sans-serif';c.textAlign='center';c.fillStyle='#ffe2b7';c.fillText('PvP AÇIK',0,-20.4);
+    }
   } else if (d.kind === 'signpost') {
     limb(c, [[0, 4], [0, -36]], '#74522e', 4);
     const text = d.text || (d.skull ? 'DEV MEYDANI' : '');
@@ -13901,7 +13901,9 @@ function boot(saved) {
     const hero = game.members[0];
     // Bulunulan bölgenin adı küçük haritanın altında; yeni bölgeye girince bir kez duyurulur
     const here = regionAt(hero.x, hero.y);
-    label(here, map.x + map.w / 2, map.y + map.h + 24, '#f3e2b8', 13, '"Alegreya SC", Georgia, serif');
+    const openPvP = !game.rift && pvpWar(hero.x, hero.y);
+    label(openPvP ? '⚔ Savaş Diyarı · PvP Açık' : here, map.x + map.w / 2, map.y + map.h + 24,
+      openPvP ? '#ffc3a3' : '#f3e2b8', 13, '"Alegreya SC", Georgia, serif');
     { const ph = dayPhase(game), mins = Math.floor(ph * 24 * 60), hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(mins % 60).padStart(2, '0');
       label(`${isNight(game) ? '☾ Gece +%10' : '☀ Gündüz'} ${hh}:${mm}${rainOn(game) ? ' · Yağmur' : ''}`, map.x + map.w / 2, map.y + map.h + 40, isNight(game) ? '#a8b8ff' : '#ffe9a8', 12); }
 
@@ -14499,7 +14501,7 @@ function boot(saved) {
     }
     ctx.fillStyle = sceneLight; ctx.fillRect(0,0,w,h);
     if (calmMotion || slow) return;
-    const snow = biome === 'snow', embers = rift || biome === 'lava', fireflies = night && ['meadow','forest','swamp'].includes(biome);
+    const snow = biome === 'snow', embers = rift || biome === 'lava' || biome === 'war', fireflies = night && ['meadow','forest','swamp'].includes(biome);
     if (!snow && !embers && !fireflies) return;
     ctx.save();
     ctx.fillStyle = snow ? '#e8fbff' : rift ? '#c9b1fb' : embers ? '#ffc06c' : '#f4eca3';
@@ -14566,7 +14568,7 @@ function boot(saved) {
     place('Bozkır Çayırları', TOWN.x - 1100, TOWN.y + 900, KIND_HOME.meadow);
     place('Savaş Diyarı · PvP', OLD_W + (WORLD.w - OLD_W) / 2, OLD_H * 0.8, KIND_HOME.war);
     place('Savaş Diyarı · PvP', OLD_W * 0.5, OLD_H + (WORLD.h - OLD_H) / 2, null);
-    place('Savaş Meydanı · düello', WAR_PLAZA.x, WAR_PLAZA.y + 6, null);
+    place('Savaş Meydanı · PvP Açık', WAR_PLAZA.x, WAR_PLAZA.y + 6, null);
     const [tx, ty] = at(TOWN.x, TOWN.y);
     label('Şehir', tx, ty + 5, '#ffe39a', size + 3, '"Alegreya SC", Georgia, serif');
     for (const b of WBOSSES) {
@@ -16310,7 +16312,7 @@ function boot(saved) {
     $('gold').textContent = `${fmt(game.gold)} altın`;
     $('recall').disabled = !!hero.down || inTown(hero) || game.recall > 0 || inDuel(game);
     { const mk = mountKind(game); $('mount').hidden = !mk; $('mount').firstChild.textContent = game.mounted ? 'İn' : 'Bin'; $('mount').disabled = !!hero.down || (!game.mounted && (inDuel(game) || game.mobs.some(m => m.aggro !== null))); $('mount').setAttribute('aria-pressed', !!game.mounted); }
-    $('warp').title = warBlocked(game) ? `Savaş Diyarı yalnız ${WAR_LEVEL}-${LEVEL_CAP}. seviyeler içindir` : 'Seni Savaş Meydanı’na ışınlar: orada oyuncular düello için buluşur'; $('warp').disabled = warBlocked(game) || !!hero.down || game.recall > 0 || inDuel(game) || Math.hypot(hero.x - WAR_PLAZA.x, hero.y - WAR_PLAZA.y) < WAR_PLAZA.r + 200;
+    $('warp').title = warBlocked(game) ? `Savaş Diyarı yalnız ${WAR_LEVEL}-${LEVEL_CAP}. seviyeler içindir` : 'Seni PvP’nin açık olduğu Savaş Meydanı’na ışınlar'; $('warp').disabled = warBlocked(game) || !!hero.down || game.recall > 0 || inDuel(game) || Math.hypot(hero.x - WAR_PLAZA.x, hero.y - WAR_PLAZA.y) < WAR_PLAZA.r + 200;
     pvpUpdate(); partyUpdate();
     for (const kind of ['hp','mp']) {
       const button = $('use-' + kind);
@@ -16510,8 +16512,9 @@ function boot(saved) {
     }
     if (peer && (!hit || hitDistance(peer.s) <= hitDistance(hit, hit.boss ? 100 : 16))) {
       lastMobClick = null; cardSelection = { type: 'peer', id: peer.o.id };
-      if (!peer.o.du && !peer.o.down && !samePvpParty(game, peer.o) && pvpWar(peer.o.x, peer.o.y)
-        && pvpWar(game.members[0].x, game.members[0].y)) pvpSay(attackPeer(game, peer.o));
+      if (pvpWar(game.members[0].x, game.members[0].y) && pvpWar(peer.o.x, peer.o.y) && !samePvpParty(game, peer.o)) {
+        if (game.duel?.pid !== peer.o.pid || !inDuel(game)) pvpSay(attackPeer(game, peer.o));
+      }
       return;
     }
     if (hit) {
@@ -17695,9 +17698,8 @@ function boot(saved) {
   $('party-min').addEventListener('click', () => { const min = partyEl.classList.toggle('min'); $('party-min').textContent = min ? '+' : '–'; $('party-min').setAttribute('aria-expanded', String(!min)); });
 
   // ---- PvP arayüzü: Savaş Diyarı paneli, meydan okuma listesi, düello durumu ----
-  const pvpEl = $('pvp'), pvpList = $('pvp-list');
-  let pvpKey = '', wasWar = null, pvpNote = '', pvpNoteAt = 0;
-  const pvpSay = text => { pvpNote = text; pvpNoteAt = performance.now(); pvpKey = ''; };
+  let wasWar = false;
+  const pvpSay = text => { if (text) duelBanner(game, text, '#ffca9b', 18, 1.8); };
   function pvpBind(room) {
     room.on('pvp', m => {
       if (!m || m.isMe || !m.data || loading) return;
@@ -17708,9 +17710,10 @@ function boot(saved) {
   // Her karede: oyunun biriktirdiği düello mesajları gönderilir; rakip bağlantıdan düşerse düello biter
   function pvpPump(dt) {
     if (loading || naming) return;
-    if (inDuel(game) && net.peers.some(peer => peer.pid === game.duel.pid && samePvpParty(game, peer))) endDuel(game, 'draw', true);
+    if (inDuel(game) && net.peers.some(peer => peer.pid === game.duel.pid && samePvpParty(game, peer))) endDuel(game, 'draw', true, false);
     if (game.out.length) {
-      const list = game.out.splice(0);
+      const list = game.out.splice(0).filter(message => message.t !== 'hit' ||
+        !net.peers.some(peer => peer.pid === message.to && samePvpParty(game, peer)));
       if (net.room) for (const m of list) Promise.resolve(net.room.emit('pvp', m)).catch(err => { if (err?.code === 'not_permitted') pvpSay('Bu hesap düello mesajı gönderemiyor.'); });
     }
     const d = game.duel;
@@ -17718,80 +17721,12 @@ function boot(saved) {
     else if (d) d.gone = 0;
   }
   function pvpUpdate() {
-    const h = game.members[0], war = pvpWar(h.x, h.y), duel = game.duel;
-    if (wasWar !== null && war !== wasWar) duelBanner(game, war ? 'Savaş Diyarı · PvP otomatik açık' : 'Güvenli bölgeye döndün', war ? '#ff9a7a' : '#bfe8c0', 24, 3);
-    wasWar = war;
-    pvpEl.hidden = !(war || duel);
-    pvpEl.classList.toggle('in-fight', !!duel);
-    if (pvpEl.hidden) return;
-    $('pvp-stats').textContent = `${game.pvp.honor} Onur`;
-    $('pvp-stats').title = `${game.pvp.w} zafer · ${game.pvp.l} yenilgi`;
-    $('pvp-duel').hidden = !duel; $('pvp-idle').hidden = !!duel;
-    if (duel) {
-      const me = teamHp(game), f = duel.foe;
-      $('pvp-duel-text').textContent = duel.phase === 'fight' ? `Çatışma · ${mmss(Math.max(0, Math.ceil(DUEL_MAX - duel.time)))}`
-        : { win: 'Düelloyu kazandın!', left: 'Rakip ayrıldı, kazandın.', lose: 'Düelloyu kaybettin.', flee: 'Alandan kaçtın, kaybettin.', draw: 'Düello berabere.' }[duel.result] || 'Düello bitti.';
-      $('pvp-foe-name').textContent = duel.name;
-      $('pvp-me').style.width = Math.max(0, me.hp / Math.max(1, me.max) * 100) + '%';
-      $('pvp-foe').style.width = Math.max(0, f.hp / Math.max(1, f.max) * 100) + '%';
-      $('pvp-giveup').disabled = duel.phase === 'over';
-      return;
-    }
-    const noteOn = pvpNote && performance.now() - pvpNoteAt < 7000;
-    const rows = net.peers.filter(p => !p.du && !p.down && !samePvpParty(game, p) && pvpWar(p.x, p.y)).map(p => ({ pid: p.pid, name: p.name, lv: p.lv, d: Math.round(Math.hypot(p.x - h.x, p.y - h.y)) })).sort((a, b) => a.d - b.d).slice(0, 12);
-    const key = JSON.stringify([!!h.down, rows, game.pvpPending?.pid || '', noteOn ? pvpNote : '']);
-    if (key === pvpKey) return;
-    pvpKey = key;
-    $('pvp-help').textContent = 'Parti dışındaki oyunculara saldırabilirsin.';
-    $('pvp-note').hidden = !noteOn; $('pvp-note').textContent = noteOn ? pvpNote : '';
-    pvpList.textContent = '';
-    if (!rows.length) { const p = document.createElement('p'); p.textContent = net.room ? 'Saldırılabilecek oyuncu yok.' : 'Çok oyunculu bağlantı yok; düello için başka oyuncu görünmez.'; pvpList.append(p); }
-    for (const r of rows) {
-      const row = document.createElement('div'); row.className = 'pvp-row'; row.setAttribute('role', 'listitem');
-      const name = document.createElement('span');
-      const label = document.createElement('strong'); label.textContent = r.name;
-      const details = document.createElement('small'); details.textContent = `Sv ${r.lv} · ${r.d} m`;
-      name.append(label, details);
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.pid = r.pid;
-      const connecting = game.pvpPending?.pid === r.pid;
-      b.textContent = connecting ? 'Bağlanıyor…' : r.d > DUEL_RANGE ? 'Uzak' : 'Saldır';
-      b.disabled = !!game.pvpPending || r.d > DUEL_RANGE || !!h.down;
-      row.append(name, b); pvpList.append(row);
+    const h = game.members[0], war = !game.rift && pvpWar(h.x, h.y);
+    if (war !== wasWar) {
+      duelBanner(game, war ? 'Savaş Diyarı · PvP Açık' : 'Güvenli bölgeye döndün', war ? '#ff8f72' : '#bfe8c0', 24, 2.5);
+      wasWar = war;
     }
   }
-  pvpList.addEventListener('click', e => {
-    const b = e.target.closest('button[data-pid]'); if (!b) return;
-    const peer = net.peers.find(p => p.pid === b.dataset.pid);
-    pvpSay(attackPeer(game, peer));
-  });
-  $('pvp-giveup').addEventListener('click', () => surrender(game));
-  { pvpEl.classList.add('min'); $('pvp-min').textContent = '+'; $('pvp-min').setAttribute('aria-expanded', 'false'); }   // telefonda başta küçük, oyunu kapatmaz
-  // Meydan okuma paneli de parti gibi başlığından sürüklenir; konum hatırlanır, başlığa çift tıklayınca eski yerine döner
-  {
-    const PPOS = 'bozkir-pvp-konum', head = pvpEl.querySelector('.pvp-head');
-    head.style.cursor = 'grab'; head.style.touchAction = 'none'; head.style.userSelect = 'none';
-    const place = (x, y) => {
-      const nx = Math.max(0, Math.min(innerWidth - Math.min(pvpEl.offsetWidth || 160, innerWidth), x)), ny = Math.max(0, Math.min(innerHeight - 40, y));
-      Object.assign(pvpEl.style, { left: nx + 'px', top: ny + 'px', right: 'auto', bottom: 'auto' });
-    };
-    const reset = () => Object.assign(pvpEl.style, { left: '', top: '', right: '', bottom: '' });
-    let drag = null;
-    head.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return;
-      const r = pvpEl.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-      head.setPointerCapture(e.pointerId); head.style.cursor = 'grabbing'; e.preventDefault();
-    });
-    head.addEventListener('pointermove', e => { if (drag) place(e.clientX - drag.dx, e.clientY - drag.dy); });
-    const end = () => {
-      if (!drag) return; drag = null; head.style.cursor = 'grab';
-      try { localStorage.setItem(PPOS, JSON.stringify({ x: parseFloat(pvpEl.style.left) || 0, y: parseFloat(pvpEl.style.top) || 0 })); } catch {}
-    };
-    head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
-    head.addEventListener('dblclick', e => { if (e.target.closest('button')) return; reset(); try { localStorage.removeItem(PPOS); } catch {} });
-    try { const v = JSON.parse(localStorage.getItem(PPOS) || 'null'); if (v && Number.isFinite(v.x) && Number.isFinite(v.y)) place(v.x, v.y); } catch {}
-    addEventListener('resize', () => { if (pvpEl.style.left) place(parseFloat(pvpEl.style.left), parseFloat(pvpEl.style.top)); });
-  }
-  $('pvp-min').addEventListener('click', () => { const min = pvpEl.classList.toggle('min'); $('pvp-min').textContent = min ? '+' : '–'; $('pvp-min').setAttribute('aria-expanded', String(!min)); $('pvp-min').title = min ? 'Paneli aç' : 'Paneli küçült'; });
 
   async function startNet() {
     const c = window.claude;
