@@ -1323,6 +1323,57 @@ html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-r
   #inv-win { --gear-size:clamp(26px,8vw,34px); padding:7px; }
   #inv-win .inv-bag > .bag { grid-template-columns:repeat(6,minmax(0,1fr)); }
 }
+/* Bozkır Takımı storefront */
+#store, html.fs #store.win-left {
+  box-sizing:border-box; border:1px solid #8276b1; border-radius:15px;
+  background:linear-gradient(145deg,#2b2242,#192439 58%,#18202e);
+  color:#e9edf8; padding:10px; box-shadow:0 18px 46px #080914a3;
+}
+html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:auto; transform:translateX(-50%); max-height:calc(100dvh - 20px); top:10px; overflow:auto; }
+#store .sheet-head { margin:0; padding:4px 44px 9px 4px; border-bottom:1px solid #8774b054; }
+#store-name { margin:0; color:#f1e5ff; font-size:20px; }
+#store-gold { color:#a8ecff; padding:3px 8px; border-radius:8px; background:#172a3e; }
+#store .store-layout { display:grid; grid-template-columns:132px minmax(0,1fr) minmax(148px,21%); gap:10px; align-items:start; }
+#store .store-nav,#store .store-preview { border:1px solid #76689c60; border-radius:11px; background:#141b2bba; padding:7px; min-width:0; }
+#store .store-cats,#store .store-sub { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; background:none; padding:0; border:0; }
+#store .store-sub { margin-top:7px; padding-top:7px; border-top:1px solid #75668d55; }
+#store :is(.store-cats,.store-sub) button { min-width:0; text-align:left; justify-content:flex-start; border-radius:7px; padding:6px; }
+#store :is(.store-cats,.store-sub) button[aria-pressed="true"] { color:#fff; border-color:#aa91dc; background:linear-gradient(100deg,#594375,#394978); }
+#store .store-catalog { min-width:0; display:grid; gap:6px; }
+#store .store-search { display:flex; min-width:0; gap:6px; align-items:center; padding:4px 8px; border:1px solid #8274a8; border-radius:8px; background:#111a2d; color:#d2baf3; }
+#store-search { width:100%; min-width:0; padding:5px 0; border:0; background:transparent; color:#f1ecff; font:inherit; }
+#store-body { gap:6px; }
+#store-body > p { margin:0; }
+#store-body .stock { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:6px; }
+#store-body :is(.outfit,.ware) {
+  min-width:0; position:relative; padding:7px; border-radius:9px;
+  border:1px solid #625987; background:linear-gradient(150deg,#343050,#212d42 70%);
+}
+#store-body :is(.outfit,.ware):hover,#store-body .store-product-selected { border-color:#bea6ed; }
+#store-body .outfit img { max-width:100%; height:auto; border-radius:8px; }
+#store-body .outfit > img { width:80px; }
+#store-body :is(.outfit,.ware) :is(.rent,.row) { flex-wrap:wrap; }
+#store-body :is(.outfit,.ware) button:not(.star) { border-radius:6px; }
+#store-body .store-try { margin-top:3px; color:#d5ccff; border-color:#7a6f9f; background:#283451; }
+#store .store-preview { position:sticky; top:6px; display:grid; gap:6px; }
+#store .store-stage { min-height:136px; display:grid; place-items:center; overflow:hidden; border-radius:8px; background:radial-gradient(ellipse,#6c568d,#35395d 55%,#192336); }
+#inv-win #doll, #store .store-stage canvas {
+  position:static; inset:auto; z-index:auto; box-shadow:none; touch-action:auto;
+}
+#store .store-stage canvas { width:144px; max-width:100%; height:auto; border:0; }
+#store .store-stage img { max-width:100%; height:auto; object-fit:contain; filter:drop-shadow(0 5px 9px #0e1025); animation:store-reveal .24s ease-out; }
+@keyframes store-reveal { from { opacity:.55; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+#store .store-preview-copy { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+#store .store-preview-copy small { color:#c4c9ec; }
+@media(max-width:700px) {
+  #store .store-layout { grid-template-columns:minmax(0,1fr); gap:6px; }
+  #store .store-cats,#store .store-sub { display:flex; flex-wrap:wrap; }
+  #store .store-preview { order:0; position:static; grid-template-columns:80px minmax(0,1fr); align-items:center; }
+  #store .store-stage { min-height:70px; }
+  #store .store-stage :is(img,canvas) { width:68px; }
+  #store .store-catalog { order:1; }
+}
+@media(prefers-reduced-motion:reduce) { #store .store-stage img { animation:none; } }
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1500,6 +1551,8 @@ html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-r
 
   <section class="sheet win win-left" id="store" aria-labelledby="store-name" hidden>
     <div class="sheet-head"><h2 id="store-name">Mağaza</h2><strong id="store-gold"></strong></div>
+    <div class="store-layout">
+      <nav class="store-nav" aria-label="Ürün kategorileri">
     <div class="store-cats" role="tablist" aria-label="Mağaza bölümleri">
       <button type="button" class="cat" data-store-tab="vitrin" data-cat="deal" aria-pressed="true"><i>⭐</i>Fırsat</button>
       <button type="button" class="cat" data-store-tab="outfit" data-cat="look" aria-pressed="false"><i>👗</i>Görünüm</button>
@@ -1531,8 +1584,19 @@ html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-r
       <button type="button" data-store-tab="ore" aria-pressed="false">Cevher</button>
       <button type="button" data-store-tab="bag" aria-pressed="false">Çanta</button>
     </div>
-    <small class="store-note">Mağaza her yerden açılır. Her şey Elmas ile alınır; görünümler 7, 15 ya da 30 gün süreli satılır.</small>
-    <div id="store-body"></div>
+      </nav>
+      <div class="store-catalog">
+        <label class="store-search"><span aria-hidden="true">⌕</span><input id="store-search" type="search" placeholder="Bu kategoride ürün ara" aria-label="Bu kategoride ürün ara" autocomplete="off"></label>
+        <p id="store-no-results" hidden>Bu kategoride eşleşen ürün yok.</p>
+        <div id="store-body"></div>
+      </div>
+      <aside class="store-preview" aria-label="Ürün önizlemesi">
+        <div class="store-stage"><canvas id="store-preview-live" width="224" height="224" role="img" aria-label="Hareketli ürün önizlemesi"></canvas><img id="store-preview-image" alt="" width="144" height="144" hidden></div>
+        <div class="store-preview-copy"><strong id="store-preview-name"></strong><small id="store-preview-info"></small>
+          <button type="button" id="store-preview-reset" hidden>Karakterime dön</button>
+        </div>
+      </aside>
+    </div>
   </section>
 
   <section class="sheet win win-left npc-window" id="npc-smith" data-npc-window="smith" aria-labelledby="npc-smith-title" hidden>
@@ -1627,7 +1691,7 @@ html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-r
           <div class="inv-gold"><span id="inv-count"></span><b id="inv-gold">0</b><small>Altın</small></div>
         </div>
         <div class="inv-doll">
-          <img id="doll" alt="" width="112" height="112">
+          <canvas id="doll" width="224" height="224" role="img" aria-label="Hareketli karakter önizlemesi"></canvas>
           <div class="gear" id="gear"></div>
           <div class="inv-looks" id="inv-looks"></div>
         </div>
@@ -12615,7 +12679,11 @@ const portraitURL = (role, look, hud = false) => {
 const previewKey = (role, look, weapon) => JSON.stringify([
   portraitKey(role, look), look.pet, look.aura, look.glow, look.gloves, weapon
 ]);
-const lookURL = (role, look, weapon) => toImage('l-' + previewKey(role, look, weapon), 112, c => {
+const lookURL = (role, look, weapon) => toImage('l-' + previewKey(role, look, weapon), 112,
+  c => drawCharacterPreview(c, role, look, weapon, 0.62));
+
+function drawCharacterPreview(c, role, look, weapon, t, live = false) {
+  c.save();
   const g = c.createRadialGradient(58, 50, 6, 56, 62, 74);
   g.addColorStop(0, '#59606b'); g.addColorStop(0.56, '#333943'); g.addColorStop(1, '#21242a');
   box(c, 1, 1, 110, 110, 14, g);
@@ -12624,8 +12692,10 @@ const lookURL = (role, look, weapon) => toImage('l-' + previewKey(role, look, we
   oval(c, 59, 91, 31, 7, '#4a4948');
   oval(c, 59, 91, 24, 4.5, '#353639');
   c.translate(57, 74); c.scale(look.wings ? 1.04 : 1.18, look.wings ? 1.04 : 1.18);
-  drawHuman(c, role, { ...STILL, t: 0.62, look, weapon });
-});
+  if (live && look.pet && !look.wings) c.scale(0.91, 0.91);
+  drawHuman(c, role, { ...STILL, t, look, weapon });
+  c.restore();
+}
 
 const capeIconURL = (key = 'lead') => toImage('cape-' + key, 44, c => {
   const C = key === 'lead' ? { color: '#ffd23f', trim: '#fff6c0', emblem: 'star8' } : CAPES[key];
@@ -15125,6 +15195,7 @@ function boot(saved) {
   const dyeIcon = k => svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><circle cx="22" cy="22" r="16" fill="${DYES[k].c}" stroke="#fff" stroke-width="2"/></svg>`);
   const banIcon = k => { const b = BANNERS[k]; return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 70"><line x1="10" y1="4" x2="10" y2="68" stroke="#6b5338" stroke-width="3"/><path d="M10 6 L50 8 L50 36 L30 30 L10 38 Z" fill="${b.c1}" stroke="${b.c2}" stroke-width="2"/><text x="30" y="24" text-anchor="middle" font-size="14">${EMB[b.emb]}</text></svg>`); };
   const ttlIcon = k => svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect x="3" y="12" width="38" height="20" rx="5" fill="#3a2a52" stroke="#e9c8ff" stroke-width="2"/><text x="22" y="26" text-anchor="middle" font-size="10" fill="#e9c8ff" font-family="sans-serif">${esc(STORE_TITLES[k].name.split(' ')[0].slice(0, 7))}</text></svg>`);
+  const productTip = (name, ...lines) => esc(`<div><b>${esc(name)}</b>${lines.filter(Boolean).map(line => `<small>${esc(line)}</small>`).join('')}</div>`);
   const LOOK_TABS = [['outfit', 'Kıyafet'], ['wings', 'Kanat'], ['aura', 'Hale'], ['pet', 'Yoldaş'], ['gloves', 'Parıltı']];
   function updateLook() {
     const m = selected(), sg = m.gender || 'm';
@@ -15388,7 +15459,7 @@ function boot(saved) {
     $('potion-bag').hidden = keys.length === 0;
     potionDrag.innerHTML = keys.map(key => {
       const name = potionName(key);
-      return `<button type="button" draggable="true" data-potion-stack="${key}" title="${name} · ${fmt(potionCount(game,key))} · Bara sürükle veya tıkla" aria-label="${name}" aria-pressed="${potionKey(game,POTION_VARIANTS[key].kind) === key}"><img src="${potionIconURL(key)}" alt=""><small>${potionCountLabel(potionCount(game,key))}</small></button>`;
+      return `<button type="button" draggable="true" data-potion-stack="${key}" data-tip="${productTip(name, `%${Math.round(POTION_VARIANTS[key].restore * 100)} yeniler`, `Sende ${fmt(potionCount(game,key))} adet`, 'Yetenek barına sürükle veya tıkla')}" aria-label="${esc(name)}" aria-pressed="${potionKey(game,POTION_VARIANTS[key].kind) === key}"><img src="${potionIconURL(key)}" alt=""><small>${potionCountLabel(potionCount(game,key))}</small></button>`;
     }).join('');
   }
   const vendorTray = Array(VENDOR_TRAY_SIZE).fill(null), vendorPanel = $('vendor-tray');
@@ -15499,14 +15570,7 @@ function boot(saved) {
       if (it && isQueuedForSale(m.id, it.id)) return `<div class="g-${slot}" title="${name} · Satışta"><span class="slot empty"><small>Satışta</small></span></div>`;
       return `<div class="g-${slot}" title="${name}">${it ? cell(it, false) : `<span class="slot empty" title="${name}: boş"><img src="${iconURL(emptyType[slot], 0)}" alt="" width="44" height="44"><small>${name}</small></span>`}</div>`;
     }).join('');
-    {
-      const look = characterAppearance(game, m);
-      if (m === game.members[0] && game.mounted) look.pet = null;
-      if (riftSetCount(m) >= 6 && !m.look?.aura) look.aura = 'yarik';
-      const weapon = weaponSpec(m.gear.weapon), key = previewKey(m.role, look, weapon);
-      const doll = $('doll');
-      if (doll.dataset.k !== key) { doll.dataset.k = key; doll.src = lookURL(m.role, look, weapon); }
-    }
+
 
     $('pouch').innerHTML = pouchHTML();
     const pages = Math.max(1, Math.ceil(BAG_SIZE / BAG_PAGE));
@@ -15524,16 +15588,16 @@ function boot(saved) {
     $('inv-looks').innerHTML = [...LOOK_TABS, ['cape', 'Pelerin'], ...(game.dyes.length || m.look.dye ? [['dye', 'Boya']] : []), ...(game.banners.length ? [['banner', 'Sancak']] : []), ...(game.sTitles.length ? [['title', 'Unvan']] : [])].map(([k, t]) => {
       let inner;
       if (k === 'cape') { const ck = game.honorLead ? 'lead' : capeWorn(game), nm = ck === 'lead' ? 'Onur Lideri Pelerini' : ck && CAPES[ck].name;
-        inner = `<button type="button" class="slot${ck ? ' on' : ' empty'}" data-look-go="cape"${ck && ck !== 'lead' ? ' data-slot-off="cape"' : ''} title="${t}${nm ? ': ' + esc(nm) : ': boş (Mağaza > Pelerin)'}">${ck ? `<img src="${capeIconURL(ck)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${ck ? ' on' : ' empty'}" data-look-go="cape"${ck && ck !== 'lead' ? ' data-slot-off="cape"' : ''} aria-label="${esc(nm || t)}"${nm ? ` data-tip="${productTip(nm, ck === 'lead' ? 'Onur lideri ödülü' : Object.entries(CAPES[ck].perks).map(([key, value]) => `${ATTRS[key]?.name || key} +%${value}`).join(' · '), 'Üzerinde')}"` : ''}>${ck ? `<img src="${capeIconURL(ck)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       else if (k === 'gloves') { const gl = m.gear.gloves, G = gl && !isQueuedForSale(m.id, gl.id) && GLOVES[gl.type];
-        inner = `<button type="button" class="slot${G ? ' on' : ' empty'}" data-look-go="gloves"${G ? ' data-slot-off="gloves"' : ''} title="${t}${G ? ': ' + esc(G.name) : ': boş'}">${G ? `<img src="${iconURL(gl.type, 3, false, 0, 0)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${G ? ' on' : ' empty'}" data-look-go="gloves"${G ? ' data-slot-off="gloves"' : ''} aria-label="${esc(G?.name || t)}"${G ? ` data-tip="${productTip(G.name, `${ATTRS[G.key].name} +%${GLOVE_PCT}`, 'Üzerinde')}"` : ''}>${G ? `<img src="${iconURL(gl.type, 3, false, 0, 0)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       else if (k === 'dye' || k === 'banner' || k === 'title') {
         const cur = k === 'dye' ? m.look.dye : k === 'banner' ? game.banner : game.sTitle, ok = cur && (k === 'dye' ? DYES[cur] : k === 'banner' ? BANNERS[cur] : STORE_TITLES[cur]);
         const nm = ok ? (k === 'dye' ? DYES[cur].name + ' boya' : k === 'banner' ? BANNERS[cur].name : STORE_TITLES[cur].name) : '';
-        inner = `<button type="button" class="slot${ok ? ' on' : ' empty'}" data-look-go="${k}"${ok ? ` data-slot-off="${k}"` : ''} title="${t}${nm ? ': ' + esc(nm) : ': boş'}">${ok ? `<img src="${k === 'dye' ? dyeIcon(cur) : k === 'banner' ? banIcon(cur) : ttlIcon(cur)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`;
+        inner = `<button type="button" class="slot${ok ? ' on' : ' empty'}" data-look-go="${k}"${ok ? ` data-slot-off="${k}"` : ''} aria-label="${esc(nm || t)}"${ok ? ` data-tip="${productTip(nm, k === 'banner' ? bannerPerkText(cur) : k === 'title' ? STORE_TITLES[cur].info : 'Kanat ve hale rengini değiştirir', leftText(itemLeft(game, k + ':' + cur)))}"` : ''}>${ok ? `<img src="${k === 'dye' ? dyeIcon(cur) : k === 'banner' ? banIcon(cur) : ttlIcon(cur)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`;
         return `<div class="lkcell">${inner}</div>`; }
       else { const key = m.look[k], it = key && COSMETICS[k].items[key];
-        inner = `<button type="button" class="slot${it ? ' on' : ' empty'}" data-look-go="${k}"${it ? ` data-slot-off="${k}"` : ''} title=""${t}${it ? ': ' + esc(cosText(k, key, it, m.gender || 'm').name) : ': boş'}">${it ? `<img src="${lookURL(m.role, { ...m.look, outfit: null, wings: null, aura: null, pet: null, gender: m.gender || 'm', [k]: key })}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${it ? ' on' : ' empty'}" data-look-go="${k}"${it ? ` data-slot-off="${k}"` : ''} aria-label="${esc(it ? cosText(k, key, it, m.gender || 'm').name : t)}"${it ? ` data-tip="${productTip(cosText(k, key, it, m.gender || 'm').name, `${ATTRS[cosmeticAttr(k, key)].name} +%${COS_PCT}`, leftText(cosmeticLeft(game, k, key)), 'Üzerinde')}"` : ''}>${it ? `<img src="${lookURL(m.role, { ...m.look, outfit: null, wings: null, aura: null, pet: null, gender: m.gender || 'm', [k]: key })}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       return `<div class="lkcell${game.hide[k] ? ' off' : ''}">${inner}${eyeBtn(k)}</div>`; }).join('') + `<button type="button" class="look-vis" data-look-vis aria-pressed="${!HIDE_KEYS.every(k => game.hide[k])}" title="Hepsini göster ya da gizle (bonusları sürer)">${HIDE_KEYS.every(k => game.hide[k]) ? '🚫 Hepsi görünmez' : '👁 Hepsini gizle'}</button>`;
     const emptyBagCell = '<span class="slot empty" aria-hidden="true"></span>';
     $('bag').innerHTML = shown.map(it => isQueuedForSale(m.id,it.id) ? emptyBagCell
@@ -15914,7 +15978,7 @@ function boot(saved) {
     const m = selected();
     return `<div class="row">${memberFaces(m)}</div><p>Boya kanat ve halelerin rengini değiştirir. 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Seçili karakter: ${esc(memberLabel(m))}. Giydiğin kanat ya da hale yoksa renk görünmez.</p>
       <div class="stock outfits">${Object.entries(DYES).map(([k, d]) => { const own = game.dyes.includes(k), on = m.look.dye === k;
-        return `<div class="outfit${on ? ' on' : ''}"><span class="swatch" style="background:${d.c}"></span><b>${d.name}</b>
+        return `<div class="outfit${on ? ' on' : ''}"><img data-preview-dye="${k}" src="${dyeIcon(k)}" alt="" width="44" height="44"><b>${d.name}</b>
           ${own ? `<small class="left">${leftText(itemLeft(game, 'dye:' + k))}</small><button type="button" class="${on ? '' : 'main'}" data-dye-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-dye-buy="${k}" data-days="${d}"${game.gems >= dyeCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(dyeCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
   }
   function bagHTML() {
@@ -15929,14 +15993,14 @@ function boot(saved) {
   function titleHTML() {
     return `<p>Unvan adının üstünde görünür ve giyildiği sürece kalıcı özellik verir. Aynı anda yalnız bir unvan giyilir; 7, 15 ya da 30 gün süreli satılır, süre bitince silinir, elmasla yeniden alınır. İstediğin zaman değiştirebilirsin.</p>
       <div class="stock">${STORE_TITLE_ORDER.filter(k => !STORE_TITLES[k].special || game.sTitles.includes(k)).map(k => { const t = STORE_TITLES[k], own = game.sTitles.includes(k), on = game.sTitle === k;
-        return `<div class="ware" style="display:block"><b style="color:#e9c8ff">${t.name}</b><small>${t.info}</small>${own ? `<small class="left">${leftText(itemLeft(game, 'title:' + k))}</small><div class="row"><button type="button" class="${on ? '' : 'main'}" data-stitle-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent" style="margin-top:6px">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-stitle-buy="${k}" data-days="${d}"${game.gems >= titleCost(t, d) ? '' : ' disabled'}>${d} gün · ${fmt(titleCost(t, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>
+        return `<div class="ware" style="display:block"><img src="${ttlIcon(k)}" alt="" width="44" height="44"><b style="color:#e9c8ff">${t.name}</b><small>${t.info}</small>${own ? `<small class="left">${leftText(itemLeft(game, 'title:' + k))}</small><div class="row"><button type="button" class="${on ? '' : 'main'}" data-stitle-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent" style="margin-top:6px">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-stitle-buy="${k}" data-days="${d}"${game.gems >= titleCost(t, d) ? '' : ' disabled'}>${d} gün · ${fmt(titleCost(t, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>
       ${game.sTitle ? '' : '<small>Şu an mağaza unvanı giymiyorsun.</small>'}`;
   }
   const petLeft = p => p.exp ? `<small class="left">${apetExpired(p) ? 'Süresi doldu: uyuyor, yenileyince uyanır' : leftText(p.exp - Date.now())}</small>` : '';
   function apetCardHTML(k, mode) {
     const A = APETS[k], p = game.apets[k], lv = p ? p.lv : 110, perks = Object.entries(A.perks).map(([key, v]) => `${APET_PERK_NAMES[key]} +%${(v * A.u).toFixed(2).replace(/\.?0+$/, '')}/10 sv`).join(' · ');
     const head = `<img src="${apetIconURL(k)}" alt="" width="56" height="56"><div><b>${A.name}${p ? ` · Sv ${p.lv}` : ''}</b><small>${A.info}</small><small>${perks}</small>${p ? `<small>Kazanılan: ${Object.entries(A.perks).map(([key]) => `${APET_PERK_NAMES[key]} +%${apetPerkOf(k, p, key).toFixed(1)}`).join(' · ')}${p.forge ? ` · Demir +${p.forge}` : ''}${p.evo ? ` · ${APET_EVO[p.evo - 1].name} (+%${p.evo * 20})${p.evo ? ' · yetenek' : ''}` : ''}</small><span class="apbar"><i style="width:${p.lv >= APET_MAX ? 100 : Math.round(p.xp / apetNeed(p.lv) * 100)}%"></i></span>` : ''}</div>`;
-    if (mode === 'store') return `<div class="ware" style="--r:#8be39a">${head}${p ? petLeft(p) : ''}${!p ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-buy="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : apetExpired(p) ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-renew="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : `<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}">${game.apet === k ? 'Gönder' : 'Çağır'}</button></div>`}</div>`;
+    if (mode === 'store') return `<div class="ware" style="--r:#8be39a" data-preview-apet="${k}">${head}${p ? petLeft(p) : ''}${!p ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-buy="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : apetExpired(p) ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-renew="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : `<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}">${game.apet === k ? 'Gönder' : 'Çağır'}</button></div>`}</div>`;
     const evoNext = p ? APET_EVO[p.evo || 0] : null, feed = p && p.lv < APET_MAX ? apetFeedCost(p) : 0;
     const extra = p ? `<div class="row"><button type="button" data-apet-feed="${k}"${feed && game.gold >= feed ? '' : ' disabled'} title="Altınla pete deneyim yedirir">${feed ? `Besle · ${fmt(feed)} 🪙` : 'Tok'}</button>${evoNext ? `<button type="button" data-apet-evo="${k}"${p.lv >= evoNext.lv && game.gems >= evoNext.gems ? '' : ' disabled'}>${p.lv < evoNext.lv ? `Evrim: Sv ${evoNext.lv}` : `Evrimleş: ${evoNext.name} · ${evoNext.gems} 💎`}</button>` : '<small>Evrim tamam</small>'}</div>` : '';
     const atSmith = serviceAt(game) === 'smith', c = p && p.forge < APET_FORGE_MAX ? apetForgeCost(p) : null, need = p && p.forge < APET_FORGE_MAX && p.lv < (p.forge + 1) * 10 ? `Sv ${(p.forge + 1) * 10} gerekir` : '';
@@ -15953,7 +16017,7 @@ function boot(saved) {
   function bannerHTML() {
     return `<p>Lonca sancağı karakterinin yanında dalgalanır. ${game.guild ? `Loncan: <b>[${esc(game.guild.tag)}] ${esc(game.guild.name)}</b>.` : '<b>Bir loncada olmalısın</b> (🛡️ Lonca panelinden).'} 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Her sancağın küçük bir özelliği vardır; takılıyken ve bir loncadaysan geçerlidir.</p>
       <div class="stock outfits">${Object.entries(BANNERS).filter(([k, b]) => !b.special || game.banners.includes(k)).map(([k, b]) => { const own = game.banners.includes(k), on = game.banner === k;
-        return `<div class="outfit${on ? ' on' : ''}"><svg viewBox="0 0 56 70" width="64" height="80" aria-hidden="true"><line x1="10" y1="4" x2="10" y2="68" stroke="#6b5338" stroke-width="3"/><path d="M10 6 L50 8 L50 36 L30 30 L10 38 Z" fill="${b.c1}" stroke="${b.c2}" stroke-width="2"/><text x="30" y="24" text-anchor="middle" font-size="14">${EMB[b.emb]}</text></svg><b>${b.name}</b><small>${bannerPerkText(k)}${on ? (game.guild ? ' · Etkin' : ' · Loncasız etkisiz') : ''}</small>
+        return `<div class="outfit${on ? ' on' : ''}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${bannerPerkText(k)}${on ? (game.guild ? ' · Etkin' : ' · Loncasız etkisiz') : ''}</small>
           ${own ? `${itemLeft(game, 'banner:' + k) === Infinity ? '' : `<small class="left">${leftText(itemLeft(game, 'banner:' + k))}</small>`}<button type="button" class="${on ? '' : 'main'}" data-banner-wear="${on ? '' : k}">${on ? 'Kaldır' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-banner-buy="${k}" data-days="${d}"${game.gems >= bannerCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(bannerCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
   }
   function storeHTML() {
@@ -15983,7 +16047,7 @@ function boot(saved) {
     if (storeTab === 'cape') {
       return `<p>Pelerin sırtında dalgalanır ve takılı olduğu sürece küçük bir güç verir. 7, 15 ya da 30 gün süreli satılır (süre uzadıkça birim fiyat düşer); süre bitince silinir, elmasla yeniden alınır. Aynı anda biri giyilir. Envanterdeki Kostüm sayfasından değiştirir ya da gizlersin. Aylık Onur Liderinin altın parıltılı pelerini bunlardan çok daha büyük ve güçlüdür; lider olursan o üstte giyilir.</p>
         <div class="stock">${CAPE_ORDER.filter(k => !CAPES[k].special || game.capes.includes(k)).map(k => { const C = CAPES[k], own = game.capes.includes(k), on = capeWorn(game) === k;
-          return `<div class="ware" style="--r:${C.color}"><img src="${capeIconURL(k)}" alt="" width="48" height="48"><div><b>${C.name}</b><small>${Object.entries(C.perks).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ')}${on ? ' · Üzerinde' : ''}</small>${own ? `<small class="left">${leftText(capeLeft(game, k))}</small>` : ''}</div>
+          return `<div class="ware" style="--r:${C.color}" data-preview-cape="${k}"><img src="${capeIconURL(k)}" alt="" width="48" height="48"><div><b>${C.name}</b><small>${Object.entries(C.perks).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ')}${on ? ' · Üzerinde' : ''}</small>${own ? `<small class="left">${leftText(capeLeft(game, k))}</small>` : ''}</div>
           ${own ? `<div class="row"><button type="button" class="${on ? '' : 'main'}" data-cape-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-cape-buy="${k}" data-days="${d}"${game.gems >= capeCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(capeCost(k, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
     }
     if (storeTab === 'gloves') {
@@ -15991,7 +16055,7 @@ function boot(saved) {
       const faces = game.members.map(a => `<button type="button" class="face" data-store-member="${a.id}" aria-pressed="${a.id === m.id}"><img src="${portraitURL(a.role, a.look)}" alt="" width="30" height="30">${esc(memberLabel(a))}</button>`).join('');
       return `<div class="row">${faces}</div><p>El parıltıları ellerde yanar ve bir özelliği +%${GLOVE_PCT} artırır. Süreli satılır: süre bitince silinir, elmasla yeniden alınır. Satılamaz, pazara konamaz. Alınca seçili karakterin üstüne takılır (doluysa çantasına girer); envanterdeki Kostüm sayfasından takıp çıkarabilir ya da gizleyebilirsin.</p><div class="stock">${Object.entries(GLOVES).map(([key, G]) => {
         const worn = game.members.some(a => a.gear.gloves?.type === key) ? ' · Üzerinde' : '';
-        return `<div class="ware" style="--r:${G.color}"><img src="${iconURL(key, 3, false, 0, 0)}" alt="" width="48" height="48"><div><b>${G.name}</b><small>${ATTRS[G.key].name} +%${GLOVE_PCT}${worn}</small></div><div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-glove-buy="${key}" data-days="${d}"${game.gems >= gloveCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(gloveCost(d))} 💎</button>`).join('')}</div></div>`;
+        return `<div class="ware" style="--r:${G.color}" data-preview-gloves="${key}"><img src="${iconURL(key, 3, false, 0, 0)}" alt="" width="48" height="48"><div><b>${G.name}</b><small>${ATTRS[G.key].name} +%${GLOVE_PCT}${worn}</small></div><div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-glove-buy="${key}" data-days="${d}"${game.gems >= gloveCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(gloveCost(d))} 💎</button>`).join('')}</div></div>`;
       }).join('')}</div>`;
     }
     if (storeTab === 'gems') return `<div class="stock">${[[50, 'Küçük kese'], [250, 'Elmas çanta'], [600, 'Elmas sandık'], [1500, 'Elmas hazine']].map(([n, name]) => `<div class="ware"><div><b>${name}</b><small>${n} elmas</small></div><div class="row"><button type="button" disabled>Yakında</button></div></div>`).join('')}</div><p>Elmas ayrıca satılacak. Ödeme sistemi henüz bağlı değil, bu paketler şimdilik alınamıyor. Başlangıçta ${START_GEMS} elmas hediye edilir.</p>`;
@@ -16027,6 +16091,45 @@ function boot(saved) {
     const names = gone.map(id => { const [sl, k] = id.split(':'); return COSMETICS[sl].items[k].name; });
     game.fx.push({ type: 'banner', text: `Süresi doldu: ${names.join(', ')}`, color: '#ffb4a8', size: 22, t: 4 }); saver.touch(); roster = ''; storeView = '';
   }
+  let previewIndex = -1, previewTab = '', storeAnimation = null;
+  const productCards = () => [...$('store-body').querySelectorAll('.outfit,.ware')];
+  function filterStore() {
+    const query = $('store-search').value?.trim().toLocaleLowerCase('tr') || '';
+    let visible = 0;
+    for (const card of productCards()) {
+      card.hidden = !!query && !card.textContent.toLocaleLowerCase('tr').includes(query);
+      if (!card.hidden) visible++;
+    }
+    $('store-no-results').hidden = !query || visible > 0;
+  }
+  function updateStorePreview() {
+    const cards = productCards(), card = cards[previewIndex], m = selected();
+    const art = card?.querySelector('img'), title = card?.querySelector('b');
+    const image = $('store-preview-image'), stage = $('store-preview-live');
+    const cosmetic = card?.querySelector('[data-wish]')?.dataset.wish;
+    const { previewApet, previewCape, previewGloves } = card?.dataset || {};
+    const dye = art?.dataset.previewDye;
+    storeAnimation = !card || cosmetic || previewApet || previewCape || previewGloves || dye ?
+      { cosmetic, previewApet, previewCape, previewGloves, dye } : null;
+    stage.hidden = !storeAnimation;
+    image.hidden = !!storeAnimation;
+    if (!storeAnimation) {
+      const src = art?.getAttribute('src') || lookURL(m.role, characterAppearance(game, m), weaponSpec(m.gear.weapon));
+      if (image.getAttribute('src') !== src) image.src = src;
+    }
+    $('store-preview-name').textContent = title?.textContent || memberLabel(m);
+    $('store-preview-info').textContent = card?.querySelector('small')?.textContent || (card ? '' : 'Giyili görünüm');
+    $('store-preview-reset').hidden = !card;
+    cards.forEach((product, index) => product.classList.toggle('store-product-selected', index === previewIndex));
+  }
+  $('store-search').addEventListener('input', filterStore);
+  $('store-preview-reset').addEventListener('click', () => { previewIndex = -1; updateStorePreview(); });
+  $('store-body').addEventListener('click', e => {
+    const button = e.target.closest('[data-store-preview]');
+    if (!button) return;
+    previewIndex = Number(button.dataset.storePreview);
+    updateStorePreview();
+  });
   function updateStore() {
     $('store').hidden = !storeOpen;
     $('store-open').setAttribute('aria-pressed', String(storeOpen));
@@ -16035,9 +16138,20 @@ function boot(saved) {
     const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', dye: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
     document.querySelectorAll('#store [data-store-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('cat') ? b.dataset.cat === cat : b.dataset.storeTab === storeTab)));
     document.querySelectorAll('#store .store-sub').forEach(r => { r.hidden = r.dataset.cat !== cat; });
+    if (previewTab !== storeTab) {
+      previewTab = storeTab; previewIndex = -1; $('store-search').value = '';
+    }
     const html = storeHTML();
     if (html !== storeView) {
       storeView = html; render($('store-body'), html);
+      productCards().forEach((card, index) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'store-try';
+        button.dataset.storePreview = index; button.textContent = 'Önizle';
+        card.append(button);
+      });
+      filterStore();
+      updateStorePreview();
       // Uzun açıklamalar katlanır; liste sade kalır
       $('store-body').querySelectorAll(':scope > p').forEach(q => {
         if (q.textContent.length < 80 || q.querySelector('b,button,strong')) return;
@@ -16802,6 +16916,46 @@ function boot(saved) {
     }
   }
   let errRun = 0;
+  let nextPreviewFrame = 0;
+  const previewStill = new WeakMap();
+  function paintLivePreview(surface, m, options, t) {
+    const look = characterAppearance(game, m);
+    if (m === game.members[0] && game.mounted) look.pet = null;
+    if (riftSetCount(m) >= 6 && !m.look?.aura) look.aura = 'yarik';
+    if (options?.cosmetic) {
+      const [slot, key] = options.cosmetic.split(':');
+      look[slot] = key;
+      if (slot === 'outfit' && storeTab !== 'vitrin' && storeGender) look.gender = storeGender;
+    }
+    if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
+    if (options?.previewGloves) look.gloves = options.previewGloves;
+    if (options?.dye) look.dye = options.dye;
+    const weapon = weaponSpec(m.gear.weapon), pet = options?.previewApet;
+    const key = pet || previewKey(m.role, look, weapon);
+    if (calmMotion && previewStill.get(surface) === key) return;
+    const c = surface.getContext('2d');
+    c.clearRect(0, 0, surface.width, surface.height);
+    c.save(); c.scale(surface.width / 112, surface.height / 112);
+    if (pet && APET_ART[pet]) {
+      c.translate(56, 65);
+      c.scale(1.55, 1.55);
+      APET_ART[pet](c, t, 0);
+    } else drawCharacterPreview(c, m.role, look, weapon, t, true);
+    c.restore();
+    if (calmMotion) previewStill.set(surface, key); else previewStill.delete(surface);
+  }
+  function animatePreviews(now) {
+    if (now < nextPreviewFrame || document.hidden) return;
+    nextPreviewFrame = now + (slow ? 80 : 42);
+    const visible = surface => {
+      if (surface.hidden || !surface.getClientRects().length) return false;
+      const bounds = surface.getBoundingClientRect();
+      return bounds.bottom > 0 && bounds.top < innerHeight && bounds.right > 0 && bounds.left < innerWidth;
+    };
+    const doll = $('doll'), shop = $('store-preview-live'), m = selected(), t = calmMotion ? 0.62 : now / 1000;
+    if (visible(doll)) paintLivePreview(doll, m, null, t);
+    if (storeAnimation && visible(shop)) paintLivePreview(shop, m, storeAnimation, t);
+  }
   function frameBody(now, cap) {
     ART_LITE = gfxLevel() <= 1.5;
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -16820,6 +16974,7 @@ function boot(saved) {
     }
     fieldEvents(dt); devTick(Date.now()); sendPresence(now); pvpPump(dt); partyPump(dt);
     draw(dt);
+    animatePreviews(now);
     if (now - lastPanel > (cap < 60 ? 240 : 120)) { updatePanel(); lastPanel = now; }
   }
 
@@ -17479,7 +17634,9 @@ function boot(saved) {
   });
   {
     const tip = $('mtip'), body = document.body, itemSlot = '#inv-win [data-item]';
-    const target = el => el?.closest?.(itemSlot + ',[data-tip]');
+    const productCard = '#store .outfit,#store .ware,#pet-box [data-apet-drag]';
+    const target = el => el?.closest?.(itemSlot + ',[data-tip],' + productCard);
+    const styledCard = el => el?.matches(itemSlot + ',#inv-win [data-tip],' + productCard);
     const move = (x, y) => {
       const w = tip.offsetWidth, h = tip.offsetHeight;
       tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, x + (x + w + 18 <= innerWidth ? 14 : -w - 14))) + 'px';
@@ -17503,10 +17660,16 @@ function boot(saved) {
             ${linesOf(item).map(line => `<small>${lineHTML(line)}</small>`).join('')}
             <small>Yuva ${linesOf(item).length}/${socketsOf(item)}${hasDur(item) && item.slot !== 'weapon' ? ` · Dayanıklılık ${Math.ceil(item.dur)}/${item.maxDur}` : ''}</small>
           </div>`;
-        } else {
+        } else if (button.dataset.tip) {
           tip.innerHTML = button.dataset.tip;
+        } else {
+          const name = button.querySelector('b')?.textContent?.trim();
+          if (!name) { close(); return; }
+          const lines = [...button.querySelectorAll('small')].map(line => line.textContent.trim());
+          const price = [...button.querySelectorAll('button')].map(action => action.textContent.trim()).filter(label => /elmas|💎/.test(label));
+          tip.innerHTML = `<div><b>${esc(name)}</b>${[...lines, ...price].filter(Boolean).map(line => `<small>${esc(line)}</small>`).join('')}</div>`;
         }
-        tip.classList.toggle('inventory-tip', inventory);
+        tip.classList.toggle('inventory-tip', styledCard(button));
         tip.hidden = false;
         active = button;
       }
@@ -17515,7 +17678,7 @@ function boot(saved) {
     const onPointer = e => {
       if (e.buttons) { close(); return; }
       const button = target(e.target);
-      if (e.pointerType !== 'mouse' && button?.matches(itemSlot)) { close(); return; }
+      if (e.pointerType !== 'mouse' && styledCard(button)) { close(); return; }
       show(button, e.clientX, e.clientY);
     };
     body.addEventListener('pointerover', onPointer);
@@ -17524,7 +17687,7 @@ function boot(saved) {
     body.addEventListener('pointerdown', close);
     body.addEventListener('focusin', e => {
       const button = target(e.target);
-      if (!button || (button.matches(itemSlot) && !button.matches(':focus-visible'))) return;
+      if (!button || (styledCard(button) && !e.target.matches(':focus-visible'))) return;
       const r = button.getBoundingClientRect();
       show(button, r.right, r.top);
     });
@@ -17553,6 +17716,7 @@ function boot(saved) {
     if (!button) return;
     const data = button.dataset;
     if ('storeClose' in data) { openStore(false); return; }
+    if ('storePreview' in data || button.id === 'store-preview-reset') return;
     if (data.storeTab) storeTab = data.storeTab;
     else if (data.storeGender) storeGender = data.storeGender;
     else if (data.storeMember) selectedId = Number(data.storeMember);
