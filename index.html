@@ -1758,7 +1758,7 @@ const inWar = (x, y) => x > OLD_W || y > OLD_H;
 // Şehir merkezi güvenli bölgedir: canavar giremez, içeride savaş olmaz
 const TK = 1.35;                      // şehir büyüklüğü çarpanı
 const TOWN = { x: 5600 * MAPK, y: 4000 * MAPK, r: Math.round(640 * TK) };
-const TOWN_GATE_HALF = 84, TOWN_WALL_HALF = 17, TOWN_WALL_HEIGHT = 49;
+const TOWN_GATE_HALF = 105, TOWN_WALL_HALF = 17, TOWN_WALL_HEIGHT = 49;
 const SPAWN = { x: TOWN.x, y: TOWN.y + 70 };
 const WAR_PLAZA = { x: OLD_W + 3000, y: TOWN.y, r: 560 };
 const RAID_GATE = { x: TOWN.x + 30, y: TOWN.y + TOWN.r + 235, r: 255 };
@@ -3785,7 +3785,7 @@ function stopAtTownWall(member, from) {
   for (let i = 1; i <= steps; i++) {
     const x = from.x + dx * i / steps - TOWN.x, y = from.y + dy * i / steps - TOWN.y;
     const r = Math.hypot(x, y);
-    if (Math.abs(r - TOWN.r) >= clearance || Math.min(Math.abs(x), Math.abs(y)) < TOWN_GATE_HALF - 10) continue;
+    if (Math.abs(r - TOWN.r) >= clearance || Math.min(Math.abs(x), Math.abs(y)) < TOWN_GATE_HALF - 5) continue;
     // Older saves may already be within the wall. Allow them to move out on their own side.
     if (Math.abs(radius - TOWN.r) < clearance && (r - radius) * (radius - TOWN.r || 1) > 0) continue;
     member.x = from.x + dx * (i - 1) / steps;
@@ -11604,17 +11604,23 @@ function buildDecor() {
   const TX = TOWN.x, TY = TOWN.y, R = TOWN.r;
   const at = (kind, x, y, extra) => put(kind, TX + x * TK, TY + y * TK, extra);
   // Taş sur: dört yöndeki kapılar açıktır
-  const posts = Math.round(R * TAU / 44), gap = TOWN_GATE_HALF / R;
-  const spot = (a, r = R) => ({ x: TX + Math.cos(a) * r, y: TY + Math.sin(a) * r });
-  const turnTo = (a, q) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q)));
-  const open = a => [0, 1, 2, 3].some(q => turnTo(a, q * TAU / 4) < gap);
-  for (let i = 0; i < posts; i++) {
-    const a = i / posts * TAU, b = (i + 1) / posts * TAU;
-    if (open(a) || open(b)) continue;
-    const from = spot(a), to = spot(b);
-    put('wall', (from.x + to.x) / 2, (from.y + to.y) / 2, { hx: (to.x - from.x) / 2, hy: (to.y - from.y) / 2 });
+  const gap = Math.asin(TOWN_GATE_HALF / R);
+  const quarter = TAU / 4;
+  const span = quarter - 2 * gap;
+  const segments = Math.ceil(R * span / 44);
+  const spot = a => ({ x: TX + Math.cos(a) * R, y: TY + Math.sin(a) * R });
+  for (let q = 0; q < 4; q++) {
+    const start = q * quarter + gap;
+    for (let i = 0; i < segments; i++) {
+      const from = spot(start + i * span / segments);
+      const to = spot(start + (i + 1) * span / segments);
+      put('wall', (from.x + to.x) / 2, (from.y + to.y) / 2, { hx: (to.x - from.x) / 2, hy: (to.y - from.y) / 2 });
+    }
+    for (const side of [-1, 1]) {
+      const p = spot(q * quarter + side * Math.asin((TOWN_GATE_HALF + 30) / R));
+      put('tower', p.x, p.y, { s: 1, w: 46, h: 125 });
+    }
   }
-  for (let q = 0; q < 4; q++) for (const side of [-1, 1]) { const p = spot(q * TAU / 4 + side * (gap + 0.035)); put('tower', p.x, p.y, { s: 1, w: 46, h: 125 }); }
   // Evler
   at('inn', -158, -452, { roof: '#7a3f32', w: 156, h: 128 });
   at('house', 166, -452, { roof: '#6d7a38', w: 124, h: 104 });
