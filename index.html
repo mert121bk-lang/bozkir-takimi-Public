@@ -9747,15 +9747,17 @@ function lightLayer(px, res, dir) {
   f.setTransform(res, 0, 0, res, px / 2, px / 2 + 8 * res);
   // Yan ışık: ekranda hep sol üstten gelir; sprite aynalandığında yön de döner
   const lit = f.createLinearGradient(-dir * 24, -40, dir * 20, 22);
-  lit.addColorStop(0, 'rgba(255,248,224,.30)'); lit.addColorStop(0.42, 'rgba(255,248,224,0)'); lit.addColorStop(1, 'rgba(18,10,44,.36)');
+  lit.addColorStop(0, 'rgba(255,223,169,.36)');
+  lit.addColorStop(0.48, 'rgba(255,237,205,.035)');
+  lit.addColorStop(1, 'rgba(23,24,39,.23)');
   f.fillStyle = lit; f.fillRect(-size, -size, size * 2, size * 2);
   // İç kenar karartması: şekle yuvarlaklık verir
   const edge = f.createRadialGradient(0, -4, 8, 0, -4, 36);
-  edge.addColorStop(0, 'rgba(10,6,30,0)'); edge.addColorStop(0.7, 'rgba(10,6,30,0)'); edge.addColorStop(1, 'rgba(10,6,30,.26)');
+  edge.addColorStop(0, 'rgba(10,6,30,0)'); edge.addColorStop(0.7, 'rgba(10,6,30,0)'); edge.addColorStop(1, 'rgba(16,16,26,.17)');
   f.fillStyle = edge; f.fillRect(-size, -size, size * 2, size * 2);
   // Alt kenarda zeminden dönen yeşilimsi yansıma
   const bounce = f.createLinearGradient(0, 4, 0, 20);
-  bounce.addColorStop(0, 'rgba(120,200,140,0)'); bounce.addColorStop(1, 'rgba(120,200,140,.16)');
+  bounce.addColorStop(0, 'rgba(120,200,140,0)'); bounce.addColorStop(1, 'rgba(180,164,117,.10)');
   f.fillStyle = bounce; f.fillRect(-size, 4, size * 2, size);
   return (lightLayers[key] = cv);
 }
@@ -13116,7 +13118,8 @@ function boot(saved) {
   const swingOf = (cd, full) => (cd > 0 && full - cd >= 0 && full - cd < 0.3) ? (full - cd) / 0.3 : null;
   const pose = (a, swing) => ({ t: calmMotion ? 0 : clock, walk: a.walk, moving: a.moving > 0, swing });
 
-  const HERO_SCALE = 1.2, MOB_SCALE = 1.12;
+  const HERO_SCALE = 1.42, MOB_SCALE = 1.27;
+  const HERO_GROUND_OFFSET = 1.5 + (HERO_SCALE - 1.2) * 17;
   // Zerk açıkken kızıl alev halesi, kıvılcımlar ve kızıl ton: başkaları da fark eder
   const zerkPulse = () => calmMotion ? 0.3 : 0.3 + 0.1 * Math.sin(clock * 10);
   function zerkFx(x, y) {
@@ -13136,8 +13139,11 @@ function boot(saved) {
       if (target) a.face = target.x >= m.x ? 1 : -1;
     }
     if (active && !braced && Math.abs(cast.tx - cast.cx) > 2) a.face = cast.tx >= cast.cx ? 1 : -1;
-    if (!game.rift && !m.down) oval(ctx, m.x + 10, m.y + 20, 22, 5.8, '#25212945', 0.19);
-    groundShadow(ctx, m.x, m.y + 19, 20, 7.5, 0.51);
+    groundShadow(ctx, m.x + 4, m.y + 20, 27, 8.7, 0.54);
+    if (!m.down) {
+      groundShadow(ctx, m.x, m.y + 19, 15, 4.5, 0.38);
+      if (i === 0 && !game.rift && !slow) glow(ctx, m.x, m.y + 10, 34, '235,180,110', 0.12);
+    }
     if (i === 0) {
       glow(ctx, m.x, m.y + 17, 32, '255,210,90', 0.35);
       ring(m.x, m.y + 18, 24, 10, '#ffd15c', 2.4, [9, 5], -clock * 16);
@@ -13157,7 +13163,7 @@ function boot(saved) {
     }
     const zk = zerkOn(game) && !m.down;
     if (zk) zerkFx(m.x, m.y);
-    ctx.save(); ctx.translate(m.x, m.y - 1.5 - (ride ? 11 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
+    ctx.save(); ctx.translate(m.x, m.y - HERO_GROUND_OFFSET - (ride ? 11 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
     if (m.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * a.face); }
     if (active) {
       const pulse = Math.sin(Math.PI * progress / 0.68);
@@ -13264,8 +13270,8 @@ function boot(saved) {
     }
     // Her canavar biraz farklı boydadır ve nefes alır
     const grow = 0.93 + (mob.id * 37 % 13) / 13 * 0.15, breath = calmMotion ? 0 : Math.sin(clock * 2.3 + mob.id) * 0.018;
-    groundShadow(ctx, mob.x, mob.y + 18, art.shadow[0] * MOB_SCALE * grow * 1.15, art.shadow[1] * MOB_SCALE * grow * 1.2, 0.36);
-    ctx.save(); ctx.translate(mob.x + dx, mob.y + dy + 15 * MOB_SCALE * grow); ctx.scale(a.face * MOB_SCALE * grow, MOB_SCALE * grow * (1 + breath)); ctx.translate(0, -15);
+    groundShadow(ctx, mob.x, mob.y + 18, art.shadow[0] * MOB_SCALE * grow * 1.15, art.shadow[1] * MOB_SCALE * grow * 1.2, 0.49);
+    ctx.save(); ctx.translate(mob.x + dx, mob.y + dy + 15 * 1.12 * grow); ctx.scale(a.face * MOB_SCALE * grow, MOB_SCALE * grow * (1 + breath)); ctx.translate(0, -15);
     const stance = { ...pose(a, swing), t: calmMotion ? 0 : clock + mob.id };
     body(c => {
       if (paintFieldMob(c, mob.kind, art, stance)) return;
@@ -13296,13 +13302,13 @@ function boot(saved) {
         continue;
       }
       if (!targeted && mob.hp >= k.hp && dist(h, mob) > 240) continue;
-      const top = mob.y - MOB_ART[mob.kind].top - 4;
+      const top = mob.y - MOB_ART[mob.kind].top * (MOB_SCALE / 1.12) - 6;
       bar(mob.x - 18, top, 36, 4, mob.hp / k.hp, '#ff8a7a', '#c8392f');
       const gap = (mob.lv || 1) - h0lv();
       label(`${k.name} · Sv ${mob.lv || 1}`, mob.x, mob.y + 34, gap > 5 ? '#ff9a8a' : gap < -GAP_FREE ? '#b9b2a6' : targeted ? '#ffd982' : '#f4ecd9', 12);
     }
     game.members.forEach((m, i) => {
-      const y = m.y - 55, hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
+      const y = m.y - (m.role === 'buyucu' ? 67 : 64), hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
       // Kalabalık takımda ekran sade kalsın: canı ve MP'si dolu üyenin çubuğu gizlenir
       if (i === 0 || m.id === selectedId || hp < 0.995 || mp < 0.995) {
         bar(m.x - 17, y, 34, 4, hp, '#9be58a', '#3f9a4c');
@@ -18191,14 +18197,14 @@ function boot(saved) {
   }
 
   function drawPeer(p, s) {
-    oval(ctx, s.x, s.y + 19, 16, 6, 'rgba(0,0,0,.3)');
+    groundShadow(ctx, s.x + 4, s.y + 20, 26, 8, 0.51);
     const appearance = pvpAppearance(p);
     const activeTarget = appearance === PVP_APPEARANCE.target;
     ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, '#212123', activeTarget ? 5 : 3.5);
     ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, appearance.color, activeTarget ? 3 : 1.8);
     const zk = p.zk && !p.down;
     if (zk) zerkFx(s.x, s.y);
-    ctx.save(); ctx.translate(s.x, s.y - 1.5);
+    ctx.save(); ctx.translate(s.x, s.y - HERO_GROUND_OFFSET);
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { t: calmMotion ? 0 : clock, walk: s.walk, moving: s.moving > 0, swing: null, look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
@@ -18207,12 +18213,12 @@ function boot(saved) {
     if (activeTarget) {
       ctx.save(); ctx.font = '700 12px system-ui, sans-serif';
       const width = Math.ceil(ctx.measureText(name).width) + 14;
-      box(ctx, s.x - width / 2, s.y - 75, width, 22, 5, '#252529f5', '#9b655f');
-      label(name, s.x, s.y - 60, appearance.color, 12, 'system-ui, sans-serif');
+      box(ctx, s.x - width / 2, s.y - 87, width, 22, 5, '#252529f5', '#9b655f');
+      label(name, s.x, s.y - 72, appearance.color, 12, 'system-ui, sans-serif');
       ctx.restore();
-    } else label(name, s.x, s.y - 58, appearance.color, 12);
+    } else label(name, s.x, s.y - 70, appearance.color, 12);
     const lead = net.monthLead?.pid === p.pid;
-    let ly = activeTarget ? 89 : 72;
+    let ly = activeTarget ? 101 : 84;
     if (lead) { label('★ Onur Lideri ★', s.x, s.y - ly, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
     if (zk) label('ZERK', s.x, s.y - ly, '#ff6a4a', 13, '"Alegreya SC", Georgia, serif');
