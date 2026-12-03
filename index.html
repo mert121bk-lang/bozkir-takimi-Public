@@ -1399,7 +1399,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
   width:100%; height:auto; aspect-ratio:1; border-radius:8px; border:1px solid #a290d2;
   box-shadow:0 0 14px #a085ee55; box-sizing:border-box;
 }
-#store-body .spirit-ware [data-spirit-buy], #store-body .spirit-ware .store-try {
+#store-body .spirit-ware :is(.rent,.left,.store-try) {
   grid-column:1 / -1; justify-self:start;
 }
 /* Keep game shortcuts inside Settings on both layouts. */
@@ -2186,18 +2186,20 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Seviyenin kendiliğinden verdiği güç küçüktür, asıl gelişim stat puanlarından gelir
 const power = g => 1 + 0.04 * (g.level - 1);
 const total = (m, key) => m.stats[key] + gear(m, key); // dağıtılan puan + eşya
-const SPIRIT_NAME = 'Gölge Uyanışı', SPIRIT_PRICE = 500, SPIRIT_MAX = 10;
-const SPIRIT_LIFE = 4 * 3600000, SPIRIT_ACTIVE = 15 * 60000, SPIRIT_COOLDOWN = 30 * 60000;
+const SPIRIT_NAME = 'Gölge Uyanışı', SPIRIT_MAX = 10;
+const SPIRIT_RENT = { 7:250, 15:500, 30:1000 };
+const SPIRIT_DAY = 86400000, SPIRIT_MAX_LIFE = 30 * SPIRIT_DAY;
+const SPIRIT_ACTIVE = 60000, SPIRIT_COOLDOWN = 60000;
 const spiritOwned = (g, now = Date.now()) => (g.spirit?.expiresAt || 0) > now;
 const spiritEquipped = (g, now = Date.now()) => spiritOwned(g, now) && g.spirit.equipped === true;
 const spiritActive = (g, now = Date.now()) => spiritEquipped(g, now) && (g.spirit?.activeUntil || 0) > now;
 const spiritPlus = g => g.spirit?.plus || 0;
 const spiritUpgradeCost = g => 100 * (spiritPlus(g) + 1);
-function buySpirit(g, now = Date.now()) {
-  if (spiritOwned(g, now) || g.gold < SPIRIT_PRICE) return false;
+function buySpirit(g, days, now = Date.now()) {
+  if (!Object.hasOwn(SPIRIT_RENT, days) || spiritOwned(g, now) || g.gems < SPIRIT_RENT[days]) return false;
   changeStats(g, g.members[0], () => {
-    g.gold -= SPIRIT_PRICE;
-    g.spirit = { expiresAt:now + SPIRIT_LIFE, activeUntil:0, readyAt:g.spirit?.readyAt || 0, plus:0, equipped:false, quick:false };
+    g.gems -= SPIRIT_RENT[days];
+    g.spirit = { expiresAt:now + days * SPIRIT_DAY, activeUntil:0, readyAt:g.spirit?.readyAt || 0, plus:0, equipped:false, quick:false };
   });
   return true;
 }
@@ -7197,10 +7199,11 @@ function restore(data, random = Math.random) {
   // konumlar aynı bölgede kalacak şekilde büyütülür
   const mv = data.v < 5 ? MAPK : data.v < 6 ? MAPK / 1.5 : 1;
   if (data.spirit && Number.isFinite(data.spirit.expiresAt)) {
-    const now = Date.now(), expiresAt = int(data.spirit.expiresAt, 0, now + SPIRIT_LIFE, 0);
+    const now = Date.now(), expiresAt = int(data.spirit.expiresAt, 0, now + SPIRIT_MAX_LIFE, 0);
     const activeUntil = int(data.spirit.activeUntil, 0, Math.min(expiresAt, now + SPIRIT_ACTIVE), 0);
-    const readyAt = int(data.spirit.readyAt, 0, now + SPIRIT_ACTIVE + SPIRIT_COOLDOWN, 0);
-    g.spirit = { expiresAt, activeUntil, readyAt:Math.max(readyAt, activeUntil ? activeUntil + SPIRIT_COOLDOWN : 0), plus:int(data.spirit.plus,0,SPIRIT_MAX,0), equipped:data.spirit.equipped !== false, quick:data.spirit.quick === true };
+    const cooldownEnd = Math.max(now, activeUntil) + SPIRIT_COOLDOWN;
+    const readyAt = int(data.spirit.readyAt, 0, cooldownEnd, 0);
+    g.spirit = { expiresAt, activeUntil, readyAt:activeUntil > now ? cooldownEnd : readyAt, plus:int(data.spirit.plus,0,SPIRIT_MAX,0), equipped:data.spirit.equipped !== false, quick:data.spirit.quick === true };
   }
   g.heroName = cleanName(data.heroName);
   g.ores = int(data.ores, 0, ORE_MAX, 0);
@@ -9032,33 +9035,49 @@ function spiritRings(c, x, y, t, scale = 1) {
 function drawShadowForm(c, variant, o) {
   const t = o.t || 0, strike = o.swing == null ? 0 : Math.sin(o.swing*Math.PI);
   const drift = Math.sin(t*3) * 1.6;
+  const glideX = o.glideX || 0, glideY = o.glideY || 0;
+  c.transform(1, 0, -glideX * .34, 1 + glideY * .10, 0, glideY * 2);
   const female = o.look?.gender === 'f', waist = female ? 5 : 7;
-  const shadow = '#17122a', rim = '#9873da', flare = '#e4b6ff';
-  const skin = blend(c,-13,-13,12,13,'#685381','#332341','#231935');
+  const shadow = '#17122a', flare = '#e4b6ff';
+  const skin = blend(c,-17,-16,15,18,'#b78fba','#755282','#402747');
+  const muscleLight = '#e2b4d168', muscleShade = '#311d457c';
   glow(c,0,-12,34,'150,73,243',.40);
   glow(c,0,14,24,'183,101,254',.23);
   for (const side of [-1,1]) {
     c.save(); c.scale(side,1);
-    const sweep = side*drift, toe = 5+sweep-strike*2;
-    shape(c,[[4,3],[13,0],[23,11+sweep],[17,24+sweep],[21,33+sweep],[10,23+sweep]], '#43245e85','#9466ba8c',.9);
-    limb(c,[[waist-2,5],[8+sweep,14],[toe,24]],skin,6.4);
-    shape(c,[[toe-2,20],[toe+3,22],[toe+5,29+sweep],[toe+1,30+sweep]],'#21152f','#744d96',1);
+    const sweep = side*drift, toe = 5+sweep-strike*2+side*glideX*10, drop = glideY*4;
+    limb(c,[[waist-2,5],[7+sweep,13],[toe,21+drop]],muscleShade,8.4);
+    limb(c,[[waist-2,5],[7+sweep,13],[toe,21+drop]],skin,6.6);
+    bend(c,waist-1,7,9+sweep,12,toe+1,17+drop,muscleLight,1.1);
+    curve(c,[toe-2,19+drop],[[toe+2,21+drop],[toe+5,27+drop,toe+2,29+drop],[toe-1,27+drop],[toe-2,19+drop]],skin,shadow,.7);
     c.restore();
   }
-  shape(c,[[-15,-11],[-9,-16],[0,-13],[9,-16],[15,-10],[waist,2],[8,9],[0,12],[-8,9],[-waist,2]],skin,'#21162e',1.5);
-  bend(c,-12,-9,-4,-7,0,-5,'#ba8fb699',1.2);
-  bend(c,0,-5,5,-7,12,-9,'#ad7ba399',1.2);
-  for (let i=0;i<3;i++) bend(c,-5+i*.3,-3+i*3,0,-.9+i*3,5-i*.3,-3+i*3,'#9b64b07c',.8);
-  star(c,0,-5,3.3,1.1,4,'#f5d7ff');
+  curve(c,[-waist,5],[
+    [-waist-1,-2,-13,-4],[-19,-10,-14,-15],[-10,-18,-4,-15],[0,-13],
+    [4,-15,10,-18],[14,-15,19,-10],[13,-4,waist+1,-2],[waist,5],[0,8,-waist,5]
+  ],skin,shadow,1.2);
+  if (female) curve(c,[-13,-10],[[-7,-8,0,-8],[7,-8,13,-10],[10,-4,0,-3],[-10,-4,-13,-10]],'#553861',null);
+  for (const side of [-1,1]) {
+    bend(c,side*13,-11,side*8,-6,side*2,-7,muscleLight,1.2);
+    bend(c,side*12,-6,side*8,-4,side*2,-4,muscleShade,1.1);
+    for (let i=0;i<3;i++) bend(c,side*(5-i*.5),-2+i*2.3,side*3,-.4+i*2.2,side, -1+i*2.3,muscleShade,.95);
+  }
+  const hem = drift*1.75 - glideX*7, rise = glideY*3;
+  curve(c,[-waist-1,3],[
+    [0,5,waist+1,3],[8+hem*.45,12+rise],[11+hem,21+rise],
+    [1+hem,18+rise,-3+hem,24+rise],[-10+hem,19+rise,-7,11],[-waist-1,3]
+  ],blend(c,-9,6,12,23,'#c69bd7','#8a59ab','#482b6e'),'#b280cb',1);
+  bend(c,-4,6,-4+hem*.5,14+rise,-5+hem,20+rise,'#ebc8eb99',1);
+  bend(c,3,6,5+hem*.5,12+rise,6+hem,19+rise,'#48285d',1);
   for (const side of [-1,1]) {
     const lift = Math.sin(t*3+side)*2, fistX = side*(20+strike*8), fistY = -1+lift-strike*9;
-    c.save(); c.scale(side,1);
-    shape(c,[[7,-14],[13,-21],[17,-25],[18,-19],[25,-24],[23,-13],[19,-6],[13,-7],[8,-10]],
-      blend(c,8,-18,24,-7,'#725080','#342244'),shadow,1.4);
-    stroke(c,[[12,-16],[17,-20],[17,-13],[22,-17]],'#ba87ce',1.1);
-    c.restore();
-    limb(c,[[side*15,-9],[side*20,5+lift], [fistX,fistY]],skin,5.8);
-    oval(c,fistX,fistY,3.6,3,shadow,rim,.8);
+    const shoulder = side*13.5, elbowX = side*(19+strike*4), elbowY = 4+lift;
+    limb(c,[[shoulder,-10],[elbowX,elbowY],[fistX,fistY]],shadow,8.1);
+    limb(c,[[shoulder,-10],[elbowX,elbowY],[fistX,fistY]],skin,6.4);
+    oval(c,shoulder,-11,6,6.6,skin,shadow,.7,side*.45);
+    bend(c,side*9,-12,side*14,-16,side*18,-12,muscleLight,1.25);
+    bend(c,side*15,-7,side*19,-3,elbowX,elbowY,muscleShade,1.1);
+    oval(c,fistX,fistY,3.6,3,skin,shadow,.8);
     glow(c,fistX,fistY,14,'183,100,255',.5);
     const wiggle = Math.sin(t*13+side)*4;
     const bolt = [[fistX,fistY],[fistX+side*6,fistY-6+wiggle],[fistX+side*3,fistY-13],[fistX+side*11,fistY-20-wiggle]];
@@ -13924,7 +13943,12 @@ function boot(saved) {
   }
   // Vuruştan sonraki 0,3 saniye saldırı animasyonudur
   const swingOf = (cd, full) => (cd > 0 && full - cd >= 0 && full - cd < 0.3) ? (full - cd) / 0.3 : null;
-  const pose = (a, swing) => ({ t: calmMotion ? 0 : clock, walk: a.walk, moving: a.moving > 0, swing });
+  const pose = (a, swing) => {
+    const flow = Math.max(0, Math.min(1, a.moving / .08));
+    const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
+    return { t:calmMotion ? 0 : clock, walk:a.walk, moving:a.moving > 0, swing,
+      glideX:Math.cos(heading) * a.face * flow, glideY:Math.sin(heading) * flow };
+  };
 
   const HERO_SCALE = 1.42, MOB_SCALE = 1.27;
   const HERO_GROUND_OFFSET = 1.5 + (HERO_SCALE - 1.2) * 17;
@@ -13968,7 +13992,7 @@ function boot(saved) {
       glow(ctx, m.x, m.y + 2, 30, rgb, 0.3);
       ring(m.x, m.y + 18, 27 + n * 5, 11.5 + n * 2.2, color, 2.2, [5, 4], clock * (n % 2 ? 14 : -14));
     });
-    if (i === 0 && game.banner && !m.down) {
+    if (i === 0 && game.banner && !m.down && !spiritActive(game)) {
       const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
       const x = m.x - Math.cos(heading) * 27;
       const y = m.y + 20 - Math.sin(heading) * 27;
@@ -16608,9 +16632,11 @@ function boot(saved) {
       const owned = spiritOwned(game);
       const image = spiritIconURL();
       return `<div class="stock"><div class="ware spirit-ware" data-preview-spirit="1"><img class="spirit-art" src="${image}" width="96" height="96" alt="Gölge Uyanışı gölge sureti simgesi"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
-        <small>${spiritDescription(owned ? spiritPlus(game) : 0)}</small><small>4 saat ömür · 15 dakika dönüşüm · bitince 30 dakika bekleme</small>
+        <small>${spiritDescription(owned ? spiritPlus(game) : 0)}</small><small>7, 15 veya 30 gün · Test süresi: 1 dakika dönüşüm, 1 dakika bekleme</small>
         <small>Envanterdeki Uyanış yuvasına takılır. Demirci’de altınla +${SPIRIT_MAX} seviyesine kadar güçlendirilebilir.</small></div>
-        <button type="button" data-spirit-buy${owned || game.gold < SPIRIT_PRICE ? ' disabled' : ''}>${owned ? 'Sende var' : SPIRIT_PRICE + ' altın'}</button></div></div>`;
+        ${owned ? `<small class="left">${leftText(game.spirit.expiresAt - Date.now())}</small>` :
+          `<div class="row rent">${Object.entries(SPIRIT_RENT).map(([days, price]) =>
+            `<button type="button" data-spirit-buy="${days}"${game.gems < price ? ' disabled' : ''}>${days} gün · ${fmt(price)} 💎</button>`).join('')}</div>`}</div></div>`;
     }
     if (storeTab === 'potions') return `<div class="stock">${['strongHp','strongMp'].map(key => {
       const p = POTION_VARIANTS[key];
@@ -17537,9 +17563,9 @@ function boot(saved) {
     if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
     if (options?.previewGloves) look.gloves = options.previewGloves;
     const weapon = weaponSpec(m.gear.weapon), pet = options?.previewApet;
-    const transformed = !!options?.previewSpirit || m === game.members[0] && spiritActive(game);
+    const transformed = !!options?.previewSpirit || !options?.previewBanner && m === game.members[0] && spiritActive(game);
     look.spirit = transformed;
-    const banner = options?.previewBanner || (m === game.members[0] && game.banner);
+    const banner = !transformed && (options?.previewBanner || (m === game.members[0] && game.banner));
     const key = pet || previewKey(m.role, look, weapon) + '|' + (banner || '') + '|' + transformed;
     if (calmMotion && previewStill.get(surface) === key) return;
     const c = surface.getContext('2d');
@@ -18402,7 +18428,7 @@ function boot(saved) {
     const button = e.target.closest('button');
     if (!button) return;
     const data = button.dataset;
-    if ('spiritBuy' in data) { if (buySpirit(game)) { saver.touch(); updatePanel(); } return; }
+    if ('spiritBuy' in data) { if (buySpirit(game, Number(data.spiritBuy))) { saver.touch(); updatePanel(); } return; }
     if ('storeClose' in data) { openStore(false); return; }
     if ('storePreview' in data || button.id === 'store-preview-reset') return;
     if (data.storeTab) storeTab = data.storeTab;
@@ -19486,7 +19512,7 @@ function boot(saved) {
     if (!s) { s = { x: p.x, y: p.y, face: 1, walk: 0, moving: 0 }; net.seen.set(p.id, s); }
     const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy), stepLen = Math.min(d, 320 * dt);
     if (d > 500) { s.x = p.x; s.y = p.y; }
-    else if (d > 0.5) { s.x += dx / d * stepLen; s.y += dy / d * stepLen; s.walk += stepLen * 0.17; s.moving = 0.15; if (Math.abs(dx) > 1) s.face = Math.sign(dx); }
+    else if (d > 0.5) { s.x += dx / d * stepLen; s.y += dy / d * stepLen; s.walk += stepLen * 0.17; s.moving = 0.15; s.heading = Math.atan2(dy,dx); if (Math.abs(dx) > 1) s.face = Math.sign(dx); }
     else s.moving -= dt;
     return s;
   }
@@ -19517,7 +19543,7 @@ function boot(saved) {
     ctx.save(); ctx.translate(s.x,s.y-HERO_GROUND_OFFSET-(transformed ? 16+Math.sin(hoverTime*3)*3.5 : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
-    drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { t: calmMotion ? 0 : clock, walk: s.walk, moving: s.moving > 0, swing: null, look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
+    drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
     ctx.restore();
     const name = appearance.mark + p.name + ' · Sv ' + p.lv;
     if (activeTarget) {
