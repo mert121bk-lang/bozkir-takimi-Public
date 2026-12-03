@@ -1336,7 +1336,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
 #store .store-layout { display:grid; grid-template-columns:132px minmax(0,1fr) minmax(148px,21%); gap:10px; align-items:start; }
 #store .store-nav,#store .store-preview { border:1px solid #76689c60; border-radius:11px; background:#141b2bba; padding:7px; min-width:0; }
 #store .store-cats,#store .store-sub { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; background:none; padding:0; border:0; }
-#store .store-sub { margin-top:7px; padding-top:7px; border-top:1px solid #75668d55; }
+#store .store-sub { display:flex; flex-wrap:wrap; gap:4px; margin:0; padding:4px; border:1px solid #75668d70; border-radius:8px; background:#141b2bba; }
 #store :is(.store-cats,.store-sub) button { min-width:0; text-align:left; justify-content:flex-start; border-radius:7px; padding:6px; }
 #store :is(.store-cats,.store-sub) button[aria-pressed="true"] { color:#fff; border-color:#aa91dc; background:linear-gradient(100deg,#594375,#394978); }
 #store .store-catalog { min-width:0; display:grid; gap:6px; }
@@ -1560,6 +1560,8 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
       <button type="button" class="cat" data-store-tab="scrolls" data-cat="power" aria-pressed="false"><i>⚔️</i>Güç</button>
       <button type="button" class="cat" data-store-tab="gems" data-cat="gems" aria-pressed="false"><i>💎</i>Elmas</button>
     </div>
+      </nav>
+      <div class="store-catalog">
     <div class="store-sub" data-cat="deal" hidden>
       <button type="button" data-store-tab="vitrin" aria-pressed="false">⭐ Vitrin</button>
       <button type="button" data-store-tab="sandik" aria-pressed="false">🎁 Sandık</button>
@@ -1584,8 +1586,6 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
       <button type="button" data-store-tab="ore" aria-pressed="false">Cevher</button>
       <button type="button" data-store-tab="bag" aria-pressed="false">Çanta</button>
     </div>
-      </nav>
-      <div class="store-catalog">
         <label class="store-search"><span aria-hidden="true">⌕</span><input id="store-search" type="search" placeholder="Bu kategoride ürün ara" aria-label="Bu kategoride ürün ara" autocomplete="off"></label>
         <p id="store-no-results" hidden>Bu kategoride eşleşen ürün yok.</p>
         <div id="store-body"></div>
@@ -2272,7 +2272,8 @@ const GLOVES = {
   eldmavi:  { name: 'Buz El Parıltısı', key: 'magp', rgb: '80,170,255',  core: '#dff3ff', color: '#5aa9ff' },
   eldyesil: { name: 'Orman El Parıltısı', key: 'hp', rgb: '80,230,130',  core: '#e2ffe9', color: '#4fd884' },
   eldmor:   { name: 'Gölge El Parıltısı', key: 'haste', rgb: '190,110,255', core: '#f4e6ff', color: '#b86cff' },
-  eldaltin: { name: 'Güneş El Parıltısı', key: 'crit', rgb: '255,205,60', core: '#fff6c4', color: '#ffc83c' }
+  eldaltin: { name: 'Güneş El Parıltısı', key: 'crit', rgb: '255,205,60', core: '#fff6c4', color: '#ffc83c' },
+  eldinci: { name:'İnci El Parıltısı', key:'def', rgb:'183,224,237', core:'#f2ffff', color:'#a8d4e8' }
 };
 // ---- Eşya özellikleri ----
 // Her eşyanın yuvaları vardır; bir yuvaya bir özellik girer. Derece: 1 Küçük, 2 Parlak, 3 Kusursuz.
@@ -2420,7 +2421,8 @@ const SCROLLS = {
   tecrube: { name: 'Tecrübe parşömeni', color: '#c792ff', info: 'Kazanılan deneyim +%50', minutes: 10 },
   servet:  { name: 'Servet parşömeni',  color: '#ffd45a', info: 'Altın +%50, eşya ve taş düşme ihtimali +%50', minutes: 10 },
   onurkazan: { name: 'Onur parşömeni', color: '#ffb06a', info: 'Düellodan kazanılan onur +%50 (haftalık ve aylık sıralamaya da işler)', minutes: 30, gems: 10 },
-  sans:    { name: 'Şans parşömeni',    color: '#8fe394', info: 'Bir sonraki taş basmada başarı ihtimali +20 puan' }
+  sans:    { name: 'Şans parşömeni',    color: '#8fe394', info: 'Bir sonraki taş basmada başarı ihtimali +20 puan' },
+  direnc: { name:'Direnç parşömeni', color:'#94dcab', info:'Canın +%8, savunman +%6', minutes:10, gems:8, perks:{hp:8,def:6} }
 };
 // Onur bufları: düello onuruyla şehirde alınır, süreli; etkileri parşömenlerle aynı yolla işler (honor: onur bedeli)
 Object.assign(SCROLLS, {
@@ -2555,7 +2557,9 @@ const OUTFITS = {
   alev:    { name: 'Alev Savaşçısı',  price: 3000, info: 'Kor kızılı giysi, alev sorgucu, kıvılcımlar' },
   okyanus: { name: 'Derin Deniz',     price: 3500, info: 'Turkuaz giysi, mercan başlık, kabarcıklar' },
   altin:   { name: 'Altın Bozkır',    price: 5000, info: 'Altın işlemeli giysi, taç ve ışıltı' },
-  ejder:   { name: 'Ejderha Zırhı',   price: 8000, info: 'Pullu zırh, boynuzlu miğfer, yeşil ateş' }
+  ejder:   { name: 'Ejderha Zırhı',   price: 8000, info: 'Pullu zırh, boynuzlu miğfer, yeşil ateş' },
+  seher: { name: 'Seher Muhafızı', price: 2800, info: 'Fildişi işlemeli zırh, bakır omuzluklar ve güneş arması' },
+  ayisi: { name: 'Ay İzi', price: 3200, info: 'Gece mavisi kumaş, gümüş sorguç ve hilal kuşak' }
 };
 // Kıyafetler cinsiyete göre ayrı tasarlanır: erkekte pelerinli tunik, kadında etekli elbise ve saç süsü
 const OUTFIT_TEXT = {
@@ -2574,7 +2578,9 @@ const WINGS = {
   buz:     { name: 'Buz Kanadı',      price: 4000,  info: 'Kristalden kanatlar, buz pırıltıları' },
   alev:    { name: 'Anka Kanadı',     price: 5000,  info: 'Alevden anka kanatları, uçuşan közler' },
   ejder:   { name: 'Ejder Kanadı',    price: 6500,  info: 'Pençeli, damarlı ejderha kanatları' },
-  altin:   { name: 'Altın Kanat',     price: 10000, info: 'Altı parçalı ışıldayan altın kanatlar' }
+  altin:   { name: 'Altın Kanat',     price: 10000, info: 'Altı parçalı ışıldayan altın kanatlar' },
+  kehribar: { name: 'Kehribar Kanatları', price: 2900, info: 'Altın damarlı, kat kat kehribar kristalleri' },
+  sisyeli: { name: 'Sis Yeli Kanatları', price: 3400, info: 'Gümüş kenarlı, mavi ve lavanta tüyler' }
 };
 const PETS = {
   tilki:   { name: 'Kızıl Tilki',     price: 1200, info: 'Peşinden koşan minik tilki; ganimet kutularını senin yerine açar' },
@@ -2586,7 +2592,9 @@ const PETS = {
   grifon:  { name: 'Gök Grifonu',     price: 6500, speed: 1.0, bonus: { key: 'crit', pct: 6 }, info: 'Kartal başlı kanatlı grifon; binince (B) savaş dışında yolculuk 2 kat hızlanır. Takılıyken kritik şansı +%6; ganimet kutularını da açar' },
   kurt:    { name: 'Gri Kurt',        price: 5000, speed: 0.75, bonus: { key: 'atkp', pct: 6 }, info: 'Gri tüylü bozkır kurdu; binince (B) savaş dışında yolculuk %75 hızlanır. Takılıyken fiziksel hasar +%6; ganimet kutularını da açar' },
   yarikat: { name: 'Yarık Tulparı',  price: 30000, speed: 1.8, bonus: { key: 'crit', pct: 8 }, info: 'Mor kozmik kanatlı Yarık atı; binince (B) savaş dışında yolculuk 2,8 kat hızlanır. Takılıyken kritik şansı +%8; ganimet kutularını da açar' },
-  tulpar:  { name: 'Tulpar',          price: 9000, speed: 1.4, bonus: { key: 'hp', pct: 10 }, info: 'Kanatlı beyaz efsane at; binince (B) savaş dışında yolculuk 2,4 kat hızlanır. Takılıyken can +%10; ganimet kutularını da açar' }
+  tulpar:  { name: 'Tulpar',          price: 9000, speed: 1.4, bonus: { key: 'hp', pct: 10 }, info: 'Kanatlı beyaz efsane at; binince (B) savaş dışında yolculuk 2,4 kat hızlanır. Takılıyken can +%10; ganimet kutularını da açar' },
+  laleperi: { name:'Lale Perisi', price:3200, info:'Yaprak kanatlı yoldaş, ganimet kutularını açar' },
+  bakirat: { name:'Bakır Yeleli At', price:5800, speed:0.85, bonus:{def:4}, info:'Ganimet kutularını açar, binek hızı +%85, savunma +%4' }
 };
 const mountKind = g => { const k = g.members[0]?.look?.pet; return PETS[k]?.speed ? k : null; }; // kahramanın taktığı binek
 const petSpeed = g => g.mounted && mountKind(g) ? PETS[mountKind(g)].speed : 0; // binildiyse yolculuk hız bonusu
@@ -2598,7 +2606,8 @@ const APETS = {
   akrep:  { name: 'Zehir Akrebi',     gems: 450,  atk: 1.1, u: 1.2, perks: { crit: 0.25, cdmg: 0.8 },                       info: 'Kuyruğundaki iğneyle vurur; kritik şansı ve hasarı verir.' },
   yilan:  { name: 'Gölge Kobrası',    gems: 450,  atk: 1.0, u: 1.2, perks: { magp: 0.6, haste: 0.2 },                       info: 'Sessiz ve hızlı kobra; büyü gücü ve saldırı hızı verir.' },
   golem:  { name: 'Taş Golem',        gems: 800,  atk: 1.3, u: 1.6, perks: { atkp: 0.5, def: 0.4, hp: 0.4 },                info: 'Çekirdeği ışıldayan taş devi; saldırı, savunma ve can verir.' },
-  anka:   { name: 'Ateş Ankası',      gems: 1000, atk: 1.6, u: 2.0, perks: { atkp: 0.5, magp: 0.5, hp: 0.3, haste: 0.15 },  info: 'Küllerinden doğan ateş kuşu; her alanda en güçlü bonusu verir.' }
+  anka:   { name: 'Ateş Ankası',      gems: 1000, atk: 1.6, u: 2.0, perks: { atkp: 0.5, magp: 0.5, hp: 0.3, haste: 0.15 },  info: 'Küllerinden doğan ateş kuşu; her alanda en güçlü bonusu verir.' },
+  kristalgolem: { name:'Kristal Muhafız', gems:850, atk:1.25, u:1.55, perks:{def:.4,magp:.5,hp:.3}, info:'Kristal zırhlı savaş peti, savunma, büyü gücü ve can verir.' }
 };
 const APET_OLD = { kurt: 'kaplan', tilki: 'akrep', baykus: 'yilan', peri: 'ayi', grifon: 'golem', ejderha: 'anka' };   // eski kayıtlar yeni türlere taşınır
 const APET_FLY = ['anka'];
@@ -2759,7 +2768,9 @@ const AURAS = {
   cicek:    { name: 'Çiçek Halesi',   price: 1500, info: 'Ayak altında açan çiçekler' },
   yildiz:   { name: 'Yıldız Halesi',  price: 2000, info: 'Çevrende dönen yıldızlar' },
   yildirim: { name: 'Fırtına Halesi', price: 2500, info: 'Çıtırdayan mor şimşekler' },
-  kor:      { name: 'Kor Halesi',     price: 3000, info: 'Yanan halka ve yükselen kıvılcımlar' }
+  kor:      { name: 'Kor Halesi',     price: 3000, info: 'Yanan halka ve yükselen kıvılcımlar' },
+  samanyolu: { name: 'Samanyolu Halesi', price: 2100, info: 'Yörüngede dolanan mor ve mavi yıldızlar' },
+  seherhalkasi: { name: 'Seher Halkası', price: 2400, info: 'İnce bakır halka ve yükselen güneş kıvılcımları' }
 };
 const GLOWS = {
   mavi:   { name: 'Buz Işıltısı',     price: 600,  info: 'Silah mavi ışık saçar', rgb: '90,190,255',  core: '#d8f2ff' },
@@ -2852,7 +2863,8 @@ function buyDeal(g, id, day = dayKey()) {
 }
 // Boya: kanat ve halenin rengini değiştirir (bir kere alınır, süresizdir)
 const DYE_GEMS = 6;   // 30 günlük fiyat
-const DYES = { kizil: { name: 'Kızıl', deg: -50, c: '#ff6a4a' }, altin: { name: 'Altın', deg: 30, c: '#ffd25a' }, zumrut: { name: 'Zümrüt', deg: 95, c: '#5be08a' }, turkuaz: { name: 'Turkuaz', deg: 150, c: '#4fe0e0' }, gece: { name: 'Gece Mavisi', deg: 200, c: '#5a7aff' }, mor: { name: 'Mor', deg: 255, c: '#a86bff' }, gul: { name: 'Gül', deg: 315, c: '#ff7ab8' } };
+const DYES = { kizil: { name: 'Kızıl', deg: -50, c: '#ff6a4a' }, altin: { name: 'Altın', deg: 30, c: '#ffd25a' }, zumrut: { name: 'Zümrüt', deg: 95, c: '#5be08a' }, turkuaz: { name: 'Turkuaz', deg: 150, c: '#4fe0e0' }, gece: { name: 'Gece Mavisi', deg: 200, c: '#5a7aff' }, mor: { name: 'Mor', deg: 255, c: '#a86bff' }, gul: { name: 'Gül', deg: 315, c: '#ff7ab8' },
+  inci: { name:'İnci Mavisi', deg:158, c:'#bfdcf8' } };
 // Boya, sancak, unvan ve savaş peti süreli satılır (7, 15 ya da 30 gün); eski kayıttakiler süresiz kalır
 const timedCost = (base30, days) => Math.max(1, Math.round(base30 * RENT_SHARE[days]));
 const itemLeft = (g, id) => g.itemExp[id] ? g.itemExp[id] - Date.now() : Infinity;
@@ -2870,13 +2882,14 @@ function wearDye(g, m, key) {
 // Lonca sancağı: loncadaki karakterin yanında dalgalanır
 const BANNER_GEMS = 5;   // 30 günlük fiyat
 // Sancak özellikleri: sancak takılıyken ve bir loncadaysan (sancak lonca ile dalgalanır) kalıcı küçük bonus
-const BANNER_PERKS = {
+const BANNER_PERKS = { turna: { hp:2, def:2 },
   kurt: { atkp: 2, hp: 2 }, alev: { atkp: 3 }, yildiz: { magp: 3 }, ay: { magp: 2, hp: 2 }, kilic: { atkp: 2, crit: 1 },
   kartal: { crit: 1, haste: 2 }, kar: { def: 2, hp: 2 }, lonca: { atkp: 2, def: 1, hp: 2 }, altin: { atkp: 2, magp: 2, def: 1, hp: 2 }
 };
 const bannerPerk = (g, key) => g.guild && g.banner && g.banners.includes(g.banner) ? BANNER_PERKS[g.banner]?.[key] || 0 : 0;
 const bannerPerkText = k => Object.entries(BANNER_PERKS[k] || {}).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ');
-const BANNERS = { kurt: { name: 'Kurt Sancağı', c1: '#3b5a8c', c2: '#dfe8ff', emb: 'kurt' }, alev: { name: 'Alev Sancağı', c1: '#a3361f', c2: '#ffd25a', emb: 'alev' }, yildiz: { name: 'Yıldız Sancağı', c1: '#2d2a5e', c2: '#ffe9a8', emb: 'yildiz' }, ay: { name: 'Hilal Sancağı', c1: '#1f6a55', c2: '#f2fff8', emb: 'ay' }, kilic: { name: 'Kılıç Sancağı', c1: '#4a4a52', c2: '#ff9a7a', emb: 'kilic' }, kartal: { name: 'Kartal Sancağı', c1: '#6b3a8c', c2: '#ffe27a', emb: 'kartal' }, kar: { name: 'Kar Sancağı', c1: '#2f7aa8', c2: '#ffffff', emb: 'yildiz' }, lonca: { name: 'Lonca Sancağı', c1: '#7a1f3d', c2: '#ffe9a8', emb: 'kilic', special: true }, altin: { name: 'Altın Sancak', c1: '#c79a2a', c2: '#3b2a10', emb: 'kartal' } };
+const BANNERS = { kurt: { name: 'Kurt Sancağı', c1: '#3b5a8c', c2: '#dfe8ff', emb: 'kurt' }, alev: { name: 'Alev Sancağı', c1: '#a3361f', c2: '#ffd25a', emb: 'alev' }, yildiz: { name: 'Yıldız Sancağı', c1: '#2d2a5e', c2: '#ffe9a8', emb: 'yildiz' }, ay: { name: 'Hilal Sancağı', c1: '#1f6a55', c2: '#f2fff8', emb: 'ay' }, kilic: { name: 'Kılıç Sancağı', c1: '#4a4a52', c2: '#ff9a7a', emb: 'kilic' }, kartal: { name: 'Kartal Sancağı', c1: '#6b3a8c', c2: '#ffe27a', emb: 'kartal' }, kar: { name: 'Kar Sancağı', c1: '#2f7aa8', c2: '#ffffff', emb: 'yildiz' }, lonca: { name: 'Lonca Sancağı', c1: '#7a1f3d', c2: '#ffe9a8', emb: 'kilic', special: true }, altin: { name: 'Altın Sancak', c1: '#c79a2a', c2: '#3b2a10', emb: 'kartal' },
+  turna: { name:'Turna Sancağı', c1:'#2b716c', c2:'#effbcf', emb:'turna' } };
 function buyBanner(g, key, days = 30) {
   if (!Object.hasOwn(BANNERS, key) || BANNERS[key].special || !RENT_DAYS.includes(days) || g.banners.includes(key) || g.gems < bannerCost(days)) return false;
   g.gems -= bannerCost(days); g.banners.push(key); g.banner = key; g.itemExp['banner:' + key] = Date.now() + days * 864e5; return true;
@@ -2896,7 +2909,11 @@ function openStoreChest(g, rnd = Math.random) {
     else { const id = free[Math.floor(rnd() * free.length)], days = pity ? 30 : 7, [sl, k] = id.split(':'); g.wardrobe.push(id); g.wardExp[id] = Date.now() + days * 864e5; res = { kind: 'look', text: `${COSMETICS[sl].items[k].name} (${days} gün)`, id }; }
   } else if (r < 0.55) res = addTal(3 + Math.floor(rnd() * 4));
   else if (r < 0.75) { const keys = Object.keys(SCROLLS).filter(k => !SCROLLS[k].honor), k = keys[Math.floor(rnd() * keys.length)]; g.scrolls[k] = Math.min(SCROLL_MAX, g.scrolls[k] + 1); res = { kind: 'scroll', text: SCROLLS[k].name }; }
-  else if (r < 0.9) { const n = 5 + Math.floor(rnd() * 6); g.ores = Math.min(ORE_MAX, g.ores + n); res = { kind: 'ore', text: `${n} Güç Cevheri` }; }
+  else if (r < 0.8) {
+    const count = Math.min(3, ORE_MAX - g.fineOres);
+    if (count > 0) { g.fineOres += count; res = { kind:'ore', text:`${count} Parlak Güç Cevheri` }; }
+    else res = addTal(2);
+  } else if (r < 0.9) { const n = 5 + Math.floor(rnd() * 6); g.ores = Math.min(ORE_MAX, g.ores + n); res = { kind: 'ore', text: `${n} Güç Cevheri` }; }
   else if (r < 0.97) { const free = Object.keys(DYES).filter(k => !g.dyes.includes(k)); if (free.length) { const k = free[Math.floor(rnd() * free.length)]; g.dyes.push(k); res = { kind: 'dye', text: `${DYES[k].name} boya` }; } else { g.gems += 20; res = { kind: 'gems', text: '20 elmas' }; } }
   else { g.gems += 60; res = { kind: 'gems', text: '60 elmas (büyük ikramiye)' }; }
   g.sandik.last = res.text; return res;
@@ -3034,6 +3051,15 @@ function buyXlPotion(g, key) {
   g.potions[key] = potionCount(g, key) + XL_POTION.pack;
   return true;
 }
+const mixedPotionKeys = ['strongHp', 'strongMp'];
+const canBuyMixedPotion = g => g.gems >= XL_POTION.price &&
+  mixedPotionKeys.every(key => potionCount(g, key) + XL_POTION.pack / 2 <= XL_POTION.limit);
+function buyMixedPotion(g) {
+  if (!canBuyMixedPotion(g)) return false;
+  g.gems -= XL_POTION.price;
+  for (const key of mixedPotionKeys) g.potions[key] = potionCount(g, key) + XL_POTION.pack / 2;
+  return true;
+}
 const DURABILITY = [60, 80, 100, 130, 180, 240]; // nadirliğe göre silah dayanıklılığı
 const ARMOR_SLOTS = ['armor', 'helmet', 'legs', 'boots', 'hands'];   // zırh parçaları da yıpranır (hasar alınca)
 const ARMOR_WEAR = 0.05;               // alınan her vuruşta rastgele bir zırh parçasından düşer
@@ -3135,7 +3161,8 @@ function repairAll(g) {
 
 // Depo: şehirdeki Depocu'da eşya saklanır (en fazla DEPOT_SIZE); giyilen eşya depoya konmaz
 const DEPOT_BASE = 60;
-const DEPOT_BAGS = { d1: { name: 'Depo Rafı', plus: 20, gems: 40 }, d2: { name: 'Ambar Dolabı', plus: 30, gems: 90 }, d3: { name: 'Kervan Ambarı', plus: 40, gems: 160 }, d4: { name: 'Kadim Hazine Odası', plus: 60, gems: 300 } };
+const DEPOT_BAGS = { d1: { name: 'Depo Rafı', plus: 20, gems: 40 }, d2: { name: 'Ambar Dolabı', plus: 30, gems: 90 }, d3: { name: 'Kervan Ambarı', plus: 40, gems: 160 }, d4: { name: 'Kadim Hazine Odası', plus: 60, gems: 300 },
+  d5: { name:'Kale Arşivi', plus:45, gems:420 } };
 const DEPOT_ORDER = Object.keys(DEPOT_BAGS);
 const depotSize = g => DEPOT_BASE + g.dbags.reduce((a, k) => a + (DEPOT_BAGS[k]?.plus || 0), 0);
 const depotNext = g => DEPOT_ORDER.find(k => !g.dbags.includes(k)) || null;
@@ -3218,7 +3245,8 @@ function sellBulk(g, pick = SELL_DEFAULT, keep = true) {
 // Çanta genişletme: elmasla sırayla alınan çantalar envanter yuvası ekler (en çok +60)
 const BAG_BASE = 40;
 let BAG_SIZE = BAG_BASE;
-const BAGS = { c1: { name: 'Deri Torba', plus: 8, gems: 40 }, c2: { name: 'Gezgin Çantası', plus: 12, gems: 90 }, c3: { name: 'Kervan Sırt Çantası', plus: 16, gems: 160 }, c4: { name: 'Kadim Çanta', plus: 24, gems: 300 } };
+const BAGS = { c1: { name: 'Deri Torba', plus: 8, gems: 40 }, c2: { name: 'Gezgin Çantası', plus: 12, gems: 90 }, c3: { name: 'Kervan Sırt Çantası', plus: 16, gems: 160 }, c4: { name: 'Kadim Çanta', plus: 24, gems: 300 },
+  c5: { name:'Ufuk Yolcusu Çantası', plus:30, gems:420 } };
 const BAG_ORDER = Object.keys(BAGS);
 const bagPlusOf = g => g.bags.reduce((a, k) => a + (BAGS[k]?.plus || 0), 0);
 const bagNext = g => BAG_ORDER.find(k => !g.bags.includes(k)) || null;
@@ -3628,7 +3656,7 @@ function buyTalisman(g, count) {
 }
 
 // Parlak Güç Cevheri: mağazadan elmasla alınır; normal cevherin yerine geçer ve başarı şansını biraz artırır
-const FINE_BONUS = 0.05, FINE_GEMS = 6, FINE_PACKS = [[1, 6], [5, 28], [10, 54]];
+const FINE_BONUS = 0.05, FINE_GEMS = 6, FINE_PACKS = [[1, 6], [5, 28], [10, 54], [25, 128]];
 const fineChance = (cost, fine) => Math.min(0.99, cost.chance + (fine ? FINE_BONUS : 0));
 function buyFineOre(g, count) {
   const pack = FINE_PACKS.find(([n]) => n === count);
@@ -5156,7 +5184,8 @@ const STORE_TITLES = {
   ruh:    { name: 'Fırtına Ruhu',     gems: 900,  perks: { haste: 4, atkp: 1.5 }, info: 'Saldırı hızı +%4, saldırı gücü +%1,5' },
   aga:    { name: 'Savaş Ağası',      gems: 1500, perks: { atkp: 5, magp: 5, def: 2 }, info: 'Saldırı ve büyü +%5, savunma +%2' },
   sampiyon: { name: 'Sezon Şampiyonu', gems: 0, special: true, perks: { atkp: 3, magp: 3, def: 2, crit: 1 }, info: 'Sezonun bütün ödüllerini alanlara verilir; saldırı ve büyü +%3, savunma +%2, kritik +%1' },
-  kral:   { name: 'Bozkırın Kralı',   gems: 2500, perks: { atkp: 7, magp: 7, def: 4, crit: 3 }, info: 'Saldırı ve büyü +%7, savunma +%4, kritik şansı +%3' }
+  kral:   { name: 'Bozkırın Kralı',   gems: 2500, perks: { atkp: 7, magp: 7, def: 4, crit: 3 }, info: 'Saldırı ve büyü +%7, savunma +%4, kritik şansı +%3' },
+  ufuk: { name:'Ufuk Nöbetçisi', gems:850, perks:{hp:3,magp:2}, info:'Can +%3, büyü gücü +%2' }
 };
 const STORE_TITLE_ORDER = Object.keys(STORE_TITLES);
 // Aylık Onur Lideri ödülleri: etiketi ve pelerini taşıdığı ay boyunca kalıcı bonuslar
@@ -5171,7 +5200,8 @@ const CAPES = {
   mor:   { name: 'Alacakaranlık Pelerini', color: '#9a4cff', trim: '#f1d8ff', emblem: 'moon',  gems: 450, perks: { atkp: 2, magp: 2, crit: 1 } },
   gece:  { name: 'Gece Pelerini',          color: '#232a5c', trim: '#8fa4ff', emblem: 'star',  gems: 450, perks: { def: 3, hp: 2 } },
   sampiyon: { name: 'Şampiyon Pelerini',   color: '#5fe3ff', trim: '#ffffff', emblem: 'star', gems: 0, special: true, perks: { atkp: 3, magp: 3, def: 2, hp: 3 } },
-  kar:   { name: 'Kar Pelerini',           color: '#f4f8ff', trim: '#6cc4ff', emblem: 'snow',  gems: 450, perks: { haste: 2, hp: 2 } }
+  kar:   { name: 'Kar Pelerini',           color: '#f4f8ff', trim: '#6cc4ff', emblem: 'snow',  gems: 450, perks: { haste: 2, hp: 2 } },
+  kehribar: { name:'Kehribar Pelerin', color:'#b86a38', trim:'#ffe0a8', emblem:'star', gems:420, perks:{def:2,magp:2} }
 };
 // Pelerin amblemi: her pelerini simgede ve sırtta ayrı gösterir
 function capeEmblem(c, kind, x, y, r, col) {
@@ -7573,6 +7603,8 @@ const SKIN = '#f3c9a0';
 
 // Mağaza kıyafetleri: giysi ve pelerin rengi, başlık ve çevresinde uçuşan parçacıklar. Silah sınıfa göre kalır.
 const OUTFIT_LOOKS = {
+  seher: { body:'#a46647', trim:'#fff0cf', legs:'#473420', cape:'#904332' },
+  ayisi: { body:'#405176', trim:'#d5e8ff', legs:'#282d49', cape:'#453b64' },
   orman:   { body: '#4d7a37', trim: '#cfe58c', legs: '#4a3822', cape: '#2f5228' },
   kis:     { body: '#5f9bd0', trim: '#f2fbff', legs: '#34506e', cape: '#bfe3f6' },
   gece:    { body: '#3a2d60', trim: '#a68cf0', legs: '#1e1932', cape: '#1f1839' },
@@ -7588,7 +7620,15 @@ const HEAD = 10.2;
 
 function drawOutfitHead(c, kind, hy, L, o) {
   c.save(); c.translate(0, hy); c.scale(HEAD / 9.4, HEAD / 9.4); c.translate(0, -hy);
-  if (kind === 'orman') {
+  if (kind === 'seher' || kind === 'ayisi') {
+    shape(c, [[-10,hy-4],[-8,hy-12],[-3,hy-15],[4,hy-14],[9,hy-9],[10,hy-4]], L.body, OUT, 1.2);
+    stroke(c, [[-8,hy-6],[0,hy-9],[8,hy-6]], L.trim, 1.5);
+    if (kind === 'seher') star(c, 0, hy-10, 3.8, 1.9, 6, L.trim, L.cape);
+    else {
+      oval(c, 0, hy-11, 3.7, 3.7, L.trim);
+      oval(c, 1.6, hy-12.3, 2.9, 2.9, L.body);
+    }
+  } else if (kind === 'orman') {
     c.beginPath(); c.arc(0, hy - 1.5, 9.6, Math.PI * 0.96, Math.PI * 2.04); c.closePath(); paint(c, L.cape, OUT);
     stroke(c, [[-9, hy - 3], [9, hy - 3]], '#8a5a34', 2.6);
     for (const [x, y, turn] of [[-8, -8, -0.8], [-3, -12, -0.25], [3, -11.5, 0.35]]) {
@@ -7646,6 +7686,12 @@ function drawOutfitHead(c, kind, hy, L, o) {
 
 // Gövdenin üstündeki süsler
 function drawOutfitTrim(c, kind, bob, L) {
+  if (kind === 'seher' || kind === 'ayisi') {
+    stroke(c, [[-7,-5+bob],[0,2+bob],[7,-5+bob]], L.trim, 1.6);
+    shape(c, [[0,-2+bob],[3,1+bob],[0,5+bob],[-3,1+bob]], L.trim, L.cape, 0.8);
+    for(const side of [-1,1]) oval(c, side*7, -5+bob, 2.8, 1.8, L.cape, side*.35);
+    return;
+  }
   if (kind === 'kis') for (const x of [-8, -4, 0, 4, 8]) oval(c, x, -6 + bob + Math.abs(x) * 0.12, 3, 2.7, '#ffffff');
   else if (kind === 'alev') shape(c, [[1, -4 + bob], [4.5, 0.5 + bob], [2.5, 3 + bob], [-1, 2.5 + bob], [-2, -0.5 + bob]], '#ffb347');
   else if (kind === 'altin') { stroke(c, [[-6.5, -5.5 + bob], [0, 0.5 + bob], [6.5, -5.5 + bob]], L.trim, 2); oval(c, 0, 0.5 + bob, 2.2, 2.2, '#ff5a5a'); }
@@ -7703,6 +7749,21 @@ function batWing(c, skin, edge, bone) {
   shape(c, [[18, -29], [21, -36], [23, -28]], '#f3e6c4', OUT, 1);
 }
 const WING_ART = {
+  kehribar(c, t) {
+    for (let i = 0; i < 5; i++) {
+      const x = 13 + i * 5, y = -25 + i * 5;
+      shape(c, [[0,0],[x-7,y+5],[x,y],[x+12,y+8],[x+4,y+14]], blend(c, 0, 0, x, y, '#fff3b1', '#c36c39'), '#643c36', 1.2);
+      stroke(c, [[4,0],[x,y]], '#ffe8a8', 1);
+      if (i % 2 === 0) star(c, x+3, y+6, 2 + Math.sin(t*4+i)*0.7, 1, 4, '#fff5da');
+    }
+  },
+  sisyeli(c, t) {
+    featherWing(c, '#ebefff', '#7d84c4', '#434869');
+    for (let i = 0; i < 4; i++) {
+      const phase = (t*.55 + i*.25)%1;
+      oval(c, 13+i*7, -17+i*2-phase*6, 1.4, 1.1, `rgba(206,229,255,${Math.sin(phase*Math.PI)})`);
+    }
+  },
   melek(c, t) {
     glow(c, 22, -14, 34, '220,235,255', 0.35);
     featherWing(c, '#ffffff', '#b6c8ee', '#3a3f5c');
@@ -7776,6 +7837,17 @@ const HORSE_BROWN = { dark: '#3a2a20', leg: '#4a2f1c', body: '#a8683a', belly: '
 const HORSE_WHITE = { dark: '#7d86a8', leg: '#aeb6d0', body: '#f4f1ee', belly: '#ffffff', head: '#ffffff', muzzle: '#d9d3e6', saddle: '#3b6fd8', trim: '#ffd873' };
 const HORSE_RIFT = { dark: '#25104f', leg: '#4a2a9c', body: '#6a3fc2', belly: '#b58cff', head: '#8456e0', muzzle: '#3a1d7a', saddle: '#6df3ff', trim: '#eefcff' };
 const PET_ART = {
+  bakirat(c, t, step) {
+    horseArt(c, t, step, { ...HORSE_BROWN, body:'#b96d42', head:'#d29359', saddle:'#285b57', trim:'#e4d297' });
+  },
+  laleperi(c, t) {
+    const flap = Math.cos(t*8);
+    for (const side of [-1,1]) oval(c, side*(5+flap), -5, 4, 8, '#a5e4b2', side*.65);
+    shape(c, [[-2,-6],[2,-6],[5,6],[-5,6]], '#a24870', OUT, 1);
+    oval(c,0,-8,3.4,3.4,'#ffe4cd');
+    for (const side of [-1,1]) oval(c,side*2,-12,2,3,'#f399bb',side*.5);
+    star(c,7,-1+Math.sin(t*3)*2,2,0.7,4,'#fff1cf');
+  },
   yarikat(c, t, step) {
     const flap = Math.sin(t * 7) * 0.45;
     glow(c, 2, -2, 26, '150,100,255', 0.4);
@@ -7877,7 +7949,7 @@ const PET_ART = {
     if (Math.sin(t * 1.7) > 0.9) { glow(c, 19, -3, 6, '255,150,40', 0.9); oval(c, 19, -3, 2, 1.4, '#ffe27a'); }
   }
 };
-const FLYING_PETS = ['baykus', 'peri', 'ejderha', 'grifon', 'tulpar', 'yarikat'];
+const FLYING_PETS = ['laleperi','baykus', 'peri', 'ejderha', 'grifon', 'tulpar', 'yarikat'];
 function drawPet(c, kind, t, moving) {
   const art = PET_ART[kind];
   if (!art) return;
@@ -7914,6 +7986,18 @@ function drawMedal(c, key, cx, cy, size) {
 }
 // Savaş petlerinin kendi çizimleri (yoldaşlardan ayrı türler); hepsi sağa bakar
 const APET_ART = {
+  kristalgolem(c, t, step) {
+    const lift = Math.sin(t*3);
+    for (const side of [-1,1]) {
+      const x = side*8;
+      limb(c,[[x,0],[x+step*side*4,11]],'#557e9d',6);
+      shape(c,[[x,-13],[x+side*7,-10],[x+side*8,0],[x,3]],'#709dbc',OUT,1.3);
+    }
+    shape(c,[[-9,-10],[0,-17],[9,-10],[8,5],[0,8],[-8,5]],'#578fab',OUT,1.6);
+    shape(c,[[0,-13],[5,-6],[0,1],[-5,-6]],'#baf8ff','#385b81',1);
+    oval(c,0,-17+lift,5,4,'#abcbe6');
+    glow(c,0,-6,8,'100,230,255',.35+lift*.1);
+  },
   kaplan(c, t, step) {
     bend(c, -9, -3, -21, -6, -20, 6 + Math.sin(t * 5) * 2, OUT, 6.4); bend(c, -9, -3, -21, -6, -20, 6 + Math.sin(t * 5) * 2, '#e8892b', 4.6);
     for (const [x, s2] of [[-7, step], [-3, -step], [5, -step], [9, step]]) limb(c, [[x, 3], [x + s2 * 3, 10 - Math.max(0, s2) * 2.5]], '#c8701c', 3);
@@ -8006,6 +8090,17 @@ function drawAura(c, kind, t, front) {
     c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); paint(c, null, color, 1.8);
     c.beginPath(); c.ellipse(cx, cy, rx - 5, ry - 2.6, 0, 0, TAU); paint(c, null, `rgba(${rgb},.55)`, 1);
   };
+  if (kind === 'samanyolu' || kind === 'seherhalkasi') {
+    const stars = kind === 'samanyolu', rgb = stars ? '157,139,255' : '255,164,99';
+    const light = stars ? '#cddfff' : '#ffdfae';
+    base(rgb, light);
+    orbit(stars ? 7 : 5, stars ? 0.75 : 1.25, (x,y,i,angle) => {
+      const height = 4 + (1+Math.sin(t*2+i))*4;
+      glow(c,x,y-height,5,rgb,.35);
+      star(c,x,y-height,stars ? 3 : 2.2,1,4,light,null,angle);
+    });
+    return;
+  }
   if (kind === 'rune') {
     base('90,200,255', '#8fe0ff');
     orbit(7, 0.8, (x, y, i) => {
@@ -8913,26 +9008,14 @@ function drawHuman(c, variant, o) {
 function gloveFx(c, x, y, t, key) {
   const G = GLOVES[key];
   if (!G) return;
-  const pulse = 1 + Math.sin(t * 8) * 0.12;
-  // Geniş renkli hale ve içte sıcak ışık
-  glow(c, x, y, 26 * pulse, G.rgb, 0.5);
-  glow(c, x, y, 14 * pulse, G.rgb, 0.85);
-  // Arkada büyük alev dilleri, önde daha küçük ve açık renkli iç alev
-  const tongue = (n, len0, wid, fill, seed) => {
-    for (let i = 0; i < n; i++) {
-      const a = i / n * TAU + Math.sin(t * 2.2 + i + seed) * 0.35, len = len0 + Math.sin(t * 13 + i * 2.3 + seed) * len0 * 0.3 + Math.sin(t * 5 + i) * 1.5;
-      const bx = x + Math.cos(a) * 3.6, by = y + Math.sin(a) * 3.6, nx = -Math.sin(a), ny = Math.cos(a), bend = Math.sin(t * 8 + i * 1.7 + seed) * 0.3, aa = a + bend;
-      curve(c, [bx + nx * wid, by + ny * wid], [[bx + nx * wid * 1.3 + Math.cos(a) * len * 0.5, by + ny * wid * 1.3 + Math.sin(a) * len * 0.5, x + Math.cos(aa) * (3.6 + len), y + Math.sin(aa) * (3.6 + len)], [bx - nx * wid * 1.3 + Math.cos(a) * len * 0.5, by - ny * wid * 1.3 + Math.sin(a) * len * 0.5, bx - nx * wid, by - ny * wid]], fill(i), null);
-    }
-  };
-  tongue(7, 15, 3.2, i => i % 2 ? G.color : `rgba(${G.rgb},.85)`, 0);
-  tongue(7, 10, 2.2, () => G.core, 1.3);
-  // Eldiven: koyu bilek, renkli tokat ve parlak damar
-  oval(c, x, y, 5.2, 5.2, OUT); oval(c, x, y, 4.4, 4.4, blend(c, x - 4, y - 4, x + 4, y + 4, G.core, G.color));
-  stroke(c, [[x - 3, y + 0.5], [x, y - 2.8], [x + 3, y + 0.5]], 'rgba(255,255,255,.7)', 1);
-  // Dönen kıvılcım halkası ve yükselen közler
-  for (let i = 0; i < 5; i++) { const a = t * 3 + i / 5 * TAU; star(c, x + Math.cos(a) * 9.5, y + Math.sin(a) * 9.5, 1.9, 0.5, 4, G.core, null, t * 4); }
-  for (let i = 0; i < 6; i++) { const q = (t * 0.8 + i / 6) % 1, a = i * 1.37 + t * 0.7, r = 2 * (1 - q) + 0.4; oval(c, x + Math.cos(a) * (5 + q * 13), y + Math.sin(a) * (5 + q * 13) - q * 12, r, r, i % 2 ? G.core : G.color); }
+  const pulse = 1 + Math.sin(t * 6) * 0.1;
+  glow(c, x, y, 9 * pulse, G.rgb, 0.34);
+  oval(c, x, y, 3.4, 3.4, blend(c, x - 3, y - 3, x + 3, y + 3, G.core, G.color), OUT, 0.8);
+  stroke(c, [[x - 1.8, y + 0.8], [x, y - 1.6], [x + 1.8, y + 0.8]], G.core, 0.85);
+  for (let i = 0; i < 3; i++) {
+    const q = (t * 0.9 + i / 3) % 1, a = i * TAU / 3 + t;
+    oval(c, x + Math.cos(a) * (4 + q * 3), y + Math.sin(a) * 3 - q * 6, 1.1 - q * .6, 1.1 - q * .6, G.core);
+  }
 }
 
 // ---- Ganimet kutusu: nadirliğe göre renk alır; içindekini göstermez ----
@@ -13479,12 +13562,12 @@ function boot(saved) {
     if (ride) {
       const mv = !!pose(a, null).moving, fly = FLYING_PETS.includes(ride), hover = fly ? 10 + Math.sin(clock * 3) * 2.5 : 0;
       if (fly) oval(ctx, m.x, m.y + 21, 26, 6, 'rgba(0,0,0,.2)');
-      ctx.save(); ctx.translate(m.x - a.face * 2, m.y + 8 - hover - (fly ? 0 : Math.abs(Math.sin(clock * 13)) * (mv ? 1.6 : 0)));
+      ctx.save(); ctx.translate(m.x + a.face * 5, m.y + 8 - hover - (fly ? 0 : Math.abs(Math.sin(clock * 13)) * (mv ? 1.6 : 0)));
       ctx.scale(a.face * 1.9, 1.9); PET_ART[ride](ctx, calmMotion ? 0 : clock, !fly && mv ? Math.sin(clock * 13) : 0); ctx.restore();
     }
     const zk = zerkOn(game) && !m.down;
     if (zk) zerkFx(m.x, m.y);
-    ctx.save(); ctx.translate(m.x, m.y - HERO_GROUND_OFFSET - (ride ? 11 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
+    ctx.save(); ctx.translate(m.x - (ride ? a.face * 9 : 0), m.y - HERO_GROUND_OFFSET - (ride ? 16 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
     if (m.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * a.face); }
     if (active) {
       const pulse = Math.sin(Math.PI * progress / 0.68);
@@ -15937,7 +16020,7 @@ function boot(saved) {
   // ---- Mağaza ve etkin parşömenler ----
   const clockText = seconds => seconds >= 3600 ? `${Math.ceil(seconds / 3600)}sa` : `${Math.floor(Math.ceil(seconds) / 60)}:${String(Math.ceil(seconds) % 60).padStart(2, '0')}`;
 
-  const EMB = { kurt: '🐺', alev: '🔥', yildiz: '⭐', ay: '🌙', kilic: '⚔️', kartal: '🦅' };
+  const EMB = { turna:'🕊', kurt: '🐺', alev: '🔥', yildiz: '⭐', ay: '🌙', kilic: '⚔️', kartal: '🦅' };
   const memberFaces = m => game.members.map(a => `<button type="button" class="face" data-store-member="${a.id}" aria-pressed="${a.id === m.id}"><img src="${portraitURL(a.role, a.look)}" alt="" width="30" height="30">${esc(memberLabel(a))}</button>`).join('');
   const collectBar = slot => { const ids = Object.keys(COSMETICS[slot].items), have = ids.filter(k => owns(game, slot, k)).length; return `<small class="collect" title="Topladığın görünümler"><span style="width:${Math.round(have / ids.length * 100)}%"></span><em>${have}/${ids.length} topladın</em></small>`; };
   function vitrinHTML() {
@@ -15969,7 +16052,7 @@ function boot(saved) {
   function chestHTML() {
     const can = game.gems >= CHEST_GEMS && !chestAnim, toPity = CHEST_PITY - (game.sandik.n % CHEST_PITY), done = game.sandik.n % CHEST_PITY;
     return `<div class="chest-box"><div class="chest${chestAnim ? ' shake' : ''}" aria-hidden="true">${chestAnim ? '🎁' : chestRes ? '✨' : '🎁'}</div>
-      ${chestRes ? `<div class="chest-res" role="status"><b>${esc(chestRes.text)}</b><small>Sandıktan çıktı!</small></div>` : '<small>Sürpriz görünüm, Koruma Tılsımı, parşömen, Güç Cevheri, boya ya da elmas çıkabilir.</small>'}
+      ${chestRes ? `<div class="chest-res" role="status"><b>${esc(chestRes.text)}</b><small>Sandıktan çıktı!</small></div>` : '<small>Sürpriz görünüm, Koruma Tılsımı, parşömen, normal veya Parlak Güç Cevheri, boya ya da elmas çıkabilir.</small>'}
       <button type="button" class="main" data-chest-open${can ? '' : ' disabled'}>${chestAnim ? 'Açılıyor…' : `Sandık aç (${CHEST_GEMS} 💎)`}</button>
       <small class="collect" title="Garanti"><span style="width:${done * 10}%"></span><em>${toPity === CHEST_PITY ? 'Bu açılış garantili olabilir' : `${toPity} açılışa kadar 30 günlük kesin görünüm`}</em></small>
       <small>Toplam açılış: ${game.sandik.n}. Aynı görünüm tekrar gelmez; elinde olmayanlardan çıkar.</small></div>`;
@@ -16033,7 +16116,7 @@ function boot(saved) {
       return `<div class="ware" style="--r:#ffce77"><img src="${potionIconURL(key)}" alt="" width="48" height="48">
         <div><b>${potionName(key)}</b><small>${fmt(XL_POTION.pack)} adet · %${Math.round(p.restore*100)} yeniler</small><small>Sende ${fmt(potionCount(game,key))}</small></div>
         <div class="row"><button type="button" class="main" data-xl-potion-buy="${key}"${canBuyXlPotion(game,key) ? '' : ' disabled'}>Paketi al · ${XL_POTION.price} elmas</button></div></div>`;
-    }).join('')}</div>`;
+    }).join('')}<div class="ware" style="--r:#8bb4fb"><img src="${potionIconURL('strongHp')}" alt="" width="44" height="44"><div><b>Karma XL İksir Paketi</b><small>5.000 Can + 5.000 Mana iksiri</small></div><button type="button" class="main" data-mixed-potion-buy${canBuyMixedPotion(game) ? '' : ' disabled'}>Paketi al · ${XL_POTION.price} elmas</button></div></div>`;
     if (storeTab === 'scrolls') return `<div class="stock">${Object.entries(SCROLLS).filter(([, sc]) => !sc.honor).map(([key, scroll]) => {
       const price = scrollPrice(game, key), can = game.gems >= price && game.scrolls[key] < SCROLL_MAX, block = scrollBlock(game, key);
       const state = active(game, key) ? ` · Etkin, <span data-timer="${key}"></span> kaldı` : key === 'sans' && game.lucky ? ' · Hazır, sıradaki taşta işler' : '';
@@ -17708,6 +17791,10 @@ function boot(saved) {
   });
   $('store').addEventListener('click', e => {
     const xlPotion = e.target.closest('[data-xl-potion-buy]');
+    if (e.target.closest('[data-mixed-potion-buy]')) {
+      if (buyMixedPotion(game)) { saver.touch(); updateStore(); updatePanel(); }
+      return;
+    }
     if (xlPotion) {
       if (buyXlPotion(game, xlPotion.dataset.xlPotionBuy)) { saver.touch(); updateStore(); updatePanel(); }
       return;
