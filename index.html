@@ -954,6 +954,32 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 #item .gear-compare span { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 #item .gear-compare b.gain { color: #a3d6b1; }
 #item .gear-compare b.loss { color: #f2a6a1; }
+#first-guide {
+  position: fixed; z-index: 10; left: 50%; top: calc(86px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  display: flex; align-items: stretch; width: min(340px, calc(100vw - 28px));
+  background: rgba(28,32,38,.96); border: 1px solid #897659;
+  border-radius: 10px; box-shadow: 0 5px 20px #12151d65; overflow: hidden;
+}
+#first-guide button { border: 0; border-radius: 0; box-shadow: none; }
+#first-guide-action {
+  flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; padding: 7px 9px 8px 12px;
+  background: transparent; color: #f4ead8; border-left: 3px solid #cfb382 !important;
+}
+#first-guide-action:enabled:hover { background: #34343b; }
+#first-guide-action:disabled { opacity: 1; cursor: default; }
+#first-guide-step { color: #d9bd87; font-size: 9px; font-weight: 800; line-height: 1.1; letter-spacing: .08em; }
+#first-guide-title { font-size: 14px; line-height: 1.15; }
+#first-guide-detail { font-size: 11px; line-height: 1.2; color: #e0d7ca; }
+#first-guide-toggle { background: #2c3038; color: #e9d2a9; min-width: 34px; font-size: 16px; padding: 2px; }
+#first-guide.collapsed { width: auto; }
+#first-guide.collapsed #first-guide-action { display: none; }
+#first-guide.collapsed #first-guide-toggle { padding: 4px 10px; font-size: 12px; }
+@media (max-width: 760px), (max-height: 519px) {
+  #first-guide { top: auto; bottom: calc(25px + env(safe-area-inset-bottom, 0px)); width: min(290px, calc(100vw - 118px)); }
+  #first-guide-title { font-size: 12px; }
+  #first-guide-detail { font-size: 10px; }
+  #first-guide-toggle { min-width: 30px; }
+}
 #gm-panel { box-sizing: border-box; max-width: calc(100vw - 24px); max-height: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 760px), (pointer: coarse) {
   #gm-panel input, #gm-panel select {
@@ -1201,6 +1227,12 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
   <div class="row dev-row"><p id="dev" class="dev"></p><button type="button" id="dev-go">Dev Meydanı’na git</button></div>
   </div>
 
+  <aside id="first-guide" aria-label="İlk macera" hidden>
+    <button id="first-guide-action" type="button">
+      <span id="first-guide-step"></span><strong id="first-guide-title"></strong><small id="first-guide-detail"></small>
+    </button>
+    <button id="first-guide-toggle" type="button" aria-label="İlk macerayı küçült" title="İlk macerayı küçült" aria-expanded="true" aria-controls="first-guide-action">−</button>
+  </aside>
   <div id="lvbar" aria-hidden="true"><i></i><span>Seviye 1</span></div>
   <div id="joy" aria-label="Yürüme çubuğu"><i></i></div>
   <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, saldırmak için canavara tıkla."></canvas>
@@ -1807,7 +1839,7 @@ function scaledKind(kind, lv) {
 }
 const kindOf = mob => mob.boss ? mob.stats : mob.k || KINDS[mob.kind];
 const ALPHA_WIND = 1.45, ALPHA_RADIUS = 78, ALPHA_GOLD = 150, ALPHA_ORE = 4;
-const isFirstAlpha = mob => mob.boss === 1 && !mob.world && !mob.war && !mob.rift && !mob.uniq;
+const isFirstAlpha = mob => mob.boss === 1 && !mob.world && !mob.war && !mob.rift && !mob.uniq && !mob.raid;
 const SLAM_WIND = 0.9;   // boss alan vuruşunun uyarı süresi
 const hasSkill = (mob, skill) => !!mob.boss && mob.stats.skills.includes(skill);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -3546,13 +3578,43 @@ function chooseHero(g, role, gender) {
 
 const normalCount = g => g.mobs.filter(m => !m.boss && !m.rift).length;
 
+const firstAlpha = g => g.mobs.find(m => isFirstAlpha(m) && !m.dead);
+const alphaDefeated = g => !!(g.bossBook['Alfa Kurt'] || g.alphaReward);
+function guideHunt(g) {
+  const h = g.members[0];
+  let best = null, range = Infinity;
+  for (const mob of g.mobs) {
+    if (mob.dead || mob.boss || mob.raid || mob.rift || mob.war || mob.kind !== 'kurt' || mob.lv > 3) continue;
+    const d = dist(h, mob);
+    if (d < range) { best = mob; range = d; }
+  }
+  return best;
+}
+function firstAdventure(g) {
+  if (g.stat.denClears || g.rift || g.duel || g.level > 12) return null;
+  if (alphaDefeated(g)) {
+    if (g.alphaReward === 1) return { step: 2, title: 'Alfa Kurt ödülünü seç', detail: 'Altın ya da Güç Cevheri', action: '' };
+    return { step: 3, title: 'Kurt İni’ne gir', detail: 'Ücretsiz zindana giriş', action: 'den' };
+  }
+  const boss = firstAlpha(g);
+  if (boss) return { step: 2, title: 'Alfa Kurt’u bul', detail: 'Kırmızı alandan çık · Konuma git', action: 'walk', target: boss };
+  if (g.kills === 0 && g.level === 1) return { step: 1, title: 'İlk Bozkır Kurdu’nu yen', detail: 'Av alanına git', action: 'walk' };
+  if (g.level === 1) {
+    const pct = Math.min(100, Math.floor(200 * g.xp / xpNeed(g)));
+    return { step: 1, title: 'Alfa Kurt’un izini sür', detail: `Avlan · Hazırlık %${pct}`, action: 'walk' };
+  }
+  return { step: 2, title: 'Alfa Kurt’un izini sür', detail: 'Av alanına git', action: 'walk' };
+}
+
 function spawnBoss(g, level, random = Math.random) {
   const stats = bossStats(level);
   // Boss, kendi seviyesinin bölgesindeki bir av alanında belirir (100 üstü seviyeler en uzak bölgede)
   const z = zoneOf(level);
   const spots = Object.values(GROUNDS).flat().map(([x, y]) => ({ x, y, d: Math.abs(zoneOf(zoneLevel(x, y)) - z) }));
   const best = Math.min(...spots.map(s => s.d)), pool = spots.filter(s => s.d === best);
-  const at = pool[Math.floor(random() * pool.length)];
+  const fallback = pool[Math.floor(random() * pool.length)];
+  const wolf = level === 1 ? guideHunt(g) : null;
+  const at = wolf ? { x: wolf.homeX, y: wolf.homeY } : fallback;
   const x = at.x + random() * 80 - 40, y = at.y + random() * 80 - 40;
   g.mobs.push({ id: g.nextId++, boss: level, stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 0, slam: 4, dead: 0, aggro: null });
   g.fx.push({ type: 'banner', text: 'Boss geldi: ' + stats.name + ' · Bölge ' + (z + 1), color: '#ffa896', size: 26, t: 3 });
@@ -3560,7 +3622,12 @@ function spawnBoss(g, level, random = Math.random) {
 
 // Her seviyenin bossu, deneyim çubuğu yarıya gelince sırayla çıkar. Haritada aynı anda tek boss olur.
 function checkBoss(g) {
-  if (g.mobs.some(m => m.boss && !m.world && !m.war && !m.rift)) return;
+  if (g.mobs.some(m => m.boss && !m.world && !m.war && !m.rift && !m.raid && !m.uniq)) return;
+  if (!alphaDefeated(g) && g.level <= 12 && (g.level > 1 || g.xp >= xpNeed(g) / 2)) {
+    g.nextBoss = Math.max(2, g.nextBoss);
+    spawnBoss(g, 1);
+    return;
+  }
   if (g.level > g.nextBoss || (g.level === g.nextBoss && g.xp >= xpNeed(g) / 2)) spawnBoss(g, g.nextBoss++);
 }
 
@@ -5280,7 +5347,7 @@ function runSkill(g, m, skill, act, rank) {
   try { act(rank); } finally { g.skillCtx = null; }
   const added = g.fx.splice(n0), lg = added.find(f => LEGACY_SKILL_FX.has(f.type)), at = ctx.hits[0] || (lg ? [lg.x, lg.y] : [m.x, m.y]);
   g.fx.push(...added.filter(f => !LEGACY_SKILL_FX.has(f.type)));
-  g.fx.push({ type: 'sig', icon: skill.icon, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: SIG_TIME[skill.icon] || 0.8 });
+  g.fx.push({ type: 'sig', icon: skill.icon, role: m.role, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: SIG_TIME[skill.icon] || 0.8 });
 }
 
 // Skilleri oyuncu kendisi basar (castSkillNow, tuşlar 1-7); elle modu kapalıyken kahraman skilleri kendiliğinden kullanır
@@ -6272,7 +6339,7 @@ const READABLE_SAVES = [8, 9];
 const round1 = v => Math.round(v * 10) / 10;
 
 function serialize(g) {
-  const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq);
+  const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
     v: SAVE_VERSION, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
     autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '',
@@ -7626,6 +7693,7 @@ function drawSpear(c, sp, t, sw) {
   weaponAura(c, sp, [[0, -30], [0, -38], [0, -46]], t, false);
   limb(c, [[0, 15], [0, -30]], tier < 0 ? '#8a6238' : tier === 0 ? '#9a6a3c' : tier === 1 ? '#6e8aa8' : tier === 2 ? '#5a3a8a' : '#e8a82c', 2.6);
   for (const y of [-26, -23]) stroke(c, [[-1.6, y], [1.6, y]], M[0], 1.2);
+  for (const y of [-7,-4,-1,2,5,8]) stroke(c, [[-1.55, y], [1.55, y-1]], '#3a2d33', 1.35);
   shape(c, [[-4, -30], [-5.6, -38], [0, -52], [5.6, -38], [4, -30], [0, -33]], blend(c, -5, -30, 5, -50, B[0], B[1], B[2]), OUT, 1.3);
   stroke(c, [[0, -34], [0, -49]], tier >= 1 ? (T.core || '#fff') : '#9aa8c4', 1);
   for (const s of [-1, 1]) shape(c, [[s * 1.6, -29], [s * 5.4, -27], [s * 3, -24]], tier >= 2 ? '#ffd873' : '#c9d3e7', OUT, 0.7);
@@ -7641,6 +7709,10 @@ function drawTotem(c, sp, t, sw) {
   glow(c, 0, -26, cast ? 20 : 11, tier >= 1 ? T.rgb : '160,230,110', cast ? 0.9 : 0.6);
   oval(c, 0, -25, 4.8, 4.8, OUT); oval(c, 0, -25, 4, 4, '#f4efe0');
   oval(c, -1.5, -26, 1, 1.2, '#2a2118'); oval(c, 1.5, -26, 1, 1.2, '#2a2118'); stroke(c, [[-1.4, -22.6], [1.4, -22.6]], '#2a2118', 0.8);
+  if (!sp.broken) {
+    shape(c, [[-4,-13],[0,-6],[4,-13],[0,-17]], '#52424a', '#d7bc8d', 1);
+    stroke(c, [[-1,-1],[1,1],[-1,3],[1,5]], '#d7bc8d', 1.1);
+  }
   weaponAura(c, sp, [[0, -26]], t, true);
 }
 function drawSword(c, sp, t, sw) { if (sp.tier === 5 && !sp.broken) return drawRiftSword(c, sp, t); drawWithLook(c, sp, t, 'sword', () => drawSwordBase(c, sp, t, sw)); }
@@ -7680,6 +7752,11 @@ function drawSwordBase(c, sp, t, sw) {
     shape(c, [[-3.8, -6], [-5.2, -14], [-3.8, -22], [-5.4, -28 + wob * 0.6], [-1.8, -27], [0, tip], [1.9, -27], [5.4, -28 - wob * 0.6], [3.8, -22], [5.2, -14], [3.8, -6]], blend(c, -5, -6, 5, -34, B[0], B[1], B[2]), OUT, 1.4);
     shape(c, [[-1.4, -8], [-1.8, -22], [0, -33], [1.8, -22], [1.4, -8]], blend(c, 0, -8, 0, -33, '#fff6c8', '#ffffff'), null);
     stroke(c, [[-4, -12], [-3, -24]], 'rgba(255,240,170,.8)', 1);
+  }
+  if (!sp.broken) {
+    const edge = tier < 1 ? '#e7ded2aa' : '#fff1d1';
+    stroke(c,[[-2.1,-9],[-2.1,-22],[0,-27]],edge,1);
+    if (tier >= 1) for (const y of [-14,-19,-24]) shape(c,[[0,y-1.5],[1,y],[0,y+1.5],[-1,y]],T.core || edge);
   }
   // Siperlik
   if (tier < 0) box(c, -5, -8.6, 10, 2.8, 1, blend(c, 0, -9, 0, -6, M[0], M[1]), OUT);
@@ -7756,6 +7833,10 @@ function drawBowBase(c, sp, t, sw, pull) {
   arc(); paint(c, null, wood, 3.2);
   if (tier >= 1) { arc(); paint(c, null, tier === 1 ? '#d8f0ff' : tier === 2 ? '#f0dcff' : '#fff3b0', 1); }
   if (tier === 1) for (const s of [-1, 1]) shape(c, [[-1, s * 15.4], [-4.6, s * 17.6], [-3.4, s * 19.8], [0, s * 16.6]], '#cfe6fa', OUT, 0.8);
+  for (const y of [-9, 9]) {
+    stroke(c, [[2.1,y-1],[6,y+1]], '#382b2c', 2.4);
+    stroke(c, [[2.2,y-.6],[5.6,y+.9]], '#e2c698', 1.2);
+  }
   for (const y of [-15.4, 15.4]) oval(c, -1, y, tier === 3 ? 2.4 : 1.8, tier === 3 ? 2.4 : 1.8, tier < 0 ? '#8a6a44' : tier === 3 ? '#ff5a2a' : '#f2c14e');
   const stringCol = tier < 1 ? '#f2ead8' : tier === 1 ? '#e2f4ff' : tier === 2 ? '#fbe6ff' : '#fff4c0';
   const ya = tier >= 2 ? 22 : 15, yb = tier >= 2 ? -22 : -15;
@@ -7777,6 +7858,10 @@ function drawStaffBase(c, sp, t, sw) {
   const T = paletteOf(sp), tier = Math.min(3, sp.tier), M = T.metal;
   const cast = sw == null ? 0 : Math.sin(sw * Math.PI);
   const spine = [[0, -24.4]];
+  if (!sp.broken && tier >= 1) {
+    shape(c, [[-7,-18],[0,-32],[7,-18],[0,-11]], null, '#d8c2a4a3', 1.3);
+    oval(c, 0, -12, 1.4, 1.4, T.gem);
+  }
   weaponAura(c, sp, spine, t, false);
   limb(c, [[0, 14], [0, -19]], tier < 0 ? '#8a6238' : tier === 0 ? '#9a6a3c' : tier === 1 ? '#6e8aa8' : tier === 2 ? '#5a3a8a' : '#e8a82c', 2.6);
   if (tier < 0) {
@@ -7863,6 +7948,12 @@ const EQUIPMENT_CUT = {
 function drawEquippedArmor(c, variant, bob, code) {
   const cut = EQUIPMENT_CUT[variant] || 'plate', [edge, base] = EQUIPMENT_TONES[code];
   const torso = blend(c, -8, -9 + bob, 8, 6 + bob, edge, base);
+  if (code >= 3 && code !== 7) {
+    for (const side of [-1,1]) {
+      shape(c, [[side*6,3+bob],[side*10,5+bob],[side*11,11+bob],[side*7,13+bob],[side*5,8+bob]],base,OUT,1);
+      stroke(c, [[side*6,5+bob],[side*9,7+bob],[side*10,10+bob]], edge,1.2);
+    }
+  }
   if (cut === 'cloth') {
     shape(c, [[-7, -8 + bob], [-3, -10 + bob], [8, -2 + bob], [11, 13 + bob],
       [5, 17 + bob], [2, 5 + bob], [-6, -2 + bob]], torso, OUT, 1.1);
@@ -7886,6 +7977,10 @@ function drawEquippedArmor(c, variant, bob, code) {
     }
   }
   if (code === 7) stroke(c, [[-2, -7 + bob], [1, -4 + bob], [-1, -2 + bob], [3, 1 + bob]], '#312826', 1.4);
+  else if (code >= 3) {
+    shape(c, [[1,-7+bob],[4,-3+bob],[1,1+bob],[-2,-3+bob]], '#303138', edge,1);
+    shape(c, [[1,-6+bob],[2.6,-3+bob],[1,-1+bob],[-.6,-3+bob]], code >= 5 ? '#e2bd9a' : edge);
+  }
 }
 
 function drawEquippedHelmet(c, variant, hy, code, wolf) {
@@ -7914,7 +8009,30 @@ function drawEquippedHelmet(c, variant, hy, code, wolf) {
   if (code === 7) stroke(c, [[-6, hy - 13], [-2, hy - 10], [-4, hy - 6]], '#302825', 1.2);
 }
 
+const CLASS_SILHOUETTES = {
+  savasci: [1.1, 1.035], suikastci: [0.94, 1.06], okcu: [0.97, 1.08],
+  buyucu: [0.96, 1.10], sifaci: [1, 1.05], mizrakli: [1.06, 1.09], kam: [1.07, 1.07]
+};
+const CLASS_FABRIC = {
+  suikastci: ['#9386b9', '#383344', 17], okcu: ['#8aaf9c', '#364e48', 14],
+  buyucu: ['#9ab7de', '#394b72', 20], sifaci: ['#e1d5b7', '#776965', 19],
+  mizrakli: ['#cba470', '#674638', 16], kam: ['#a5b795', '#4a513c', 17]
+};
+function drawFieldCloth(c, variant, bob, o) {
+  const trim = CLASS_FABRIC[variant];
+  if (!trim) return;
+  const [edge, body, length] = trim;
+  const drift = o.moving ? 3 : 0;
+  shape(c, [[-4,-7+bob],[-12,-5+bob],[-15-drift,5+bob],[-18-drift,length+bob],
+    [-10-drift,length-3+bob],[-5,8+bob],[0,-6+bob]], body, OUT, 1.1);
+  stroke(c,[[-12,-4+bob],[-15-drift,5+bob],[-17-drift,length-1+bob]],edge,1.3);
+  stroke(c,[[-13-drift,length-5+bob],[-8-drift,length-8+bob]],'#eee2bd75',1);
+}
+
 function drawHuman(c, variant, o) {
+  c.save();
+  const form = CLASS_SILHOUETTES[variant];
+  if (form) c.scale(form[0], form[1]);
   const role = ART_OF[variant] || 'savasci';
   const worn = o.look || {}, female = worn.gender === 'f';
   const outfit = worn.outfit && OUTFIT_LOOKS[worn.outfit] ? worn.outfit : null;
@@ -7934,6 +8052,7 @@ function drawHuman(c, variant, o) {
   if (alive && worn.wings) drawWings(c, worn.wings, o.t, o.moving, bob);
   if (dyed && !ART_LITE) c.restore();
 
+  if (!outfit && !worn.lead && !isCape(worn.cape)) drawFieldCloth(c, variant, bob, o);
   if (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive)) {
     const wave = Math.sin(o.t * 5) * 1.5 + (o.moving ? 5 : 0), cape = worn.lead ? '#ffd23f' : isCape(worn.cape) ? CAPES[worn.cape].color : outfit ? L.cape : '#b3332f';
     const big = worn.lead || isCape(worn.cape);
@@ -8157,6 +8276,7 @@ function drawHuman(c, variant, o) {
   if (outfit && alive) drawOutfitAura(c, outfit, o.t);
   if (alive && worn.aura) { const df = dyed && !ART_LITE; if (df) { c.save(); c.filter = `hue-rotate(${DYES[worn.dye].deg}deg)`; } drawAura(c, worn.aura, o.t, true); if (df) c.restore(); }
   if (alive && worn.pet) drawPet(c, worn.pet, o.t, o.moving);
+  c.restore();
 }
 
 
@@ -8595,7 +8715,7 @@ function tufts(c, pts, depth, fill, line, width = 1.4) {
 const lungeOf = (o, reach) => o.swing == null ? 0 : Math.sin(o.swing * Math.PI) * reach;
 
 function drawWolf(c, o, look = {}) {
-  const { color = '#76808a', dark = '#3b4550', belly = '#b6babb', eye = '#e8c170', mane } = look;
+  const { color = '#76808a', dark = '#3b4550', belly = '#b6babb', eye = '#e8c170', mane, stripe } = look;
   const { step, bob } = gait(o);
   const bite = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
   c.save();
@@ -8613,6 +8733,10 @@ function drawWolf(c, o, look = {}) {
   curve(c, [-16, -1 + bob], [[-15, -10 + bob, -6, -8 + bob], [0, -13 + bob, 8, -13 + bob], [18, -9 + bob, 17, 2 + bob], [14, 12 + bob, 3, 10 + bob], [-3, 6 + bob, -9, 8 + bob], [-17, 8 + bob, -16, -1 + bob]], blend(c, 0, -13, 0, 11, tone('#' + color.slice(1), 0.14), color, dark), OUT, 1.7);
   curve(c, [-4, 6 + bob], [[5, 11 + bob, 13, 7 + bob], [16, 2 + bob], [6, 5 + bob, -4, 6 + bob]], belly, null);
   for (const [x, y] of [[-12, -6], [-7, -7.5], [-1, -10]]) shape(c, [[x - 3.4, y + 3 + bob], [x - 2, y - 3.6 + bob], [x + 3, y + 1 + bob]], dark, OUT, 1);
+  if (stripe) {
+    shape(c, [[-15,-4+bob],[-10,-9+bob],[-2,-8+bob],[5,-12+bob],[10,-9+bob],[3,-3+bob],[-4,-5+bob],[-10,0+bob]],stripe);
+    stroke(c,[[-12,-5+bob],[-8,-7+bob],[-6,-6+bob]],'#e9dbc658',1.15);
+  }
   // Işığı yakalayan sırt çizgisi ve omuz kürkü.
   stroke(c, [[-15, -5 + bob], [-10, -8 + bob], [-4, -8 + bob], [3, -11 + bob]], '#c9d2d566', 1.7);
   shape(c, [[-6, -7 + bob], [2, -10 + bob], [10, -8 + bob], [6, -1 + bob], [0, 1 + bob]], '#e2e7e325');
@@ -8831,6 +8955,8 @@ function drawGolem(c, o, look = {}) {
   rock([[-17, -14], [-5, -22], [13, -19], [20, -5], [15, 9], [4, 13], [-12, 11], [-21, -2]].map(([x, y]) => [x, y + bob]), color);
   stroke(c, [[-13, -12 + bob], [-7, -7 + bob], [-11, -2 + bob], [-8, 3 + bob]], dark, 2);
   stroke(c, [[11, -11 + bob], [8, -5 + bob], [15, -1 + bob]], '#f8dfbd52', 1.3);
+  shape(c, [[-17,2+bob],[-21,-2+bob],[-17,-13+bob],[-10,-17+bob],[-13,-8+bob]], light, OUT, 1.3);
+  shape(c, [[8,6+bob],[15,-1+bob],[14,-11+bob],[20,-5+bob],[16,8+bob]], dark, OUT, 1.1);
   // Omuz kristalleri
   for (const [x, y, h, lean] of [[-14, -13, 15, -7], [-8, -17, 10, -2], [13, -15, 13, 6]]) {
     glow(c, x + lean * 0.6, y - h * 0.6 + bob, 9, rgb, 0.3 + pulse * 0.25);
@@ -10152,6 +10278,19 @@ const SKILL_FX = {
       paint(c, null, col, 1.6); c.restore();
     }
     draw(c, f, p, { a, e, rgb: fxRgb(col), col });
+    if (p >= 0.12 && p < 0.5 && f.hits?.length && Number.isFinite(f.cx) && Number.isFinite(f.cy)) {
+      const [x,y] = f.hits[0], angle = Math.atan2(y-f.cy,x-f.cx);
+      const q = (p-.12)/.38, stretch=7+q*17;
+      const ranged = f.role === 'okcu' || f.role === 'buyucu' || f.role === 'sifaci' || f.role === 'kam';
+      c.save();c.translate(x,y-9);c.rotate(angle);
+      c.globalAlpha *= (1-q)*0.7;
+      if (ranged) {
+        shape(c, [[-stretch,0],[0,-4],[stretch,0],[0,4]], col);
+      } else {
+        curve(c,[-stretch,-7],[[0,-16,stretch,0],[0,-5,-stretch,-7]],col,null);
+      }
+      c.restore();
+    }
     if (p < 0.64 && f.hits?.length) {
       const burst = p / 0.64;
       c.save(); c.globalAlpha *= (1 - burst) * 0.72;
@@ -10571,6 +10710,16 @@ function buildGroundItems() {
       add(x, y, 13, c => box(c, x - 10.7, y - 6.7, 21.4, 13.4, 2, col, 'rgba(63,57,52,.16)'));
     }
   }
+  for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const x=TX+dx*(R+120), y=TY+dy*(R+120);
+    add(x,y,54,c=>{
+      oval(c,x,y,43,25,'#b9a386');
+      oval(c,x,y,39,21,'#867767');
+      oval(c,x,y,35,18,'#b4a48f');
+      const px=-dy,py=dx;
+      shape(c,[[x+dx*18,y+dy*13],[x+px*9,y+py*7],[x-dx*12,y-dy*9],[x-px*9,y-py*7]],'#777d71','#cbb79a',1.3);
+    });
+  }
   // Meydanın ortasında yıldız mozaik
   add(TX, TY - 20, 110, c => {
     oval(c, TX, TY - 12, 103, 65, '#9b8e7b');
@@ -10665,9 +10814,25 @@ function buildMiniMap(width) {
   // Savaş Diyarı: eski sınırın doğusu ve güneyi kızıl; sınır kesikli çizgiyle işaretlenir
   c.fillStyle = BIOMES.war.mini; c.fillRect(OLD_W, 0, WORLD.w - OLD_W, WORLD.h); c.fillRect(0, OLD_H, OLD_W, WORLD.h - OLD_H);
   c.save(); c.setLineDash([380, 240]); c.strokeStyle = 'rgba(255,110,84,.95)'; c.lineWidth = 150; c.beginPath(); c.moveTo(OLD_W, 0); c.lineTo(OLD_W, OLD_H); c.lineTo(0, OLD_H); c.stroke(); c.restore();
+  for (const [key, biome] of Object.entries(BIOMES)) {
+    if (key === 'war') continue;
+    const relief = key === 'rock' || key === 'snow' || key === 'canyon' || key === 'lava';
+    for (const [x,y,rx,ry] of biome.areas) {
+      for (const scale of [.46,.7,.87]) {
+        c.beginPath();c.ellipse(x,y,rx*scale,ry*scale,0,0,TAU);
+        c.strokeStyle = relief ? '#e0d4bc37' : '#d6e0c821';
+        c.lineWidth = relief ? 36 : 27; c.stroke();
+      }
+    }
+  }
   // Canavar bölgeleri kendi renkleriyle hafifçe işaretlenir
   for (const [kind, spots] of Object.entries(GROUNDS)) for (const [x, y] of spots) { c.globalAlpha = 0.34; oval(c, x, y, GROUND_RADIUS, GROUND_RADIUS * 0.82, MOB_ART[kind].dot); c.globalAlpha = 1; }
-  stroke(c, [[0, TOWN.y], [WORLD.w, TOWN.y]], '#b69866', 70); stroke(c, [[TOWN.x, 0], [TOWN.x, WORLD.h]], '#b69866', 70);
+  for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const end = [dx<0?0:dx>0?WORLD.w:TOWN.x,dy<0?0:dy>0?WORLD.h:TOWN.y];
+    const road = [[TOWN.x,TOWN.y],[TOWN.x+dx*1500+dy*18,TOWN.y+dy*1500+dx*24],
+      [TOWN.x+dx*3000-dy*66,TOWN.y+dy*3000-dx*56],end];
+    stroke(c, road, '#534939', 139); stroke(c, road, '#c5ab86', 71);
+  }
   oval(c, TOWN.x, TOWN.y, TOWN.r, TOWN.r, '#b9a47c');
   c.beginPath(); c.arc(TOWN.x, TOWN.y, TOWN.r, 0, TAU); c.strokeStyle = '#f3e2b8'; c.lineWidth = 60; c.stroke();
   ARENAS.forEach((AR, ai) => {
@@ -11836,6 +12001,7 @@ function drawSkillIcon(c, skill) {
   bg.addColorStop(0, '#424b55'); bg.addColorStop(0.53, '#2e343c'); bg.addColorStop(1, '#20252b');
   box(c, 1, 1, 46, 46, 9, bg, '#766d63');
   box(c, 4, 4, 40, 40, 7, null, '#a6afbd38');
+  shape(c, [[24,6],[40,17],[38,33],[24,41],[10,33],[8,17]], '#1d242b77', '#c3bcc836', 1);
   shape(c, [[7, 7], [18, 7], [7, 18]], '#ecf1ff18');
   box(c, 17, 42, 14, 2, 1, skill.color);
   c.save(); c.translate(24, 24); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -12181,6 +12347,11 @@ function boot(saved) {
     }
   }
 
+  const WOLF_COATS = [
+    ['#77828a','#414e54','#c0c6bf','#9ba49b'],
+    ['#696978','#383a49','#b7b2bc','#918d9f'],
+    ['#837667','#4d453d','#cec0a8','#a59380']
+  ];
   function drawMob(mob, a) {
     const prey = game.members.find(m => m.id === (mob.aggro ?? mob.strike));
     const swing = swingOf(mob.cd, mob.cdMax || 0);
@@ -12194,7 +12365,7 @@ function boot(saved) {
       const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
       const ancient = !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
       const pulse = Math.sin(clock * 3) * 3;
-      const big = mob.world ? 1.6 : mob.uniq ? 1.35 : 1;
+      const big = mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
       glow(ctx, mob.x, mob.y + 16, 62 * big, mob.world ? WB_GLOW[wbIndex(mob.world)] : mob.uniq ? '255,90,170' : ancient ? '190,120,255' : '255,180,60', 0.38);
       ring(mob.x, mob.y + 22 * big, (42 + pulse) * big, (15 + pulse / 3) * big, mob.world ? ARENA_THEMES[WBOSSES[wbIndex(mob.world)].arena].ring : mob.uniq ? '#ff7ad0' : ancient ? '#d4a2ff' : '#ffc34d', 2.5, [14, 7], clock * 20);
       groundShadow(ctx, mob.x, mob.y + 22 * big, 38 * big, 11 * big, 0.45);
@@ -12213,13 +12384,25 @@ function boot(saved) {
       return;
     }
     const art = MOB_ART[mob.kind];
-    if (mob.rare) { glow(ctx, mob.x, mob.y + 6, 54, '255,210,80', 0.35 + 0.15 * Math.sin(clock * 4)); ring(mob.x, mob.y + 20, 30, 10, '#ffd24d', 2, [8, 5], clock * 25); }
+    if (mob.rare) {
+      oval(ctx, mob.x, mob.y + 19, 31, 12, '#e0b27c1f');
+      ring(mob.x, mob.y + 19, 31, 12, '#d9b67d', 1.8);
+      const y = mob.y - art.top - 22;
+      shape(ctx, [[mob.x,y-5],[mob.x+5,y],[mob.x,y+5],[mob.x-5,y]], '#ebcc98', '#382d32', 1.4);
+    }
     // Her canavar biraz farklı boydadır ve nefes alır
     const grow = 0.93 + (mob.id * 37 % 13) / 13 * 0.15, breath = calmMotion ? 0 : Math.sin(clock * 2.3 + mob.id) * 0.018;
     groundShadow(ctx, mob.x, mob.y + 18, art.shadow[0] * MOB_SCALE * grow * 1.15, art.shadow[1] * MOB_SCALE * grow * 1.2, 0.36);
     ctx.save(); ctx.translate(mob.x + dx, mob.y + dy + 15 * MOB_SCALE * grow); ctx.scale(a.face * MOB_SCALE * grow, MOB_SCALE * grow * (1 + breath)); ctx.translate(0, -15);
     const stance = { ...pose(a, swing), t: calmMotion ? 0 : clock + mob.id };
-    body(c => art.draw(c, stance));
+    body(c => {
+      if (mob.kind === 'kurt') {
+        const coat = mob.den ? ['#536478','#313d49','#c0c7c8','#829bae']
+          : mob.raid ? ['#78616a','#493943','#d5b8a8','#a87577']
+          : WOLF_COATS[mob.id % WOLF_COATS.length];
+        drawWolf(c, stance, { color: coat[0], dark: coat[1], belly: coat[2], stripe: coat[3] });
+      } else art.draw(c, stance);
+    });
     ctx.restore();
   }
 
@@ -12438,13 +12621,17 @@ function boot(saved) {
       ctx.fillStyle = color; ctx.fill();
     }
     for (const [key, shop] of Object.entries(SHOPS)) { const [x, y] = at(shop); box(ctx, x - 2.5, y - 2.5, 5, 5, 1, SHOP_COLORS[key], OUT); }
+    if (!guideBox.hidden && !guideCollapsed && guideWaypoint) {
+      const [x, y] = edge(guideWaypoint);
+      shape(ctx, [[x, y - 4], [x + 4, y], [x, y + 4], [x - 4, y]], '#efd199', '#29252d', 1.2);
+    }
     { const [x, y] = at(INN_NPC); box(ctx, x - 2.5, y - 2.5, 5, 5, 1, '#ffd873', OUT); }
     for (const a of game.members.slice(1)) oval(ctx, ...at(a), 1.8, 1.8, '#9fdcff');
     for (const o of net.peers) { oval(ctx, ...at(o), 2.6, 2.6, '#201a24'); oval(ctx, ...at(o), 2, 2, pvpAppearance(o).color); }
     for (const kk of game.chests) { const [x, y] = at(kk); box(ctx, x - 2, y - 2, 4, 4, 1, kk.boss ? '#ffb347' : '#ffe08a', OUT); }
     if (net.wbCycle >= 0 && wbHp(net.wbCycle) - net.wbOthers - (game.wb?.cycle === net.wbCycle ? game.wb.dmg : 0) > 0) { const [x, y] = edge(wbArena(net.wbCycle)); honorStar(x, y, 6.5, '#ff9a4a'); }
     { const u = uniqSpot(); if (u) { const [x, y] = edge(u); honorStar(x, y, 6.5, '#ffd24a'); } }
-    const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq);
+    const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq && !b.raid && !b.rift);
     if (boss) {
       const [x, y] = edge(boss), r = 5.5 + Math.sin(clock * 6) * 1.5;
       shape(ctx, [[x, y - r], [x + r, y], [x, y + r], [x - r, y]], '#d94cff', '#fff', 1.2);
@@ -12949,6 +13136,25 @@ function boot(saved) {
     const seen = e => e.x > cam.x - 90 && e.x < cam.x + cam.w + 90 && e.y > cam.y - 100 && e.y < cam.y + cam.h + 110;
     // Dükkanın önünde durulacak yer
     const service = serviceAt(game);
+    const guideTarget = !den && !guideBox.hidden && !guideCollapsed && guideWaypoint;
+    if (guideTarget && h.dest && dist(h.dest, guideTarget) < 80) {
+      const span = dist(h, guideTarget);
+      const angle = Math.atan2(guideTarget.y - h.y, guideTarget.x - h.x);
+      for (const length of [48, 88, 128]) {
+        if (length >= span - 25) break;
+        const x = h.x + Math.cos(angle) * length, y = h.y + Math.sin(angle) * length;
+        if (!seen({ x, y })) continue;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+        shape(ctx, [[-6,-4],[1,-4],[7,0],[1,4],[-6,4],[-1,0]], '#dabb8d86', '#3d33346a', 1);
+        ctx.restore();
+      }
+    }
+    if (guideTarget && seen(guideTarget)) {
+      const { x, y } = guideTarget;
+      oval(ctx, x, y + 17, 34, 14, '#d1ac7329');
+      ring(x, y + 17, 34, 14, '#dfbd86', 2);
+      shape(ctx, [[x, y - 83], [x + 7, y - 76], [x, y - 69], [x - 7, y - 76]], '#e6c18c', '#322b31', 1.4);
+    }
     if (!den && seen(RAID_GATE)) {
       const raid = game.raid, wave = raid ? raidWave(raid.total) : -1;
       const active = raid?.active && wave >= 0;
@@ -13111,7 +13317,8 @@ function boot(saved) {
   function drawBigMap(w, h) {
     const r = bigMapRect(w, h), at = (x, y) => [r.x + x * r.k, r.y + y * r.k];
     ctx.fillStyle = 'rgba(12,10,18,.86)'; ctx.fillRect(0, 0, w, h);
-    label('Büyük harita · bir yere tıkla, oraya yürü · kapatmak için H ya da Esc', w / 2, 24, '#f3e2b8', w < 600 ? 12 : 15);
+    label('BOZKIR HARİTASI', w / 2, 24, '#f3e2b8', w < 600 ? 13 : 16);
+    if (r.y+r.h+43 < h) label('Hedefe dokun veya tıkla · Konuma yürü', w / 2, r.y+r.h+26, '#d5ccbd', w < 600 ? 10 : 12);
     box(ctx, r.x - 4, r.y - 4, r.w + 8, r.h + 8, 8, null, '#a3814a');
     ctx.drawImage(miniMap, r.x, r.y, r.w, r.h);
     const small = r.w < 560, size = small ? 10 : 14;
@@ -13158,6 +13365,11 @@ function boot(saved) {
       if (now) honorStar(ax, ay - 10, 8, '#ff9a4a'); else { oval(ctx, ax, ay - 9, 3.4, 3.4, '#201a24'); oval(ctx, ax, ay - 9, 2.6, 2.6, ARENA_THEMES[b.arena].ring); }
       label(b.region + (now ? ' · şimdi' : ''), ax, ay + 5, now ? '#ffd9a0' : '#c8a98a', size + (now ? 1 : 0), '"Alegreya SC", Georgia, serif');
     }
+    if (!guideBox.hidden && !guideCollapsed && guideWaypoint) {
+      const [x, y] = at(guideWaypoint.x, guideWaypoint.y);
+      shape(ctx, [[x,y-6],[x+6,y],[x,y+6],[x-6,y]], '#efd199', '#29252d', 1.5);
+      label('İlk macera', x, y-11, '#efd199', 11);
+    }
     for (const [spot, name, color] of [[RAID_GATE, 'Kurt Baskını', '#edb491'], [WAR_BANNER, 'Savaş Sancağı', '#e7c18c']]) {
       const [x, y] = at(spot.x, spot.y);
       shape(ctx, [[x, y - 5], [x + 5, y], [x, y + 5], [x - 5, y]], color, '#2d2325', 1.3);
@@ -13166,7 +13378,7 @@ function boot(saved) {
     for (const o of net.peers) { const [x, y] = at(o.x, o.y); oval(ctx, x, y, 4, 4, '#201a24'); const { color } = pvpAppearance(o); oval(ctx, x, y, 3, 3, color); label(o.name, x, y + 16, color, 11); }
     for (const wbm of game.mobs) if (wbm.war && !wbm.dead) { const [x, y] = at(wbm.x, wbm.y); shape(ctx, [[x, y - 4.5], [x + 4.5, y], [x, y + 4.5], [x - 4.5, y]], '#ff7a6a', '#fff', 1); }
     { const u = uniqSpot(); if (u) { const [x, y] = at(u.x, u.y); honorStar(x, y, 9, '#ffd24a'); label('★ Eşsiz: ' + u.name, x, y + 21, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); if (u.region) label(u.region, x, y + 34, '#d9c28a', 10.5); } }
-    const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq);
+    const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq && !b.raid && !b.rift);
     if (boss) { const [x, y] = at(boss.x, boss.y), q = 7 + Math.sin(clock * 6) * 2; shape(ctx, [[x, y - q], [x + q, y], [x, y + q], [x - q, y]], '#d94cff', '#fff', 1.4); }
     for (const a of game.members.slice(1)) oval(ctx, ...at(a.x, a.y), 2.6, 2.6, '#9fdcff');
     const [hx, hy] = at(h0().x, h0().y);
@@ -14381,8 +14593,7 @@ function boot(saved) {
     ['Yoldaş ve Lonca', 'Mağazadan süreli bir yoldaş (pet) kirala; seviye atladıkça güçlenir ve sana destek verir. 10. seviyeden sonra Lonca kurup ortak haftalık görevleri yapabilirsin.'],
     ['Ayarlar ve yedek', 'Ayarlar düğmesinde müzik, ses, titreşim, imleç, pil tasarrufu ve yakınlaştırma var. Yedek düğmesi kaydını metin olarak verir. En yüksek seviye 110; 91’den sonra seviye atlamak çok zor.']
   ];
-  let tourState = 'wait', tourI = 0, remindDone = false;
-  const tourSeen = () => { try { return localStorage.getItem('bozkir-rehber') === '1'; } catch { return false; } };
+  let tourState = 'off', tourI = 0, remindDone = false;
   function showTour(i) {
     tourI = i; tourState = 'on';
     $('tour').hidden = false; $('tour-title').textContent = TOUR[i][0]; $('tour-text').textContent = TOUR[i][1];
@@ -14564,7 +14775,47 @@ function boot(saved) {
     if (button && claimAlphaReward(game, button.dataset.alphaChoice)) { saver.touch(); updatePanel(); }
   });
 
+  const guideBox = $('first-guide'), guideButton = $('first-guide-action'), guideToggle = $('first-guide-toggle');
+  let guideCollapsed = false, guideWaypoint = null, guideKey = '';
+  try { guideCollapsed = localStorage.getItem('bozkir-ilk-macera') === 'small'; } catch {}
+  function updateFirstGuide() {
+    const next = !loading && !naming && tourState !== 'on' && firstAdventure(game);
+    guideBox.hidden = !next || game.alphaReward === 1;
+    if (!next) { guideWaypoint = null; return; }
+    guideWaypoint = next.action === 'walk' && !guideCollapsed ? next.target || guideHunt(game) : null;
+    const key = [next.step, next.title, next.detail, next.action, !!guideWaypoint, guideCollapsed].join('|');
+    if (key === guideKey) return;
+    guideKey = key;
+    guideBox.classList.toggle('collapsed', guideCollapsed);
+    guideToggle.setAttribute('aria-expanded', String(!guideCollapsed));
+    guideToggle.title = guideCollapsed ? 'İlk macerayı aç' : 'İlk macerayı küçült';
+    guideToggle.setAttribute('aria-label', guideToggle.title);
+    guideToggle.textContent = guideCollapsed ? '◇ İlk Macera' : '−';
+    $('first-guide-step').textContent = `İLK MACERA · ${next.step}/3`;
+    $('first-guide-title').textContent = next.title;
+    $('first-guide-detail').textContent = next.detail;
+    guideButton.disabled = !next.action || (next.action === 'walk' && !guideWaypoint);
+  }
+  guideToggle.addEventListener('click', () => {
+    guideCollapsed = !guideCollapsed;
+    try { localStorage.setItem('bozkir-ilk-macera', guideCollapsed ? 'small' : 'open'); } catch {}
+    updateFirstGuide();
+  });
+  guideButton.addEventListener('click', () => {
+    const next = firstAdventure(game);
+    if (!next || game.members[0].down || game.recall > 0) return;
+    if (next.action === 'walk') {
+      const target = next.target || guideHunt(game);
+      if (target) moveTo(game, target.x, target.y);
+    } else if (next.action === 'den' && !denBlock(game)) {
+      game.riftPick = DEN_PICK;
+      startRecall(game, 'rift');
+    }
+    keepFocus();
+  });
+
   function updatePanel() {
+    updateFirstGuide();
     alphaPanel.hidden = loading || naming || game.alphaReward !== 1;
     alphaOreButton.disabled = game.ores > ORE_MAX - ALPHA_ORE;
     alphaOreButton.title = alphaOreButton.disabled ? 'Cevher kapasitesi dolu' : '';
@@ -14701,7 +14952,6 @@ function boot(saved) {
       let last = 0; try { last = +localStorage.getItem('bozkir-yedek-an') || 0; } catch {}
       if (saver.status().mode !== 'on' && game.level >= 5 && Date.now() - last > 7 * 864e5) game.fx.push({ type: 'banner', text: 'Kaydın yalnız bu tarayıcıda: Yedek düğmesinden yedek al', color: '#9fd4ff', size: 20, t: 5 });
     }
-    if (tourState === 'wait' && !loading && !naming) { if (tourSeen()) tourState = 'off'; else showTour(0); }
     fieldEvents(dt); devTick(Date.now()); sendPresence(now); pvpPump(dt); partyPump(dt);
     draw(dt);
     if (now - lastPanel > (cap < 60 ? 240 : 120)) { updatePanel(); lastPanel = now; }
