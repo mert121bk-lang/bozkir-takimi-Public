@@ -1572,7 +1572,6 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
       <button type="button" data-store-tab="aura" aria-pressed="false">Hale</button>
       <button type="button" data-store-tab="gloves" aria-pressed="false">El parıltısı</button>
       <button type="button" data-store-tab="cape" aria-pressed="false">Pelerin</button>
-      <button type="button" data-store-tab="dye" aria-pressed="false">Boya</button>
       <button type="button" data-store-tab="banner" aria-pressed="false">Sancak</button>
       <button type="button" data-store-tab="title" aria-pressed="false">Unvan</button>
     </div>
@@ -2864,19 +2863,14 @@ function buyDeal(g, id, day = dayKey()) {
   return true;
 }
 // Boya: kanat ve halenin rengini değiştirir (bir kere alınır, süresizdir)
-const DYE_GEMS = 6;   // 30 günlük fiyat
 const DYES = { kizil: { name: 'Kızıl', deg: -50, c: '#ff6a4a' }, altin: { name: 'Altın', deg: 30, c: '#ffd25a' }, zumrut: { name: 'Zümrüt', deg: 95, c: '#5be08a' }, turkuaz: { name: 'Turkuaz', deg: 150, c: '#4fe0e0' }, gece: { name: 'Gece Mavisi', deg: 200, c: '#5a7aff' }, mor: { name: 'Mor', deg: 255, c: '#a86bff' }, gul: { name: 'Gül', deg: 315, c: '#ff7ab8' },
   inci: { name:'İnci Mavisi', deg:158, c:'#bfdcf8' } };
 // Boya, sancak, unvan ve savaş peti süreli satılır (7, 15 ya da 30 gün); eski kayıttakiler süresiz kalır
 const timedCost = (base30, days) => Math.max(1, Math.round(base30 * RENT_SHARE[days]));
 const itemLeft = (g, id) => g.itemExp[id] ? g.itemExp[id] - Date.now() : Infinity;
-const dyeCost = days => timedCost(DYE_GEMS, days), bannerCost = days => timedCost(BANNER_GEMS, days);
+const bannerCost = days => timedCost(BANNER_GEMS, days);
 const titleCost = (t, days) => timedCost(Math.round(t.gems * 0.25), days), apetCost = (kind, days) => timedCost(Math.round(APETS[kind].gems * 0.25), days);
 const apetExpired = p => !!(p && p.exp && p.exp <= Date.now());
-function buyDye(g, key, days = 30) {
-  if (!Object.hasOwn(DYES, key) || !RENT_DAYS.includes(days) || g.dyes.includes(key) || g.gems < dyeCost(days)) return false;
-  g.gems -= dyeCost(days); g.dyes.push(key); g.itemExp['dye:' + key] = Date.now() + days * 864e5; return true;
-}
 function wearDye(g, m, key) {
   if (key && !g.dyes.includes(key)) return false;
   m.look.dye = key || null; return true;
@@ -9048,12 +9042,13 @@ function gloveFx(c, x, y, t, key) {
   const G = GLOVES[key];
   if (!G) return;
   const pulse = 1 + Math.sin(t * 6) * 0.1;
-  glow(c, x, y, 9 * pulse, G.rgb, 0.34);
+  glow(c, x, y, 12 * pulse, G.rgb, 0.47);
+  glow(c, x, y, 5.8, G.rgb, 0.30);
   oval(c, x, y, 3.4, 3.4, blend(c, x - 3, y - 3, x + 3, y + 3, G.core, G.color), OUT, 0.8);
   stroke(c, [[x - 1.8, y + 0.8], [x, y - 1.6], [x + 1.8, y + 0.8]], G.core, 0.85);
   for (let i = 0; i < 3; i++) {
     const q = (t * 0.9 + i / 3) % 1, a = i * TAU / 3 + t;
-    oval(c, x + Math.cos(a) * (4 + q * 3), y + Math.sin(a) * 3 - q * 6, 1.1 - q * .6, 1.1 - q * .6, G.core);
+    oval(c, x + Math.cos(a) * (4 + q * 3), y + Math.sin(a) * 3 - q * 6, 1.5 - q * .7, 1.5 - q * .7, G.core);
   }
 }
 
@@ -13787,11 +13782,8 @@ function boot(saved) {
         shape(ctx, [[m.x - 6, y - 15 + bounce], [m.x + 6, y - 15 + bounce], [m.x, y - 6 + bounce]], '#ffd15c', OUT);
         label(game.heroName || 'SEN', m.x, y - 19 + bounce, '#ffe39a', 13);
         let ly = 35; if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
-        if (game.guild && game.banner && BANNERS[game.banner]) {
-          const B = BANNERS[game.banner], bx = m.x + 26, by = y + 46 + bounce, w = calmMotion ? 0 : Math.sin(clock * 3) * 2.5;
-          ctx.save(); ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 62); ctx.stroke();
-          ctx.fillStyle = B.c1; ctx.strokeStyle = B.c2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx, by - 62); ctx.lineTo(bx + 24, by - 62 + w); ctx.lineTo(bx + 24, by - 36 + w * 1.5); ctx.lineTo(bx + 12, by - 42 + w); ctx.lineTo(bx, by - 36); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(EMB[B.emb], bx + 12, by - 49 + w); ctx.restore();
+        if (game.banner) {
+          drawWavingBanner(ctx, m.x + 26, y + 46 + bounce, game.banner, calmMotion ? 0 : clock);
         }
         if (game.guild) label('[' + game.guild.tag + '] ' + game.guild.name + (game.guild.al ? ' ⚑' : ''), m.x, y - ly + bounce, '#9be0a8', 11);
       }
@@ -16096,13 +16088,6 @@ function boot(saved) {
       <small class="collect" title="Garanti"><span style="width:${done * 10}%"></span><em>${toPity === CHEST_PITY ? 'Bu açılış garantili olabilir' : `${toPity} açılışa kadar 30 günlük kesin görünüm`}</em></small>
       <small>Toplam açılış: ${game.sandik.n}. Aynı görünüm tekrar gelmez; elinde olmayanlardan çıkar.</small></div>`;
   }
-  function dyeHTML() {
-    const m = selected();
-    return `<div class="row">${memberFaces(m)}</div><p>Boya kanat ve halelerin rengini değiştirir. 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Seçili karakter: ${esc(memberLabel(m))}. Giydiğin kanat ya da hale yoksa renk görünmez.</p>
-      <div class="stock outfits">${Object.entries(DYES).map(([k, d]) => { const own = game.dyes.includes(k), on = m.look.dye === k;
-        return `<div class="outfit${on ? ' on' : ''}"><img data-preview-dye="${k}" src="${dyeIcon(k)}" alt="" width="44" height="44"><b>${d.name}</b>
-          ${own ? `<small class="left">${leftText(itemLeft(game, 'dye:' + k))}</small><button type="button" class="${on ? '' : 'main'}" data-dye-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-dye-buy="${k}" data-days="${d}"${game.gems >= dyeCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(dyeCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
-  }
   function bagHTML() {
     const next = bagNext(game), dnext = depotNext(game);
     const depotRows = `<p style="margin-top:12px">Depo (şehirdeki Depocu): şu an <b>${depotSize(game)}</b> eşya alıyor. Sırayla alınır, bir kere al, süresiz kullan.</p>
@@ -16136,16 +16121,37 @@ function boot(saved) {
     const html = `<div class="stock apets">${owned.length ? owned.map(k => apetCardHTML(k, 'inv')).join('') : '<p class="hint">Henüz savaş petin yok. Mağaza > Savaş Peti sekmesinden elmasla alabilirsin.</p>'}</div><p class="hint">Pet, sahibinin dövüştüğü canavara vurur ve kestiğin canavardan deneyim alır. Her 10 seviyede bonus +1 kat artar. Demircide işlemek bonusu +%8 yükseltir (üst sınır +${APET_FORGE_MAX}).${atSmith ? '' : ' İşlemek için Demirciye git.'}</p>`;
     if (html !== petView) { petView = html; render($('pet-box'), html); }
   }
+  function drawWavingBanner(c, x, y, key, t) {
+    const banner = BANNERS[key];
+    if (!banner) return;
+    const wave = u => Math.sin(t * 5 - u * 4) * u * 4.5;
+    const cloth = Array.from({ length:9 }, (_, i) => {
+      const u = i / 8, dx = u * 29, dy = wave(u);
+      return { top:[dx,-59 + dy], bottom:[dx,-34 + dy - (1 - Math.abs(2 * u - 1)) * 7] };
+    });
+    c.save(); c.translate(x, y);
+    stroke(c, [[0,0],[0,-64]], '#584232', 2);
+    oval(c, 0, -64, 2.1, 2.3, '#e5c99b');
+    shape(c, [...cloth.map(p => p.top), ...cloth.map(p => p.bottom).reverse()],
+      blend(c,0,-58,29,-34,banner.c1,tone(banner.c1,-.22)), banner.c2, 1.2);
+    for (let i = 2; i < cloth.length - 1; i += 2) {
+      const { top, bottom } = cloth[i];
+      stroke(c, [[top[0],top[1]+2],[bottom[0],bottom[1]-2]], `rgba(242,239,219,${.07 + (wave(i/8)+4.5)*.023})`, 1.8);
+    }
+    c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = banner.c2;
+    c.fillText(EMB[banner.emb], 14, -48 + wave(.5));
+    c.restore();
+  }
   function bannerHTML() {
     return `<p>Lonca sancağı karakterinin yanında dalgalanır. ${game.guild ? `Loncan: <b>[${esc(game.guild.tag)}] ${esc(game.guild.name)}</b>.` : '<b>Bir loncada olmalısın</b> (🛡️ Lonca panelinden).'} 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Her sancağın küçük bir özelliği vardır; takılıyken ve bir loncadaysan geçerlidir.</p>
       <div class="stock outfits">${Object.entries(BANNERS).filter(([k, b]) => !b.special || game.banners.includes(k)).map(([k, b]) => { const own = game.banners.includes(k), on = game.banner === k;
-        return `<div class="outfit${on ? ' on' : ''}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${bannerPerkText(k)}${on ? (game.guild ? ' · Etkin' : ' · Loncasız etkisiz') : ''}</small>
+        return `<div class="outfit${on ? ' on' : ''}" data-preview-banner="${k}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${bannerPerkText(k)}${on ? (game.guild ? ' · Etkin' : ' · Üzerinde, lonca bonusu kapalı') : ''}</small>
           ${own ? `${itemLeft(game, 'banner:' + k) === Infinity ? '' : `<small class="left">${leftText(itemLeft(game, 'banner:' + k))}</small>`}<button type="button" class="${on ? '' : 'main'}" data-banner-wear="${on ? '' : k}">${on ? 'Kaldır' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-banner-buy="${k}" data-days="${d}"${game.gems >= bannerCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(bannerCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
   }
   function storeHTML() {
     if (storeTab === 'vitrin') return vitrinHTML();
     if (storeTab === 'sandik') return chestHTML();
-    if (storeTab === 'dye') return dyeHTML();
     if (storeTab === 'bag') return bagHTML();
     if (storeTab === 'title') return titleHTML();
     if (storeTab === 'banner') return bannerHTML();
@@ -16229,10 +16235,9 @@ function boot(saved) {
     const art = card?.querySelector('img'), title = card?.querySelector('b');
     const image = $('store-preview-image'), stage = $('store-preview-live');
     const cosmetic = card?.querySelector('[data-wish]')?.dataset.wish;
-    const { previewApet, previewCape, previewGloves } = card?.dataset || {};
-    const dye = art?.dataset.previewDye;
-    storeAnimation = !card || cosmetic || previewApet || previewCape || previewGloves || dye ?
-      { cosmetic, previewApet, previewCape, previewGloves, dye } : null;
+    const { previewApet, previewCape, previewGloves, previewBanner } = card?.dataset || {};
+    storeAnimation = !card || cosmetic || previewApet || previewCape || previewGloves || previewBanner ?
+      { cosmetic, previewApet, previewCape, previewGloves, previewBanner } : null;
     stage.hidden = !storeAnimation;
     image.hidden = !!storeAnimation;
     if (!storeAnimation) {
@@ -16257,7 +16262,7 @@ function boot(saved) {
     $('store-open').setAttribute('aria-pressed', String(storeOpen));
     if (!storeOpen) return;
     $('store-gold').textContent = `Elmasın: ${fmt(game.gems)} 💎`;
-    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', dye: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
+    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
     document.querySelectorAll('#store [data-store-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('cat') ? b.dataset.cat === cat : b.dataset.storeTab === storeTab)));
     document.querySelectorAll('#store .store-sub').forEach(r => { r.hidden = r.dataset.cat !== cat; });
     if (previewTab !== storeTab) {
@@ -17050,9 +17055,9 @@ function boot(saved) {
     }
     if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
     if (options?.previewGloves) look.gloves = options.previewGloves;
-    if (options?.dye) look.dye = options.dye;
     const weapon = weaponSpec(m.gear.weapon), pet = options?.previewApet;
-    const key = pet || previewKey(m.role, look, weapon);
+    const banner = options?.previewBanner || (m === game.members[0] && game.banner);
+    const key = pet || previewKey(m.role, look, weapon) + '|' + (banner || '');
     if (calmMotion && previewStill.get(surface) === key) return;
     const c = surface.getContext('2d');
     c.clearRect(0, 0, surface.width, surface.height);
@@ -17061,7 +17066,10 @@ function boot(saved) {
       c.translate(56, 65);
       c.scale(1.55, 1.55);
       APET_ART[pet](c, t, 0);
-    } else drawCharacterPreview(c, m.role, look, weapon, t, true);
+    } else {
+      drawCharacterPreview(c, m.role, look, weapon, t, true);
+      if (banner) drawWavingBanner(c, 78, 91, banner, t);
+    }
     c.restore();
     if (calmMotion) previewStill.set(surface, key); else previewStill.delete(surface);
   }
@@ -17851,8 +17859,6 @@ function boot(saved) {
     else if ('stitleWear' in data) { wearStoreTitle(game, data.stitleWear); storeView = ''; saver.touch(); }
     else if (data.dbagBuy) { if (performance.now() - dealtAt < 600) return; if (buyDepotBag(game, data.dbagBuy)) { dealtAt = performance.now(); storeView = ''; saver.touch(); game.fx.push({ type: 'banner', text: DEPOT_BAGS[data.dbagBuy].name + ': depo +' + DEPOT_BAGS[data.dbagBuy].plus + ' yuva', color: '#9be0a8', size: 22, t: 2 }); } }
     else if (data.bagBuy) { if (performance.now() - dealtAt < 600) return; if (buyBag(game, data.bagBuy)) { dealtAt = performance.now(); bagView = ''; game.fx.push({ type: 'banner', text: BAGS[data.bagBuy].name + ': +' + BAGS[data.bagBuy].plus + ' yuva', color: '#9be0a8', size: 22, t: 2 }); } }
-    else if (data.dyeBuy) { if (buyDye(game, data.dyeBuy, Number(data.days) || 30)) wearDye(game, selected(), data.dyeBuy); }
-    else if ('dyeWear' in data) wearDye(game, selected(), data.dyeWear || null);
     else if (data.apetRenew) { if (performance.now() - dealtAt < 600) return; if (renewAPet(game, data.apetRenew, Number(data.days) || 30)) { dealtAt = performance.now(); storeView = ''; petView = ''; saver.touch(); game.fx.push({ type: 'banner', text: APETS[data.apetRenew].name + ' uyandı!', color: '#bff5c4', size: 22, t: 2.5 }); } }
     else if (data.apetBuy) { if (performance.now() - dealtAt < 600) return; if (buyAPet(game, data.apetBuy, Number(data.days) || 30)) { dealtAt = performance.now(); storeView = ''; petView = ''; saver.touch(); game.fx.push({ type: 'banner', text: APETS[data.apetBuy].name + ' yanında!', color: '#bff5c4', size: 22, t: 3 }); } }
     else if ('apetSummon' in data) { summonAPet(game, data.apetSummon === '-' ? null : data.apetSummon); storeView = ''; petView = ''; saver.touch(); }
