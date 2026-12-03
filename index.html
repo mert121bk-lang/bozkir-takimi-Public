@@ -1178,6 +1178,13 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
 #potion-stacks img { display:block; width:100%; height:100%; pointer-events:none; }
 #potion-stacks small { position:absolute; bottom:0; right:2px; color:white; background:#16131ddd; pointer-events:none; }
 .potion-ware-icon { width:44px; height:44px; flex:none; }
+#vendor-tray { grid-column:1 / -1; padding:6px; margin:4px 0; border:1px solid #8c704c; border-radius:7px; background:#21202aeF; }
+#vendor-tray .vendor-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; margin:4px 0; }
+#vendor-tray [data-vendor-slot] { position:relative; display:grid; place-items:center; min-width:0; padding:0; aspect-ratio:1; max-height:39px; border:1px solid #625441; border-radius:4px; background:#181720; }
+#vendor-tray img { width:min(100%,37px); height:auto; pointer-events:none; }
+#vendor-tray .drop-ok { outline:2px solid #96daa0; }
+#vendor-tray .drop-no { outline:2px solid #e3877a; }
+#vendor-tray .vendor-caption { margin:3px 0; color:#d9c6a9; font-size:11px; }
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1456,6 +1463,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
     <div class="view" id="view-bag">
       <p id="loot-note"></p>
       <div class="pouch" id="pouch"></div>
+      <section id="vendor-tray" aria-label="Satış tepsisi" hidden></section>
       <div class="inv">
         <div class="inv-bag">
           <div class="inv-pages" id="bag-pages" role="tablist" aria-label="Envanter sayfaları"></div>
@@ -2935,13 +2943,36 @@ function withdrawItem(g, m, id) {
 }
 
 const canSellAt = service => service === 'merchant' || service === 'smith';
-function sellItem(g, m, id) {
-  const it = m.bag.find(x => x.id === id);
-  if (!canSellAt(serviceAt(g)) || !it || !sellPrice(it)) return false;
+const VENDOR_TRAY_SIZE = 16;
+function vendorItem(m, id, slot = null) {
+  const it = slot ? m.gear[slot] : m.bag.find(x => x.id === id);
+  return it?.id === id && sellPrice(it) > 0 ? it : null;
+}
+function sellItem(g, m, id, slot = null) {
+  const it = vendorItem(m, id, slot);
+  if (!canSellAt(serviceAt(g)) || !it) return false;
   g.gold += sellPrice(it);
   g.buyback.unshift({ it: JSON.parse(JSON.stringify(it)), gold: sellPrice(it) }); g.buyback.length = Math.min(g.buyback.length, BUYBACK_MAX);
-  discardItem(m, id);
+  if (slot) changeStats(g, m, () => { m.gear[slot] = null; });
+  else discardItem(m, id);
   return true;
+}
+
+function sellVendorTray(g, entries) {
+  const sold = { count: 0, gold: 0 };
+  if (!entries.length || entries.length > VENDOR_TRAY_SIZE || !canSellAt(serviceAt(g))) return sold;
+  const ids = new Set();
+  const valid = entries.every(({ m, id, slot, price }) => {
+    if (ids.has(id) || !g.members.includes(m)) return false;
+    ids.add(id);
+    const it = vendorItem(m, id, slot);
+    return it && sellPrice(it) === price;
+  });
+  if (!valid) return sold;
+  for (const { m, id, slot, price } of entries) {
+    if (sellItem(g, m, id, slot)) { sold.count++; sold.gold += price; }
+  }
+  return sold;
 }
 
 // Toplu satış: oyuncu hangi grupların satılacağını ve iyi eşyaların saklanıp saklanmayacağını seçer
@@ -12595,6 +12626,7 @@ function boot(saved) {
   window.claude?.hot?.snapshot?.(() => (loading ? {} : { game, ...saver.identity() }));
 
   function swapGame(next) {
+    clearVendorTray();
     cardSelection = null;
     game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
     roster = bagView = skillView = shopView = storeView = ''; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
@@ -14497,7 +14529,68 @@ function boot(saved) {
       return `<button type="button" draggable="true" data-potion-stack="${key}" title="${name} · ${fmt(potionCount(game,key))} · Bara sürükle veya tıkla" aria-label="${name}" aria-pressed="${potionKey(game,POTION_VARIANTS[key].kind) === key}"><img src="${potionIconURL(key)}" alt=""><small>${potionCountLabel(potionCount(game,key))}</small></button>`;
     }).join('');
   }
+  const vendorTray = Array(VENDOR_TRAY_SIZE).fill(null), vendorPanel = $('vendor-tray');
+  let vendorPlace = null, vendorConfirm = '', vendorSignature = '', vendorMessage = '';
+  function clearVendorTray() {
+    vendorTray.fill(null); vendorConfirm = ''; vendorMessage = ''; vendorSignature = '';
+  }
+  function vendorRows() {
+    return vendorTray.map((entry, i) => {
+      if (!entry) return null;
+      const m = game.members.find(member => member.id === entry.memberId);
+      const it = m && vendorItem(m, entry.id, entry.slot);
+      if (!it) { vendorTray[i] = null; return null; }
+      return { ...entry, m, it, price:sellPrice(it) };
+    });
+  }
+  function canQueueVendor(m, id, slot, index) {
+    return canSellAt(serviceAt(game)) && Number.isInteger(index) && index >= 0 && index < VENDOR_TRAY_SIZE
+      && !vendorTray[index] && !vendorTray.some(entry => entry?.id === id && entry.memberId === m.id)
+      && !!vendorItem(m, id, slot);
+  }
+  function queueVendor(m, id, slot, index = vendorTray.indexOf(null)) {
+    if (!canQueueVendor(m, id, slot, index)) return false;
+    vendorTray[index] = { memberId:m.id, id, slot };
+    vendorConfirm = ''; vendorMessage = ''; updateVendorTray();
+    return true;
+  }
+  function updateVendorTray() {
+    const place = serviceAt(game);
+    if (place !== vendorPlace) { clearVendorTray(); vendorPlace = place; }
+    vendorPanel.hidden = !canSellAt(place);
+    if (vendorPanel.hidden) return;
+    const rows = vendorRows(), items = rows.filter(Boolean);
+    const key = JSON.stringify(rows.map(r => r ? [r.memberId, r.id, r.slot, r.price] : null));
+    const signature = JSON.stringify([key, vendorConfirm, vendorMessage]);
+    if (signature === vendorSignature) return;
+    vendorSignature = signature;
+    const total = items.reduce((sum,r) => sum + r.price, 0);
+    vendorPanel.innerHTML = `<strong>Satış tepsisi · ${items.length}/${VENDOR_TRAY_SIZE}</strong>
+      <p class="vendor-caption">Eşyayı sürükle ya da envanterde Satışa ekle’ye bas. Çıkarmak için yuvaya tıkla.</p>
+      <div class="vendor-grid">${rows.map((r,i) => `<button type="button" data-vendor-slot="${i}" aria-label="${esc(r ? itemName(r.it) + ' · Tepsiden çıkar' : 'Boş satış yuvası ' + (i + 1))}" title="${esc(r ? itemName(r.it) + ' · ' + fmt(r.price) + ' altın' : 'Eşyayı buraya bırak')}">${r ? `<img src="${iconURL(r.it.type, r.it.rarity, r.it.starter, r.it.plus, lookCode(r.it))}" alt="">` : ''}</button>`).join('')}</div>
+      <div class="row"><button type="button" class="${vendorConfirm === key ? 'danger' : 'main'}" data-vendor-sell${items.length ? '' : ' disabled'}>${vendorConfirm === key ? 'Satışı onayla' : 'Sat'} · ${fmt(total)} altın</button>
+      <button type="button" data-vendor-clear${items.length ? '' : ' disabled'}>Temizle</button></div>
+      <small role="status">${esc(vendorMessage || (vendorConfirm === key ? 'Tepside giyili veya değerli eşya var.' : ''))}</small>`;
+  }
+  vendorPanel.addEventListener('click', e => {
+    const cell = e.target.closest('[data-vendor-slot]');
+    if (cell) { vendorTray[Number(cell.dataset.vendorSlot)] = null; vendorConfirm = ''; vendorMessage = ''; updateVendorTray(); return; }
+    if (e.target.closest('[data-vendor-clear]')) { clearVendorTray(); updateVendorTray(); return; }
+    if (!e.target.closest('[data-vendor-sell]')) return;
+    const rows = vendorRows(), items = rows.filter(Boolean);
+    if (!items.length || !canSellAt(serviceAt(game))) return;
+    const key = JSON.stringify(rows.map(r => r ? [r.memberId, r.id, r.slot, r.price] : null));
+    if (items.some(r => r.slot || isPrecious(r.it)) && vendorConfirm !== key) {
+      vendorConfirm = key; updateVendorTray(); vendorPanel.querySelector('[data-vendor-sell]')?.focus(); return;
+    }
+    const result = sellVendorTray(game, items);
+    if (!result.count) { vendorConfirm = ''; updateVendorTray(); return; }
+    clearVendorTray();
+    vendorMessage = `${result.count} eşya satıldı · +${fmt(result.gold)} altın`;
+    saver.touch(); bagView = ''; updatePanel();
+  });
   function updateBag() {
+    updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
     const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, armed, canSell, atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
@@ -14577,9 +14670,9 @@ function boot(saved) {
       const sellHint = p.worn || canSell ? '' : `Satış değeri ${sellPrice(it)} altın. Satmak için şehirdeki Tüccara veya Demirciye git.`;
       $('item').innerHTML = `<b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${ocakRow(it)}${statBlockHTML(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}
         <div class="row">${p.worn
-          ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>`
+          ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>${canSell && sellPrice(it) ? '<button type="button" data-act="vendor">Satışa ekle</button>' : ''}`
           : `${wearButtons}
-             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="sell"${canSell ? '' : ' disabled'}${sure('sell') ? ' class="danger"' : ''}>${sure('sell') ? 'Emin misin? ' : ''}Sat (+${sellPrice(it)} altın)</button>`}
+             ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="vendor"${canSell ? '' : ' disabled'}>Satışa ekle (+${sellPrice(it)} altın)</button>`}
              ${it.rs && (it.rl || 0) < RIFT_MERGE_MAX ? `<button type="button" data-act="rmerge"${m.bag.some(x => x.id !== it.id && x.rs === it.rs && x.type === it.type) ? '' : ' disabled'} title="Çantandaki aynı parçayı feda eder">Birleştir (Yarık ${it.rl || 0} → ${(it.rl || 0) + 1})</button>` : ''}<button type="button" data-act="drop"${sure('drop') ? ' class="danger"' : ''}>${sure('drop') ? 'Emin misin? At' : 'At'}</button>
              ${others.length ? `<select id="send-to" data-for="${it.id}" aria-label="Eşyayı alacak üye">${others.map(a => `<option value="${a.id}"${canWear(a, it) ? '' : ' data-no'}>${esc(memberLabel(a))}${a.bag.length >= BAG_SIZE ? ' (dolu)' : ''}</option>`).join('')}</select>
              <button type="button" data-act="send">Gönder</button>` : ''}`}
@@ -14665,6 +14758,7 @@ function boot(saved) {
       return;
     }
     // Değerli eşyayı (epik üstü ya da Parlak üstü özellikli) satmak ya da atmak ikinci tıklama ister
+    if (act === 'vendor') { queueVendor(m, p.item.id, p.worn ? p.slot : null); return; }
     if ((act === 'sell' || act === 'drop') && isPrecious(p.item) && !isArmed(p.item, act)) {
       armed = { id: p.item.id, act };
       return;
@@ -14718,7 +14812,7 @@ function boot(saved) {
         <button type="button" data-ore="1"${canO ? '' : ' disabled'}>1</button><button type="button" data-ore="10" title="Altının yettiği kadar, en fazla 10"${canO ? '' : ' disabled'}>10</button></div>`;
       const plusRow = `<div class="deal"><span title="${esc(`Eşyaya tıkla, bilgisinde “+ bas” çıkar (en fazla +${PLUS_MAX}). Altın ve Güç Cevheri harcanır; her basamakta şans düşer. +5 basarken tutmazsa eşya bir basamak düşer; +5 ve üstü eşya tutmazsa YANAR. Koruma Tılsımı ikisini de önler. Şanslar +5'ten sonra çok düşer.`)}"><b>⚒ + basma</b><small>${game.ores} cevher · ${game.talismans} tılsım · tılsım ${fmt(tp)} altın</small></span>
         <button type="button" data-talisman="1"${canT ? '' : ' disabled'}>1</button><button type="button" data-talisman="5" title="Altının yettiği kadar, en fazla 5"${canT ? '' : ' disabled'}>5</button></div>`;
-      const forgingAll = '<p class="hint">Eşya satmak için çantandaki eşyayı seçip Sat’a bas.</p>' + forging + oreRow + plusRow;
+      const forgingAll = '<p class="hint">Satış için envanterdeki 16 yuvalı tepsiyi kullan.</p>' + forging + oreRow + plusRow;
       if (!list.length) return forgingAll + '<p class="hint">Tüm silahlar sağlam.</p>';
       const sum = list.reduce((a, e) => a + repairCost(e.it), 0);
       return forgingAll + `<div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
@@ -14787,6 +14881,7 @@ function boot(saved) {
 
   function updateShop() {
     const h = game.members[0], service = serviceAt(game);
+    updateVendorTray();
     if (service !== lastService) {
       if (service === 'merchant' || service === 'smith') { invOpen = true; fsLayout(); }
       lastService = service; armed = null; sellArmed = '';
@@ -16534,7 +16629,7 @@ function boot(saved) {
   {
     const view = $('view-bag'); let d = null, ghost = null, suppress = false, hold = 0;
     const slotOf = el => { const c = el?.closest('.inv-doll .gear > div'); return c ? [...c.classList].find(x => x.startsWith('g-')).slice(2) : null; };
-    const clear = () => document.querySelectorAll('#view-bag .drop-ok, #view-bag .drop-no, #fg-socket.drop-ok, #fg-socket.drop-no').forEach(x => x.classList.remove('drop-ok', 'drop-no'));
+    const clear = () => document.querySelectorAll('#view-bag .drop-ok, #view-bag .drop-no, #fg-socket.drop-ok, #fg-socket.drop-no, #vendor-tray .drop-ok, #vendor-tray .drop-no').forEach(x => x.classList.remove('drop-ok', 'drop-no'));
     const itemOf = () => { const m = selected(); return m.bag.find(x => x.id === d.id) || Object.values(m.gear).find(x => x?.id === d.id) || null; };
     // Bırakılan yerin ne olacağını hesaplar; hem vurgu hem işlem bunu kullanır
     function target(x, y) {
@@ -16542,6 +16637,11 @@ function boot(saved) {
       if (!el || !it) return null;
       if (fgOpen && el.closest('#fg-socket')) { const box = el.closest('#fg-socket'); return { box, ok: true, run: () => { fgId = d.id; fgNote = null; return true; } }; }
       const slot = slotOf(el), fromSlot = d.from === 'gear' ? Object.keys(m.gear).find(k => m.gear[k]?.id === d.id) : null;
+      const vendorCell = el.closest('[data-vendor-slot]');
+      if (vendorCell) {
+        const index = Number(vendorCell.dataset.vendorSlot);
+        return { box:vendorCell, ok:canQueueVendor(m, it.id, fromSlot, index), run:() => queueVendor(m, it.id, fromSlot, index) };
+      }
       if (slot) {
         const box = el.closest('.inv-doll .gear > div');
         if (fromSlot) return { box, ok: SLOT_KIND[slot] === SLOT_KIND[fromSlot] && slot !== fromSlot, run: () => swapGear(game, m, fromSlot, slot) };
