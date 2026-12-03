@@ -904,6 +904,24 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
   html.fs:not(.simple) #dock-toggle:hover { opacity: 1; }
   html.fs:not(.simple).dock-hide #dock, html.fs:not(.simple).dock-hide #wpn-warn:not([hidden]) ~ #dock { display: none !important; }
 }
+@media (max-width: 760px) {
+  html.fs #dock-toggle {
+    display: block; position: fixed; z-index: 9;
+    left: max(8px, env(safe-area-inset-left, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    min-width: 44px; min-height: 44px; padding: 4px;
+    border-radius: 10px; font-size: 20px;
+  }
+  html.fs #dock {
+    max-height: min(36dvh, 220px); overflow-y: auto;
+    overscroll-behavior: contain; pointer-events: auto;
+    padding: 4px; border-radius: 8px; background: rgba(24,19,28,.85);
+    z-index: 9;
+  }
+  html.fs.dock-hide #dock { background: transparent; overflow: visible; pointer-events: none; z-index: 6; }
+  html.fs.dock-hide #dock .dk-nav,
+  html.fs.dock-hide #dock .dk-menu { display: none; }
+}
 .alpha-row { pointer-events: auto; background: rgba(35,43,61,.92); border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; font: 600 12px var(--body); color: var(--fg); }
 .alpha-row input { width: 80px; accent-color: #ffe27a; }
 .win .sheet-head { touch-action: none; }
@@ -1142,7 +1160,7 @@ html.fs #shop.inn-mini.win-left { width: min(270px, calc(100vw - 16px)); }
   <div id="tour" hidden style="position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:60;background:#1b2233f7;border:1px solid #ffd873;border-radius:12px;padding:12px 14px;width:min(420px,calc(100vw - 24px));display:grid;gap:8px"><b id="tour-title" style="color:#ffd873"></b><span id="tour-text" style="line-height:1.45"></span><div style="display:flex;gap:6px;justify-content:space-between;align-items:center"><small id="tour-n"></small><span><button type="button" id="tour-skip">Atla</button> <button type="button" id="tour-next">İleri</button></span></div></div>
   <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
   <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><b style="color:#ffe08a">GM menüsü</b><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
-  <button id="dock-toggle" type="button" aria-expanded="false" title="Düğmeleri göster / gizle" aria-label="Düğmeleri göster / gizle">☰</button>
+  <button id="dock-toggle" type="button" aria-controls="dock" aria-expanded="false" title="Düğmeleri göster / gizle" aria-label="Düğmeleri göster / gizle">☰</button>
   <div id="dock">
   <div class="row dk-combat">
     <button id="attack" class="sk main" title="Boşluk: yakındakine saldır · Z: en yakın düşmanı işaretle (tekrar basınca sıradaki)">Yakındakine saldır<kbd>Boşluk</kbd></button>
@@ -14954,7 +14972,7 @@ function boot(saved) {
       fab.style.touchAction = 'none'; }
   }
   { // ekrandaki düğme kalabalığı baştan gizli; ☰ ile açılır, klavye kısayolları hep çalışır
-    const K = 'bozkir-dock', root = document.documentElement, t = $('dock-toggle');
+    const K = matchMedia('(max-width: 760px)').matches ? 'bozkir-dock-mobile' : 'bozkir-dock', root = document.documentElement, t = $('dock-toggle');
     let hide = true; try { hide = localStorage.getItem(K) !== 'show'; } catch {}
     const apply = () => { root.classList.toggle('dock-hide', hide); t.setAttribute('aria-expanded', String(!hide)); };
     apply();
