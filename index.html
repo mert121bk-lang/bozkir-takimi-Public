@@ -2885,7 +2885,18 @@ const COSMETICS = {
 };
 const noLook = () => ({ ...Object.fromEntries(Object.keys(COSMETICS).map(slot => [slot, null])), dye: null, skin: null, hair: null });
 const HIDE_KEYS = ['outfit', 'wings', 'aura', 'pet', 'gloves', 'cape'];
-const shownLook = (g, m) => HIDE_KEYS.some(k => g.hide[k]) ? { ...m.look, ...Object.fromEntries(['outfit', 'wings', 'aura', 'pet'].filter(k => g.hide[k]).map(k => [k, null])) } : m.look;   // görünmez: özellikler sürer, yalnızca çizim gizlenir
+function ownedLook(g, m) {
+  const look = { ...m?.look };
+  for (const slot of Object.keys(COSMETICS)) {
+    if (look[slot] && (!isCosmetic(slot, look[slot]) || !owns(g, slot, look[slot]))) look[slot] = null;
+  }
+  return look;
+}
+function shownLook(g, m) {
+  const look = ownedLook(g, m);
+  for (const slot of Object.keys(COSMETICS)) if (g.hide?.[slot] || g.hideLook === true) look[slot] = null;
+  return look;
+}   // görünmez: özellikler sürer, yalnızca çizim gizlenir
 const isCosmetic = (slot, key) => Object.hasOwn(COSMETICS, slot) && Object.hasOwn(COSMETICS[slot].items, key);
 const owns = (g, slot, key) => g.wardrobe.includes(slot + ':' + key);
 const LOOK_PERK_MAX = 4, LOOK_PERK_PCT = 3, LOOK_PERK_COST = 50;
@@ -7105,7 +7116,7 @@ function serialize(g) {
     chests: g.chests.map(c => ({ x: round1(c.x), y: round1(c.y), gold: c.gold, items: c.items, stones: c.stones, ores: c.ores, boss: c.boss, age: round1(c.age) })),
     members: g.members.map(m => ({
       id: m.id, role: m.role, gender: m.gender, x: round1(m.x), y: round1(m.y), hp: round1(m.hp), mp: round1(m.mp), down: m.down > 0,
-      stats: { ...m.stats }, points: m.points, spec: m.spec || null, skillUps: [...m.skillUps], gear: m.gear, bag: m.bag, look: { ...m.look }
+      stats: { ...m.stats }, points: m.points, spec: m.spec || null, skillUps: [...m.skillUps], gear: m.gear, bag: m.bag, look: ownedLook(g, m)
     })),
     boss: boss ? { level: boss.boss, hp: Math.ceil(boss.hp), x: round1(boss.x), y: round1(boss.y), homeX: round1(boss.homeX), homeY: round1(boss.homeY) } : null
   };
@@ -13013,16 +13024,13 @@ function characterAppearance(g, m) {
   const hide = g.hide || {};
   const hero = m && m === g.members?.[0];
   const appearance = {
-    ...m?.look,
+    ...shownLook(g, m),
     gender: m?.gender || m?.look?.gender || 'm',
     equipmentArt: m?.gear ? equipmentArtOf(m) : 0,
     gloves: hide.gloves ? null : m?.gear?.gloves?.type || null,
     cape: hero && !hide.cape && Array.isArray(g.capes) ? capeWorn(g) : null,
     lead: Boolean(hero && !hide.cape && g.honorLead)
   };
-  for (const slot of ['outfit', 'wings', 'aura', 'pet']) {
-    if (hide[slot] || g.hideLook === true) appearance[slot] = null;
-  }
   if (g.hideLook === true) {
     appearance.gloves = appearance.cape = null;
     appearance.lead = false;
@@ -13702,7 +13710,10 @@ function boot(saved) {
   // Sayfa açıkken yeni sürüm yayınlanırsa oyun bellekten sürer; eski sürümün oyunu alınmaz
   const hot = saved?.game?.wardrobe && saved.game.members?.[0]?.look && saved.game.members[0].potionCd && 'ores' in saved.game && 'necklace' in saved.game.members[0].gear && 'hands' in saved.game.members[0].gear && Array.isArray(saved.game.friends) && 'boots' in saved.game.members[0].gear && 'gloves' in saved.game.members[0].gear ? saved : null;
   let game = hot ? hot.game : createGame();
-  if (hot) fillMobs(game);   // eski sürümden kalan canavarları bölgesine göre düzelt
+  if (hot) {
+    for (const member of game.members) member.look = ownedLook(game, member);
+    fillMobs(game);
+  }   // eski sürümden kalan canavarları bölgesine göre düzelt
   let selectedId = game.members[0].id;
   let fgOpen = false, fgId = null, fgNote = null, fgView = '', petMode = false, petView = '', wSel = 0, lookSlot = 'outfit', lookView = '', lookMode = false, scrollMode = false, scrollView = '', stoneMode = false, stoneView = '', tab = 'stats', pickedId = null, bagView = '', skillView = '', shopView = '';
   let touchNpcInput = matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -16591,7 +16602,14 @@ function boot(saved) {
   function updateStore() {
     $('store').hidden = !storeOpen;
     $('store-open').setAttribute('aria-pressed', String(storeOpen));
-    if (!storeOpen) return;
+    if (!storeOpen) {
+      if (previewIndex !== -1 || storeAnimation) {
+        previewIndex = -1;
+        storeAnimation = null;
+        storeView = '';
+      }
+      return;
+    }
     $('store-gold').textContent = `Elmasın: ${fmt(game.gems)} 💎`;
     const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', spirit: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
     document.querySelectorAll('#store [data-store-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('cat') ? b.dataset.cat === cat : b.dataset.storeTab === storeTab)));
@@ -17406,7 +17424,7 @@ function boot(saved) {
     if (riftSetCount(m) >= 6 && !m.look?.aura) look.aura = 'yarik';
     if (options?.cosmetic) {
       const [slot, key] = options.cosmetic.split(':');
-      look[slot] = key;
+      if (isCosmetic(slot, key)) look[slot] = key;
     }
     if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
     if (options?.previewGloves) look.gloves = options.previewGloves;
