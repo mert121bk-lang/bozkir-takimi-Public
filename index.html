@@ -1374,6 +1374,9 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
   #store .store-catalog { order:1; }
 }
 @media(prefers-reduced-motion:reduce) { #store .store-stage img { animation:none; } }
+.look-perk-list .deal { flex-wrap:wrap; }
+.look-perk-list .deal > span { flex-basis:100%; }
+.look-perk-list select { flex:1 1 110px; min-width:0; font-size:11px; }
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1814,7 +1817,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
       <li>Büyük haritada yol almak için mağazanın Yoldaşlar sekmesinden bir binek al (Bozkır Atı +%50, Gri Kurt +%75, Gök Grifonu 2 kat, Tulpar 2,4 kat hız; her binek takılıyken ayrıca bir özelliği artırır: hız, hasar, kritik, can), tak ve B tuşuyla (ya da “Bin” düğmesiyle) bin: savaş dışında tüm takım daha hızlı yürür; bindiğin sürece saldıramazsın, bir canavar saldırırsa ya da düello başlarsa otomatik inersin.</li>
       <li>Zerk: canavar kestikçe Zerk barı dolar (10 canavarda dolar, boss kesince anında dolar). Bar dolunca Tab’a bas: 25 saniye saldırı gücün +%60 olur. İksirci “Zerk iksiri” satar (Z): barı %50 doldurur.</li>
       <li>Parti: çevrimiçi başka oyuncular olunca sol altta Parti paneli açılır. “Davet et” ile en çok 4 kişilik parti kurarsın; davet edilen Kabul ederse partiye girer. Yakındaki (3000 m içinde) her parti üyesi için canavardan aldığın deneyim +%10 artar (en çok +%30). Parti üyeleri birbirine düello açamaz; haritada yeşil görünürler. Parti panelini başlığından tutup istediğin yere sürükleyebilirsin (çift tıklayınca eski yerine döner).</li>
-      <li>Mağazada (M) parşömenler ve görünüm eşyaları satılır: kıyafet, kanat, yoldaş, hale ve el parıltısı. Parşömen süresi yalnız şehir dışında işler. El parıltıları ve görünümler 7, 15 ya da 30 gün süreli satılır; her biri takılınca bir özelliği +%3 artırır (hangisi kartında yazar). Her karakter her bölümden birini aynı anda takabilir.</li>
+      <li>Mağazada (M) parşömenler ve görünüm eşyaları satılır: kıyafet, kanat, yoldaş, hale ve el parıltısı. Parşömen süresi yalnız şehir dışında işler. El parıltıları ve görünümler 7, 15 ya da 30 gün süreli satılır; görünümlere Demirci’de elmasla dört farklı özellik eklenebilir. Her karakter her bölümden birini aynı anda takabilir.</li>
       <li>Dünya bossları kendi meydanlarında sırayla doğar. Kül Tahtı, Karanlık Kürsü ve Cehennem Çukuru’nun turu 12 dakika sürer. Diğer dünya bossları 30 dakikalık turda kalır. Kırık Mızrak Kalesi ve Zümrüt Mahzen’in kendi bossları, yenildikten 2 dakika sonra döner.</li>
       <li>Diğer oyuncular haritada mavi halkayla, adları ve seviyeleriyle görünür.</li>
       <li>Pazar meydanında (şehrin güneydoğusu) tezgah kurabilirsin: envanterde bir eşyaya tıkla, fiyat yaz, “Tezgaha koy”. Satılana kadar eşya emanette durur, istediğin an geri alırsın. Sen yokken satılırsa parası oyuna dönünce gelir. Takas için listeden çevrimiçi bir oyuncu seç: o oyuncu istediğin altını ödeyip eşyayı alır ya da geri çevirir.</li>
@@ -2265,7 +2268,6 @@ const xpNeedAt = L => { const l = Math.min(L, WAR_LEVEL - 1), v = (100 + 60 * (L
 const xpNeed = g => g.level >= LEVEL_CAP ? 1e12 : xpNeedAt(g.level);
 
 // ---- Alev eldivenleri: ellerde yanar, 5 renk; her renk bir özelliği +%3 artırır (tüm sınıflar giyer) ----
-const GLOVE_PCT = 3;
 const GLOVES = {
   eldkizil: { name: 'Kor El Parıltısı',     key: 'atkp',  rgb: '255,110,40',  core: '#ffe08a', color: '#ff7a3a' },
   eldmavi:  { name: 'Buz El Parıltısı', key: 'magp', rgb: '80,170,255',  core: '#dff3ff', color: '#5aa9ff' },
@@ -2339,11 +2341,9 @@ function attr(m, key) {
   let sum = 0;
   for (const slot in m.gear) {
     const it = m.gear[slot];
-    if (it && !isBroken(it)) { for (const l of linesOf(it)) if (l.key === key) sum += lineValue(l); for (const x of skOf(it)) if (x?.key === key) sum += SOCK_VALUES[x.lv - 1]; if (GLOVES[it.type]?.key === key) sum += GLOVE_PCT; }
+    if (it && !isBroken(it)) { for (const l of linesOf(it)) if (l.key === key) sum += lineValue(l); for (const x of skOf(it)) if (x?.key === key) sum += SOCK_VALUES[x.lv - 1]; }
   }
   if (key === 'def') sum += armorDefPct(m);
-  if (m.look) for (const slot in COSMETICS) if (m.look[slot] && cosmeticAttr(slot, m.look[slot]) === key) sum += COS_PCT;
-  if (m.look?.pet && PETS[m.look.pet]?.bonus?.key === key) sum += PETS[m.look.pet].bonus.pct * (1 + 0.1 * bondLv(BOND[m.look.pet]));   // binek bonusu (bağ seviyesiyle büyür)
   return sum;
 }
 // İksir ayrıca kısa süreli bir güç verir; aynısını yine içmek süreyi baştan başlatır, güç üst üste binmez
@@ -2403,7 +2403,7 @@ const SET_TIERS = [
 ];
 function setCount(m) { let n = 0; for (const slot in m.gear) { const it = m.gear[slot]; if (slot !== 'gloves' && it && !isBroken(it) && it.rarity >= 2) n++; } return n; }
 const setPerk = (m, key) => { const n = setCount(m); return SET_TIERS.reduce((sum, t) => sum + (n >= t.need ? t.perks[key] || 0 : 0), 0); };
-const perk = (g, m, key) => Math.min(CAPS[key] ?? Infinity, attr(m, key) + scrollPerk(g, key) + tonicPerk(m, key) + dexPerk(m, key) + setPerk(m, key) + riftSetPerk(m, key) + specPerk(m, key) + parPerk(g, key) + bookPerk(g, key) + storeTitlePerk(g, key) + leaderPerk(g, key) + bannerPerk(g, key) + apetPerk(g, key) + medalPerk(g, key)) / 100;
+const perk = (g, m, key) => Math.min(CAPS[key] ?? Infinity, attr(m, key) + scrollPerk(g, key) + tonicPerk(m, key) + dexPerk(m, key) + setPerk(m, key) + riftSetPerk(m, key) + specPerk(m, key) + parPerk(g, key) + bookPerk(g, key) + storeTitlePerk(g, key) + leaderPerk(g, key) + chosenAppearancePerk(g, m, key) + apetPerk(g, key) + medalPerk(g, key)) / 100;
 const critMultiplier = (g, m) => CRIT_BASE + perk(g, m, 'cdmg');
 // Kritik şansı yoksa zar atılmaz
 function rollCrit(g, m, random = Math.random) {
@@ -2589,13 +2589,13 @@ const PETS = {
   baykus:  { name: 'Bilge Baykuş',    price: 2000, info: 'Omzunun yanında süzülen baykuş; ganimet kutularını senin yerine açar' },
   peri:    { name: 'Işık Perisi',     price: 3000, info: 'Işık saçarak uçan peri; ganimet kutularını senin yerine açar' },
   ejderha: { name: 'Yavru Ejderha',   price: 4500, info: 'Kanat çırpan yeşil ejder yavrusu; ganimet kutularını senin yerine açar' },
-  at:      { name: 'Bozkır Atı',      price: 3500, speed: 0.5, bonus: { key: 'haste', pct: 5 }, info: 'Çevik bozkır atı; binince (B) savaş dışında yolculuk %50 hızlanır. Takılıyken saldırı hızı +%5; ganimet kutularını da açar' },
-  grifon:  { name: 'Gök Grifonu',     price: 6500, speed: 1.0, bonus: { key: 'crit', pct: 6 }, info: 'Kartal başlı kanatlı grifon; binince (B) savaş dışında yolculuk 2 kat hızlanır. Takılıyken kritik şansı +%6; ganimet kutularını da açar' },
-  kurt:    { name: 'Gri Kurt',        price: 5000, speed: 0.75, bonus: { key: 'atkp', pct: 6 }, info: 'Gri tüylü bozkır kurdu; binince (B) savaş dışında yolculuk %75 hızlanır. Takılıyken fiziksel hasar +%6; ganimet kutularını da açar' },
-  yarikat: { name: 'Yarık Tulparı',  price: 30000, speed: 1.8, bonus: { key: 'crit', pct: 8 }, info: 'Mor kozmik kanatlı Yarık atı; binince (B) savaş dışında yolculuk 2,8 kat hızlanır. Takılıyken kritik şansı +%8; ganimet kutularını da açar' },
-  tulpar:  { name: 'Tulpar',          price: 9000, speed: 1.4, bonus: { key: 'hp', pct: 10 }, info: 'Kanatlı beyaz efsane at; binince (B) savaş dışında yolculuk 2,4 kat hızlanır. Takılıyken can +%10; ganimet kutularını da açar' },
+  at:      { name: 'Bozkır Atı',      price: 3500, speed: 0.5, info: 'Çevik bozkır atı; binince (B) savaş dışında yolculuk %50 hızlanır. Ganimet kutularını da açar' },
+  grifon:  { name: 'Gök Grifonu',     price: 6500, speed: 1.0, info: 'Kartal başlı kanatlı grifon; binince (B) savaş dışında yolculuk 2 kat hızlanır. Ganimet kutularını da açar' },
+  kurt:    { name: 'Gri Kurt',        price: 5000, speed: 0.75, info: 'Gri tüylü bozkır kurdu; binince (B) savaş dışında yolculuk %75 hızlanır. Ganimet kutularını da açar' },
+  yarikat: { name: 'Yarık Tulparı',  price: 30000, speed: 1.8, info: 'Mor kozmik kanatlı Yarık atı; binince (B) savaş dışında yolculuk 2,8 kat hızlanır. Ganimet kutularını da açar' },
+  tulpar:  { name: 'Tulpar',          price: 9000, speed: 1.4, info: 'Kanatlı beyaz efsane at; binince (B) savaş dışında yolculuk 2,4 kat hızlanır. Ganimet kutularını da açar' },
   laleperi: { name:'Lale Perisi', price:3200, info:'Yaprak kanatlı yoldaş, ganimet kutularını açar' },
-  bakirat: { name:'Bakır Yeleli At', price:5800, speed:0.85, bonus:{def:4}, info:'Ganimet kutularını açar, binek hızı +%85, savunma +%4' }
+  bakirat: { name:'Bakır Yeleli At', price:5800, speed:0.85, bonus:{def:4}, info:'Ganimet kutularını açar, binek hızı +%85' }
 };
 const mountKind = g => { const k = g.members[0]?.look?.pet; return PETS[k]?.speed ? k : null; }; // kahramanın taktığı binek
 const petSpeed = g => g.mounted && mountKind(g) ? PETS[mountKind(g)].speed : 0; // binildiyse yolculuk hız bonusu
@@ -2791,12 +2791,48 @@ const HIDE_KEYS = ['outfit', 'wings', 'aura', 'pet', 'gloves', 'cape'];
 const shownLook = (g, m) => HIDE_KEYS.some(k => g.hide[k]) ? { ...m.look, ...Object.fromEntries(['outfit', 'wings', 'aura', 'pet'].filter(k => g.hide[k]).map(k => [k, null])) } : m.look;   // görünmez: özellikler sürer, yalnızca çizim gizlenir
 const isCosmetic = (slot, key) => Object.hasOwn(COSMETICS, slot) && Object.hasOwn(COSMETICS[slot].items, key);
 const owns = (g, slot, key) => g.wardrobe.includes(slot + ':' + key);
-// Takılan her mağaza görünümü bir özelliği +%3 artırır (eldivenlerdeki gibi); hangisi olduğu sırasına göre dağılır
-const COS_PCT = 3, COS_ATTRS = ['atkp', 'magp', 'hp', 'crit', 'haste', 'def'];
-const cosmeticAttr = (slot, key) => {
-  const slots = Object.keys(COSMETICS), at = Object.keys(COSMETICS[slot]?.items || {}).indexOf(key);
-  return at < 0 ? null : COS_ATTRS[(at + slots.indexOf(slot) * 2) % COS_ATTRS.length];
-};
+const LOOK_PERK_MAX = 4, LOOK_PERK_PCT = 3, LOOK_PERK_COST = 50;
+function appearanceItem(slot, key) {
+  if (!key) return null;
+  if (Object.hasOwn(COSMETICS, slot)) return COSMETICS[slot].items[key] || null;
+  const tables = { gloves:GLOVES, cape:CAPES, banner:BANNERS, title:STORE_TITLES };
+  const table = Object.hasOwn(tables, slot) ? tables[slot] : null;
+  return table && Object.hasOwn(table, key) && !table[key].special ? table[key] : null;
+}
+const appearancePerks = (g, slot, key) => g.appearancePerks?.[slot + ':' + key] || [];
+function appearancePerkText(g, slot, key) {
+  return appearancePerks(g, slot, key).map(attr => `${ATTRS[attr].name} +%${LOOK_PERK_PCT}`).join(' · ') || 'Hazır özellik yok';
+}
+function activeAppearanceItems(g, m) {
+  const expired = (end, now) => !!end && end <= now;
+  const now = Date.now(), items = [];
+  for (const slot of Object.keys(COSMETICS)) {
+    const key = m.look?.[slot];
+    if (key && owns(g, slot, key) && !expired(g.wardExp[slot + ':' + key], now)) items.push([slot, key]);
+  }
+  const glove = m.gear?.gloves;
+  if (glove && !expired(glove.exp, now) && !isBroken(glove)) items.push(['gloves', glove.type]);
+  const cape = capeWorn(g);
+  if (cape && !g.honorLead && !expired(g.capeExp[cape], now)) items.push(['cape', cape]);
+  if (g.banner && g.banners.includes(g.banner) && !expired(g.itemExp['banner:' + g.banner], now)) items.push(['banner', g.banner]);
+  if (g.sTitle && g.sTitles.includes(g.sTitle) && !expired(g.itemExp['title:' + g.sTitle], now)) items.push(['title', g.sTitle]);
+  return items;
+}
+function chosenAppearancePerk(g, m, attr) {
+  if (!g.appearancePerks || !Object.keys(g.appearancePerks).length) return 0;
+  return activeAppearanceItems(g, m).reduce((total, [slot, key]) =>
+    total + (appearancePerks(g, slot, key).includes(attr) ? LOOK_PERK_PCT : 0), 0);
+}
+function addAppearancePerk(g, m, id, attr) {
+  if (!g.members.includes(m) || serviceAt(g) !== 'smith' || !Object.hasOwn(ATTRS, attr) || g.gems < LOOK_PERK_COST) return false;
+  const entry = activeAppearanceItems(g, m).find(([slot, key]) => slot + ':' + key === id && appearanceItem(slot, key));
+  if (!entry) return false;
+  const current = appearancePerks(g, ...entry);
+  if (current.length >= LOOK_PERK_MAX || current.includes(attr)) return false;
+  g.gems -= LOOK_PERK_COST;
+  g.appearancePerks[id] = [...current, attr];
+  return true;
+}
 
 // Süre seçenekleri: 7 gün %35, 15 gün %65, 30 gün tam fiyat
 const RENT_DAYS = [7, 15, 30], RENT_SHARE = { 7: 0.35, 15: 0.65, 30: 1 };
@@ -2878,12 +2914,6 @@ function wearDye(g, m, key) {
 // Lonca sancağı: loncadaki karakterin yanında dalgalanır
 const BANNER_GEMS = 5;   // 30 günlük fiyat
 // Sancak özellikleri: sancak takılıyken ve bir loncadaysan (sancak lonca ile dalgalanır) kalıcı küçük bonus
-const BANNER_PERKS = { turna: { hp:2, def:2 },
-  kurt: { atkp: 2, hp: 2 }, alev: { atkp: 3 }, yildiz: { magp: 3 }, ay: { magp: 2, hp: 2 }, kilic: { atkp: 2, crit: 1 },
-  kartal: { crit: 1, haste: 2 }, kar: { def: 2, hp: 2 }, lonca: { atkp: 2, def: 1, hp: 2 }, altin: { atkp: 2, magp: 2, def: 1, hp: 2 }
-};
-const bannerPerk = (g, key) => g.guild && g.banner && g.banners.includes(g.banner) ? BANNER_PERKS[g.banner]?.[key] || 0 : 0;
-const bannerPerkText = k => Object.entries(BANNER_PERKS[k] || {}).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ');
 const BANNERS = { kurt: { name: 'Kurt Sancağı', c1: '#3b5a8c', c2: '#dfe8ff', emb: 'kurt' }, alev: { name: 'Alev Sancağı', c1: '#a3361f', c2: '#ffd25a', emb: 'alev' }, yildiz: { name: 'Yıldız Sancağı', c1: '#2d2a5e', c2: '#ffe9a8', emb: 'yildiz' }, ay: { name: 'Hilal Sancağı', c1: '#1f6a55', c2: '#f2fff8', emb: 'ay' }, kilic: { name: 'Kılıç Sancağı', c1: '#4a4a52', c2: '#ff9a7a', emb: 'kilic' }, kartal: { name: 'Kartal Sancağı', c1: '#6b3a8c', c2: '#ffe27a', emb: 'kartal' }, kar: { name: 'Kar Sancağı', c1: '#2f7aa8', c2: '#ffffff', emb: 'yildiz' }, lonca: { name: 'Lonca Sancağı', c1: '#7a1f3d', c2: '#ffe9a8', emb: 'kilic', special: true }, altin: { name: 'Altın Sancak', c1: '#c79a2a', c2: '#3b2a10', emb: 'kartal' },
   turna: { name:'Turna Sancağı', c1:'#2b716c', c2:'#effbcf', emb:'turna' } };
 function buyBanner(g, key, days = 30) {
@@ -3331,7 +3361,7 @@ function baseBonus(type, rarity, level, stat) {
   if (type === 'deri' || type === 'avci') return { hp: val(14, 3.5), [ms]: main, pdef: val(2, 0.6), mdef: val(1.8, 0.55) };
   if (type === 'cubbe') return { hp: val(10, 2.5), mp: val(8, 1.5), [ms]: main, pdef: val(1.4, 0.4), mdef: val(2.6, 0.75) };
   if (type === 'ayin') return { hp: val(13, 3.2), mp: val(6, 1.2), [ms]: main, pdef: val(1.4, 0.4), mdef: val(2.6, 0.75) };
-  if (GLOVES[type]) return { hp: val(4, 1) };
+  if (GLOVES[type]) return {};
   if (type === 'baslik' || type === 'kurtbaslik') return { hp: val(10, 2.5), mp: val(8, 1.5), pdef: val(1.2, 0.35), mdef: val(1.2, 0.35) };
   if (type === 'pantolon') return { hp: val(12, 3), pdef: val(1.5, 0.45), mdef: val(1.5, 0.45) };
   if (type === 'bot') return { hp: val(7, 1.8), mp: val(4, 1), pdef: val(1, 0.3), mdef: val(1, 0.3) };
@@ -3396,8 +3426,8 @@ function pressTk(g, m, id) {
   changeStats(g, m, () => { it.tk = tkOf(it) + TK_STEP; });
   return tkOf(it);
 }
-const bonusOf = (it, key) => Math.round(((it.bonus[key] || 0) + plusExtra(it.bonus[key], it.plus)) * (1 + 0.1 * (it.rl || 0)) * (1 + tkOf(it) / 100));
-const bonusText = it => (it.exp ? `Süreli (${it.exp - Date.now() > 864e5 ? Math.ceil((it.exp - Date.now()) / 864e5) + ' gün' : Math.max(1, Math.ceil((it.exp - Date.now()) / 36e5)) + ' saat'} kaldı), ` : '') + (GLOVES[it.type] ? `${ATTRS[GLOVES[it.type].key].name} +%${GLOVE_PCT}, ` : '') + Object.keys(it.bonus).map(k => `${BONUS_NAMES[k]} +${bonusOf(it, k)}`).join(', ');
+const bonusOf = (it, key) => GLOVES[it.type] ? 0 : Math.round(((it.bonus[key] || 0) + plusExtra(it.bonus[key], it.plus)) * (1 + 0.1 * (it.rl || 0)) * (1 + tkOf(it) / 100));
+const bonusText = it => (it.exp ? `Süreli (${it.exp - Date.now() > 864e5 ? Math.ceil((it.exp - Date.now()) / 864e5) + ' gün' : Math.max(1, Math.ceil((it.exp - Date.now()) / 36e5)) + ' saat'} kaldı), ` : '') + (GLOVES[it.type] ? 'El parıltısı' : Object.keys(it.bonus).map(k => `${BONUS_NAMES[k]} +${bonusOf(it, k)}`).join(', '));
 const canWear = (m, it) => !ITEM_TYPES[it.type].wear || ITEM_TYPES[it.type].wear.includes(m.role);
 // Özellik satırlarının ağırlıkları; yüzdeler seviye yükseldikçe daha çok işe yarar
 const LINE_WEIGHTS = {
@@ -3937,7 +3967,7 @@ const emptyGame = () => ({
   level: 1, xp: 0, kills: 0, gold: START_GOLD, gems: START_GEMS, potions: { hp: START_POTIONS, mp: START_POTIONS, strongHp: 0 }, autoPotion: true, recall: 0, zerk: 0, zerkT: 0, zerkPots: 0, party: null, partyNear: 0,
   waiting: false, auto: false, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
   ores: 0, fineOres: 0, talismans: 0, stones: {}, sstones: {}, scrolls: Object.fromEntries(Object.keys(SCROLLS).map(key => [key, 0])), effects: {}, lucky: false,
-  bags: [], wardrobe: [], wardExp: {}, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
+  bags: [], wardrobe: [], wardExp: {}, appearancePerks: {}, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
   pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, pending: {}, mail: [],
   chests: [], chestId: 1, openId: null, instantLoot: false,
   par: 0, parXp: 0, han: [], petKills: {}, riftKeys: 1, rift: null, towerTry: { day: '', n: 0 }, guild: null, dailyDay: '', parena: { day: '', stage: 0, tries: 0 }, sn: { id: -1, pts: 0, claimed: 0 }, story: 0, streak: { day: '', n: 0 }, seenAt: 0, away: null, book: {}, bossBook: {}, title: '', lg: { key: weekKey(), n: 0, pk: '', pn: 0 }, lgClaim: prevWeekKey(), pvp: { w: 0, l: 0, honor: 0, spent: 0, wk: { key: weekKey(), n: 0, pk: '', pn: 0 }, mo: { key: monthKey(), n: 0, pk: '', pn: 0 } }, wkClaim: prevWeekKey(), quest: null, ach: {}, stat: { bosses: 0, war: 0, world: 0, questAll: 0, rift: 0, riftBest: 0, riftSet: 0, towerBest: 0, hizBest: 0, rushBest: 0, wkBoss: 0, rare: 0, uniq: 0, daily: 0 }, honorKing: false, flag: false, duel: null, challenge: null, out: [], duelSeen: {}, recallTo: null, parGiven: 0, depot: [], vault: 0, friends: [], capes: [], capeExp: {}, itemExp: {}, capeKey: null, apets: {}, apet: null, hide: {}, dbags: [], sTitles: [], sTitle: '', contact: new Map(), clk: DAY_LEN * 0.2, hid: { day: '', got: [] }, mats: { ot: 0, cevher: 0, kristal: 0 }, nodeT: {}
@@ -5211,7 +5241,7 @@ function capeEmblem(c, kind, x, y, r, col) {
 }
 const CAPE_ORDER = Object.keys(CAPES), isCape = k => typeof k === 'string' && Object.hasOwn(CAPES, k);
 const capeWorn = g => isCape(g.capeKey) && g.capes.includes(g.capeKey) ? g.capeKey : null;
-const leaderPerk = (g, key) => g.honorLead ? LEADER_PERKS[key] || 0 : CAPES[capeWorn(g)]?.perks[key] || 0;
+const leaderPerk = (g, key) => g.honorLead ? LEADER_PERKS[key] || 0 : (CAPES[capeWorn(g)]?.special ? CAPES[capeWorn(g)].perks[key] || 0 : 0);
 // Pelerinler süreli satılır (7, 15 ya da 30 gün); eski kayıttaki pelerinler süresiz kalır
 const CAPE_RENT = 0.25;   // 30 günlük fiyat = süresiz fiyatın dörtte biri
 const capeCost = (key, days) => Math.max(1, Math.round(CAPES[key].gems * CAPE_RENT * RENT_SHARE[days]));
@@ -5236,7 +5266,7 @@ function renameHero(g, name) {
   if (g.gems < RENAME_GEMS) return 'gems';
   g.gems -= RENAME_GEMS; g.heroName = clean; return 'ok';
 }
-const storeTitlePerk = (g, key) => g.sTitle && g.sTitles.includes(g.sTitle) ? STORE_TITLES[g.sTitle]?.perks[key] || 0 : 0;
+const storeTitlePerk = (g, key) => g.sTitle && g.sTitles.includes(g.sTitle) ? (STORE_TITLES[g.sTitle]?.special ? STORE_TITLES[g.sTitle].perks[key] || 0 : 0) : 0;
 function buyStoreTitle(g, key, days = 30) {
   const t = STORE_TITLES[key];
   if (!t || t.special || !RENT_DAYS.includes(days) || g.sTitles.includes(key) || g.gems < titleCost(t, days)) return false;
@@ -6918,7 +6948,7 @@ function serialize(g) {
     v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
     autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '',
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
-    lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
+    lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
     pvp: { w: g.pvp.w, l: g.pvp.l, honor: g.pvp.honor, spent: Math.min(g.pvp.honor, g.pvp.spent || 0), wk: { ...g.pvp.wk }, mo: { ...g.pvp.mo } }, wkClaim: g.wkClaim,
     han: [...g.han], ach: { ...g.ach }, stat: { ...g.stat }, par: g.par, parGiven: g.parGiven || 0, parXp: g.parXp, petKills: { ...g.petKills }, riftKeys: g.riftKeys, towerTry: { ...g.towerTry }, guild: g.guild && { ...g.guild }, dailyDay: g.dailyDay, parena: { ...g.parena }, sn: { ...g.sn }, story: g.story, storyV: 2, streak: { ...g.streak }, seenAt: g.seenAt, book: { ...g.book }, bossBook: { ...g.bossBook }, title: g.title, lg: { ...g.lg }, lgClaim: g.lgClaim,
@@ -6972,6 +7002,11 @@ function restore(data, random = Math.random) {
   // 4'ten önceki kayıtlar eski, küçük haritadandır: takım şehre alınır, boss yeni haritada yeniden belirir.
   // 3'ten öncekilerde görünüm eşyaları farklı biçimde tutuluyordu.
   const oldMap = data.v < 4, oldLooks = data.v < 3;
+  for (const [id, attrs] of Object.entries(data.appearancePerks || {})) {
+    const [slot, key, extra] = id.split(':');
+    if (extra !== undefined || !appearanceItem(slot, key) || !Array.isArray(attrs)) continue;
+    g.appearancePerks[id] = [...new Set(attrs.filter(attr => typeof attr === 'string' && Object.hasOwn(ATTRS, attr)))].slice(0, LOOK_PERK_MAX);
+  }
   // 5'ten önceki kayıtlar eski, 1,5 kat küçük haritadandır; 6'dan önceki kayıtlar ise 1,5 kat daha küçüktür:
   // konumlar aynı bölgede kalacak şekilde büyütülür
   const mv = data.v < 5 ? MAPK : data.v < 6 ? MAPK / 1.5 : 1;
@@ -15321,24 +15356,24 @@ function boot(saved) {
         return `<button type="button" class="slot" style="--r:${D.c}" data-dye-set="${k}" data-tip="${esc(`<div style="--r:${D.c}"><b>${D.name} boya</b><small>takmak için tıkla / karaktere sürükle</small></div>`)}" aria-label="${esc(D.name)}"><img src="${dyeIcon(k)}" alt="" width="44" height="44"></button>`; });
     } else if (lookSlot === 'banner') {
       cells = game.banners.filter(k => BANNERS[k] && game.banner !== k).map(k => { const b = BANNERS[k];
-        return `<button type="button" class="slot" style="--r:${b.c2}" data-ban-set="${k}" data-tip="${esc(`<div style="--r:${b.c2}"><b>${b.name}</b><small>${bannerPerkText(k)}</small><small>takmak için tıkla / karaktere sürükle</small></div>`)}" aria-label="${esc(b.name)}"><img src="${banIcon(k)}" alt="" width="44" height="44"></button>`; });
+        return `<button type="button" class="slot" style="--r:${b.c2}" data-ban-set="${k}" data-tip="${esc(`<div style="--r:${b.c2}"><b>${b.name}</b><small>${appearancePerkText(game, 'banner', k)}</small><small>takmak için tıkla / karaktere sürükle</small></div>`)}" aria-label="${esc(b.name)}"><img src="${banIcon(k)}" alt="" width="44" height="44"></button>`; });
     } else if (lookSlot === 'title') {
       cells = game.sTitles.filter(k => STORE_TITLES[k] && game.sTitle !== k).map(k => { const t = STORE_TITLES[k];
-        return `<button type="button" class="slot" style="--r:#e9c8ff" data-ttl-set="${k}" data-tip="${esc(`<div style="--r:#e9c8ff"><b>${t.name}</b><small>${t.info}</small><small>giymek için tıkla / karaktere sürükle</small></div>`)}" aria-label="${esc(t.name)}"><img src="${ttlIcon(k)}" alt="" width="44" height="44"></button>`; });
+        return `<button type="button" class="slot" style="--r:#e9c8ff" data-ttl-set="${k}" data-tip="${esc(`<div style="--r:#e9c8ff"><b>${t.name}</b><small>${t.special ? t.info : appearancePerkText(game, 'title', k)}</small><small>giymek için tıkla / karaktere sürükle</small></div>`)}" aria-label="${esc(t.name)}"><img src="${ttlIcon(k)}" alt="" width="44" height="44"></button>`; });
     } else if (lookSlot === 'cape') {
       const tip = `<div style="--r:#ffd23f"><b>Onur Lideri Pelerini</b><small>${monthLabel(monthKey())} boyunca sende. Giyili: karakterinde görünür.</small><small>Saldırı/büyü +%8, savunma +%6, kritik +%4/+%15, hız +%5, can +%8, deneyim +%15</small></div>`;
       cells = [];
       if (false) cells.push(`<span class="slot on" style="--r:#ffd23f" tabindex="0" data-tip="${esc(tip)}" aria-label="Onur Lideri Pelerini"><img src="${capeIconURL()}" alt="" width="44" height="44"></span>`);
-      for (const k of CAPE_ORDER) if (game.capes.includes(k) && (game.honorLead || capeWorn(game) !== k)) { const C = CAPES[k], on = capeWorn(game) === k && !game.honorLead, tip2 = `<div style="--r:${C.color}"><b>${C.name}</b><small>${Object.entries(C.perks).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ')}</small><small>${game.honorLead ? 'Onur Lideri pelerini üstte olduğu için şu an etkisiz' : on ? 'Giyili: çıkarmak için tıkla' : 'Takmak için tıkla'}</small></div>`;
+      for (const k of CAPE_ORDER) if (game.capes.includes(k) && (game.honorLead || capeWorn(game) !== k)) { const C = CAPES[k], on = capeWorn(game) === k && !game.honorLead, tip2 = `<div style="--r:${C.color}"><b>${C.name}</b><small>${C.special ? Object.entries(C.perks).map(([a,v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ') : appearancePerkText(game, 'cape', k)}</small><small>${game.honorLead ? 'Onur Lideri pelerini üstte olduğu için şu an etkisiz' : on ? 'Giyili: çıkarmak için tıkla' : 'Takmak için tıkla'}</small></div>`;
         cells.push(`<button type="button" class="slot${on ? ' on' : ''}" style="--r:${C.color}" data-cape-wear="${on ? '' : k}" data-tip="${esc(tip2)}" aria-label="${esc(C.name)}"><img src="${capeIconURL(k)}" alt="" width="44" height="44"></button>`); }
     } else if (lookSlot === 'gloves') {
       const list = [...m.bag.filter(it => GLOVES[it.type]).map(it => ({ it, on: false }))];
-      cells = list.map(({ it, on }) => { const G = GLOVES[it.type], tip = `<div style="--r:${G.color}"><b>${G.name}</b><small>${ATTRS[G.key].name} +%${GLOVE_PCT}</small><small>${on ? 'Üzerinde: çıkarmak için tıkla' : 'Takmak için tıkla'}</small></div>`;
+      cells = list.map(({ it, on }) => { const G = GLOVES[it.type], tip = `<div style="--r:${G.color}"><b>${G.name}</b><small>${appearancePerkText(game, 'gloves', it.type)}</small><small>${on ? 'Üzerinde: çıkarmak için tıkla' : 'Takmak için tıkla'}</small></div>`;
         return `<button type="button" class="slot${on ? ' on' : ''}" style="--r:${G.color}" ${on ? 'data-glove-off="1"' : `data-glove-on="${it.id}"`} data-tip="${esc(tip)}" aria-label="${esc(G.name)}"><img src="${iconURL(it.type, 3, false, 0, 0)}" alt="" width="44" height="44"></button>`; });
     } else {
       const items = COSMETICS[lookSlot].items;
       cells = Object.keys(items).filter(k => owns(game, lookSlot, k) && m.look[lookSlot] !== k).map(key => { const item = { ...items[key], ...cosText(lookSlot, key, items[key], sg) }, on = m.look[lookSlot] === key;
-        const tip = `<div><b>${esc(item.name)}</b><small>${ATTRS[cosmeticAttr(lookSlot, key)].name} +%${COS_PCT}</small><small>${leftText(cosmeticLeft(game, lookSlot, key))} · ${on ? 'çıkarmak için tıkla' : 'takmak için tıkla'}</small></div>`;
+        const tip = `<div><b>${esc(item.name)}</b><small>${appearancePerkText(game, lookSlot, key)}</small><small>${leftText(cosmeticLeft(game, lookSlot, key))} · ${on ? 'çıkarmak için tıkla' : 'takmak için tıkla'}</small></div>`;
         return `<button type="button" class="slot${on ? ' on' : ''}" data-lk-wear="${on ? '' : key}" data-tip="${esc(tip)}" aria-label="${esc(item.name)}"><img src="${lookURL(m.role, { ...m.look, gender: sg, [lookSlot]: key })}" alt="" width="44" height="44"></button>`; });
     }
     total = Math.max(15, Math.ceil(cells.length / 5) * 5);
@@ -15660,7 +15695,7 @@ function boot(saved) {
     updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, game.hideLook, game.mounted, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, itemDetailsOpen, itemPage, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.appearancePerks, game.hide, game.hideLook, game.mounted, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, itemDetailsOpen, itemPage, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -15702,16 +15737,16 @@ function boot(saved) {
     $('inv-looks').innerHTML = [...LOOK_TABS, ['cape', 'Pelerin'], ...(game.dyes.length || m.look.dye ? [['dye', 'Boya']] : []), ...(game.banners.length ? [['banner', 'Sancak']] : []), ...(game.sTitles.length ? [['title', 'Unvan']] : [])].map(([k, t]) => {
       let inner;
       if (k === 'cape') { const ck = game.honorLead ? 'lead' : capeWorn(game), nm = ck === 'lead' ? 'Onur Lideri Pelerini' : ck && CAPES[ck].name;
-        inner = `<button type="button" class="slot${ck ? ' on' : ' empty'}" data-look-go="cape"${ck && ck !== 'lead' ? ' data-slot-off="cape"' : ''} aria-label="${esc(nm || t)}"${nm ? ` data-tip="${productTip(nm, ck === 'lead' ? 'Onur lideri ödülü' : Object.entries(CAPES[ck].perks).map(([key, value]) => `${ATTRS[key]?.name || key} +%${value}`).join(' · '), 'Üzerinde')}"` : ''}>${ck ? `<img src="${capeIconURL(ck)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${ck ? ' on' : ' empty'}" data-look-go="cape"${ck && ck !== 'lead' ? ' data-slot-off="cape"' : ''} aria-label="${esc(nm || t)}"${nm ? ` data-tip="${productTip(nm, ck === 'lead' ? 'Onur lideri ödülü' : CAPES[ck].special ? Object.entries(CAPES[ck].perks).map(([key, value]) => `${ATTRS[key]?.name || key} +%${value}`).join(' · ') : appearancePerkText(game, 'cape', ck), 'Üzerinde')}"` : ''}>${ck ? `<img src="${capeIconURL(ck)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       else if (k === 'gloves') { const gl = m.gear.gloves, G = gl && !isQueuedForSale(m.id, gl.id) && GLOVES[gl.type];
-        inner = `<button type="button" class="slot${G ? ' on' : ' empty'}" data-look-go="gloves"${G ? ' data-slot-off="gloves"' : ''} aria-label="${esc(G?.name || t)}"${G ? ` data-tip="${productTip(G.name, `${ATTRS[G.key].name} +%${GLOVE_PCT}`, 'Üzerinde')}"` : ''}>${G ? `<img src="${iconURL(gl.type, 3, false, 0, 0)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${G ? ' on' : ' empty'}" data-look-go="gloves"${G ? ' data-slot-off="gloves"' : ''} aria-label="${esc(G?.name || t)}"${G ? ` data-tip="${productTip(G.name, appearancePerkText(game, 'gloves', gl.type), 'Üzerinde')}"` : ''}>${G ? `<img src="${iconURL(gl.type, 3, false, 0, 0)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       else if (k === 'dye' || k === 'banner' || k === 'title') {
         const cur = k === 'dye' ? m.look.dye : k === 'banner' ? game.banner : game.sTitle, ok = cur && (k === 'dye' ? DYES[cur] : k === 'banner' ? BANNERS[cur] : STORE_TITLES[cur]);
         const nm = ok ? (k === 'dye' ? DYES[cur].name + ' boya' : k === 'banner' ? BANNERS[cur].name : STORE_TITLES[cur].name) : '';
-        inner = `<button type="button" class="slot${ok ? ' on' : ' empty'}" data-look-go="${k}"${ok ? ` data-slot-off="${k}"` : ''} aria-label="${esc(nm || t)}"${ok ? ` data-tip="${productTip(nm, k === 'banner' ? bannerPerkText(cur) : k === 'title' ? STORE_TITLES[cur].info : 'Kanat ve hale rengini değiştirir', leftText(itemLeft(game, k + ':' + cur)))}"` : ''}>${ok ? `<img src="${k === 'dye' ? dyeIcon(cur) : k === 'banner' ? banIcon(cur) : ttlIcon(cur)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`;
+        inner = `<button type="button" class="slot${ok ? ' on' : ' empty'}" data-look-go="${k}"${ok ? ` data-slot-off="${k}"` : ''} aria-label="${esc(nm || t)}"${ok ? ` data-tip="${productTip(nm, k === 'banner' ? appearancePerkText(game, 'banner', cur) : k === 'title' ? (STORE_TITLES[cur].special ? STORE_TITLES[cur].info : appearancePerkText(game, 'title', cur)) : 'Kanat ve hale rengini değiştirir', leftText(itemLeft(game, k + ':' + cur)))}"` : ''}>${ok ? `<img src="${k === 'dye' ? dyeIcon(cur) : k === 'banner' ? banIcon(cur) : ttlIcon(cur)}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`;
         return `<div class="lkcell">${inner}</div>`; }
       else { const key = m.look[k], it = key && COSMETICS[k].items[key];
-        inner = `<button type="button" class="slot${it ? ' on' : ' empty'}" data-look-go="${k}"${it ? ` data-slot-off="${k}"` : ''} aria-label="${esc(it ? cosText(k, key, it, m.gender || 'm').name : t)}"${it ? ` data-tip="${productTip(cosText(k, key, it, m.gender || 'm').name, `${ATTRS[cosmeticAttr(k, key)].name} +%${COS_PCT}`, leftText(cosmeticLeft(game, k, key)), 'Üzerinde')}"` : ''}>${it ? `<img src="${lookURL(m.role, { ...m.look, outfit: null, wings: null, aura: null, pet: null, gender: m.gender || 'm', [k]: key })}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
+        inner = `<button type="button" class="slot${it ? ' on' : ' empty'}" data-look-go="${k}"${it ? ` data-slot-off="${k}"` : ''} aria-label="${esc(it ? cosText(k, key, it, m.gender || 'm').name : t)}"${it ? ` data-tip="${productTip(cosText(k, key, it, m.gender || 'm').name, appearancePerkText(game, k, key), leftText(cosmeticLeft(game, k, key)), 'Üzerinde')}"` : ''}>${it ? `<img src="${lookURL(m.role, { ...m.look, outfit: null, wings: null, aura: null, pet: null, gender: m.gender || 'm', [k]: key })}" alt="" width="40" height="40">` : ''}<small>${t}</small></button>`; }
       return `<div class="lkcell${game.hide[k] ? ' off' : ''}">${inner}${eyeBtn(k)}</div>`; }).join('') + `<button type="button" class="look-vis" data-look-vis aria-pressed="${!HIDE_KEYS.every(k => game.hide[k])}" title="Hepsini göster ya da gizle (bonusları sürer)">${HIDE_KEYS.every(k => game.hide[k]) ? '🚫 Hepsi görünmez' : '👁 Hepsini gizle'}</button>`;
     const emptyBagCell = '<span class="slot empty" aria-hidden="true"></span>';
     $('bag').innerHTML = shown.map(it => isQueuedForSale(m.id,it.id) ? emptyBagCell
@@ -15880,7 +15915,21 @@ function boot(saved) {
     }).join('');
     }
     if (service === 'smith') {
-      const tabs = `<div class="npc-tabs" role="group" aria-label="Demirci işlemleri">${[['main', 'Tamir'], ['materials','Malzeme'], ['sock', 'Soket']].map(([k, n]) => `<button type="button" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
+      const tabs = `<div class="npc-tabs" role="group" aria-label="Demirci işlemleri">${[['main', 'Tamir'], ['materials','Malzeme'], ['sock', 'Soket'], ['look-perks', 'Özellik Ekle']].map(([k, n]) => `<button type="button" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
+      if (smithTab === 'look-perks') {
+        const m = selected();
+        const rows = activeAppearanceItems(game, m).map(([slot, key]) => {
+          const item = appearanceItem(slot, key);
+          if (!item) return '';
+          const attrs = appearancePerks(game, slot, key);
+          const id = slot + ':' + key, full = attrs.length >= LOOK_PERK_MAX;
+          return `<div class="deal" data-look-perk-row><span><b>${esc(item.name)}</b><small>${esc(appearancePerkText(game, slot, key))} · ${attrs.length}/${LOOK_PERK_MAX}</small></span>
+            ${full ? '' : `<select data-look-attr="${id}" aria-label="${esc(item.name)} için özellik">${Object.entries(ATTRS).filter(([attr]) => !attrs.includes(attr)).map(([attr, meta]) => `<option value="${attr}">${esc(meta.name)} +%${LOOK_PERK_PCT}</option>`).join('')}</select>
+            <button type="button" data-add-look-perk="${id}"${game.gems < LOOK_PERK_COST ? ' disabled' : ''}>Ekle · ${LOOK_PERK_COST} 💎</button>`}</div>`;
+        }).join('');
+        return tabs + `<p>${esc(memberLabel(m))} · ${fmt(game.gems)} elmas. Takılı her görünüme en fazla ${LOOK_PERK_MAX} farklı özellik eklenebilir.</p>` +
+          (rows ? `<div class="shop-list look-perk-list">${rows}</div>` : '<p>Özellik eklemek için önce bir mağaza görünümü tak.</p>');
+      }
       if (smithTab === 'sock') {
         const rows = Object.keys(ATTRS).map(key => `<div class="deal" style="flex-wrap:wrap;gap:4px"><span style="flex:1 1 100%" title="${esc(`Sv1 ${sockText(key, 1)}, Sv2 ${sockText(key, 2)}, Sv3 ${sockText(key, 3)}`)}"><b>${esc(SOCK_NAMES[key])} Soket Taşı</b><small>${esc(ATTRS[key].name)} +%${SOCK_VALUES.join(' / ')} · sende ${[1, 2, 3].map(lv => sockCount(game, key, lv)).join(' / ')}</small></span>${[1, 2, 3].map(lv => `<button type="button" data-sbuy="${key}:${lv}" style="flex:1;padding:4px 6px;font-size:13px" title="${esc(sockName(key, lv))}"${game.gold >= sockPrice(game, lv) && sockCount(game, key, lv) < SOCK_MAX ? '' : ' disabled'}>Sv${lv} · ${fmt(sockPrice(game, lv))}</button>`).join('')}</div>`).join('');
         return tabs + '<p class="hint">Soketli eşyanın bilgisinde (ya da Ocak’ta) taşı sokete tak. Taş her zaman tutar; yeni taş eskisinin yerine geçer. Canavarlar da soket taşı düşürür.</p>' + `<div class="shop-list">${rows}</div>`;
@@ -16098,9 +16147,9 @@ function boot(saved) {
         return `<div class="ware" style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b>${b.name}</b><small>+${b.plus} yuva${own ? ' · alındı' : ''}</small></div><div class="row">${own ? '<button type="button" disabled>Alındı</button>' : `<button type="button" class="main" data-bag-buy="${k}"${can ? '' : ' disabled'} title="${k === next ? '' : 'Önce öncekini al'}">${b.gems} 💎</button>`}</div></div>`; }).join('')}</div>` + depotRows;
   }
   function titleHTML() {
-    return `<p>Unvan adının üstünde görünür ve giyildiği sürece kalıcı özellik verir. Aynı anda yalnız bir unvan giyilir; 7, 15 ya da 30 gün süreli satılır, süre bitince silinir, elmasla yeniden alınır. İstediğin zaman değiştirebilirsin.</p>
+    return `<p>Unvan adının üstünde görünür ve Demirci’de seçtiğin özellikleri taşıyabilir. Aynı anda yalnız bir unvan giyilir; 7, 15 ya da 30 gün süreli satılır, süre bitince silinir, elmasla yeniden alınır. İstediğin zaman değiştirebilirsin.</p>
       <div class="stock">${STORE_TITLE_ORDER.filter(k => !STORE_TITLES[k].special || game.sTitles.includes(k)).map(k => { const t = STORE_TITLES[k], own = game.sTitles.includes(k), on = game.sTitle === k;
-        return `<div class="ware" style="display:block"><img src="${ttlIcon(k)}" alt="" width="44" height="44"><b style="color:#e9c8ff">${t.name}</b><small>${t.info}</small>${own ? `<small class="left">${leftText(itemLeft(game, 'title:' + k))}</small><div class="row"><button type="button" class="${on ? '' : 'main'}" data-stitle-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent" style="margin-top:6px">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-stitle-buy="${k}" data-days="${d}"${game.gems >= titleCost(t, d) ? '' : ' disabled'}>${d} gün · ${fmt(titleCost(t, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>
+        return `<div class="ware" style="display:block"><img src="${ttlIcon(k)}" alt="" width="44" height="44"><b style="color:#e9c8ff">${t.name}</b><small>${t.special ? t.info : appearancePerkText(game, 'title', k)}</small>${own ? `<small class="left">${leftText(itemLeft(game, 'title:' + k))}</small><div class="row"><button type="button" class="${on ? '' : 'main'}" data-stitle-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent" style="margin-top:6px">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-stitle-buy="${k}" data-days="${d}"${game.gems >= titleCost(t, d) ? '' : ' disabled'}>${d} gün · ${fmt(titleCost(t, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>
       ${game.sTitle ? '' : '<small>Şu an mağaza unvanı giymiyorsun.</small>'}`;
   }
   const petLeft = p => p.exp ? `<small class="left">${apetExpired(p) ? 'Süresi doldu: uyuyor, yenileyince uyanır' : leftText(p.exp - Date.now())}</small>` : '';
@@ -16144,9 +16193,9 @@ function boot(saved) {
     c.restore();
   }
   function bannerHTML() {
-    return `<p>Lonca sancağı karakterinin yanında dalgalanır. ${game.guild ? `Loncan: <b>[${esc(game.guild.tag)}] ${esc(game.guild.name)}</b>.` : '<b>Bir loncada olmalısın</b> (🛡️ Lonca panelinden).'} 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Her sancağın küçük bir özelliği vardır; takılıyken ve bir loncadaysan geçerlidir.</p>
+    return `<p>Lonca sancağı karakterinin yanında dalgalanır. ${game.guild ? `Loncan: <b>[${esc(game.guild.tag)}] ${esc(game.guild.name)}</b>.` : '<b>Bir loncada olmalısın</b> (🛡️ Lonca panelinden).'} 7, 15 ya da 30 gün süreli satılır; süre bitince silinir, elmasla yeniden alınır. Sancağa Demirci’de özellik ekleyebilirsin.</p>
       <div class="stock outfits">${Object.entries(BANNERS).filter(([k, b]) => !b.special || game.banners.includes(k)).map(([k, b]) => { const own = game.banners.includes(k), on = game.banner === k;
-        return `<div class="outfit${on ? ' on' : ''}" data-preview-banner="${k}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${bannerPerkText(k)}${on ? (game.guild ? ' · Etkin' : ' · Üzerinde, lonca bonusu kapalı') : ''}</small>
+        return `<div class="outfit${on ? ' on' : ''}" data-preview-banner="${k}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${appearancePerkText(game, 'banner', k)}${on ? (game.guild ? ' · Etkin' : ' · Üzerinde') : ''}</small>
           ${own ? `${itemLeft(game, 'banner:' + k) === Infinity ? '' : `<small class="left">${leftText(itemLeft(game, 'banner:' + k))}</small>`}<button type="button" class="${on ? '' : 'main'}" data-banner-wear="${on ? '' : k}">${on ? 'Kaldır' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-banner-buy="${k}" data-days="${d}"${game.gems >= bannerCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(bannerCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
   }
   function storeHTML() {
@@ -16173,17 +16222,17 @@ function boot(saved) {
     }).join('')}</div><p>Süre yalnızca şehir dışındayken azalır. Aynı parşömeni yine kullanırsan süre eklenir (en fazla 60 dakika).</p>`;
     if (storeTab === 'ore') return `<div class="stock"><div class="ware" style="--r:#6cb6ff"><img src="${iconURL('kolye', 1, false, 0, 0)}" alt="" width="48" height="48"><div><b>Parlak Güç Cevheri</b><small>Normal Güç Cevheri yerine + basarken kullanılır; başarı şansını +%${FINE_BONUS * 100} artırır. Sende: ${game.fineOres}</small></div><div class="row rent">${FINE_PACKS.map(([n, price]) => `<button type="button" data-fine-buy="${n}"${game.gems >= price && game.fineOres + n <= ORE_MAX ? '' : ' disabled'}>×${n} · ${price} 💎</button>`).join('')}</div></div></div><p>Demircide eşyayı seçip "Parlak cevher: Açık" yap. Bir basamak için normal cevher kadar Parlak cevher harcanır. Fiyat: tanesi ${FINE_GEMS} elmas, paketlerde biraz ucuz.</p>`;
     if (storeTab === 'cape') {
-      return `<p>Pelerin sırtında dalgalanır ve takılı olduğu sürece küçük bir güç verir. 7, 15 ya da 30 gün süreli satılır (süre uzadıkça birim fiyat düşer); süre bitince silinir, elmasla yeniden alınır. Aynı anda biri giyilir. Envanterdeki Kostüm sayfasından değiştirir ya da gizlersin. Aylık Onur Liderinin altın parıltılı pelerini bunlardan çok daha büyük ve güçlüdür; lider olursan o üstte giyilir.</p>
+      return `<p>Pelerin sırtında dalgalanır ve Demirci’de seçtiğin özellikleri taşıyabilir. 7, 15 ya da 30 gün süreli satılır (süre uzadıkça birim fiyat düşer); süre bitince silinir, elmasla yeniden alınır. Aynı anda biri giyilir. Envanterdeki Kostüm sayfasından değiştirir ya da gizlersin. Aylık Onur Liderinin altın parıltılı pelerini bunlardan çok daha büyük ve güçlüdür; lider olursan o üstte giyilir.</p>
         <div class="stock">${CAPE_ORDER.filter(k => !CAPES[k].special || game.capes.includes(k)).map(k => { const C = CAPES[k], own = game.capes.includes(k), on = capeWorn(game) === k;
-          return `<div class="ware" style="--r:${C.color}" data-preview-cape="${k}"><img src="${capeIconURL(k)}" alt="" width="48" height="48"><div><b>${C.name}</b><small>${Object.entries(C.perks).map(([a, v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ')}${on ? ' · Üzerinde' : ''}</small>${own ? `<small class="left">${leftText(capeLeft(game, k))}</small>` : ''}</div>
+          return `<div class="ware" style="--r:${C.color}" data-preview-cape="${k}"><img src="${capeIconURL(k)}" alt="" width="48" height="48"><div><b>${C.name}</b><small>${C.special ? Object.entries(C.perks).map(([a,v]) => `${ATTRS[a]?.name || a} +%${v}`).join(', ') : appearancePerkText(game, 'cape', k)}${on ? ' · Üzerinde' : ''}</small>${own ? `<small class="left">${leftText(capeLeft(game, k))}</small>` : ''}</div>
           ${own ? `<div class="row"><button type="button" class="${on ? '' : 'main'}" data-cape-wear="${on ? '' : k}">${on ? 'Çıkar' : 'Giy'}</button></div>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-cape-buy="${k}" data-days="${d}"${game.gems >= capeCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(capeCost(k, d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
     }
     if (storeTab === 'gloves') {
       const m = selected();
       const faces = game.members.map(a => `<button type="button" class="face" data-store-member="${a.id}" aria-pressed="${a.id === m.id}"><img src="${portraitURL(a.role, a.look)}" alt="" width="30" height="30">${esc(memberLabel(a))}</button>`).join('');
-      return `<div class="row">${faces}</div><p>El parıltıları ellerde yanar ve bir özelliği +%${GLOVE_PCT} artırır. Süreli satılır: süre bitince silinir, elmasla yeniden alınır. Satılamaz, pazara konamaz. Alınca seçili karakterin üstüne takılır (doluysa çantasına girer); envanterdeki Kostüm sayfasından takıp çıkarabilir ya da gizleyebilirsin.</p><div class="stock">${Object.entries(GLOVES).map(([key, G]) => {
+      return `<div class="row">${faces}</div><p>El parıltıları ellerde yanar. Demirci’de özellik ekleyebilirsin. Süreli satılır: süre bitince silinir, elmasla yeniden alınır. Satılamaz, pazara konamaz. Alınca seçili karakterin üstüne takılır (doluysa çantasına girer); envanterdeki Kostüm sayfasından takıp çıkarabilir ya da gizleyebilirsin.</p><div class="stock">${Object.entries(GLOVES).map(([key, G]) => {
         const worn = game.members.some(a => a.gear.gloves?.type === key) ? ' · Üzerinde' : '';
-        return `<div class="ware" style="--r:${G.color}" data-preview-gloves="${key}"><img src="${iconURL(key, 3, false, 0, 0)}" alt="" width="48" height="48"><div><b>${G.name}</b><small>${ATTRS[G.key].name} +%${GLOVE_PCT}${worn}</small></div><div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-glove-buy="${key}" data-days="${d}"${game.gems >= gloveCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(gloveCost(d))} 💎</button>`).join('')}</div></div>`;
+        return `<div class="ware" style="--r:${G.color}" data-preview-gloves="${key}"><img src="${iconURL(key, 3, false, 0, 0)}" alt="" width="48" height="48"><div><b>${G.name}</b><small>${appearancePerkText(game, 'gloves', key)}${worn}</small></div><div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-glove-buy="${key}" data-days="${d}"${game.gems >= gloveCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(gloveCost(d))} 💎</button>`).join('')}</div></div>`;
       }).join('')}</div>`;
     }
     if (storeTab === 'gems') return `<div class="stock">${[[50, 'Küçük kese'], [250, 'Elmas çanta'], [600, 'Elmas sandık'], [1500, 'Elmas hazine']].map(([n, name]) => `<div class="ware"><div><b>${name}</b><small>${n} elmas</small></div><div class="row"><button type="button" disabled>Yakında</button></div></div>`).join('')}</div><p>Elmas ayrıca satılacak. Ödeme sistemi henüz bağlı değil, bu paketler şimdilik alınamıyor. Başlangıçta ${START_GEMS} elmas hediye edilir.</p>`;
@@ -16195,12 +16244,12 @@ function boot(saved) {
       const item = { ...item0, ...cosText(slot, key, item0, sg) };
       const owned = owns(game, slot, key), on = m.look[slot] === key;
       const ks = Object.keys(group.items), fresh = ks.indexOf(key) >= ks.length - 2, left = owned ? cosmeticLeft(game, slot, key) : Infinity, wished = game.wish.includes(slot + ':' + key);
-      return `<div class="outfit${on ? ' on' : ''}"><button type="button" class="star${wished ? ' on' : ''}" data-wish="${slot}:${key}" aria-pressed="${wished}" aria-label="İstek listesi">${wished ? '★' : '☆'}</button>${fresh && !owned ? '<span class="badge new">Yeni</span>' : left < 3 * 864e5 && left !== Infinity ? '<span class="badge soon">Bitiyor</span>' : ''}<img src="${lookURL(m.role, { ...m.look, gender: sg, [slot]: key })}" alt="${esc(memberLabel(m))} üzerinde ${item.name}" width="112" height="112"><b>${item.name}</b><small>${item.info}</small><small class="better">${ATTRS[cosmeticAttr(slot, key)].name} +%${COS_PCT} (takılınca)</small>
+      return `<div class="outfit${on ? ' on' : ''}"><button type="button" class="star${wished ? ' on' : ''}" data-wish="${slot}:${key}" aria-pressed="${wished}" aria-label="İstek listesi">${wished ? '★' : '☆'}</button>${fresh && !owned ? '<span class="badge new">Yeni</span>' : left < 3 * 864e5 && left !== Infinity ? '<span class="badge soon">Bitiyor</span>' : ''}<img src="${lookURL(m.role, { ...m.look, gender: sg, [slot]: key })}" alt="${esc(memberLabel(m))} üzerinde ${item.name}" width="112" height="112"><b>${item.name}</b><small>${item.info}</small><small class="better">${appearancePerkText(game, slot, key)}</small>
         ${!owned ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-look-buy="${key}" data-days="${d}"${game.gems >= rentCost(item, d) ? '' : ' disabled'}>${d} gün · ${fmt(rentCost(item, d))} 💎</button>`).join('')}</div>`
           : `<small class="left">${leftText(cosmeticLeft(game, slot, key))}</small><div class="row">${on ? '<button type="button" data-look-wear="">Çıkar</button>' : `<button type="button" class="main" data-look-wear="${key}">Tak</button>`}<button type="button" data-look-all="${key}">Herkese</button></div>`}</div>`;
     }).join('');
     return `<div class="row">${faces}</div>${gtabs}${collectBar(slot)}
-      <p>Mağaza görünümleri 7, 15 ya da 30 gün süreli satılır (alırken seçersin, süre uzadıkça birim fiyat düşer); süre bitince silinir, elmasla yeniden alınır. Resimler seçili karakterde nasıl duracağını gösterir. Takılan her görünüm bir özelliği +%3 artırır. Her bölümden birer tane aynı anda takılır.</p>
+      <p>Mağaza görünümleri 7, 15 ya da 30 gün süreli satılır (alırken seçersin, süre uzadıkça birim fiyat düşer); süre bitince silinir, elmasla yeniden alınır. Resimler seçili karakterde nasıl duracağını gösterir. Görünümlere Demirci’de özellik ekleyebilirsin. Her bölümden birer tane aynı anda takılır.</p>
       <div class="stock outfits">${cards}</div>`;
   }
 
@@ -17711,7 +17760,15 @@ function boot(saved) {
         selectedId = owner.id; pickedId = bought.id; itemPage = 'info'; itemDetailsOpen = true; armed = null; invOpen = true; fsLayout();
       }
     } else if ('restock' in data) refreshStock(game);
-    else if (data.smithTab) { smithTab = ['main', 'materials', 'sock'].includes(data.smithTab) ? data.smithTab : 'main'; }
+    else if (data.smithTab) { smithTab = ['main', 'materials', 'sock', 'look-perks'].includes(data.smithTab) ? data.smithTab : 'main'; }
+    else if (data.addLookPerk) {
+      const attr = button.closest('[data-look-perk-row]')?.querySelector('[data-look-attr]')?.value;
+      if (key === 'smith' && addAppearancePerk(game, selected(), data.addLookPerk, attr)) {
+        duelBanner(game, `${ATTRS[attr].name} +%${LOOK_PERK_PCT} eklendi`, '#c5f1b8', 18, 1.8);
+        saver.touch();
+      }
+      updatePanel(); return;
+    }
     else if (data.npcTab && townOptions[key]?.some(([id]) => id === data.npcTab)) { townTabs[key] = data.npcTab; sellArmed = ''; }
     else if (data.sbuy) {
       const [key, lv] = data.sbuy.split(':'), n = buySock(game, key, Number(lv), 1);
@@ -17937,13 +17994,31 @@ function boot(saved) {
   sheetButton($('skill-refund'), () => refundSkills(selected()));
   $('view-bag').addEventListener('input', e => { if (e.target.dataset.act === 'price') listPrice = e.target.value; });
   $('view-bag').addEventListener('change', e => { if (e.target.dataset.act === 'to') { listTo = e.target.value; updatePanel(); } });
+  let lastItemClick = null;
   $('view-bag').addEventListener('click', e => {
     const slot = e.target.closest('[data-item]'), act = e.target.closest('[data-act]');
     const tab = e.target.closest('[data-item-page]');
+    if (!slot) lastItemClick = null;
     if (tab) itemPage = tab.dataset.itemPage;
     else if (e.target.closest('[data-item-back]')) { itemDetailsOpen = false; pickedId = null; }
     else if (slot) {
-      const id = Number(slot.dataset.item);
+      const id = Number(slot.dataset.item), m = selected(), now = performance.now();
+      const double = e.detail > 0 && lastItemClick?.id === id && lastItemClick.member === m &&
+        now - lastItemClick.time <= 380;
+      lastItemClick = e.detail > 0 && !double ? { id, member:m, time:now } : null;
+      if (double) {
+        const worn = Object.keys(m.gear).find(key => m.gear[key]?.id === id);
+        const selling = vendorOpen || (npcOpen === serviceAt(game) && canSellAt(npcOpen));
+        if (selling && !vendorOpen) setVendorOpen(true);
+        const changed = selling ? queueVendor(m, id, worn) :
+          worn ? unequipItem(game, m, worn) : equipItem(game, m, id);
+        itemDetailsOpen = false;
+        pickedId = null;
+        armed = null;
+        if (changed && !selling) saver.touch();
+        updatePanel();
+        return;
+      }
       itemDetailsOpen = pickedId !== id || !itemDetailsOpen;
       pickedId = itemDetailsOpen ? id : null;
       armed = null;
