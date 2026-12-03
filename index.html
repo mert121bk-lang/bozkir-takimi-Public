@@ -2559,7 +2559,9 @@ const OUTFITS = {
   altin:   { name: 'Altın Bozkır',    price: 5000, info: 'Altın işlemeli giysi, taç ve ışıltı' },
   ejder:   { name: 'Ejderha Zırhı',   price: 8000, info: 'Pullu zırh, boynuzlu miğfer, yeşil ateş' },
   seher: { name: 'Seher Muhafızı', price: 2800, info: 'Fildişi işlemeli zırh, bakır omuzluklar ve güneş arması' },
-  ayisi: { name: 'Ay İzi', price: 3200, info: 'Gece mavisi kumaş, gümüş sorguç ve hilal kuşak' }
+  ayisi: { name: 'Ay İzi', price: 3200, info: 'Gece mavisi kumaş, gümüş sorguç ve hilal kuşak' },
+  ruzgarizcisi: { name:'Rüzgâr İzcisi', price:3600, info:'Tüylü başlık, turkuaz boncuklar ve dokuma deri kuşak' },
+  gumusnobet: { name:'Gümüş Nöbetçi', price:3900, info:'Kapalı çelik miğfer, fildişi kaftan ve kızıl arma' }
 };
 // Kıyafetler cinsiyete göre ayrı tasarlanır: erkekte pelerinli tunik, kadında etekli elbise ve saç süsü
 const OUTFIT_TEXT = {
@@ -7603,6 +7605,8 @@ const SKIN = '#f3c9a0';
 
 // Mağaza kıyafetleri: giysi ve pelerin rengi, başlık ve çevresinde uçuşan parçacıklar. Silah sınıfa göre kalır.
 const OUTFIT_LOOKS = {
+  ruzgarizcisi: { body:'#b69561', trim:'#eddbb5', legs:'#594331', cape:'#874d35' },
+  gumusnobet: { body:'#d7d9cf', trim:'#c9a469', legs:'#556070', cape:'#682e35' },
   seher: { body:'#a46647', trim:'#fff0cf', legs:'#473420', cape:'#904332' },
   ayisi: { body:'#405176', trim:'#d5e8ff', legs:'#282d49', cape:'#453b64' },
   orman:   { body: '#4d7a37', trim: '#cfe58c', legs: '#4a3822', cape: '#2f5228' },
@@ -7620,7 +7624,23 @@ const HEAD = 10.2;
 
 function drawOutfitHead(c, kind, hy, L, o) {
   c.save(); c.translate(0, hy); c.scale(HEAD / 9.4, HEAD / 9.4); c.translate(0, -hy);
-  if (kind === 'seher' || kind === 'ayisi') {
+  if (kind === 'ruzgarizcisi') {
+    const count = o.look?.gender === 'f' ? 7 : 9;
+    for (let i = 0; i < count; i++) {
+      const fan = i / (count - 1) - .5;
+      c.save(); c.translate(fan * 16, hy - 7); c.rotate(-Math.PI / 2 + fan * 1.8);
+      feather(c, 15 + (1 - Math.abs(fan)) * 5, 4.7, '#efe8d6', '#584e3b');
+      c.restore();
+    }
+    shape(c, [[-10,hy-5],[-9,hy-9],[0,hy-11],[9,hy-9],[10,hy-5]], '#72513a', OUT, 1);
+    for (const x of [-6,-2,2,6]) oval(c,x,hy-7.5,1,1,'#77b2a8');
+  } else if (kind === 'gumusnobet') {
+    shape(c, [[-9,hy-14],[8,hy-14],[10,hy-6],[8,hy+8],[0,hy+10],[-8,hy+7],[-10,hy-6]],
+      blend(c,-10,hy,10,hy,'#d6e0e4','#6f7b86','#c5ced7'), OUT, 1.2);
+    stroke(c, [[-8,hy-5],[-2,hy-4],[2,hy-4],[8,hy-5]], '#252c35',2);
+    stroke(c, [[0,hy-13],[0,hy+7]], '#dce4e5',1.4);
+    for (const x of [-5,-2,2,5]) for (const y of [1,4]) oval(c,x,hy+y,.65,.65,'#38424a');
+  } else if (kind === 'seher' || kind === 'ayisi') {
     shape(c, [[-10,hy-4],[-8,hy-12],[-3,hy-15],[4,hy-14],[9,hy-9],[10,hy-4]], L.body, OUT, 1.2);
     stroke(c, [[-8,hy-6],[0,hy-9],[8,hy-6]], L.trim, 1.5);
     if (kind === 'seher') star(c, 0, hy-10, 3.8, 1.9, 6, L.trim, L.cape);
@@ -7685,7 +7705,26 @@ function drawOutfitHead(c, kind, hy, L, o) {
 }
 
 // Gövdenin üstündeki süsler
-function drawOutfitTrim(c, kind, bob, L) {
+function drawOutfitTrim(c, kind, bob, L, step, female) {
+  if (kind === 'ruzgarizcisi' || kind === 'gumusnobet') {
+    const scout = kind === 'ruzgarizcisi', hem = (female ? 18 : 15) + bob;
+    const width = female ? 8 : 6, sway = step * (female ? 1.6 : 1);
+    shape(c, [[-6,3+bob],[6,3+bob],[width+sway,hem-2],[sway,hem],[-width+sway,hem-2]],
+      scout ? L.cape : '#eeeadf', L.trim, 1.2);
+    stroke(c, [[-8,3+bob],[0,4+bob],[8,3+bob]], '#50392b', 2.7);
+    if (scout) {
+      for(let i=-4;i<=4;i++) {
+        stroke(c, [[i*1.6,-6+bob],[i*1.3,1+Math.abs(i)*-.7+bob]], L.trim, .85);
+        oval(c,i*1.7,-6.8+bob,.85,.85,i%2 ? '#7bbab1' : '#efe1bd');
+      }
+      for(let i=-3;i<=3;i++) stroke(c, [[sway+i*1.5,hem-1],[sway+i*1.8,hem+2]], '#d8bb83',.85);
+    } else {
+      stroke(c, [[0,-6+bob],[0,1+bob]], '#963642',2.1);
+      stroke(c, [[-4,-3.4+bob],[4,-3.4+bob]], '#963642',2.1);
+      box(c,-1.6,1.5+bob,3.2,2.6,.5,'#bc9657');
+    }
+    return;
+  }
   if (kind === 'seher' || kind === 'ayisi') {
     stroke(c, [[-7,-5+bob],[0,2+bob],[7,-5+bob]], L.trim, 1.6);
     shape(c, [[0,-2+bob],[3,1+bob],[0,5+bob],[-3,1+bob]], L.trim, L.cape, 0.8);
@@ -8832,14 +8871,14 @@ function drawHuman(c, variant, o) {
     if (!outfit) { glow(c, 1, 3.2 + bob, 5, '130,255,190', 0.7); oval(c, 1, 3.2 + bob, 2.2, 2.2, '#c9ffe0'); }
   }
 
-  if (outfit) drawOutfitTrim(c, outfit, bob, L);
+  if (outfit) drawOutfitTrim(c, outfit, bob, L, step, female);
   else {
     classBody(c, role, o, bob, L, variant, female);
     if (armorArt) drawEquippedArmor(c, variant, bob, armorArt);
     else drawClassInsignia(c, variant, bob);
   }
   // Omuzluklar
-  if (!armorArt && (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || (!female && (outfit || role === 'suikastci' || role === 'okcu')))) {
+  if (!armorArt && (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || outfit === 'gumusnobet' || (!female && (outfit || role === 'suikastci' || role === 'okcu')))) {
     const metal = outfit ? [tone(L.trim, 0.3), tone(L.trim, -0.35)] : role === 'suikastci' || role === 'okcu' ? ['#a8794a', '#5d3a20'] : role === 'hero' ? ['#fff0a8', '#c98a1c'] : ['#eef2f9', '#6f788c'];
     for (const x of [-7.8, 7.8]) {
       if (role === 'savasci') shape(c, [[x - 2, -8.4 + bob], [x * 1.42, -13.6 + bob], [x + 2.2, -7.6 + bob]], '#efe3c4', OUT, 1.1);
@@ -13413,7 +13452,7 @@ function boot(saved) {
   let lastService = serviceAt(game), npcOpen = null, npcPending = null, armed = null, loading = false, saveFailed = false;
   let wide = false, sheetOpen = false, invOpen = false, menuOpen = false;
   const dismissed = { market: false };
-  let forge = null, storeOpen = false, storeTab = 'vitrin', chestAnim = false, chestRes = null, storeGender = '', storeView = '', dealtAt = -Infinity;
+  let forge = null, storeOpen = false, storeTab = 'vitrin', chestAnim = false, chestRes = null, storeView = '', dealtAt = -Infinity;
   let naming = false, renaming = false, bigMap = false, useTalisman = true, useFine = false, plusNote = null, region = '', regionAt0 = -Infinity;
   let marketView = '', listPrice = '', listFor = null, listTo = '';
   const net = { db: null, room: null, write: null, peers: [], seen: new Map(), wbOthers: 0, wbHitters: 0, wbTop: [], wbCycle: -1, wbUnsub: null, wbSent: -1, wbBusy: false, wbAt: 0,
@@ -16028,7 +16067,7 @@ function boot(saved) {
     const hours = Math.max(1, Math.ceil((next - Date.now()) / 36e5)), bought = game.deals.day === dayKey() ? game.deals.bought : [];
     const cards = dealsOf().map(id => {
       const [sl, k] = id.split(':'), it = COSMETICS[sl].items[k], full = rentCost(it, 30), now = dealCost(id), have = owns(game, sl, k), sg = m.gender || 'm';
-      const name = it.name, can = game.gems >= now && !have && !bought.includes(id);
+      const name = cosText(sl, k, it, sg).name, can = game.gems >= now && !have && !bought.includes(id);
       return `<div class="outfit deal-card"><button type="button" class="star${game.wish.includes(id) ? ' on' : ''}" data-wish="${esc(id)}" aria-pressed="${game.wish.includes(id)}" aria-label="İstek listesi">${game.wish.includes(id) ? '★' : '☆'}</button><span class="badge">-%${DEAL_OFF * 100}</span><img src="${lookURL(m.role, { ...m.look, gender: sg, [sl]: k })}" alt="${esc(m.role)} üzerinde ${esc(name)}" width="112" height="112"><b>${esc(name)}</b><small>${esc(COSMETICS[sl].tab)} · 30 gün</small>
         <small><s>${fmt(full)}</s> <b style="color:#8dffc8">${fmt(now)} 💎</b></small>
         ${have ? '<small class="left">Sahipsin</small>' : `<button type="button" class="main" data-deal-buy="${esc(id)}"${can ? '' : ' disabled'}>${bought.includes(id) ? 'Alındı' : 'Al'}</button>`}</div>`;
@@ -16144,14 +16183,14 @@ function boot(saved) {
     if (storeTab === 'gems') return `<div class="stock">${[[50, 'Küçük kese'], [250, 'Elmas çanta'], [600, 'Elmas sandık'], [1500, 'Elmas hazine']].map(([n, name]) => `<div class="ware"><div><b>${name}</b><small>${n} elmas</small></div><div class="row"><button type="button" disabled>Yakında</button></div></div>`).join('')}</div><p>Elmas ayrıca satılacak. Ödeme sistemi henüz bağlı değil, bu paketler şimdilik alınamıyor. Başlangıçta ${START_GEMS} elmas hediye edilir.</p>`;
     const m = selected(), slot = storeTab, group = COSMETICS[slot];
     const faces = game.members.map(a => `<button type="button" class="face" data-store-member="${a.id}" aria-pressed="${a.id === m.id}"><img src="${portraitURL(a.role, a.look)}" alt="" width="30" height="30">${esc(memberLabel(a))}</button>`).join('');
-    const sg = slot === 'outfit' ? (storeGender || m.gender || 'm') : (m.gender || 'm'), other = sg !== (m.gender || 'm');
-    const gtabs = slot === 'outfit' ? `<div class="row">${[['m', 'Erkek kıyafetleri'], ['f', 'Kadın kıyafetleri']].map(([k, t]) => `<button type="button" data-store-gender="${k}" aria-pressed="${k === sg}">${t}</button>`).join('')}</div>` : '';
+    const sg = m.gender || 'm';
+    const gtabs = slot === 'outfit' ? `<p>${sg === 'f' ? 'Kadın kıyafetleri' : 'Erkek kıyafetleri'}</p>` : '';
     const cards = Object.entries(group.items).map(([key, item0]) => {
       const item = { ...item0, ...cosText(slot, key, item0, sg) };
-      const owned = owns(game, slot, key), on = m.look[slot] === key && !other;
+      const owned = owns(game, slot, key), on = m.look[slot] === key;
       const ks = Object.keys(group.items), fresh = ks.indexOf(key) >= ks.length - 2, left = owned ? cosmeticLeft(game, slot, key) : Infinity, wished = game.wish.includes(slot + ':' + key);
       return `<div class="outfit${on ? ' on' : ''}"><button type="button" class="star${wished ? ' on' : ''}" data-wish="${slot}:${key}" aria-pressed="${wished}" aria-label="İstek listesi">${wished ? '★' : '☆'}</button>${fresh && !owned ? '<span class="badge new">Yeni</span>' : left < 3 * 864e5 && left !== Infinity ? '<span class="badge soon">Bitiyor</span>' : ''}<img src="${lookURL(m.role, { ...m.look, gender: sg, [slot]: key })}" alt="${esc(memberLabel(m))} üzerinde ${item.name}" width="112" height="112"><b>${item.name}</b><small>${item.info}</small><small class="better">${ATTRS[cosmeticAttr(slot, key)].name} +%${COS_PCT} (takılınca)</small>
-        ${other ? `<button type="button" disabled>${sg === 'f' ? 'Kadın' : 'Erkek'} karakter için</button>` : !owned ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-look-buy="${key}" data-days="${d}"${game.gems >= rentCost(item, d) ? '' : ' disabled'}>${d} gün · ${fmt(rentCost(item, d))} 💎</button>`).join('')}</div>`
+        ${!owned ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-look-buy="${key}" data-days="${d}"${game.gems >= rentCost(item, d) ? '' : ' disabled'}>${d} gün · ${fmt(rentCost(item, d))} 💎</button>`).join('')}</div>`
           : `<small class="left">${leftText(cosmeticLeft(game, slot, key))}</small><div class="row">${on ? '<button type="button" data-look-wear="">Çıkar</button>' : `<button type="button" class="main" data-look-wear="${key}">Tak</button>`}<button type="button" data-look-all="${key}">Herkese</button></div>`}</div>`;
     }).join('');
     return `<div class="row">${faces}</div>${gtabs}${collectBar(slot)}
@@ -17008,7 +17047,6 @@ function boot(saved) {
     if (options?.cosmetic) {
       const [slot, key] = options.cosmetic.split(':');
       look[slot] = key;
-      if (slot === 'outfit' && storeTab !== 'vitrin' && storeGender) look.gender = storeGender;
     }
     if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
     if (options?.previewGloves) look.gloves = options.previewGloves;
@@ -17805,8 +17843,7 @@ function boot(saved) {
     if ('storeClose' in data) { openStore(false); return; }
     if ('storePreview' in data || button.id === 'store-preview-reset') return;
     if (data.storeTab) storeTab = data.storeTab;
-    else if (data.storeGender) storeGender = data.storeGender;
-    else if (data.storeMember) selectedId = Number(data.storeMember);
+    else if (data.storeMember) { selectedId = Number(data.storeMember); previewIndex = -1; }
     else if (data.dealBuy) { if (performance.now() - dealtAt < 600) return; if (buyDeal(game, data.dealBuy)) { const [sl, k] = data.dealBuy.split(':'); wearCosmetic(game, selected(), sl, k); dealtAt = performance.now(); roster = ''; } }
     else if (data.wish) toggleWish(game, data.wish);
     else if ('weekendBuy' in data) { if (performance.now() - dealtAt < 600) return; if (buyWeekend(game)) { dealtAt = performance.now(); roster = ''; game.fx.push({ type: 'banner', text: 'Hafta sonu paketi alındı', color: '#ffe08a', size: 22, t: 2.5 }); } }
