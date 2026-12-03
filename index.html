@@ -1521,10 +1521,11 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
 
   <div id="menu" class="menu win win-center">
   <div class="row">
+    <button type="button" id="switch-char" class="main" title="Mevcut karakteri kaydedip karakter seçim ekranına dön">Karakter seçimine dön</button>
     <button id="reset">Baştan başla</button>
-    <button id="switch-char" title="Karakter seçim ekranına dön">Karakter değiştir</button>
     <button id="logout" title="Hesabından çık">Çıkış yap</button>
   </div>
+  <p id="switch-char-status" class="save" role="status" hidden></p>
   <p id="save-status" class="save"></p>
   <p id="online" class="save"></p>
 
@@ -12487,21 +12488,29 @@ function boot(saved) {
     const tint = MOB_TINTS[mob.id % MOB_TINTS.length];
     const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
     if (mob.boss) {
-      const finalBoss = mob.rift && game.rift && !game.rift.den && riftStyle(game.rift) === 'final';
-      const rushBoss = mob.rift && game.rift?.mode === 'rush';
-      const index = rushBoss ? mob.stats.art : mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
-      const ancient = !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
-      const pulse = Math.sin(clock * 3) * 3;
-      const big = finalBoss ? 1.35 : mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
-      glow(ctx, mob.x, mob.y + 16, 62 * big, mob.world ? WB_GLOW[wbIndex(mob.world)] : mob.uniq ? '255,90,170' : ancient ? '190,120,255' : '255,180,60', 0.38);
-      ring(mob.x, mob.y + 22 * big, (42 + pulse) * big, (15 + pulse / 3) * big, mob.world ? ARENA_THEMES[WBOSSES[wbIndex(mob.world)].arena].ring : mob.uniq ? '#ff7ad0' : ancient ? '#d4a2ff' : '#ffc34d', 2.5, [14, 7], clock * 20);
+      const rift = mob.rift && game.rift && !game.rift.den ? game.rift : null;
+      const look = rift ? riftBossLook(rift) : null;
+      const phase = look === 'final' ? rift.phase : 1;
+      const palette = look === 'final' && phase === 3 ? ['#241226','#813756','#ff88a6','#ffe0a0']
+        : look === 'final' && phase === 2 ? ['#1b193c','#434e9e','#a2d9ff','#fff2bc']
+        : look === 'weekly' ? [ ...RIFT_BOSS_PALETTES.weekly.slice(0, 2), WEEKLY_ACCENTS[mob.stats.name] || '#78ebcb', '#f7fff4' ]
+        : RIFT_BOSS_PALETTES[look];
+      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
+      const ancient = !rift && !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
+      const pulse = calmMotion ? 0 : Math.sin(clock * 3) * 3;
+      const big = look === 'final' ? 1.37 : rift ? 1.11 : mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
+      glow(ctx, mob.x, mob.y + 16, 62 * big, palette ? fxRgb(palette[2]) : mob.world ? WB_GLOW[wbIndex(mob.world)] : mob.uniq ? '255,90,170' : ancient ? '190,120,255' : '255,180,60', 0.38);
+      ring(mob.x, mob.y + 22 * big, (42 + pulse) * big, (15 + pulse / 3) * big, palette ? palette[2] : mob.world ? ARENA_THEMES[WBOSSES[wbIndex(mob.world)].arena].ring : mob.uniq ? '#ff7ad0' : ancient ? '#d4a2ff' : '#ffc34d', 2.5, [14, 7], clock * 20);
       groundShadow(ctx, mob.x, mob.y + 22 * big, 38 * big, 11 * big, 0.45);
       // Saldırırken kurbanına doğru atılır
       const lunge = swing == null ? 0 : Math.sin(swing * Math.PI) * 7;
       ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy); ctx.scale(a.face * 1.7 * big, 1.7 * big);
-      body(c => {
-        if (finalBoss) drawFinalGuardian(c, game.rift.phase, calmMotion ? 0 : clock);
-        else if (mob.den) drawWolf(c, pose(a, swing), { color: '#52616f', dark: '#323942', belly: '#bac1bc', eye: '#f1b486', mane: '#a4acb1', ironCollar: true });
+      if (look) {
+        const paint = c => drawRiftBoss(c, look, phase, calmMotion ? 0 : clock, swing, palette);
+        if (hurt) drawFlashed(ctx, 214, '#ffffff', 0.45 * hurt, paint);
+        else paint(ctx);
+      } else body(c => {
+        if (mob.den) drawWolf(c, pose(a, swing), { color: '#52616f', dark: '#323942', belly: '#bac1bc', eye: '#f1b486', mane: '#a4acb1', ironCollar: true });
         else BOSS_ART[index](c, pose(a, swing));
       });
       ctx.restore();
@@ -12956,7 +12965,7 @@ function boot(saved) {
     shade.addColorStop(0, 'rgba(15,10,25,0)'); shade.addColorStop(1, 'rgba(15,10,25,.42)');
     ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
     const den = game.rift?.den;
-    const map = mapRect(w), boss = game.mobs.find(b => b.boss && !b.raid && !b.world && !b.war && (!den || b.den)), wm = den ? null : worldMob(game);
+    const map = mapRect(w), boss = game.mobs.find(b => b.boss && !b.dead && (game.rift ? b.rift : !b.rift && !b.raid && !b.world && !b.war)), wm = game.rift ? null : worldMob(game);
     drawMinimap(map);
     { const ht = Math.round(map.y + map.h + 80); if (ht !== hudTopPx) { hudTopPx = ht; document.documentElement.style.setProperty('--hud-top', ht + 'px'); } }
     // Boss canları ekranın üst ortasında, büyük ve sayılarıyla gösterilir
@@ -13424,22 +13433,93 @@ function boot(saved) {
     label('Alanın dışına çık', m.x, m.y - 25, '#ffe4bc', 14);
   }
 
-  function drawFinalGuardian(c, phase, t) {
-    const edge = phase === 3 ? '#fe91a5' : '#d4baff';
-    const gold = '#f5d898';
-    const bob = Math.sin(t * 2) * 2;
-    c.save(); c.translate(0, bob);
-    for (const side of [-1, 1]) {
-      c.save(); c.scale(side, 1);
-      shape(c, [[10,-30],[30,-68],[62,-87],[51,-52],[69,-57],[47,-27],[65,-25],[26,4]], '#29203f', edge, 1.2);
-      shape(c, [[15,-27],[41,-62],[27,-30],[48,-35],[23,-10]], '#754d9e', gold, 0.7);
-      shape(c, [[12,-29],[29,-35],[37,-20],[28,-10],[33,9],[20,19],[16,6]], '#4d385e', gold, 1);
+  const RIFT_BOSS_PALETTES = {
+    final: ['#191229','#5d3e83','#d7b4ff','#ffe3a4'],
+    tower: ['#14232c','#485b66','#b3deeb','#f1faf9'],
+    hiz: ['#2a1819','#7d4131','#ffa85c','#ffe8b1'],
+    daily: ['#1b2923','#455943','#aad88b','#f0efb4'],
+    iron: ['#20232b','#626975','#ef986b','#fbe1ad'],
+    ash: ['#321723','#853b37','#ff8252','#ffeb9e'],
+    ice: ['#162744','#36669a','#8fe7ff','#e7ffff'],
+    sentinel: ['#251724','#743a53','#ff9eac','#ffe0a7'],
+    weekly: ['#12282d','#326069','#78ebcb','#e8fff1']
+  };
+  const WEEKLY_ACCENTS = {
+    'Fırtına Hükümdarı': '#b6c4ff', 'Kemik Kral': '#f8e6b1', 'Alev Efendisi': '#ffa177',
+    'Buz Hâkimi': '#98eaff', 'Gölge Sultan': '#df9fff', 'Taş Dev': '#bac9ad', 'Kum Kâhini': '#efd083'
+  };
+  function riftBossLook(r) {
+    const style = riftStyle(r);
+    if (style === 'rush') return ['iron', 'ash', 'ice', 'sentinel'][(r.floor - 1) % 4];
+    return style;
+  }
+  function drawRiftBoss(c, look, phase, t, swing, palette) {
+    const [shadow, metal, edge, hot] = palette;
+    const airborne = look === 'final' || look === 'ice' || look === 'weekly';
+    const winged = look === 'final' || look === 'ash';
+    const strike = swing == null ? 0 : Math.sin(swing * Math.PI);
+    const float = airborne ? Math.sin(t * 2.5) * 2.7 : 0;
+    const plate = (pts, shine = edge, top = -50, bottom = 19) =>
+      shape(c, pts, blend(c, -18, top, 22, bottom, shine, metal, shadow), '#100e1c', 2);
+    const crystal = (x,y,w,h) => {
+      shape(c, [[x,y-h],[x+w,y],[x,y+h],[x-w,y]], shadow, edge, 1.3);
+      shape(c, [[x,y-h+2],[x+w-2,y],[x,y+h-3]], hot, null);
+    };
+    c.save(); c.translate(0, float);
+    if (airborne) {
+      c.save(); c.translate(0,-44);
+      hoop(c,0,0,look==='final'?36:29,look==='final'?35:28,edge,1.5);
+      hoop(c,0,0,look==='final'?41:34,look==='final'?41:33,hot,0.8,-2.9+t*0.2,-0.4+t*0.2);
+      for (let i=0;i<5;i++) {
+        const a=i*TAU/5+t*0.52;
+        crystal(Math.cos(a)*38,Math.sin(a)*33,2.6,4.5);
+      }
       c.restore();
     }
-    shape(c, [[-19,-31],[0,-43],[19,-31],[17,-5],[23,19],[5,14],[0,25],[-5,14],[-23,19],[-17,-5]], '#21192f', edge, 1.4);
-    shape(c, [[0,-32],[8,-19],[0,-8],[-8,-19]], edge, '#fff5d9', 1);
-    shape(c, [[-12,-39],[-17,-59],[-7,-51],[0,-66],[7,-51],[17,-59],[12,-39],[0,-33]], '#3a284d', gold, 1.2);
-    c.fillStyle = '#fff4cf'; c.fillRect(-7,-46,14,2);
+    for (const side of [-1,1]) {
+      c.save(); c.scale(side,1);
+      if (winged) {
+        c.save(); c.translate(12,-34); c.rotate(Math.sin(t*2.3)*0.075+strike*0.16);
+        for (let i=0;i<(phase>=2 ? 4 : 3);i++) {
+          const x=45-i*6, y=-51+i*16;
+          plate([[0,2],[13,y+12],[x,y],[x-7,y+19],[x+5,y+13],[x-10,y+29],[10,11]], edge, y, 12);
+          stroke(c,[[4,4],[x-9,y+13],[x,y]],hot,1.1);
+        }
+        c.restore();
+      }
+      if (look === 'ice') {
+        crystal(29,-32+Math.sin(t*3)*3,8,24);
+        crystal(37,-4,5,13);
+      }
+      if (!airborne) {
+        plate([[4,1],[17,1],[21,21],[17,28],[4,28],[2,19]],edge,0,28);
+        stroke(c,[[5,19],[18,18]],edge,1.4);
+      }
+      const crest = look === 'tower' ? [[11,-41],[16,-52],[21,-52],[21,-44],[27,-44],[27,-52],[33,-52],[35,-25]]
+        : look === 'daily' ? [[11,-41],[19,-44],[25,-54],[28,-41],[38,-47],[35,-24]]
+        : [[11,-43],[23,-54],[36,-44],[39,-33],[29,-23],[15,-24]];
+      plate(crest,edge,-52,-23);
+      c.translate(20,-24); c.rotate(side*strike*0.26);
+      plate([[0,-2],[14,-4],[17,9],[12,18],[1,17],[-3,8]],edge,-4,18);
+      if (look === 'iron' || look === 'sentinel' || look === 'hiz') {
+        plate([[9,-31],[19,-36],[22,-19],[16,17],[11,25],[7,17],[10,-15],[4,-16]],hot,-36,24);
+        stroke(c,[[12,15],[17,-30]],edge,1.5);
+      } else if (look === 'daily') {
+        for (let i=0;i<3;i++) stroke(c,[[2+i*4,4],[7+i*4,14]],hot,1.3);
+      }
+      c.restore();
+    }
+    const lower = airborne ? 29 : 13;
+    plate([[-17,-37],[-9,-45],[9,-45],[18,-37],[15,-12],[22,8],[10,14],[0,lower],[-10,14],[-22,8],[-15,-12]],edge,-43,lower);
+    shape(c,[[-13,-35],[0,-31],[13,-35],[11,-20],[0,-14],[-11,-20]],shadow,edge,1);
+    crystal(0,-24,phase>=3?9:7,phase>=3?13:10);
+    for (const side of [-1,1]) stroke(c,[[side*6,-10],[side*11,-1],[side*5,10]],hot,1.4);
+    plate([[-12,-43],[-17,-58],[-8,-56],[-5,-64],[0,-57],[5,-64],[8,-56],[17,-58],[12,-43],[0,-37]],edge,-64,-37);
+    shape(c,[[-9,-49],[-2,-47],[0,-44],[2,-47],[9,-49],[6,-44],[0,-41],[-6,-44]],hot);
+    if (look === 'final' && phase >= 2) {
+      crystal(-16,-65,4,10); crystal(16,-65,4,10);
+      if (phase >= 3) crystal(0,-75,7,13);
+    }
     c.restore();
   }
 
@@ -17306,7 +17386,33 @@ function boot(saved) {
       catch { $('share-note').textContent = 'Bu tarayıcı resim kopyalamayı desteklemiyor; ekran görüntüsü al.'; }
     });
   });
-  $('switch-char').addEventListener('click', () => { try { saver.flush(); sessionStorage.removeItem(SLOT_NOW); } catch {} location.reload(); });
+  $('switch-char').addEventListener('click', async () => {
+    if (loading) return;
+    const button = $('switch-char'), status = $('switch-char-status');
+    status.hidden = true;
+    button.disabled = true;
+    $('loading').textContent = 'Karakter kaydediliyor…';
+    setLoading(true);
+    try {
+      if (!saveFailed) {
+        const cloud = saver.flush();
+        await Promise.race([Promise.resolve(cloud).catch(() => {}), new Promise(resolve => setTimeout(resolve, 2200))]);
+        if (!saver.status().localOk) {
+          throw new Error('local-save');
+        }
+      }
+      sessionStorage.removeItem(SLOT_NOW);
+      location.reload();
+    } catch (error) {
+      setLoading(false);
+      $('loading').textContent = 'Kayıt yükleniyor…';
+      status.textContent = error?.message === 'local-save'
+        ? 'Karakter bu tarayıcıya kaydedilemedi. Tekrar dene.' : 'Karakter seçimine dönülemedi. Tekrar dene.';
+      status.hidden = false;
+      button.disabled = false;
+      button.focus();
+    }
+  });
   $('logout').addEventListener('click', () => { try { saver.flush(); } catch {} sessionEnd(); location.reload(); });
 
   startNet().catch(() => {});
