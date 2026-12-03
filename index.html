@@ -2221,7 +2221,7 @@ function awakenSpirit(g, now = Date.now()) {
   g.spirit.activeUntil = Math.min(g.spirit.expiresAt, now + SPIRIT_ACTIVE);
   g.spirit.readyAt = g.spirit.activeUntil + SPIRIT_COOLDOWN;
   g.mounted = false;
-  g.fx.push({type:'revive',x:h.x,y:h.y,t:1.1},{type:'banner',text:SPIRIT_NAME,size:24,color:'#c3b8ff',t:2});
+  g.fx.push({type:'shadow-awaken',x:h.x,y:h.y,t:1.35},{type:'banner',text:SPIRIT_NAME,size:24,color:'#c3b8ff',t:2});
   return true;
 }
 const spiritVital = (g,m) => m === g.members[0] && spiritEquipped(g) ? 1 + (15 + spiritPlus(g)) / 100 : 1;
@@ -9018,16 +9018,79 @@ function protectFaceFromWeapon(c, headY, radiusX, radiusY) {
   c.clip('evenodd');
 }
 
+function spiritRings(c, x, y, t, scale = 1) {
+  c.save(); c.translate(x,y); c.scale(scale,scale);
+  oval(c,0,0,32,10,'rgba(75,37,114,.38)');
+  for (const [rx,ry,dir,color] of [[31,10,1,'#d290ff'],[24,7,-1,'#ab71f6'],[34,12,-1,'#e8ae65']]) {
+    c.beginPath(); c.ellipse(0,0,rx,ry,0,0,TAU);
+    c.setLineDash([9,6,2,5]); c.lineDashOffset = t*dir*31;
+    c.strokeStyle=color; c.lineWidth=1.35; c.stroke();
+  }
+  c.restore();
+}
+
+function drawShadowForm(c, variant, o) {
+  const t = o.t || 0, strike = o.swing == null ? 0 : Math.sin(o.swing*Math.PI);
+  const drift = Math.sin(t*3) * 1.6;
+  const female = o.look?.gender === 'f', waist = female ? 5 : 7;
+  const shadow = '#17122a', rim = '#9873da', flare = '#e4b6ff';
+  const skin = blend(c,-13,-13,12,13,'#685381','#332341','#231935');
+  glow(c,0,-12,34,'150,73,243',.40);
+  glow(c,0,14,24,'183,101,254',.23);
+  for (const side of [-1,1]) {
+    c.save(); c.scale(side,1);
+    const sweep = side*drift, toe = 5+sweep-strike*2;
+    shape(c,[[4,3],[13,0],[23,11+sweep],[17,24+sweep],[21,33+sweep],[10,23+sweep]], '#43245e85','#9466ba8c',.9);
+    limb(c,[[waist-2,5],[8+sweep,14],[toe,24]],skin,6.4);
+    shape(c,[[toe-2,20],[toe+3,22],[toe+5,29+sweep],[toe+1,30+sweep]],'#21152f','#744d96',1);
+    c.restore();
+  }
+  shape(c,[[-15,-11],[-9,-16],[0,-13],[9,-16],[15,-10],[waist,2],[8,9],[0,12],[-8,9],[-waist,2]],skin,'#21162e',1.5);
+  bend(c,-12,-9,-4,-7,0,-5,'#ba8fb699',1.2);
+  bend(c,0,-5,5,-7,12,-9,'#ad7ba399',1.2);
+  for (let i=0;i<3;i++) bend(c,-5+i*.3,-3+i*3,0,-.9+i*3,5-i*.3,-3+i*3,'#9b64b07c',.8);
+  star(c,0,-5,3.3,1.1,4,'#f5d7ff');
+  for (const side of [-1,1]) {
+    const lift = Math.sin(t*3+side)*2, fistX = side*(20+strike*8), fistY = -1+lift-strike*9;
+    c.save(); c.scale(side,1);
+    shape(c,[[7,-14],[13,-21],[17,-25],[18,-19],[25,-24],[23,-13],[19,-6],[13,-7],[8,-10]],
+      blend(c,8,-18,24,-7,'#725080','#342244'),shadow,1.4);
+    stroke(c,[[12,-16],[17,-20],[17,-13],[22,-17]],'#ba87ce',1.1);
+    c.restore();
+    limb(c,[[side*15,-9],[side*20,5+lift], [fistX,fistY]],skin,5.8);
+    oval(c,fistX,fistY,3.6,3,shadow,rim,.8);
+    glow(c,fistX,fistY,14,'183,100,255',.5);
+    const wiggle = Math.sin(t*13+side)*4;
+    const bolt = [[fistX,fistY],[fistX+side*6,fistY-6+wiggle],[fistX+side*3,fistY-13],[fistX+side*11,fistY-20-wiggle]];
+    stroke(c,bolt,'#8a47eb',4);
+    stroke(c,bolt,flare,1.35);
+    stroke(c,[bolt[1],[fistX+side*12,fistY-4],[fistX+side*15,fistY-8+wiggle]],'#b97aff',.95);
+  }
+  const hy = -21 + drift*.45;
+  for (const side of [-1,1]) {
+    shape(c,[[side*5,hy-6],[side*10,hy-13],[side*14,hy-23],[side*16,hy-16],[side*11,hy-7],[side*8,hy-4]],
+      blend(c,0,hy,side*16,hy-20,shadow,'#75578b','#bc84db'),shadow,1);
+  }
+  shape(c,[[-8,hy-5],[-4,hy-9],[3,hy-8],[8,hy-4],[7,hy+5],[3,hy+9],[-3,hy+8],[-7,hy+4]],
+    blend(c,-8,hy-8,7,hy+9,'#a689b5','#785d8b','#3e284d'),shadow,1);
+  stroke(c,[[-5,hy-1],[-2,hy+.4]],'#f4cfff',1.45);
+  stroke(c,[[2,hy+.4],[6,hy-1]],'#f4cfff',1.45);
+  stroke(c,[[-1,hy+5],[3,hy+5]],'#2a1c39',1.0);
+  for (let i=0;i<5;i++) {
+    const phase=(t*.65+i/5)%1, x=Math.sin(i*3+t*2)*22;
+    glow(c,x,24-phase*63,3,'176,110,255',Math.sin(phase*Math.PI)*.65);
+  }
+}
+
 function drawHuman(c, variant, o) {
   c.save();
   const form = CLASS_SILHOUETTES[variant];
   if (form) c.scale(form[0], form[1]);
   const role = ART_OF[variant] || 'savasci';
-  const baseLook = o.look || {};
-  const worn = baseLook.spirit && !o.fallen ? { ...baseLook, wings:null, aura:null, cape:null, lead:false, gloves:null } : baseLook;
+  const worn = o.look || {};
+  if (worn.spirit && !o.fallen) { drawShadowForm(c, variant, o); c.restore(); return; }
   const female = worn.gender === 'f';
-  const transformed = worn.spirit && !o.fallen;
-  const outfit = transformed ? 'gumusnobet' : worn.outfit && OUTFIT_LOOKS[worn.outfit] ? worn.outfit : null;
+  const outfit = worn.outfit && OUTFIT_LOOKS[worn.outfit] ? worn.outfit : null;
   const gearArt = outfit ? 0 : validEquipmentArt(worn.equipmentArt);
   const armorArt = (gearArt >> 3) & 7, helmetArt = gearArt & 7;
   const base = LOOKS[variant] || LOOKS.savasci;
@@ -9035,17 +9098,7 @@ function drawHuman(c, variant, o) {
   // Kıyafet renkleri cinsiyete göre ayrılır: kadında açık, parlak tonlar; erkekte koyu, doygun tonlar
   if (outfit) L = female ? { ...L, body: tone(L.body, 0.14), legs: tone(L.legs, 0.1) } : { ...L, body: tone(L.body, -0.12), legs: tone(L.legs, -0.1) };
   if (worn.hair != null && HAIR_TONES[worn.hair]) L = { ...L, hair: HAIR_TONES[worn.hair] };
-  if (transformed) L = { ...L, body:'#343650', legs:'#202137', trim:'#aaa9eb', cape:'#412b67' };
   const { step, bob } = gait(o), sw = o.swing, hy = -15 + bob;
-  if (transformed) {
-    const t = o.t || 0;
-    glow(c,0,3,31,'122,101,255',.38);
-    for (const side of [-1,1]) {
-      const x = side * 17, lift = Math.sin(t * 5 + side) * 4;
-      shape(c, [[side*6,2],[x,-22+lift],[side*25,-28+lift],[side*20,7],[side*12,16]], '#382d64', '#a296ee', 1);
-      stroke(c, [[side*13,-8],[side*19,-15+lift],[side*16,-1],[side*22,4+lift]], '#babeff', 1.4);
-    }
-  }
   const alive = !o.fallen, glowKey = alive ? worn.glow : null, wp = o.weapon || WDEFAULT;
 
   const dyed = alive && worn.dye && DYES[worn.dye] && (worn.aura || worn.wings);
@@ -9157,16 +9210,7 @@ function drawHuman(c, variant, o) {
     if (!outfit) { glow(c, 1, 3.2 + bob, 5, '130,255,190', 0.7); oval(c, 1, 3.2 + bob, 2.2, 2.2, '#c9ffe0'); }
   }
 
-  if (transformed) {
-    const waist = 4 + bob;
-    shape(c,[[-9,-9+bob],[0,-5+bob],[9,-9+bob],[7,4+bob],[0,8+bob],[-7,4+bob]], '#232137','#aaa1dc',1.25);
-    for(const side of [-1,1]) {
-      shape(c,[[side*6,-9+bob],[side*14,-15+bob],[side*13,-4+bob],[side*8,-1+bob]],'#49496d','#a9a5e9',1);
-      shape(c,[[side*2,waist],[side*7,waist],[side*(8+(female ? 2 : 0)),14+bob],[side*4,18+bob]],'#4a3578','#8d7fc4',1);
-      stroke(c,[[side*2,-2+bob],[side*5,-5+bob],[side*7,-3+bob]],'#c1b7ff',1.25);
-    }
-    star(c,0,1+bob,3.4,1.2,4,'#e0ccff');
-  } else if (outfit) drawOutfitTrim(c, outfit, bob, L, step, female);
+  if (outfit) drawOutfitTrim(c, outfit, bob, L, step, female);
   else {
     classBody(c, role, o, bob, L, variant, female);
     if (armorArt) drawEquippedArmor(c, variant, bob, armorArt);
@@ -9235,16 +9279,6 @@ function drawHuman(c, variant, o) {
 
   if (!outfit && !helmetArt) classHead(c, role, o, hy, variant, female);
   if (outfit) drawOutfitHead(c, outfit, hy, L, o);
-  if (transformed) {
-    for (const side of [-1,1]) {
-      shape(c, [[side*5,hy-9],[side*13,hy-23],[side*11,hy-10],[side*8,hy-6]], '#4d407d', '#b4a5ff', 1);
-      stroke(c, [[side*2,hy-5],[side*7,hy-6]], '#d6d5ff', 1.4);
-    }
-    for (let i=0;i<5;i++) {
-      const phase = ((o.t || 0) * .9 + i / 5) % 1;
-      oval(c,-16+i*8,15-phase*54,1.6*(1-phase)+.4,1,`rgba(163,156,255,${1-phase})`);
-    }
-  }
   if (helmetArt) drawEquippedHelmet(c, variant, hy, helmetArt, gearArt >= 64);
   else if (female && outfit) { const bx = -7, by = hy - 8; shape(c, [[bx, by], [bx - 7, by - 4], [bx - 6, by + 3]], L.trim, OUT, 1); shape(c, [[bx, by], [bx + 6, by - 5], [bx + 6, by + 3]], L.trim, OUT, 1); oval(c, bx, by, 1.8, 1.8, tone(L.trim, -0.3), OUT); }
   else if (role === 'hero') {
@@ -13104,7 +13138,7 @@ const portraitURL = (role, look, hud = false) => {
 const previewKey = (role, look, weapon) => JSON.stringify([
   portraitKey(role, look), look.pet, look.aura, look.glow, look.gloves, look.spirit, weapon
 ]);
-const spiritIconURL = () => toImage('golge-uyanisi-simgesi', 96, c => {
+const spiritIconURL = () => toImage('golge-uyanisi-golge-simgesi', 96, c => {
   box(c, 1, 1, 94, 94, 13, blend(c, 0, 0, 96, 96, '#51416c', '#241b38', '#141724'), '#c1a4eb', 2);
   glow(c, 48, 46, 42, '152,108,255', .55);
   shape(c, [[12,21],[30,30],[25,42],[40,38],[36,55],[23,60],[23,47],[15,48]], '#56418a', '#a484de', 1.5);
@@ -13133,8 +13167,12 @@ function drawCharacterPreview(c, role, look, weapon, t, live = false) {
   oval(c, 59, 93, 34, 9, '#181b21');
   oval(c, 59, 91, 31, 7, '#4a4948');
   oval(c, 59, 91, 24, 4.5, '#353639');
-  c.translate(57, 74); c.scale(look.wings ? 1.04 : 1.18, look.wings ? 1.04 : 1.18);
-  if (live && look.pet && !look.wings) c.scale(0.91, 0.91);
+  if (look.spirit) {
+    spiritRings(c,56,96,t,.92);
+    c.translate(56,54-Math.sin(t*3)*2);
+    c.scale(.99,.99);
+  } else { c.translate(57,74); c.scale(look.wings ? 1.04 : 1.18,look.wings ? 1.04 : 1.18); }
+  if (live && !look.spirit && look.pet && !look.wings) c.scale(0.91, 0.91);
   drawHuman(c, role, { ...STILL, t, look, weapon });
   c.restore();
 }
@@ -13948,9 +13986,8 @@ function boot(saved) {
     ctx.save(); ctx.translate(m.x - (ride ? a.face * 9 : 0), m.y - HERO_GROUND_OFFSET - (ride ? 16 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
     if (i === 0 && !m.down && spiritActive(game)) {
       const t = calmMotion ? 0 : clock;
-      ring(0,HERO_GROUND_OFFSET+21,27+Math.sin(t*3)*2,9,'#bb9cff',2.2,[6,4],t*60);
-      ring(0,HERO_GROUND_OFFSET+20,19,6,'#c8e7ff',1.2);
-      ctx.translate(0,-13-Math.sin(t*3)*3);
+      spiritRings(ctx,0,HERO_GROUND_OFFSET+22,t);
+      ctx.translate(0,-16-Math.sin(t*3)*3.5);
     }
     if (m.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * a.face); }
     if (active) {
@@ -14141,6 +14178,17 @@ function boot(saved) {
   function drawEffect(f) {
     f.life ??= f.t;
     const p = Math.max(0, Math.min(1, 1 - f.t / f.life)), fade = 1 - p;
+    if (f.type === 'shadow-awaken') {
+      ctx.save(); ctx.globalAlpha *= Math.sin(p*Math.PI);
+      spiritRings(ctx,f.x,f.y+22,calmMotion ? 0 : clock,1+p*.45);
+      for (const dx of [-15,0,15]) {
+        const shaft = ctx.createLinearGradient(0,f.y-115,0,f.y+15);
+        shaft.addColorStop(0,'#b09bff00'); shaft.addColorStop(.62,dx ? '#9f6bfa74' : '#d8a6ffb8'); shaft.addColorStop(1,'#ffdf95aa');
+        shape(ctx,[[f.x+dx-6,f.y+20],[f.x+dx-2,f.y-116],[f.x+dx+2,f.y-116],[f.x+dx+6,f.y+20]],shaft);
+      }
+      ctx.restore();
+      return;
+    }
     if (SKILL_FX[f.type]) { SKILL_FX[f.type](ctx, f, p, calmMotion); return; }
     const along = k => [f.x + (f.x2 - f.x) * k, f.y + (f.y2 - f.y) * k];
     if (f.type === 'arrow') {
@@ -16559,7 +16607,7 @@ function boot(saved) {
     if (storeTab === 'spirit') {
       const owned = spiritOwned(game);
       const image = spiritIconURL();
-      return `<div class="stock"><div class="ware spirit-ware" data-preview-spirit="1"><img class="spirit-art" src="${image}" width="96" height="96" alt="Gölge Uyanışı simgesi"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
+      return `<div class="stock"><div class="ware spirit-ware" data-preview-spirit="1"><img class="spirit-art" src="${image}" width="96" height="96" alt="Gölge Uyanışı gölge sureti simgesi"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
         <small>${spiritDescription(owned ? spiritPlus(game) : 0)}</small><small>4 saat ömür · 15 dakika dönüşüm · bitince 30 dakika bekleme</small>
         <small>Envanterdeki Uyanış yuvasına takılır. Demirci’de altınla +${SPIRIT_MAX} seviyesine kadar güçlendirilebilir.</small></div>
         <button type="button" data-spirit-buy${owned || game.gold < SPIRIT_PRICE ? ' disabled' : ''}>${owned ? 'Sende var' : SPIRIT_PRICE + ' altın'}</button></div></div>`;
@@ -19464,7 +19512,9 @@ function boot(saved) {
     ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, appearance.color, activeTarget ? 3 : 1.8);
     const zk = p.zk && !p.down;
     if (zk) zerkFx(s.x, s.y);
-    ctx.save(); ctx.translate(s.x, s.y - HERO_GROUND_OFFSET - (p.look.spirit && !p.down ? 9 + (calmMotion ? 0 : Math.sin(clock * 3) * 2) : 0));
+    const transformed = p.look.spirit && !p.down, hoverTime = calmMotion ? 0 : clock;
+    if (transformed) spiritRings(ctx,s.x,s.y+22,hoverTime);
+    ctx.save(); ctx.translate(s.x,s.y-HERO_GROUND_OFFSET-(transformed ? 16+Math.sin(hoverTime*3)*3.5 : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { t: calmMotion ? 0 : clock, walk: s.walk, moving: s.moving > 0, swing: null, look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
