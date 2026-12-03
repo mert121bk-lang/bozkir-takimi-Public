@@ -1422,6 +1422,11 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
   #settings-shortcuts button { min-height:36px; }
   #settings-shortcuts kbd { display:none; }
 }
+#first-guide-cta { color:#ffd793; font-size:11px; font-weight:750; }
+@media(max-width:760px) {
+  #first-guide { bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(270px,calc(100vw - 116px)); left:auto; right:9px; transform:none; }
+  #first-guide.collapsed { width:auto; }
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1514,7 +1519,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
 
   <aside id="first-guide" aria-label="İlk macera" hidden>
     <button id="first-guide-action" type="button">
-      <span id="first-guide-step"></span><strong id="first-guide-title"></strong><small id="first-guide-detail"></small>
+      <span id="first-guide-step"></span><strong id="first-guide-title"></strong><small id="first-guide-detail"></small><span id="first-guide-cta" hidden></span>
     </button>
     <button id="first-guide-toggle" type="button" aria-label="İlk macerayı küçült" title="İlk macerayı küçült" aria-expanded="true" aria-controls="first-guide-action">−</button>
   </aside>
@@ -4191,20 +4196,50 @@ function guideHunt(g) {
   }
   return best;
 }
+function guideGate(h, target) {
+  if (!inTown(h) || inTown(target)) return null;
+  const dx = target.x - TOWN.x, dy = target.y - TOWN.y;
+  const x = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+  const y = x ? 0 : Math.sign(dy);
+  const inside = { x:TOWN.x + x * (TOWN.r - 58), y:TOWN.y + y * (TOWN.r - 58) };
+  return dist(h,inside) > 14 ? inside :
+    { x:TOWN.x + x * (TOWN.r + 56), y:TOWN.y + y * (TOWN.r + 56) };
+}
+
 function firstAdventure(g) {
-  if (g.stat.denClears || g.rift || g.duel || g.level > 12) return null;
+  const h = g.members[0];
+  if (g.stat.denClears || g.duel || g.level > 12) return null;
+  if (g.rift) {
+    if (!g.rift.den) return null;
+    const details = {
+      pack:'İn kurtlarını yen. Kırmızı alandan çık.',
+      howl:'Uluyan Kurdu hedef al ve ulumasını kes.',
+      second:'İkinci sürüyü temizle.',
+      choice:'Güvenli yol can yeniler. Karanlık yol tuzaklıdır.',
+      trap:'Süre dolmadan kırmızı alanın dışına çık.',
+      boss:'İnin Bekçisi’ni yen. Canın azalınca kırmızı iksire bas.'
+    };
+    return {step:4,title:`Kurt İni · Kat ${g.rift.floor}`,detail:details[g.rift.stage] || 'İlerlemek için odadaki kurtları yen.'};
+  }
   if (alphaDefeated(g)) {
-    if (g.alphaReward === 1) return { step: 2, title: 'Alfa Kurt ödülünü seç', detail: 'Altın ya da Güç Cevheri', action: '' };
-    return { step: 3, title: 'Kurt İni’ne gir', detail: 'Ücretsiz zindana giriş', action: 'den' };
+    if (g.alphaReward === 1) return {step:3,title:'Alfa Kurt ödülünü seç',detail:'Altın ya da Güç Cevheri'};
+    return {step:4,title:'İlk zindanın açıldı',detail:'Kurt İni ücretsiz. Üç katı geç ve İnin Bekçisi’ni yen.',action:'den',cta:'Kurt İni’ne gir'};
   }
-  const boss = firstAlpha(g);
-  if (boss) return { step: 2, title: 'Alfa Kurt’u bul', detail: 'Kırmızı alandan çık · Konuma git', action: 'walk', target: boss };
-  if (g.kills === 0 && g.level === 1) return { step: 1, title: 'İlk Bozkır Kurdu’nu yen', detail: 'Av alanına git', action: 'walk' };
-  if (g.level === 1) {
-    const pct = Math.min(100, Math.floor(200 * g.xp / xpNeed(g)));
-    return { step: 1, title: 'Alfa Kurt’un izini sür', detail: `Avlan · Hazırlık %${pct}`, action: 'walk' };
+  const boss = firstAlpha(g), wolf = boss || guideHunt(g);
+  if (!wolf) return {step:1,title:'İlk Bozkır Kurdu’nu bul',detail:'Haritada Bozkır Çayırları’na yönel.'};
+  const gate = guideGate(h,wolf);
+  if (gate) return {step:boss ? 3 : 1,title:'Şehir kapısından çık',detail:'İşaretli kapıyı kullan, sonra av alanına ilerle.',action:'walk',cta:'Kapıya yürü',target:gate};
+  if (boss) return {step:3,title:'Alfa Kurt’u yen',detail:'Kırmızı saldırı alanından çık. Canın azalırsa iksir iç.',action:'target',cta:'Alfa Kurt’u hedefle',target:boss};
+  const loot = g.chests.find(c => dist(h,c)<240 && (c.gold || c.ores || c.stones.length ||
+    c.items.length && g.members.some(m => m.bag.length < BAG_SIZE)));
+  if (g.kills > 0 && loot) return {step:2,title:'Ganimetini topla',detail:'Kutunun yanına gidince içindekiler çantana girer.',action:'loot',cta:'Kutuyu aç',target:loot};
+  const item = h.bag.find(it => canWear(h,it) && !isBroken(it) && isUpgrade(h,it));
+  if (g.kills > 0 && item && !Object.values(h.gear).some(it => it && !it.starter)) {
+    return {step:2,title:'Yeni eşyanı tak',detail:'İşlemler sekmesinden Giy’e bas. Çift tıkla da takabilirsin.',action:'equip',cta:'Eşyayı göster',item:item.id};
   }
-  return { step: 2, title: 'Alfa Kurt’un izini sür', detail: 'Av alanına git', action: 'walk' };
+  const progress = g.level === 1 ? ` · Alfa Kurt hazırlığı %${Math.min(100,Math.floor(200*g.xp/xpNeed(g)))}` : '';
+  return {step:1,title:g.kills ? 'Kurt avına devam et' : 'İlk Bozkır Kurdu’nu yen',
+    detail:'Hedefi seç, ardından yetenek çubuğundaki ilk yeteneğe bas.'+progress,action:'target',cta:'Kurdu hedefle',target:wolf};
 }
 
 function spawnBoss(g, level, random = Math.random) {
@@ -17374,8 +17409,8 @@ function boot(saved) {
     const next = !loading && !naming && tourState !== 'on' && firstAdventure(game);
     guideBox.hidden = !next || game.alphaReward === 1;
     if (!next) { guideWaypoint = null; return; }
-    guideWaypoint = next.action === 'walk' && !guideCollapsed ? next.target || guideHunt(game) : null;
-    const key = [next.step, next.title, next.detail, next.action, !!guideWaypoint, guideCollapsed].join('|');
+    guideWaypoint = !guideCollapsed ? next.target || null : null;
+    const key = [next.step, next.title, next.detail, next.action, next.cta, !!guideWaypoint, guideCollapsed].join('|');
     if (key === guideKey) return;
     guideKey = key;
     guideBox.classList.toggle('collapsed', guideCollapsed);
@@ -17383,10 +17418,13 @@ function boot(saved) {
     guideToggle.title = guideCollapsed ? 'İlk macerayı aç' : 'İlk macerayı küçült';
     guideToggle.setAttribute('aria-label', guideToggle.title);
     guideToggle.textContent = guideCollapsed ? '◇ İlk Macera' : '−';
-    $('first-guide-step').textContent = `İLK MACERA · ${next.step}/3`;
+    $('first-guide-step').textContent = `İLK MACERA · ${next.step}/4`;
     $('first-guide-title').textContent = next.title;
     $('first-guide-detail').textContent = next.detail;
-    guideButton.disabled = !next.action || (next.action === 'walk' && !guideWaypoint);
+    const cta = $('first-guide-cta');
+    cta.hidden = !next.cta;
+    cta.textContent = next.cta ? next.cta + ' ›' : '';
+    guideButton.disabled = !next.action;
   }
   guideToggle.addEventListener('click', () => {
     guideCollapsed = !guideCollapsed;
@@ -17397,8 +17435,16 @@ function boot(saved) {
     const next = firstAdventure(game);
     if (!next || game.members[0].down || game.recall > 0) return;
     if (next.action === 'walk') {
-      const target = next.target || guideHunt(game);
-      if (target) moveTo(game, target.x, target.y);
+      moveTo(game, next.target.x, next.target.y);
+    } else if (next.action === 'target') {
+      cardSelection = {type:'mob',id:next.target.id};
+      attack(game,next.target.id,true);
+    } else if (next.action === 'loot') {
+      goToChest(game,next.target.id);
+    } else if (next.action === 'equip') {
+      selectedId = game.members[0].id;
+      pickedId = next.item; itemDetailsOpen = true; itemPage = 'actions'; invOpen = true;
+      updatePanel();
     } else if (next.action === 'den' && !denBlock(game)) {
       game.riftPick = DEN_PICK;
       startRecall(game, 'rift');
