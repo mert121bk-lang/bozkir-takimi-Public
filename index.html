@@ -71,69 +71,6 @@ html.fs #npc-depot { top:8px; }
 #npc-depot .dgrid .dslot img { max-height:100%; object-fit:contain; }
 #npc-depot .dlocked { opacity:.45; background:repeating-linear-gradient(135deg,#141825 0 4px,#222a39 4px 6px); }
 #npc-depot .depot-nav { display:grid; grid-template-columns:34px 1fr 34px; gap:8px; align-items:center; text-align:center; }
-/* Compact inventory and equipment preview */
-#inv-win {
-  background:#171c26; border:1px solid #3d485b; border-radius:12px;
-  gap:6px; padding:8px; box-sizing:border-box;
-}
-html.fs #inv-win.win-right {
-  width:min(525px,calc(100vw - 16px)); right:8px; left:auto; max-height:none; overflow:clip;
-}
-html.fs:has(#vendor-tray:not([hidden])) #inv-win.win-right { max-height:none; overflow:clip; }
-#inv-win { max-width:100%; overflow:clip; }
-#inv-win :is(.row,.pouch) { flex-wrap:wrap; min-width:0; }
-#inv-win :is(button,select,input) { max-width:100%; }
-#inv-win #item { overflow-wrap:anywhere; }
-#inv-win #item .item-nav { display:flex; flex-wrap:wrap; gap:4px; }
-#inv-win #item .item-nav button[aria-pressed="true"] { border-color:#779cb5; background:#2b4358; }
-#inv-win #item .item-page { display:grid; gap:4px; align-content:start; min-width:0; }
-#inv-win #item .item-page p { margin:0; }
-#inv-win[data-item-open] #view-bag > :is(.inv,.row,#loot-note,#pouch) { display:none; }
-#inv-win .sheet-head { margin:0; padding:2px 28px 5px 2px; }
-#inv-win .sheet-head h2 { font-size:15px; margin:0; }
-#inv-win #view-bag, html.fs #inv-win #view-bag { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
-html.fs #inv-win #view-bag > #item, html.fs #inv-win #view-bag > .row { grid-row:auto; }
-#inv-win #view-bag > .inv, html.fs #inv-win #view-bag > .inv { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:6px; }
-#inv-win .inv-bag, #inv-win .inv-doll {
-  order:0; grid-column:auto; grid-row:auto; min-width:0;
-  padding:5px; background:#1d2431; border-color:#39465b; border-radius:8px; box-shadow:none;
-}
-html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-row:auto; }
-#inv-win .inv-doll { gap:4px; }
-#inv-win .inv-doll #doll {
-  max-width:150px; background:radial-gradient(ellipse at 50% 55%,#364958,#202936 66%,#171e29);
-  border:1px solid #354155; box-sizing:border-box; border-radius:12px;
-}
-#inv-win .inv-doll .gear > div { width:var(--gear-size,37px); }
-#inv-win .inv-doll .gear .slot {
-  box-sizing:border-box; width:100%; height:var(--gear-size,37px); border-radius:6px; padding:1px;
-}
-#inv-win .inv-bag > .bag { grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px; padding:3px; border-radius:6px; }
-#inv-win .inv-bag > .bag .slot { aspect-ratio:1; border-radius:4px; padding:1px; }
-#inv-win .inv-pages { gap:2px; margin-bottom:4px; }
-#inv-win .inv-pages button, #inv-win #view-bag > .row button {
-  font-size:11px; padding:3px 5px; min-height:24px; border-radius:5px;
-}
-#inv-win .inv-pages button[aria-selected="true"] { background:#2b4358; border-color:#779cb5; }
-#inv-win .inv-gold { margin-top:4px; padding:2px 5px; border-radius:5px; }
-#inv-win .inv-gold b { font-size:13px; }
-#inv-win .inv-looks {
-  grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; margin-top:1px; padding-top:4px;
-  border-color:#374458;
-}
-#inv-win .inv-looks .slot { aspect-ratio:auto; height:34px; border-radius:5px; }
-#inv-win .inv-looks .slot img { max-width:22px; }
-#inv-win .inv-looks .slot small { font-size:9px; }
-#inv-win .inv-looks .look-vis { min-height:24px; padding:2px 4px; font-size:10px; }
-#inv-win #item { min-height:0; padding:5px; border-radius:6px; }
-#inv-win #loot-note { margin:0; font-size:11px; }
-#inv-win #loot-note:empty { display:none; }
-#inv-win #pouch { gap:3px; margin:0; }
-#inv-win #pouch .chip { font-size:10px; padding:2px 5px; }
-@media (max-width:520px) {
-  #inv-win { --gear-size:clamp(26px,8vw,34px); padding:7px; }
-  #inv-win .inv-bag > .bag { grid-template-columns:repeat(6,minmax(0,1fr)); }
-}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -760,6 +697,17 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 .mslot:disabled { opacity: .6; }
 #mtip { position: fixed; z-index: 50; max-width: 270px; padding: 8px 10px; background: rgba(18,14,24,.97); border: 1px solid var(--r, #a3814a); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.55); pointer-events: none; font-size: 13px; line-height: 1.35; color: var(--fg); }
 #mtip[hidden] { display: none; }
+#mtip.inventory-tip {
+  z-index:110; width:min(274px,calc(100vw - 16px)); box-sizing:border-box;
+  background:linear-gradient(150deg,rgba(36,59,106,.91),rgba(17,27,55,.95));
+  border-color:#809bc9; color:#f1f5ff; font-size:12px; overflow-wrap:anywhere;
+}
+#mtip .item-tip-head { display:flex; align-items:center; gap:8px; padding-bottom:5px; border-bottom:1px solid #8298c366; }
+#mtip .item-tip-head img { width:30px; height:30px; }
+#mtip .item-tip-head b { font-size:14px; }
+#mtip.inventory-tip small { color:#d8e2fa; margin:2px 0; }
+#mtip.inventory-tip .plus-box { padding:4px 0; margin:0; border:0; background:none; }
+#mtip.inventory-tip .sb-row { gap:6px; }
 #mtip b { color: var(--r, #ffd982); }
 #mtip small { display: block; color: var(--muted); }
 #market[hidden] { display: none; }
@@ -1307,6 +1255,74 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
 #pet-attack[aria-pressed="true"] { color:#c8f7c4; border-color:#78b674; }
 html.simple #pet-attack::before { content:'🐾'; }
 html.simple #pet-attack::after { content:attr(data-state); }
+/* Compact inventory and equipment preview */
+#inv-win {
+  background:#171c26; border:1px solid #3d485b; border-radius:12px;
+  gap:6px; padding:8px; box-sizing:border-box;
+}
+html.fs #inv-win.win-right {
+  width:min(525px,calc(100vw - 16px)); right:8px; left:auto; transform:none; max-height:none; overflow-x:clip; overflow-y:visible;
+}
+html.fs:has(#vendor-tray:not([hidden])) #inv-win.win-right { max-height:none; overflow-x:clip; overflow-y:visible; }
+#inv-win { max-width:100%; overflow-x:clip; overflow-y:visible; }
+#inv-win :is(.row,.pouch) { flex-wrap:wrap; min-width:0; }
+#inv-win :is(button,select,input) { max-width:100%; }
+#inv-win #item { overflow-wrap:anywhere; }
+#inv-win #item .item-nav { display:flex; flex-wrap:wrap; gap:4px; }
+#inv-win #item .item-nav button[aria-pressed="true"] { border-color:#779cb5; background:#2b4358; }
+#inv-win #item .item-page { display:grid; gap:4px; align-content:start; min-width:0; }
+#inv-win #item .item-page p { margin:0; }
+#inv-win #view-bag > *, #inv-win .inv-looks > *, #inv-win .inv-doll .gear > div { min-width:0; }
+#inv-win .slot { min-width:0; }
+#inv-win .slot .gems { left:3px; right:3px; top:3px; gap:2px; width:auto; }
+#inv-win .slot .gems .gem { flex:0 1 4px; min-width:0; width:4px; height:4px; box-sizing:border-box; }
+#inv-win #view-bag #item { grid-template-columns:minmax(0,1fr); }
+#inv-win #item > b { display:flex; gap:6px; align-items:center; }
+#inv-win .sheet-head { margin:0; padding:2px 28px 5px 2px; }
+#inv-win .sheet-head h2 { font-size:15px; margin:0; }
+#inv-win #view-bag, html.fs #inv-win #view-bag { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+html.fs #inv-win #view-bag > #item, html.fs #inv-win #view-bag > .row { grid-row:auto; }
+#inv-win #view-bag > .inv, html.fs #inv-win #view-bag > .inv { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:6px; }
+#inv-win .inv-bag, #inv-win .inv-doll {
+  order:0; grid-column:auto; grid-row:auto; min-width:0;
+  padding:5px; background:#1d2431; border-color:#39465b; border-radius:8px; box-shadow:none;
+}
+html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-row:auto; }
+#inv-win .inv-doll { gap:4px; }
+#inv-win .inv-doll #doll {
+  max-width:150px; background:radial-gradient(ellipse at 50% 55%,#364958,#202936 66%,#171e29);
+  border:1px solid #354155; box-sizing:border-box; border-radius:12px;
+}
+#inv-win .inv-doll .gear > div { width:var(--gear-size,37px); }
+#inv-win .inv-doll .gear .slot {
+  box-sizing:border-box; width:100%; height:var(--gear-size,37px); border-radius:6px; padding:1px;
+}
+#inv-win .inv-bag > .bag { grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px; padding:3px; border-radius:6px; }
+#inv-win .inv-bag > .bag .slot { aspect-ratio:1; border-radius:4px; padding:1px; }
+#inv-win .inv-pages { gap:2px; margin-bottom:4px; }
+#inv-win .inv-pages button, #inv-win #view-bag > .row button {
+  font-size:11px; padding:3px 5px; min-height:24px; border-radius:5px;
+}
+#inv-win .inv-pages button[aria-selected="true"] { background:#2b4358; border-color:#779cb5; }
+#inv-win .inv-gold { margin-top:4px; padding:2px 5px; border-radius:5px; }
+#inv-win .inv-gold b { font-size:13px; }
+#inv-win .inv-looks {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; margin-top:1px; padding-top:4px;
+  border-color:#374458;
+}
+#inv-win .inv-looks .slot { aspect-ratio:auto; height:34px; border-radius:5px; }
+#inv-win .inv-looks .slot img { max-width:22px; }
+#inv-win .inv-looks .slot small { font-size:9px; }
+#inv-win .inv-looks .look-vis { min-height:24px; padding:2px 4px; font-size:10px; }
+#inv-win #item { min-height:0; padding:5px; border-radius:6px; }
+#inv-win #loot-note { margin:0; font-size:11px; }
+#inv-win #loot-note:empty { display:none; }
+#inv-win #pouch { gap:3px; margin:0; }
+#inv-win #pouch .chip { font-size:10px; padding:2px 5px; }
+@media (max-width:520px) {
+  #inv-win { --gear-size:clamp(26px,8vw,34px); padding:7px; }
+  #inv-win .inv-bag > .bag { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1416,10 +1432,10 @@ html.simple #pet-attack::after { content:attr(data-state); }
 
   <div id="quest-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6a1;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(320px,calc(100vw - 24px))"><div id="quest-body"></div></div>
   <div id="ach-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #e9c8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 420px);overflow:auto"><div id="ach-body"></div></div>
-  <div id="book-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" data-pclose style="position:sticky;top:0;justify-self:end;z-index:2;min-width:44px;min-height:36px;font-size:16px">✕ Kapat</button><div id="book-body"></div></div>
-  <div id="adv-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" data-pclose style="position:sticky;top:0;justify-self:end;z-index:2;min-width:44px;min-height:36px;font-size:16px">✕ Kapat</button><div id="adv-body" style="display:grid;gap:6px"></div></div>
-  <div id="guild-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9be0a8;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" data-pclose style="position:sticky;top:0;justify-self:end;z-index:2;min-width:44px;min-height:36px;font-size:16px">✕ Kapat</button><div id="guild-body" style="display:grid;gap:6px"></div></div>
-  <div id="rift-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #d9b8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" data-pclose style="position:sticky;top:0;justify-self:end;z-index:2;min-width:44px;min-height:36px;font-size:16px">✕ Kapat</button><div id="rift-body"></div></div>
+  <div id="book-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Defter sekmesini kapat">✕</button><div id="book-body"></div></div>
+  <div id="adv-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Macera sekmesini kapat">✕</button><div id="adv-body" style="display:grid;gap:6px"></div></div>
+  <div id="guild-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9be0a8;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Lonca sekmesini kapat">✕</button><div id="guild-body" style="display:grid;gap:6px"></div></div>
+  <div id="rift-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #d9b8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Yarık sekmesini kapat">✕</button><div id="rift-body"></div></div>
   <div id="rift-hud" hidden style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(30,16,48,.85);border:1px solid #d9b8ff;border-radius:8px;padding:2px 10px;font:700 12px var(--body);color:#ecd9ff;pointer-events:none;white-space:nowrap"></div>
   <div id="set-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9fd4ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(290px,calc(100vw - 24px))"><b style="color:#9fd4ff">Ayarlar</b>
     <button type="button" data-set="music"></button>
@@ -12596,7 +12612,10 @@ const portraitURL = (role, look, hud = false) => {
 };
 
 // Mağazadaki boydan görünüm: kanat, yoldaş, hale ve silah ışıltısı da sığar
-const lookURL = (role, look) => toImage(`l-${role}-${look.gender || 'm'}-${['outfit', 'wings', 'pet', 'aura', 'glow', 'skin', 'hair', 'equipmentArt'].map(k => look[k] ?? '').join('-')}`, 112, c => {
+const previewKey = (role, look, weapon) => JSON.stringify([
+  portraitKey(role, look), look.pet, look.aura, look.glow, look.gloves, weapon
+]);
+const lookURL = (role, look, weapon) => toImage('l-' + previewKey(role, look, weapon), 112, c => {
   const g = c.createRadialGradient(58, 50, 6, 56, 62, 74);
   g.addColorStop(0, '#59606b'); g.addColorStop(0.56, '#333943'); g.addColorStop(1, '#21242a');
   box(c, 1, 1, 110, 110, 14, g);
@@ -12605,7 +12624,7 @@ const lookURL = (role, look) => toImage(`l-${role}-${look.gender || 'm'}-${['out
   oval(c, 59, 91, 31, 7, '#4a4948');
   oval(c, 59, 91, 24, 4.5, '#353639');
   c.translate(57, 74); c.scale(look.wings ? 1.04 : 1.18, look.wings ? 1.04 : 1.18);
-  drawHuman(c, role, { ...STILL, t: 0.62, look });
+  drawHuman(c, role, { ...STILL, t: 0.62, look, weapon });
 });
 
 const capeIconURL = (key = 'lead') => toImage('cape-' + key, 44, c => {
@@ -15218,7 +15237,7 @@ function boot(saved) {
   const isArmed = (it, act) => !!armed && armed.id === it.id && armed.act === act;
 
   // Eşya bilgisi: oyun içi ekran görüntüsündeki gibi temel değerler satır satır, sağda takviye yüzdesi
-  function statBlockHTML(it) {
+  function statBlockHTML(it, readOnly = false) {
     if (GLOVES[it.type] || it.starter && !it.bonus.atk) return '';
     const tk = tkOf(it), rows = [];
     const row = (n, v, hl) => rows.push(`<div class="sb-row"><span>${n}</span><b${hl ? ' class="sb-hl"' : ''}>${v}</b></div>`);
@@ -15238,6 +15257,7 @@ function boot(saved) {
       if (it.bonus.mp) row('MP', `${bonusOf(it, 'mp')}${tkt}`);
     }
     row(it.slot === 'weapon' ? 'Fiz. / Büyü takviye' : 'Defans / Can takviyesi', `%${tk} / %${TK_MAX}`, true);
+    if (readOnly) return `<div class="plus-box sb">${rows.join('')}</div>`;
     const c = tkCost(it), why = tkBlock(game, it);
     return `<div class="plus-box sb"><b>Değerler</b>${rows.join('')}${c ? `<div class="row"><button type="button" data-act="tk"${why ? ' disabled' : ''} title="${esc(why || '')}">Takviye +%${TK_STEP} (${fmt(c.gold)} altın, ${c.ore} cevher)</button></div>` : ''}</div>`;
   }
@@ -15455,7 +15475,7 @@ function boot(saved) {
     updateVendorTray();
     updatePotionBag();
     const m = selected(), service = serviceAt(game), canSell = canSellAt(service), atSmith = service === 'smith';
-    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, itemDetailsOpen, itemPage, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
+    const view = JSON.stringify([m.id, game.level, m.stats, game.zerkT > 0, Object.keys(m.buffs), game.honorLead, game.capes, game.capeKey, game.hide, game.hideLook, game.mounted, lookMode, scrollMode, stoneMode, petMode, game.apets, game.apet, game.stones, game.ores, game.scrolls, Object.keys(game.effects).filter(k => game.effects[k] > 0), game.lucky, lookSlot, game.wardrobe.length, m.gear.gloves?.id, bagPage, BAG_SIZE, m.look, pickedId, itemDetailsOpen, itemPage, armed, canSell, vendorOpen, vendorTray.filter(r => r?.memberId === m.id).map(r => r.id), atSmith, inMarket(game.members[0]), canTrade(), listTo, Object.keys(game.escrow).length, net.peers.map(o => o.pid + o.name), atSmith ? game.gold : 0, game.stones, game.lucky, forge, plusNote, useTalisman, useFine, game.fineOres, game.ores, game.talismans, m.gear, m.bag, game.members.map(a => [a.id, a.bag.length])],
       (key, value) => key === 'dur' ? Math.ceil(value) : value);
     $('inv-gold').textContent = fmt(game.gold);
     $('inv-count').textContent = `${m.bag.length}/${BAG_SIZE}`;
@@ -15470,7 +15490,7 @@ function boot(saved) {
     const cell = (it, named, upgrade = false, extra = '') => {
       const text = `${itemName(it)}, ${fullText(it)}, dolu yuva ${linesOf(it).length}/${socketsOf(it)}${it.slot === 'weapon' ? ', ' + durText(it).toLowerCase() : ''}`;
       const plus = it.plus || 0, tier = plus >= 7 ? 3 : plus >= 5 ? 2 : 1;
-      return `<button type="button" class="slot${it.id === pickedId ? ' on' : ''}${plus >= 7 ? ' p7' : plus >= 5 ? ' p5' : ''}${upgrade ? ' useful' : ''}${extra}" data-item="${it.id}" style="--r:${RARITIES[it.rarity].color}" title="${text}" aria-label="${text}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44">${named ? `<span>${itemName(it)}</span>` : ''}${gemsHTML(it)}${plus ? `<i class="plus t${tier}" aria-hidden="true">+${plus}</i>` : ''}${upgrade ? '<i class="up" aria-hidden="true">▲</i>' : ''}${wearBar(it)}</button>`;
+      return `<button type="button" class="slot${it.id === pickedId ? ' on' : ''}${plus >= 7 ? ' p7' : plus >= 5 ? ' p5' : ''}${upgrade ? ' useful' : ''}${extra}" data-item="${it.id}" style="--r:${RARITIES[it.rarity].color}" title="" aria-label="${esc(text)}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44">${named ? `<span>${itemName(it)}</span>` : ''}${gemsHTML(it)}${plus ? `<i class="plus t${tier}" aria-hidden="true">+${plus}</i>` : ''}${upgrade ? '<i class="up" aria-hidden="true">▲</i>' : ''}${wearBar(it)}</button>`;
     };
     const emptyType = { weapon: WEAPON_OF[m.role], helmet: 'baslik', armor: ARMOR_OF[m.role], legs: 'pantolon', boots: 'bot', hands: 'kolluk', necklace: 'kolye', earring: 'kupe', ring1: 'yuzuk', ring2: 'yuzuk', gloves: 'eldkizil' };
 
@@ -15480,9 +15500,12 @@ function boot(saved) {
       return `<div class="g-${slot}" title="${name}">${it ? cell(it, false) : `<span class="slot empty" title="${name}: boş"><img src="${iconURL(emptyType[slot], 0)}" alt="" width="44" height="44"><small>${name}</small></span>`}</div>`;
     }).join('');
     {
-      const look = { ...shownLook(game, m), equipmentArt: equipmentArtOf(m) };
-      const key = [m.role, look.gender, look.outfit, look.wings, look.pet, look.aura, look.glow, look.skin, look.hair, look.equipmentArt].join(':');
-      if ($('doll').dataset.k !== key) { $('doll').dataset.k = key; $('doll').src = lookURL(m.role, look); }
+      const look = characterAppearance(game, m);
+      if (m === game.members[0] && game.mounted) look.pet = null;
+      if (riftSetCount(m) >= 6 && !m.look?.aura) look.aura = 'yarik';
+      const weapon = weaponSpec(m.gear.weapon), key = previewKey(m.role, look, weapon);
+      const doll = $('doll');
+      if (doll.dataset.k !== key) { doll.dataset.k = key; doll.src = lookURL(m.role, look, weapon); }
     }
 
     $('pouch').innerHTML = pouchHTML();
@@ -15518,7 +15541,6 @@ function boot(saved) {
 
     const p = picked();
     const showItem = !!p && itemDetailsOpen;
-    $('inv-win').toggleAttribute('data-item-open', showItem);
     $('item').hidden = !showItem;
     if (!showItem) { $('item').innerHTML = ''; }
     else {
@@ -17331,7 +17353,7 @@ function boot(saved) {
     saver.touch(); updateQuest(true); updatePanel();
   });
   // Yüzen panellere kapat düğmesi (tarayıcı görünümünde alt menü düğmeleri her zaman erişilebilir olmayabilir)
-  for (const id of ['quest-panel', 'ach-panel', 'book-panel', 'adv-panel', 'guild-panel', 'rift-panel', 'backup-panel', 'honor-panel', 'set-panel']) {
+  for (const id of ['quest-panel', 'ach-panel', 'backup-panel', 'honor-panel', 'set-panel']) {
     const panel = $(id); if (!panel) continue;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'panel-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat');
     x.addEventListener('click', () => { panel.hidden = true; document.querySelectorAll('#dock button[aria-controls="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', 'false')); keepFocus(); });
@@ -17456,14 +17478,59 @@ function boot(saved) {
     updatePanel();
   });
   {
-    const tip = $('mtip'), body = document.body;
-    const move = e => { const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, e.clientX + 14)) + 'px'; tip.style.top = Math.max(4, Math.min(innerHeight - h - 4, e.clientY + 14)) + 'px'; };
-    body.addEventListener('mouseover', e => { const b = e.target.closest('[data-tip]'); if (!b) return; tip.innerHTML = b.dataset.tip; tip.hidden = false; move(e); });
-    body.addEventListener('mousemove', e => { if (!tip.hidden) move(e); });
-    body.addEventListener('mouseout', e => { if (!e.relatedTarget?.closest?.('[data-tip]')) tip.hidden = true; });
-    body.addEventListener('focusin', e => { const b = e.target.closest('[data-tip]'); if (!b) return; const r = b.getBoundingClientRect(); tip.innerHTML = b.dataset.tip; tip.hidden = false; move({ clientX: r.right, clientY: r.top }); });
-    body.addEventListener('focusout', () => { tip.hidden = true; });
-    document.addEventListener('scroll', () => { tip.hidden = true; }, true);
+    const tip = $('mtip'), body = document.body, itemSlot = '#inv-win [data-item]';
+    const target = el => el?.closest?.(itemSlot + ',[data-tip]');
+    const move = (x, y) => {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, x + (x + w + 18 <= innerWidth ? 14 : -w - 14))) + 'px';
+      tip.style.top = Math.max(4, Math.min(innerHeight - h - 4, y + 14)) + 'px';
+    };
+    let active = null;
+    const close = () => { active = null; tip.hidden = true; };
+    const show = (button, x, y) => {
+      if (!button) { close(); return; }
+      if (active !== button) {
+        const inventory = button.matches(itemSlot);
+        if (inventory) {
+          const m = selected(), id = Number(button.dataset.item);
+          const item = m.bag.find(it => it.id === id) || Object.values(m.gear).find(it => it?.id === id);
+          if (!item) { close(); return; }
+          const rarity = RARITIES[item.rarity], type = ITEM_TYPES[item.type];
+          tip.innerHTML = `<div style="--r:${rarity.color}">
+            <div class="item-tip-head"><img src="${iconURL(item.type, item.rarity, item.starter, item.plus, lookCode(item))}" alt=""><b>${esc(itemName(item))}</b></div>
+            <small>${esc(type.name)} · Sv ${item.level} · ${esc(rarity.name)}</small>
+            <small>${esc(bonusText(item))}</small>${statBlockHTML(item, true)}
+            ${linesOf(item).map(line => `<small>${lineHTML(line)}</small>`).join('')}
+            <small>Yuva ${linesOf(item).length}/${socketsOf(item)}${hasDur(item) && item.slot !== 'weapon' ? ` · Dayanıklılık ${Math.ceil(item.dur)}/${item.maxDur}` : ''}</small>
+          </div>`;
+        } else {
+          tip.innerHTML = button.dataset.tip;
+        }
+        tip.classList.toggle('inventory-tip', inventory);
+        tip.hidden = false;
+        active = button;
+      }
+      move(x, y);
+    };
+    const onPointer = e => {
+      if (e.buttons) { close(); return; }
+      const button = target(e.target);
+      if (e.pointerType !== 'mouse' && button?.matches(itemSlot)) { close(); return; }
+      show(button, e.clientX, e.clientY);
+    };
+    body.addEventListener('pointerover', onPointer);
+    body.addEventListener('pointermove', onPointer);
+    body.addEventListener('pointerout', e => { if (target(e.relatedTarget) !== active) close(); });
+    body.addEventListener('pointerdown', close);
+    body.addEventListener('focusin', e => {
+      const button = target(e.target);
+      if (!button || (button.matches(itemSlot) && !button.matches(':focus-visible'))) return;
+      const r = button.getBoundingClientRect();
+      show(button, r.right, r.top);
+    });
+    body.addEventListener('focusout', close);
+    document.addEventListener('scroll', close, true);
+    addEventListener('resize', close);
   }
   on($('dev-go'), () => { const AR = wbArena(wbCycle(Date.now())); moveTo(game, AR.x, AR.y + AR.r - 70); });
   const openStore = open => {
@@ -17581,7 +17648,13 @@ function boot(saved) {
     const tab = e.target.closest('[data-item-page]');
     if (tab) itemPage = tab.dataset.itemPage;
     else if (e.target.closest('[data-item-back]')) { itemDetailsOpen = false; pickedId = null; }
-    else if (slot) { pickedId = Number(slot.dataset.item); armed = null; itemPage = 'actions'; itemDetailsOpen = true; }
+    else if (slot) {
+      const id = Number(slot.dataset.item);
+      itemDetailsOpen = pickedId !== id || !itemDetailsOpen;
+      pickedId = itemDetailsOpen ? id : null;
+      armed = null;
+      itemPage = 'info';
+    }
     else if (act) { if (act.tagName === 'INPUT' || act.tagName === 'SELECT') return; itemAction(act.dataset.act); saver.touch(); }
     else return;
     updatePanel();
