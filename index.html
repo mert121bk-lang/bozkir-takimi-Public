@@ -8,6 +8,57 @@
 #rift-panel .rift-finale span { font-size:12px; }
 #rift-hud:not([hidden]) { box-sizing:border-box; max-width:calc(100vw - 18px); overflow:hidden; text-overflow:ellipsis; }
 .combat-progress-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.npc-window {
+  --npc-accent:#d7b28a;
+  align-content:start; gap:12px; padding:0 12px 12px;
+  border:1px solid color-mix(in srgb,var(--npc-accent) 53%,#252833);
+  border-radius:13px; background:#171b24;
+  box-shadow:0 14px 34px #080b10a3; color:#f0e9dc;
+}
+.npc-window[hidden] { display:none; }
+.npc-window .win-x { display:grid; }
+html.fs .npc-window.win-left { width:min(410px,calc(100vw - 16px)); }
+.npc-window[data-npc-window="potion"] { --npc-accent:#c1a3df; }
+.npc-window[data-npc-window="smith"] { --npc-accent:#e2ad7c; }
+.npc-window[data-npc-window="merchant"] { --npc-accent:#9ac9b0; }
+.npc-window[data-npc-window="depot"] { --npc-accent:#9ab9e4; }
+.npc-window[data-npc-window="inn"] { --npc-accent:#d9b58b; }
+html.fs .npc-window[data-npc-window="depot"].win-left { width:min(650px,calc(100vw - 16px)); }
+.npc-window .npc-head {
+  display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px;
+  margin:0 -12px; padding:10px 46px 10px 12px;
+  border-bottom:1px solid color-mix(in srgb,var(--npc-accent) 36%,#252833);
+  background:linear-gradient(112deg,color-mix(in srgb,var(--npc-accent) 18%,#141824),#202331 71%);
+  border-radius:12px 12px 0 0; min-height:68px;
+}
+.npc-head img { width:47px; height:47px; border-radius:9px; border:1px solid var(--npc-accent); object-fit:cover; }
+.npc-head h2 { margin:0; line-height:1.15; font-size:19px; color:#fff3e1; }
+.npc-head small { display:block; color:#b7b5bc; font-size:11px; margin-top:3px; }
+.npc-head strong { grid-column:2; color:#e0be84; font-size:12px; font-weight:650; }
+.npc-window .npc-body { display:grid; gap:8px; min-width:0; }
+.npc-window .npc-body p { margin:0; font-size:12px; color:#cec8c5; line-height:1.4; }
+.npc-window .deal { display:flex; gap:7px; padding:8px; margin:0; align-items:center; min-width:0; border:1px solid #383944; border-radius:8px; background:#202530; }
+.npc-window .deal>span { flex:1 1 auto; min-width:0; }
+.npc-window .deal small { display:block; color:#bfbac1; font-size:11px; line-height:1.35; }
+.npc-window button:not(.win-x):not(.mslot) { min-height:32px; padding:4px 8px; border-radius:7px; }
+.npc-window button.main, .npc-window button[aria-pressed="true"] { border-color:var(--npc-accent); color:#fff2e0; }
+.npc-window .row { gap:5px; }
+.npc-window .shop-list { max-height: min(26vh,200px); overflow:auto; }
+.npc-window .mgrid { gap:5px; }
+.npc-window .mslot { border-radius:7px; }
+.npc-window .dwin { background:#202638; border:1px solid #435771; border-radius:9px; }
+.npc-window .dhead { background:#2a354c;color:#e4ebf7; border-radius:6px; padding:5px; }
+.npc-window .dgrid .dempty { background:#171e2d; border-color:#344058; }
+.npc-window [data-vendor-open] { justify-self:start; }
+.npc-window .npc-body h3 { font-size:13px; margin:3px 0 0; color:var(--npc-accent); }
+@media(max-width:640px) {
+  html.fs .npc-window.win-left { left:8px; top:8px; width:min(390px,calc(100vw - 16px)); max-height:calc(100dvh - 108px); }
+  .npc-window button:not(.win-x):not(.mslot) { min-height:36px; }
+  .npc-window .deal { padding:7px 5px; gap:5px; }
+  .npc-window .npc-head { gap:8px; padding-top:8px; padding-bottom:8px; }
+  .npc-window .npc-head img { width:41px;height:41px; }
+  .npc-window .npc-head h2 { font-size:17px; }
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -151,7 +202,7 @@ canvas { display: block; width: 100%; height: clamp(340px, 60vh, 560px); border:
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 button { font: 500 15px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--muted); }
-#sheet-open, #inv-open, #menu-open, #city-open, .win-x { display: none; }
+#sheet-open, #inv-open, #menu-open, .win-x { display: none; }
 #hud, #dock, .menu { display: contents; }
 html.fs { padding: 0; }
 html.fs, html.fs body { height: 100%; overflow: hidden; }
@@ -171,7 +222,7 @@ html.fs #dock { position: fixed; z-index: 6; left: 300px; right: 130px; bottom: 
 html.fs #dock .row { display: contents; }
 html.fs #dock button { pointer-events: auto; padding: 6px 10px; font-size: 14px; background: rgba(35,43,61,.92); }
 html.fs #dock button.main { background: var(--lead); }
-html.fs #sheet-open, html.fs #inv-open, html.fs #menu-open, html.fs #city-open { display: inline-block; }
+html.fs #sheet-open, html.fs #inv-open, html.fs #menu-open { display: inline-block; }
 html.fs .win { position: fixed; z-index: 10; top: 8px; max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); overflow: auto; background: rgba(28,35,52,.97); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
 html.fs .win-left { left: 276px; width: clamp(280px, calc(50vw - 300px), 520px); }
 html.fs .win-right { right: 8px; width: clamp(335px, 28vw, 390px); }
@@ -1159,7 +1210,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
 #potion-stacks img { display:block; width:100%; height:100%; pointer-events:none; }
 #potion-stacks small { position:absolute; bottom:0; right:2px; color:white; background:#16131ddd; pointer-events:none; }
 .potion-ware-icon { width:44px; height:44px; flex:none; }
-#vendor-open:not([hidden]) { align-self:start; margin:3px 0; }
+
 #vendor-tray {
   position:fixed; left:8px; top:calc(8px + env(safe-area-inset-top,0px)); z-index:42;
   width:min(348px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
@@ -1349,7 +1400,6 @@ html.simple #pet-attack::after { content:attr(data-state); }
     <button id="sheet-open" aria-pressed="false" class="sk">Karakter<kbd>C</kbd></button>
     <button id="inv-open" aria-pressed="false" class="sk">Envanter<kbd>F</kbd></button>
     <button id="forge-open" aria-pressed="false" class="sk" title="+ basma ekranı (K)">Ocak<kbd>K</kbd></button>
-    <button id="city-open" aria-pressed="false" class="sk">Dükkanlar</button>
     <button id="menu-open" aria-pressed="false" class="sk">Menü</button>
     <button id="simple-toggle" aria-pressed="false" title="Büyük simgeli, çok sade görünüm" class="sk">Basit görünüm</button>
     <label class="alpha-row" title="Yetenek çubuğunun arka plan saydamlığı: sola saydam, sağa belirgin (skiller sabit kalır)">Çubuk zemini <input id="skill-alpha" type="range" min="15" max="100" step="5" value="100" aria-label="Yetenek çubuğu saydamlığı"></label>
@@ -1394,18 +1444,30 @@ html.simple #pet-attack::after { content:attr(data-state); }
     <div id="store-body"></div>
   </section>
 
-  <section class="sheet win win-left" id="shop" aria-labelledby="shop-name" hidden>
-    <div class="sheet-head"><h2 id="shop-name">Şehir merkezi</h2><strong id="shop-gold"></strong></div>
-    <div class="row">
-      <button type="button" data-go="potion">🧪 İksirci</button>
-      <button type="button" data-go="smith">⚒ Demirci</button>
-      <button type="button" data-go="merchant">💰 Tüccar</button>
-      <button type="button" data-go="depot">📦 Depocu</button>
-      <button type="button" data-go="inn">🍺 Hancı</button>
-      <button type="button" data-market-go>🏪 Pazar</button>
-    </div>
-    <button type="button" id="vendor-open" class="main" aria-controls="vendor-tray" aria-expanded="false" hidden>Eşya Sat</button>
-    <div id="shop-body"></div>
+  <section class="sheet win win-left npc-window" id="npc-smith" data-npc-window="smith" aria-labelledby="npc-smith-title" hidden>
+    <div class="npc-head"><img id="npc-smith-face" alt="" width="47" height="47"><div><h2 id="npc-smith-title">Demirci</h2><small>Tamir ve demircilik</small><strong id="npc-smith-gold"></strong></div></div>
+    <button type="button" id="npc-smith-sell" data-vendor-open class="main" aria-controls="vendor-tray" aria-expanded="false">Eşya Sat</button>
+    <div class="npc-body" id="npc-smith-body"></div>
+  </section>
+  <section class="sheet win win-left npc-window" id="npc-potion" data-npc-window="potion" aria-labelledby="npc-potion-title" hidden>
+    <div class="npc-head"><img id="npc-potion-face" alt="" width="47" height="47"><div><h2 id="npc-potion-title">İksirci</h2><small>Can, mana ve Zerk iksirleri</small><strong id="npc-potion-gold"></strong></div></div>
+    
+    <div class="npc-body" id="npc-potion-body"></div>
+  </section>
+  <section class="sheet win win-left npc-window" id="npc-merchant" data-npc-window="merchant" aria-labelledby="npc-merchant-title" hidden>
+    <div class="npc-head"><img id="npc-merchant-face" alt="" width="47" height="47"><div><h2 id="npc-merchant-title">Tüccar</h2><small>Eşya alım ve satımı</small><strong id="npc-merchant-gold"></strong></div></div>
+    <button type="button" id="npc-merchant-sell" data-vendor-open class="main" aria-controls="vendor-tray" aria-expanded="false">Eşya Sat</button>
+    <div class="npc-body" id="npc-merchant-body"></div>
+  </section>
+  <section class="sheet win win-left npc-window" id="npc-depot" data-npc-window="depot" aria-labelledby="npc-depot-title" hidden>
+    <div class="npc-head"><img id="npc-depot-face" alt="" width="47" height="47"><div><h2 id="npc-depot-title">Depocu</h2><small>Eşya ve altın saklama</small><strong id="npc-depot-gold"></strong></div></div>
+    
+    <div class="npc-body" id="npc-depot-body"></div>
+  </section>
+  <section class="sheet win win-left npc-window" id="npc-inn" data-npc-window="inn" aria-labelledby="npc-inn-title" hidden>
+    <div class="npc-head"><img id="npc-inn-face" alt="" width="47" height="47"><div><h2 id="npc-inn-title">Hancı</h2><small>Han görevleri</small><strong id="npc-inn-gold"></strong></div></div>
+    
+    <div class="npc-body" id="npc-inn-body"></div>
   </section>
   <section id="vendor-tray" role="region" aria-label="Eşya satış penceresi" hidden></section>
 
@@ -1636,6 +1698,7 @@ const SHOPS = {
   merchant: { name: 'Tüccar', x: TOWN.x - 300 * TK, y: TOWN.y + 230 * TK },
   depot:    { name: 'Depocu', x: TOWN.x, y: TOWN.y - 330 * TK }
 };
+const NPC_SERVICES = ['smith', 'merchant', 'depot', 'potion', 'inn'];
 const SHOP_REACH = 90;                // dükkanı kullanmak için en fazla uzaklık
 const MARKET = { x: TOWN.x + 295 * TK, y: TOWN.y + 225 * TK, r: Math.round(185 * TK) }; // oyuncuların tezgah kurduğu meydan
 const ARENA = { x: TOWN.x + 1080 * MAPK, y: TOWN.y - 1080 * MAPK, r: 330 }; // bütün oyuncuların ortak bossu burada durur
@@ -12223,6 +12286,31 @@ const CHICKENS = [[-314, 474], [-286, 492], [-336, 500], [-300, 452], [-268, 466
 const PIGEONS = [[62, -92], [84, -74], [48, -64], [-86, 56], [-66, 76], [-100, 80], [116, 22]];
 
 // Şehrin o anki canlıları. hero: yaklaşınca güvercinler havalanır, insanlar konuşur.
+const NPC_LOOKS = {
+  smith: { shirt: '#965d42', pants: '#473123', hair: '#7e3f28', skin: FOLK_SKIN[1], apron: '#563c30', item: 'hammer', beard: true },
+  merchant: { shirt: '#537564', pants: '#4a4b38', hair: '#49372c', skin: FOLK_SKIN[1], hat: 'cap', hatColor: '#646e49', apron: '#8b7051' },
+  depot: { shirt: '#506683', pants: '#343c50', hair: '#6c5543', skin: FOLK_SKIN[0], hat: 'cap', hatColor: '#8895ac', apron: '#535b69', beard: true },
+  potion: { shirt: '#7d607f', pants: '#49425f', hair: '#4d332d', skin: FOLK_SKIN[0], long: true, dress: true, apron: '#c0a6bf' },
+  inn: { shirt: '#9a4a3a', pants: '#3c2c20', hair: '#c9a96a', skin: FOLK_SKIN[0], apron: '#e8dcc0', beard: true }
+};
+const npcLocation = key => key === 'inn' ? INN_NPC : SHOPS[key];
+function drawShopNpc(c, key, t) {
+  const work = key === 'smith' && t ? t * 1.15 % 1 : 0;
+  drawVillager(c, { look: NPC_LOOKS[key], dir: 1, t, walk: 0, moving: false, work });
+  if (key === 'potion') {
+    box(c,9,-4,5,8,1.5,'#cb89c1','#4e3752',.85);
+    box(c,10,-6,3,2,1,'#b59b76',null);
+  } else if (key === 'depot') {
+    ringLocal(c,8,-4);
+  } else if (key === 'merchant') {
+    oval(c,9,0,4,3.5,'#bd975d','#483628',.85);
+    stroke(c,[[6,-2],[9,-2.5],[11,-2]],'#e4c185',.85);
+  }
+}
+function ringLocal(c,x,y) {
+  c.beginPath();c.arc(x,y,2.1,0,TAU);c.strokeStyle='#d8b17a';c.lineWidth=.9;c.stroke();
+  stroke(c,[[x+2,y],[x+5,y+1],[x+5,y+2]],'#d8b17a',1);
+}
 function townActors(t, hero) {
   const out = [], TX = TOWN.x, TY = TOWN.y;
   const add = (x, y, draw, say) => out.push({ x: TX + x, y: TY + y, draw, say });
@@ -12231,8 +12319,10 @@ function townActors(t, hero) {
     add(p.x, p.y, c => drawVillager(c, { look: f.look, dir: p.dir, t: t + i, walk: p.walk, moving: p.moving }), f.lines[Math.floor(t / 7 + i) % f.lines.length]);
   });
   GUARD_POSTS.forEach(([x, y, dir], i) => add(x, y, c => drawVillager(c, { look: GUARD, dir, t: t + i * 1.3, walk: 0, moving: false }), i % 2 ? 'Surların dışı tehlikeli.' : 'Dikkatli ol, yolcu.'));
-  add(398, -196, c => drawVillager(c, { look: { shirt: '#8a5a3a', pants: '#3c2c20', hair: '#c46a28', skin: FOLK_SKIN[0], apron: '#5a4434', item: 'hammer' }, dir: -1, t, walk: 0, moving: false, work: (t * 1.15) % 1 }), 'Çelik sıcakken dövülür!');
-  add(INN_NPC.x - TX, INN_NPC.y - TY - 26, c => drawVillager(c, { look: { shirt: '#9a3a2a', pants: '#3c2c20', hair: '#c9a96a', skin: FOLK_SKIN[0], apron: '#e8dcc0', beard: true }, dir: -1, t, walk: 0, moving: false }), 'Han kapısı açık, yolcu. İş var!');
+  for (const key of NPC_SERVICES) {
+    const at = npcLocation(key);
+    add(at.x - TX, at.y - TY, c => drawShopNpc(c, key, t));
+  }
   CHICKENS.forEach(([x, y], i) => {
     const p = alongPath([[x, y], [x + 26 - i * 9, y + 10], [x - 12 + i * 4, y - 14]], 22, 2.6, t + i * 4.1);
     add(p.x, p.y, c => drawChicken(c, t, p.dir, p.moving ? 0 : Math.max(0, Math.sin(t * 6 + i * 2))));
@@ -12985,9 +13075,9 @@ function boot(saved) {
   if (hot) fillMobs(game);   // eski sürümden kalan canavarları bölgesine göre düzelt
   let selectedId = game.members[0].id;
   let fgOpen = false, fgId = null, fgNote = null, fgView = '', petMode = false, petView = '', wSel = 0, lookSlot = 'outfit', lookView = '', lookMode = false, scrollMode = false, scrollView = '', stoneMode = false, stoneView = '', tab = 'stats', pickedId = null, bagView = '', skillView = '', shopView = '';
-  let lastService = serviceAt(game), armed = null, loading = false, saveFailed = false;
-  let wide = false, sheetOpen = false, invOpen = false, menuOpen = false, cityOpen = false, lastSvc = null;
-  const dismissed = { shop: null, market: false };
+  let lastService = serviceAt(game), npcOpen = null, npcPending = null, armed = null, loading = false, saveFailed = false;
+  let wide = false, sheetOpen = false, invOpen = false, menuOpen = false;
+  const dismissed = { market: false };
   let forge = null, storeOpen = false, storeTab = 'vitrin', chestAnim = false, chestRes = null, storeGender = '', storeView = '', dealtAt = -Infinity;
   let naming = false, renaming = false, bigMap = false, useTalisman = true, useFine = false, plusNote = null, region = '', regionAt0 = -Infinity;
   let marketView = '', listPrice = '', listFor = null, listTo = '';
@@ -13010,7 +13100,7 @@ function boot(saved) {
     vendorOpen = false; clearVendorTray();
     cardSelection = null;
     game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
-    roster = bagView = skillView = shopView = storeView = ''; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
+    roster = bagView = skillView = shopView = storeView = ''; npcOpen = npcPending = null; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
   }
 
   // Yüklenen kayıt eski haritadansa bir kez haber verilir
@@ -14422,11 +14512,12 @@ function boot(saved) {
     drawPlates();
     if (talker) speech(talker.say, talker.x, talker.y - 50);
     for (const b of WBOSSES) { const AR = ARENAS[b.arena]; if (near(AR)) label(b.region, AR.x, AR.y - AR.r * 0.86 - 14, '#ffb37a', 22, '"Alegreya SC", Georgia, serif'); }
-    if (seen(INN_NPC) && hanReady(game)) label('!', INN_NPC.x + 38, INN_NPC.y - 60 - (calmMotion ? 0 : Math.abs(Math.sin(clock * 4)) * 5), '#ffe08a', 28, '"Alegreya SC", Georgia, serif');
-    if (near(INN_NPC)) label(INN_NPC.name, INN_NPC.x, INN_NPC.y - 60, '#ffe39a', 17, '"Alegreya SC", Georgia, serif');
-    for (const key in BUILDING) {
-      const at = buildingBase(key);
-      if (near(at)) drawShopPlaque(SHOPS[key].name, at.x, at.y - BUILDING[key].h - 12, SHOP_COLORS[key], service === key);
+    if (!game.rift) for (const key of NPC_SERVICES) {
+      const at = npcLocation(key);
+      if (!seen(at)) continue;
+      const active = service === key;
+      const name = key === 'inn' && hanReady(game) ? at.name + ' !' : at.name;
+      drawShopPlaque(name, at.x, at.y - 45, SHOP_COLORS[key] || '#d9b58b', active);
     }
     if (game.recall > 0) drawRecall(h);
     for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner' && f.type !== 'recall-portal') drawEffect(f);
@@ -15068,8 +15159,8 @@ function boot(saved) {
   const vendorTray = Array(VENDOR_TRAY_SIZE).fill(null), vendorPanel = $('vendor-tray');
   let vendorPlace = null, vendorConfirm = '', vendorSignature = '', vendorMessage = '', vendorOpen = false;
   function setVendorOpen(open) {
-    vendorOpen = open && canSellAt(serviceAt(game));
-    if (vendorOpen) { invOpen = true; lookMode = scrollMode = stoneMode = petMode = false; bagView = ''; }
+    vendorOpen = open && npcOpen === serviceAt(game) && canSellAt(npcOpen);
+    if (vendorOpen) { vendorPlace = npcOpen; invOpen = true; lookMode = scrollMode = stoneMode = petMode = false; bagView = ''; }
     else { clearVendorTray(); bagView = ''; }
     updateBag();
     fsLayout();
@@ -15078,7 +15169,7 @@ function boot(saved) {
       vendorPanel.querySelector('[data-vendor-close]')?.focus({ preventScroll:true });
     }
   }
-  $('vendor-open').addEventListener('click', () => setVendorOpen(true));
+  for (const key of ['smith','merchant']) $(`npc-${key}-sell`).addEventListener('click', () => { if (npcOpen === key) setVendorOpen(true); });
   function clearVendorTray() {
     vendorTray.fill(null); vendorConfirm = ''; vendorMessage = ''; vendorSignature = '';
   }
@@ -15108,11 +15199,10 @@ function boot(saved) {
   }
   function updateVendorTray() {
     const place = serviceAt(game);
-    if (place !== vendorPlace) { clearVendorTray(); vendorPlace = place; }
-    const canSell = canSellAt(place);
+    if (place !== vendorPlace) { clearVendorTray(); vendorPlace = place; vendorOpen = false; }
+    const canSell = npcOpen === place && canSellAt(place);
     if (!canSell) vendorOpen = false;
-    $('vendor-open').hidden = !canSell;
-    $('vendor-open').setAttribute('aria-expanded', String(vendorOpen));
+    for (const key of ['smith','merchant']) $(`npc-${key}-sell`).setAttribute('aria-expanded', String(vendorOpen && place === key));
     vendorPanel.hidden = !vendorOpen;
     if (vendorPanel.hidden) return;
     const rows = vendorRows(), items = rows.filter(Boolean);
@@ -15129,7 +15219,7 @@ function boot(saved) {
       <small role="status">${esc(vendorMessage || (vendorConfirm === key ? 'Tepside giyili veya değerli eşya var.' : ''))}</small>`;
   }
   vendorPanel.addEventListener('click', e => {
-    if (e.target.closest('[data-vendor-close]')) { setVendorOpen(false); $('vendor-open').focus({ preventScroll:true }); return; }
+    if (e.target.closest('[data-vendor-close]')) { setVendorOpen(false); $(`npc-${npcOpen}-sell`)?.focus({ preventScroll:true }); return; }
     const cell = e.target.closest('[data-vendor-slot]');
     if (cell) { vendorTray[Number(cell.dataset.vendorSlot)] = null; vendorConfirm = ''; vendorMessage = ''; updateBag(); return; }
     if (e.target.closest('[data-vendor-clear]')) { clearVendorTray(); updateBag(); return; }
@@ -15418,7 +15508,7 @@ function boot(saved) {
         return `<button type="button" class="mslot dslot" style="--r:${RARITIES[it.rarity].color}" ${attr}="${it.id}" data-tip="${esc(tip)}" aria-label="${esc(itemName(it))}"${off ? ' disabled' : ''}><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44"></button>`;
       };
       const grid = (list, attr, off, total) => `<div class="dgrid">${list.map(it => cell(it, attr, off)).join('')}${'<span class="dempty"></span>'.repeat(Math.max(0, Math.ceil(total / 6) * 6 - list.length))}</div>`;
-      return `<div class="dpair"><div class="dwin"><div class="dhead">Eşya yatır</div>
+      return `<div class="dpair"><div class="dwin"><div class="dhead">Depo</div>
         ${grid(game.depot, 'data-wd', fullB, size)}
         <div class="dfoot"><span>Depo ${game.depot.length} / ${size}${fullD ? ' · dolu' : ''}</span><span>Depo altını <b>${fmt(game.vault)}</b></span></div>
         <div class="dgold"><span>Üstünde <b>${fmt(game.gold)}</b></span><button type="button" data-vault="in100"${game.gold >= 100 ? '' : ' disabled'}>+100</button><button type="button" data-vault="in"${game.gold > 0 ? '' : ' disabled'}>Hepsini yatır</button><button type="button" data-vault="out"${game.vault > 0 ? '' : ' disabled'}>Hepsini çek</button></div></div>
@@ -15435,27 +15525,48 @@ function boot(saved) {
         return `<div class="inn-q"><div class="row"><b>${q.par ? '✦ ' : ''}${esc(q.name)}</b><button type="button" class="${done ? 'main' : ''}" data-han-claim="${i}"${done ? '' : ' disabled'}>Teslim et</button></div><small>${esc(q.info)} · ${fmt(v)} / ${fmt(q.need)}</small><span class="apbar"><i style="width:${Math.round(v / q.need * 100)}%"></i></span><small>Ödül: ${reward}</small></div>`;
       }).join('') + `<small class="hint">Han işleri ${game.han.length}/${HAN_QUESTS.length}</small>`;
     }
-    return '<p>Alışveriş için bir dükkanın önüne git: yukarıdaki butonlara bas ya da binaya tıkla. Şehirde canavar yoktur, can ve MP hızla dolar.</p>';
+    return '';
+  }
+
+  function openNpc(key) {
+    const service = serviceAt(game);
+    if (service === key) {
+      stopAttack(game); npcPending = null; npcOpen = key;
+    } else {
+      const at = npcLocation(key);
+      moveTo(game, at.x, at.y);
+      npcOpen = null; npcPending = key;
+    }
+    updateShop(); fsLayout();
   }
 
   function updateShop() {
-    const h = game.members[0], service = serviceAt(game);
-    updateVendorTray();
-    if (service !== lastService) {
-      if (service === 'merchant' || service === 'smith') { invOpen = true; fsLayout(); }
-      lastService = service; armed = null; sellArmed = '';
+    const h = game.members[0], service = inTown(h) && !game.rift ? serviceAt(game) : null;
+    if (npcPending) {
+      const target = npcLocation(npcPending);
+      if (service === npcPending && !h.dest) { npcOpen = npcPending; npcPending = null; }
+      else if (h.down || !h.dest || dist(h.dest, target) > 2) npcPending = null;
     }
-    $('shop').hidden = !inTown(h) || !!h.down;
-    if ($('shop').hidden) return;
-    $('shop').classList.toggle('depot-wide', service === 'depot');
-    $('shop-name').textContent = service === 'inn' ? INN_NPC.name : service ? SHOPS[service].name : 'Şehir merkezi';
-    $('shop').classList.toggle('inn-mini', service === 'inn');
-    $('shop-gold').textContent = `Altının: ${fmt(game.gold)}`;
-    document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === service)));
-    const html = shopHTML(service);
-    if (html === shopView) return;
-    shopView = html;
-    render($('shop-body'), html);
+    if (npcOpen && service !== npcOpen) npcOpen = null;
+    if (service !== lastService) { lastService = service; armed = null; sellArmed = ''; }
+    updateVendorTray();
+    for (const key of NPC_SERVICES) $(`npc-${key}`).hidden = key !== npcOpen;
+    if (!npcOpen) { shopView = ''; return; }
+    const key = npcOpen;
+    $(`npc-${key}-gold`).textContent = `${fmt(game.gold)} altın`;
+    const face = $(`npc-${key}-face`);
+    if (!face.dataset.ready) {
+      face.src = toImage('npc-shop-' + key, 48, c => {
+        const color = SHOP_COLORS[key] || '#d9b58b';
+        box(c,0,0,48,48,8,blend(c,8,3,42,48,tone(color,-.28),'#2b2932'));
+        c.save(); c.translate(20,42); c.scale(1.40,1.40); drawShopNpc(c,key,.25); c.restore();
+      });
+      face.dataset.ready = '1';
+    }
+    const html = shopHTML(key), view = key + '|' + html;
+    if (view === shopView) return;
+    shopView = view;
+    render($(`npc-${key}-body`), html);
   }
 
   // Yeniden çizerken klavye odağı aynı butonda kalır
@@ -16534,36 +16645,30 @@ function boot(saved) {
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
     const hitChest = game.chests.filter(k => dist({ x: k.x, y: k.y - 4 }, p) <= chestReach * (k.boss ? 1.3 : 1)).sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (hitChest) { goToChest(game, hitChest.id); return; }
-    // Dükkan binasına tıklamak önündeki hizmet noktasına götürür
-    const shop = Object.keys(BUILDING).find(key => {
-      const at = buildingBase(key), size = BUILDING[key];
-      return Math.abs(p.x - at.x) <= size.w / 2 && p.y <= at.y + 8 && p.y >= at.y - size.h;
-    });
-    const innX = TOWN.x - 158 * TK, innY = TOWN.y - 452 * TK, atInn = Math.abs(p.x - innX) <= 78 && p.y <= innY + 8 && p.y >= innY - 128;
-    if (shop) moveTo(game, SHOPS[shop].x, SHOPS[shop].y); else if (atInn) moveTo(game, INN_NPC.x, INN_NPC.y); else moveTo(game, p.x, p.y);
+    const npc = !game.rift && NPC_SERVICES.find(key => hitDistance(npcLocation(key), 34) <= reach + 4);
+    if (npc) openNpc(npc);
+    else { npcPending = null; moveTo(game, p.x, p.y); }
+
   });
 
   // Tam ekran: tarayıcı izin verirse gerçek tam ekran, vermezse sayfayı dolduran geniş görünüm.
   // Bu görünümde canvas bütün ekranı kaplar; kartlar, düğmeler ve paneller oyunun üstünde yüzer.
   function fsLayout() {
     const off = (el, v) => el.classList.toggle('fs-off', v);
-    if (!wide) { for (const id of ['store', 'shop', 'market', 'sheet', 'inv-win']) $(id).classList.remove('fs-off'); $('menu').classList.remove('open'); return; }
-    const svc = serviceAt(game);
-    if (svc !== lastSvc) {
-      lastSvc = svc;
-      if (!svc) dismissed.shop = null;
-      if (svc === 'merchant' || svc === 'smith') invOpen = true;
-    }
+    const npcWindows = NPC_SERVICES.map(key => $(`npc-${key}`));
+    if (!wide) { for (const el of [$('store'), $('market'), $('sheet'), $('inv-win'), ...npcWindows]) off(el, false); $('menu').classList.remove('open'); return; }
     if ($('market').hidden) dismissed.market = false;
     const showStore = !$('store').hidden;
-    const showShop = !vendorOpen && !showStore && !$('shop').hidden && ((!!svc && dismissed.shop !== svc) || cityOpen);
+    const showShop = !vendorOpen && !showStore && !!npcOpen;
     const showMarket = !showStore && !showShop && !$('market').hidden && !dismissed.market;
-    off($('store'), !showStore); off($('shop'), !showShop); off($('market'), !showMarket); off($('sheet'), !sheetOpen); off($('inv-win'), !invOpen); $('sheet').classList.toggle('shift', sheetOpen && invOpen);
+    off($('store'), !showStore);
+    for (const el of npcWindows) off(el, !showShop || el.hidden);
+    off($('market'), !showMarket); off($('sheet'), !sheetOpen); off($('inv-win'), !invOpen);
+    $('sheet').classList.toggle('shift', sheetOpen && invOpen);
     $('menu').classList.toggle('open', menuOpen);
     $('sheet-open').setAttribute('aria-pressed', String(sheetOpen));
     $('inv-open').setAttribute('aria-pressed', String(invOpen));
     $('menu-open').setAttribute('aria-pressed', String(menuOpen));
-    $('city-open').setAttribute('aria-pressed', String(showShop));
   }
   function setWide(on, auto) {
     wide = on;
@@ -16843,7 +16948,6 @@ function boot(saved) {
   $('sheet-open').addEventListener('click', () => { sheetOpen = !sheetOpen; fsLayout(); });
   $('inv-open').addEventListener('click', () => { invOpen = !invOpen; fsLayout(); });
   $('menu-open').addEventListener('click', () => { menuOpen = !menuOpen; fsLayout(); });
-  $('city-open').addEventListener('click', () => { cityOpen = !cityOpen; if (cityOpen) dismissed.shop = null; updatePanel(); });
   document.querySelectorAll('.win').forEach(w => {
     const x = document.createElement('button');
     x.type = 'button'; x.className = 'win-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat'); x.dataset.winClose = w.id;
@@ -16874,7 +16978,7 @@ function boot(saved) {
     if (!x) return;
     const id = x.dataset.winClose;
     if (id === 'store') { storeOpen = false; updatePanel(); }
-    else if (id === 'shop') { cityOpen = false; dismissed.shop = serviceAt(game) || null; }
+    else if (id.startsWith('npc-')) { npcOpen = npcPending = null; updateShop(); }
     else if (id === 'market') dismissed.market = true;
     else if (id === 'sheet') sheetOpen = false;
     else if (id === 'inv-win') invOpen = false;
@@ -16894,7 +16998,7 @@ function boot(saved) {
     if (e.code === 'KeyG' && !e.repeat) { toggleBrowserFs(); return; }
     if (e.code === 'KeyC' && wide && !e.repeat) { sheetOpen = !sheetOpen; fsLayout(); return; }
     if (e.code === 'KeyF' && wide && !e.repeat) { invOpen = !invOpen; fsLayout(); return; }
-    if (e.code === 'Escape' && wide && !storeOpen && (menuOpen || sheetOpen || invOpen || cityOpen)) { menuOpen = sheetOpen = invOpen = cityOpen = false; updatePanel(); return; }
+    if (e.code === 'Escape' && wide && !storeOpen && (menuOpen || sheetOpen || invOpen || npcOpen)) { menuOpen = sheetOpen = invOpen = false; npcOpen = npcPending = null; updatePanel(); return; }
     if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys.add(e.code); e.preventDefault(); }
     else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); attackNearest(game); }
     else if (e.code === 'KeyY' && !e.repeat) { setWaiting(game, !game.waiting); updatePanel(); }
@@ -16992,9 +17096,9 @@ function boot(saved) {
     }
     disarmReset(); swapGame(createGame()); saver.reset(); updatePanel(); nameCheck();
   });
-  $('shop').addEventListener('click', e => {
+  for (const key of NPC_SERVICES) $(`npc-${key}`).addEventListener('click', e => {
     const button = e.target.closest('button');
-    if (!button) return;
+    if (!button || npcOpen !== key || serviceAt(game) !== key || button.matches('[data-vendor-open],[data-win-close]')) return;
     const data = button.dataset;
     // Liste yenilenince yeni buton parmağın altına gelebilir; art arda tıklama yutulur
     if (data.ware || 'restock' in data || 'sellBulk' in data || data.talisman || data.sbuy) {
@@ -17038,11 +17142,7 @@ function boot(saved) {
       $('view-bag').closest('.sheet').scrollIntoView({ block: 'start', behavior: calmMotion ? 'auto' : 'smooth' });
     } else if (data.hanClaim) {
       if (claimHan(game, Number(data.hanClaim))) { shopView = ''; saver.touch(); }
-    } else if (data.go) {
-      const dest = data.go === 'inn' ? INN_NPC : SHOPS[data.go];
-      moveTo(game, dest.x, dest.y);
-      if (e.detail) canvas.focus({ preventScroll: true });
-    } else if ('marketGo' in data) { moveTo(game, MARKET.x, MARKET.y); if (e.detail) canvas.focus({ preventScroll: true }); }
+    }
     else if (data.buy) buyPotion(game, data.buy, Number(data.count));
     else if (data.zbuy) buyZerkPotion(game, Number(data.zbuy));
     else if (data.repair) {
