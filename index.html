@@ -1149,6 +1149,12 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
   html.fs.dock-hide #dock { pointer-events: none; background: transparent; }
   html.fs.dock-hide #dock .dk-nav, html.fs.dock-hide #dock .dk-menu { display: none; }
 }
+#skill-hover-name {
+  position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -100%);
+  padding: 5px 9px; border: 1px solid #ad8c58; border-radius: 5px;
+  background: #1d1825; color: #ffebc7; font: 700 13px/1.3 var(--body);
+  max-width: calc(100vw - 16px); text-align: center; box-sizing: border-box;
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1247,6 +1253,7 @@ html.fs #dock .dk-menu { max-width: min(680px, calc(100vw - 22px)); }
   </aside>
   
   <div id="joy" aria-label="Yürüme çubuğu"><i></i></div>
+  <div id="skill-hover-name" role="tooltip" hidden></div>
   <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, saldırmak için canavara tıkla."></canvas>
 
   <div id="quest-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6a1;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(320px,calc(100vw - 24px))"><div id="quest-body"></div></div>
@@ -4910,19 +4917,23 @@ const refundSkills = m => { m.skillUps = noSkills(); };
 
 const living = g => g.members.filter(m => !m.down);
 const mobsNear = (g, at, radius) => g.mobs.filter(x => !x.dead && dist(at, x) <= radius);
+const skillTargetAllowed = (g, mob) => !mob.dead && (!g.rift || (g.rift.den ? mob.den : mob.rift));
+function skillTargets(g) {
+  const foe = liveMob(g, DUEL_FOE);
+  return foe ? (foe.dead ? [] : [foe]) : g.mobs.filter(mob => skillTargetAllowed(g, mob));
+}
+const skillTargetsNear = (g, at, radius) => skillTargets(g).filter(mob => dist(at, mob) <= radius);
 // Elle kullanım gerekirse menzildeki en yakın hedefi seçer. Oto kullanım mevcut hedefi izler.
 function focus(g, m, reach) {
   if (inTown(m)) return null;
-  const h = g.members[0], target = liveMob(g, h.engagedId) || liveMob(g, h.targetId);
-  if (target && dist(m, target) <= reach) return target;
+  const h = g.members[0], foe = liveMob(g, DUEL_FOE);
+  if (foe) return !foe.dead && dist(m, foe) <= reach ? foe : null;
+  const target = [h.engagedId, h.targetId].map(id => liveMob(g, id)).find(mob =>
+    mob && skillTargetAllowed(g, mob) && dist(m, mob) <= reach);
+  if (target) return target;
   if (!g.castManual || g.mounted) return null;
-  if (g.duel?.phase === 'fight') {
-    const foe = liveMob(g, DUEL_FOE);
-    return foe && dist(m, foe) <= reach ? foe : null;
-  }
   let best = null, limit = reach;
-  for (const mob of g.mobs) {
-    if (mob.dead || (g.rift?.den && !mob.den)) continue;
+  for (const mob of skillTargets(g)) {
     const distance = dist(m, mob);
     if (distance <= limit && (!best || distance < limit)) {
       best = mob;
@@ -5002,12 +5013,12 @@ function revive(g, member, share) {
 const arrowFx = (g, from, to, color) => g.fx.push({ type: 'arrow', x: from.x, y: from.y - 2, x2: to.x, y2: to.y - 4, color, t: 0.2 });
 
 // plan(g, m): şartlar uygunsa skilli uygulayan fonksiyonu, değilse boş değer döndürür
-const mobMax = x => kindOf(x).hp;
+const mobMax = x => x.pvp ? x.max : kindOf(x).hp;
 const stunMob = (x, secs) => { x.stun = Math.max(x.stun || 0, secs * (x.boss ? 0.5 : 1)); };
-const engaged = (g, m) => !inTown(m) && g.mobs.some(x => !x.dead && x.aggro === m.id);
+const engaged = (g, m) => !inTown(m) && skillTargets(g).some(x => x.pvp ? dist(m, x) <= 200 : x.aggro === m.id);
 // Tek karakterli oyun: her sınıfın 5 skilli var (7, 10, 15, 20 ve 30. seviyede açılır)
 const MAGE_SKILL_RANGE = 320;
-const mageAreaTargets = (g, target, radius) => [target, ...mobsNear(g, target, radius).filter(mob => mob !== target)];
+const BLADE_RAIN_RANGE = 170;
 const CLASS_SKILLS = {
   savasci: [
     { icon: 'crescent', name: 'Yarma Darbesi', color: '#ffc48f', mp: 16, cd: 7,
@@ -5018,7 +5029,7 @@ const CLASS_SKILLS = {
           const ang = Math.atan2(t.y - m.y, t.x - m.x);
           const inCone = x => Math.abs(Math.atan2(Math.sin(Math.atan2(x.y - m.y, x.x - m.x) - ang), Math.cos(Math.atan2(x.y - m.y, x.x - m.x) - ang))) < 0.8;
           g.fx.push({ type: 'crescent', x: m.x, y: m.y, ang, r: 150, t: 0.5 });
-          mobsNear(g, m, 150).filter(x => x === t || inCone(x)).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.7, rank), '#ffc48f', 17));
+          skillTargetsNear(g, m, 150).filter(x => x === t || inCone(x)).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.7, rank), '#ffc48f', 17));
         });
       } },
     { icon: 'wall', name: 'Çelik Deri', color: '#b9d4ee', mp: 22, cd: 20,
@@ -5031,7 +5042,7 @@ const CLASS_SKILLS = {
     { icon: 'shout', name: 'Savaş Narası', color: '#ff8f6b', mp: 28, cd: 22,
       info: r => `Çevrendeki canavarları ${secs(1.2 + 0.1 * (r - 1))} sersemletir (bossta yarısı). Sonraki 10 sn saldırı gücün ${pct(0.25 + 0.02 * (r - 1))} artar.`,
       plan: (g, m) => focus(g, m, 140) && (rank => {
-        mobsNear(g, m, 140).forEach(x => stunMob(x, 1.2 + 0.1 * (rank - 1)));
+        skillTargetsNear(g, m, 140).forEach(x => stunMob(x, 1.2 + 0.1 * (rank - 1)));
         addBuff(m, 'rally', 10, 0.25 + 0.02 * (rank - 1));
         g.fx.push({ type: 'shout', x: m.x, y: m.y, color: '#ff8f6b', t: 0.7 });
       }) },
@@ -5039,7 +5050,7 @@ const CLASS_SKILLS = {
       info: r => `Çevresindeki tüm canavarlara vurur. Hasar ${pct(2 * grow(r))}.`,
       plan: (g, m) => focus(g, m, 100) && (rank => {
         g.fx.push({ type: 'storm', x: m.x, y: m.y, r: 100, t: 0.55 });
-        mobsNear(g, m, 100).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2, rank), '#ffd873', 18));
+        skillTargetsNear(g, m, 100).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2, rank), '#ffd873', 18));
       }) },
     { icon: 'quake', name: 'Titan Darbesi', color: '#d9a066', mp: 48, cd: 26,
       info: r => `Hedefe yıkıcı bir darbe: hasar ${pct(4.5 * grow(r))}, ${secs(2 + 0.12 * (r - 1))} sersemletir. Yanındakiler de sarsılır (hasar ${pct(1 * grow(r))}).`,
@@ -5048,7 +5059,7 @@ const CLASS_SKILLS = {
         return t && (rank => {
           g.fx.push({ type: 'quake', x: t.x, y: t.y, r: 90, t: 0.6 });
           g.fx.push({ type: 'bash', x: t.x, y: t.y, ang: Math.atan2(t.y - m.y, t.x - m.x), t: 0.45 });
-          mobsNear(g, t, 90).filter(x => x !== t).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1, rank), '#e8b778', 16));
+          skillTargetsNear(g, t, 90).filter(x => x !== t).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1, rank), '#e8b778', 16));
           stunMob(t, 2 + 0.12 * (rank - 1));
           damageMob(g, m, t, abilityDamage(g, m, 4.5, rank), '#ffd9a8', 24);
         });
@@ -5075,23 +5086,23 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.suikastci.range + 44);
         return t && !t.poison && (rank => {
           g.fx.push({ type: 'slashes', x: t.x, y: t.y, color: '#9be86a', t: 0.4 });
-          t.poison = { by: m.id, dmg: abilityDamage(g, m, 0.6, rank), ticks: 8, next: 1 };
+          if (!t.pvp) t.poison = { by: m.id, dmg: abilityDamage(g, m, 0.6, rank), ticks: 8, next: 1 };
           damageMob(g, m, t, abilityDamage(g, m, 1, rank), '#9be86a', 16);
         });
       } },
     { icon: 'smoke', name: 'Duman Bombası', color: '#b8b2cc', mp: 24, cd: 20,
       info: r => `Canın %70 altındayken çevrene duman bırakır: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı), 5 sn ${pct(0.35 + 0.03 * (r - 1))} daha az hasar alırsın.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.7 && (rank => {
-        mobsNear(g, m, 120).forEach(x => stunMob(x, 1.8 + 0.12 * (rank - 1)));
+        skillTargetsNear(g, m, 120).forEach(x => stunMob(x, 1.8 + 0.12 * (rank - 1)));
         addBuff(m, 'taunt', 5, 0.35 + 0.03 * (rank - 1));
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 120, color: '#b8b2cc', rgb: '170,165,195', t: 0.8 });
       }) },
     { icon: 'rain', name: 'Bıçak Yağmuru', color: '#e0d6ff', mp: 30, cd: 11,
       info: r => `Yakındaki en çok 5 canavara bıçak fırlatır. Her biri ${pct(1.3 * grow(r))} hasar verir.`,
       plan: (g, m) => {
-        const t = focus(g, m, ROLES.suikastci.range + 60);
+        const t = focus(g, m, BLADE_RAIN_RANGE);
         return t && (rank => {
-          const list = mobsNear(g, m, 170).sort((a, b) => dist(m, a) - dist(m, b)).slice(0, 5);
+          const list = skillTargetsNear(g, m, BLADE_RAIN_RANGE).sort((a, b) => dist(m, a) - dist(m, b)).slice(0, 5);
           list.forEach(x => { arrowFx(g, m, x, '#e0d6ff'); damageMob(g, m, x, abilityDamage(g, m, 1.3, rank), '#e0d6ff', 17); });
         });
       } },
@@ -5125,7 +5136,7 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => {
           g.fx.push({ type: 'nova', x: t.x, y: t.y, r: 95, color: '#ffb36b', rgb: '255,179,107', t: 0.7 });
-          mobsNear(g, t, 95).forEach(x => { stunMob(x, 2.2 + 0.15 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#ffb36b', 16); });
+          skillTargetsNear(g, t, 95).forEach(x => { stunMob(x, 2.2 + 0.15 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#ffb36b', 16); });
         });
       } },
     { icon: 'eagle', name: 'Rüzgâr Ruhu', color: '#93f2df', mp: 28, cd: 24,
@@ -5142,7 +5153,7 @@ const CLASS_SKILLS = {
         return t && (rank => {
           const a = Math.atan2(t.y - m.y, t.x - m.x), len = 380, ex = m.x + Math.cos(a) * len, ey = m.y + Math.sin(a) * len;
           g.fx.push({ type: 'beam', x: m.x, y: m.y, x2: ex, y2: ey, color: '#cfe8ff', t: 0.5 });
-          g.mobs.filter(x => !x.dead && distToSeg(x, m, { x: ex, y: ey }) <= 34).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 3.4, rank), '#cfe8ff', 19));
+          skillTargets(g).filter(x => distToSeg(x, m, { x: ex, y: ey }) <= 34).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 3.4, rank), '#cfe8ff', 19));
         });
       } }
   ],
@@ -5155,7 +5166,7 @@ const CLASS_SKILLS = {
           const at = { x: t.x, y: t.y };
           arrowFx(g, m, t, '#ffa14a');
           g.fx.push({ type: 'blast', x: at.x, y: at.y, r: 75, t: 0.55 });
-          mageAreaTargets(g, t, 75).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 2 : 1, rank), '#ffa14a', x === t ? 19 : 15));
+          skillTargetsNear(g, t, 75).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 2 : 1, rank), '#ffa14a', x === t ? 19 : 15));
         });
       } },
     { icon: 'frost', name: 'Buz Halkası', mageArt: 'frost', color: '#9fdcff', mp: 26, cd: 14,
@@ -5164,22 +5175,25 @@ const CLASS_SKILLS = {
         const t = focus(g, m, MAGE_SKILL_RANGE);
         return t && (rank => {
           g.fx.push({ type: 'nova', x: t.x, y: t.y, r: 130, color: '#9fdcff', rgb: '150,215,255', t: 0.7 });
-          mageAreaTargets(g, t, 130).forEach(x => { stunMob(x, 1.6 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.3, rank), '#9fdcff', 16); });
+          skillTargetsNear(g, t, 130).forEach(x => { stunMob(x, 1.6 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.3, rank), '#9fdcff', 16); });
         });
       } },
-    { icon: 'mana', name: 'Mana Kalkanı', mageArt: 'mana', color: '#6cb6ff', mp: 30, cd: 24,
-      info: r => `Canın %75 altındayken 10 sn dayanan bir kalkan kurar. Kalkan en yüksek canının ${pct(0.45 * grow(r))} kadarını soğurur.`,
-      plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.75 && !m.shield && (rank => {
-        m.shield = { hp: maxHp(g, m) * 0.45 * grow(rank), t: 10 };
-        g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 55, color: '#6cb6ff', rgb: '108,182,255', t: 0.7 });
-      }) },
+    { icon: 'blast', name: 'Mana Patlaması', mageArt: 'manaBurst', color: '#ab8bff', mp: 30, cd: 14,
+      info: r => `Hedefin çevresindeki 105 birimlik alana ${pct(2.2 * grow(r))} büyü hasarı verir.`,
+      plan: (g, m) => {
+        const t = focus(g, m, MAGE_SKILL_RANGE);
+        return t && (rank => {
+          g.fx.push({ type: 'nova', x: t.x, y: t.y, r: 105, t: 0.75 });
+          skillTargetsNear(g, t, 105).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2.2, rank), '#ab8bff', 19));
+        });
+      } },
     { icon: 'lightning', name: 'Zincirleme Yıldırım', mageArt: 'chain', color: '#8fd0ff', mp: 38, cd: 12,
       info: r => `Hedefe yıldırım düşürür, yakındaki 3 canavara sıçrar. Her biri ${pct(1.8 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = focus(g, m, MAGE_SKILL_RANGE);
         return t && (rank => {
           const hit = [t];
-          for (let k = 0; k < 3; k++) { const last = hit[hit.length - 1], nxt = mobsNear(g, last, 170).filter(x => !hit.includes(x)).sort((a, b) => dist(last, a) - dist(last, b))[0]; if (!nxt) break; hit.push(nxt); }
+          for (let k = 0; k < 3; k++) { const last = hit[hit.length - 1], nxt = skillTargetsNear(g, last, 170).filter(x => !hit.includes(x)).sort((a, b) => dist(last, a) - dist(last, b))[0]; if (!nxt) break; hit.push(nxt); }
           g.fx.push({ type: 'chain', pts: [[m.x, m.y - 16], ...hit.map(x => [x.x, x.y - 6])], color: '#8fd0ff', t: 0.5 });
           hit.forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.8, rank), '#8fd0ff', 18));
         });
@@ -5191,7 +5205,7 @@ const CLASS_SKILLS = {
         return t && (rank => {
           const at = { x: t.x, y: t.y };
           g.fx.push({ type: 'meteor', x: at.x, y: at.y, r: 130, t: 0.9 });
-          mageAreaTargets(g, t, 130).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 4.5 : 3, rank), '#ffb36b', x === t ? 24 : 19));
+          skillTargetsNear(g, t, 130).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 4.5 : 3, rank), '#ffb36b', x === t ? 24 : 19));
         });
       } }
   ],
@@ -5241,7 +5255,7 @@ const CLASS_SKILLS = {
         return t && (rank => {
           const a = Math.atan2(t.y - m.y, t.x - m.x), len = 210, ex = m.x + Math.cos(a) * len, ey = m.y + Math.sin(a) * len;
           g.fx.push({ type: 'beam', x: m.x, y: m.y, x2: ex, y2: ey, color: '#ffe0a0', t: 0.4 });
-          g.mobs.filter(x => !x.dead && distToSeg(x, m, { x: ex, y: ey }) <= 30).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2.1, rank), '#ffe0a0', 17));
+          skillTargets(g).filter(x => distToSeg(x, m, { x: ex, y: ey }) <= 30).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2.1, rank), '#ffe0a0', 17));
         });
       } },
     { icon: 'dash', name: 'Atılış', color: '#ffd873', mp: 16, cd: 9,
@@ -5250,7 +5264,7 @@ const CLASS_SKILLS = {
         const t = focus(g, m, 200);
         if (!t) return g.castManual && !inTown(m) && (rank => {
           dashFree(g, m, 190, '#ffd873');
-          g.mobs.filter(x => !x.dead && dist(x, m) <= 70).forEach(x => { stunMob(x, 0.8 + 0.06 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.7, rank), '#ffd873', 18); });
+          skillTargetsNear(g, m, 70).forEach(x => { stunMob(x, 0.8 + 0.06 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.7, rank), '#ffd873', 18); });
         });
         return t && (rank => {
           const a = Math.atan2(t.y - m.y, t.x - m.x), from = { x: m.x, y: m.y }, gap = 38 + standOff(t);
@@ -5264,7 +5278,7 @@ const CLASS_SKILLS = {
       info: r => `Çevrene mızraklarını diker: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
       plan: (g, m) => focus(g, m, 110) && (rank => {
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 110, color: '#e0c890', rgb: '224,200,144', t: 0.7 });
-        mobsNear(g, m, 110).forEach(x => { stunMob(x, 1.8 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#e0c890', 16); });
+        skillTargetsNear(g, m, 110).forEach(x => { stunMob(x, 1.8 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#e0c890', 16); });
       }) },
     { icon: 'shout', name: 'Sancak Narası', color: '#ff9f5a', mp: 30, cd: 24,
       info: r => `Takımının saldırı gücü 10 sn ${pct(0.22 + 0.02 * (r - 1))} artar, aldıkları hasar %12 azalır.`,
@@ -5280,8 +5294,8 @@ const CLASS_SKILLS = {
           const a = Math.atan2(t.y - m.y, t.x - m.x), len = 320, ex = m.x + Math.cos(a) * len, ey = m.y + Math.sin(a) * len;
           g.fx.push({ type: 'beam', x: m.x, y: m.y, x2: ex, y2: ey, color: '#fff0a8', t: 0.5 });
           g.fx.push({ type: 'storm', x: t.x, y: t.y, r: 90, t: 0.55 });
-          g.mobs.filter(x => !x.dead && distToSeg(x, m, { x: ex, y: ey }) <= 36).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 3.6, rank), '#fff0a8', 20));
-          mobsNear(g, t, 90).filter(x => x !== t).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.5, rank), '#ffe9a8', 16));
+          skillTargets(g).filter(x => distToSeg(x, m, { x: ex, y: ey }) <= 36).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 3.6, rank), '#fff0a8', 20));
+          skillTargetsNear(g, t, 90).filter(x => x !== t).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.5, rank), '#ffe9a8', 16));
           stunMob(t, 1.5 + 0.1 * (rank - 1));
         });
       } }
@@ -5293,7 +5307,7 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && !t.poison && (rank => {
           arrowFx(g, m, t, '#9be86a'); g.fx.push({ type: 'burst', x: t.x, y: t.y - 6, t: 0.35 });
-          t.poison = { by: m.id, dmg: abilityDamage(g, m, 0.7, rank), ticks: 8, next: 1 };
+          if (!t.pvp) t.poison = { by: m.id, dmg: abilityDamage(g, m, 0.7, rank), ticks: 8, next: 1 };
           damageMob(g, m, t, abilityDamage(g, m, 1.2, rank), '#9be86a', 16);
         });
       } },
@@ -5309,7 +5323,7 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && (rank => {
           g.fx.push({ type: 'nova', x: t.x, y: t.y, r: 100, color: '#b0d06a', rgb: '176,208,106', t: 0.7 });
-          mobsNear(g, t, 100).forEach(x => { stunMob(x, 1.8 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.1, rank), '#b0d06a', 16); });
+          skillTargetsNear(g, t, 100).forEach(x => { stunMob(x, 1.8 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.1, rank), '#b0d06a', 16); });
         });
       } },
     { icon: 'groupheal', name: 'Ata Ruhları', color: '#8fe394', mp: 34, cd: 18,
@@ -5324,7 +5338,7 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && (rank => {
           g.fx.push({ type: 'storm', x: t.x, y: t.y, r: 130, t: 0.6 });
-          mobsNear(g, t, 130).forEach(x => { x.poison = { by: m.id, dmg: abilityDamage(g, m, 0.5, rank), ticks: 6, next: 1 }; damageMob(g, m, x, abilityDamage(g, m, 2.4, rank), '#d8a0ff', 19); });
+          skillTargetsNear(g, t, 130).forEach(x => { if (!x.pvp) x.poison = { by: m.id, dmg: abilityDamage(g, m, 0.5, rank), ticks: 6, next: 1 }; damageMob(g, m, x, abilityDamage(g, m, 2.4, rank), '#d8a0ff', 19); });
         });
       } }
   ]
@@ -5386,16 +5400,16 @@ const SPEC_DEFS = {
 function specAct(g, m, d, t, rank) {
   const fxAt = (x, y, r) => g.fx.push({ type: 'specfx', x, y, r, role: m.role, color: d.color, kind: d.kind, t: 0.8 });
   const dmg = (x, ratio, color = d.color, size = 18) => damageMob(g, m, x, abilityDamage(g, m, ratio, rank), color, size);
-  const poison = x => { if (d.poison && !x.dead) x.poison = { by: m.id, dmg: abilityDamage(g, m, d.poison, rank), ticks: 8, next: 1 }; };
+  const poison = x => { if (d.poison && !x.dead && !x.pvp) x.poison = { by: m.id, dmg: abilityDamage(g, m, d.poison, rank), ticks: 8, next: 1 }; };
   if (d.kind === 'nuke') {
     fxAt(t.x, t.y, d.splash || 50);
-    if (d.splash) mobsNear(g, t, d.splash).filter(x => x !== t).forEach(x => dmg(x, d.ratio * 0.4, d.color, 15));
+    if (d.splash) skillTargetsNear(g, t, d.splash).filter(x => x !== t).forEach(x => dmg(x, d.ratio * 0.4, d.color, 15));
     if (d.stun) stunMob(t, d.stun);
     poison(t); dmg(t, d.ratio, '#fff', 24);
   } else if (d.kind === 'aoe') {
     const c = d.atTarget ? t : m;
     fxAt(c.x, c.y, d.r);
-    const targets = d.mageArt && d.atTarget ? mageAreaTargets(g, t, d.r) : mobsNear(g, c, d.r);
+    const targets = skillTargetsNear(g, c, d.r);
     targets.forEach(x => { if (d.stun) stunMob(x, d.stun); poison(x); dmg(x, d.ratio); });
     if (d.heal) g.members.forEach(x => { if (!x.down && (d.atTarget ? x === m : true)) healMember(g, x, healPower(g, m) * d.heal * grow(rank), m); });
   } else if (d.kind === 'buff') {
@@ -5414,7 +5428,6 @@ function specAct(g, m, d, t, rank) {
   if (d.mana) m.mp = Math.min(maxMp(g, m), m.mp + maxMp(g, m) * d.mana);
 }
 for (const skill of CLASS_SKILLS.buyucu) {
-  if (skill.mageArt === 'mana') continue;
   const describe = skill.info;
   skill.info = rank => `${describe(rank)} Menzil ${MAGE_SKILL_RANGE}.`;
 }
@@ -5423,7 +5436,7 @@ const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list
   info: r => `${d.text}${d.mageArt && d.reach ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))}${i === 0 ? ' (90. ve 110. seviyede güçlenir)' : ' (110. seviyede güçlenir)'}.`,
   plan: (g, m) => {
     const t = focus(g, m, d.reach || 180);
-    if (d.kind === 'buff' || d.kind === 'heal') { if (inTown(m) || !g.mobs.some(x => !x.dead && dist(m, x) < 420)) return null; }
+    if (d.kind === 'buff' || d.kind === 'heal') { if (inTown(m) || !skillTargets(g).some(x => dist(m, x) < 420)) return null; }
     else if (!t) return null;
     return rank => specAct(g, m, d, t, rank);
   } }))]));
@@ -5474,7 +5487,7 @@ function castSkillNow(g, m, i) {
   if (m.mp < skill.mp) return why('MP yetmiyor');
   g.castManual = true;
   let act; try { act = skill.plan(g, m); } finally { g.castManual = false; }
-  if (!act) return why(skill.mageArt && skill.mageArt !== 'mana' && skill.mageArt !== 'time'
+  if (!act) return why(skill.mageArt && skill.mageArt !== 'time'
     ? `Menzilde hedef yok (${MAGE_SKILL_RANGE})` : 'Hedef yok ya da uygun değil');
   m.mp -= skill.mp; setSkillWait(m, i, skill.cd); m.castGap = CAST_GAP;
   runSkill(g, m, skill, act, rank);
@@ -12110,15 +12123,15 @@ function mageRock(c, x, y, size, color) {
   c.restore();
 }
 
-function mageShield(c, x, y, size, p) {
-  c.save(); c.translate(x,y); c.scale(size,size);
-  const shell = [[0,-22],[16,-14],[20,1],[14,15],[0,21],[-14,15],[-20,1],[-16,-14]];
-  shape(c,shell,'#327cff32','#68c9ff',1.8);
-  stroke(c,[shell[5],shell[6],shell[7],shell[0],shell[1]],'#eefbff',1.5);
-  for(const side of [-1,1]) {
-    stroke(c,[[side*16,-14],[side*9,-3],[side*12,8],[side*14,15]],'#8bdfff',0.85);
-    const a=p*TAU+side*Math.PI/2;
-    skillShard(c,Math.cos(a)*15,Math.sin(a)*15,a,2.1,3.7,'#72ddff');
+function manaRune(c, x, y, radius, angle, color) {
+  c.save();
+  c.translate(x, y);
+  c.scale(1, 0.62);
+  c.rotate(angle);
+  hoop(c, 0, 0, radius, radius, color, 2);
+  for (let i = 0; i < 6; i++) {
+    c.rotate(TAU / 6);
+    shape(c, [[radius - 9,-3],[radius - 4,0],[radius - 9,3],[radius - 12,0]], '#e9dbff');
   }
   c.restore();
 }
@@ -12166,7 +12179,7 @@ function drawMageSpell(c,f,p,calm) {
     c.globalAlpha=(1-p)*0.85;
     const r=12+Math.min(f.r||45,95)*easeOut(p);
     hoop(c,x,y+9,r,r*0.55,color,2.5);
-    if(key==='mana') mageShield(c,x,y-12,0.86,0);
+    if(key==='manaBurst') manaRune(c,x,y+9,r,0,color);
     if(key==='time') mageClock(c,x,y-17,0.8,0);
     c.restore(); return;
   }
@@ -12183,8 +12196,17 @@ function drawMageSpell(c,f,p,calm) {
       const q=Math.max(0,p-i*0.13), r=Math.max(3,(f.r||150)*q);
       hoop(c,x,y+8,r,r*0.57,i===0?'#ff6d69':'#ffcd6b',4.3*(1-p)+1);
     }
-  } else if(key==='mana') {
-    mageShield(c,x,y-13,0.55+0.77*easeOut(p),p);
+  } else if(key==='manaBurst') {
+    const radius = f.r || 105;
+    if (p < 0.3) {
+      manaRune(c,x,y+9,radius,p*2.8,color);
+      skillShard(c,x,y-18,0,6+12*p,14+20*p,color);
+    } else {
+      const q=(p-0.3)/0.7;
+      mageBurst(c,x,y,radius,q,color);
+      manaRune(c,x,y+9,Math.max(8,radius*(1-q*0.52)),p*2.8,'#d9c3ff');
+      if (q < 0.45) star(c,x,y-10,23*(1-q),5,6,'#f4e7ff',color);
+    }
   } else if(key==='chain') {
     const points=f.pts?.length>1 ? f.pts : [[cx,cy-16],[x,y-6]];
     const reached=Math.min(points.length-1,1+Math.floor(p*8));
@@ -12216,7 +12238,11 @@ function drawMageSpell(c,f,p,calm) {
 }
 
 function drawMageIcon(c,key,col) {
-  if(key==='mana') mageShield(c,0,0,0.85,0.2);
+  if(key==='manaBurst') {
+    manaRune(c,0,8,17,0.15,col);
+    skillShard(c,0,-4,0,7,14,col);
+    star(c,0,-6,8,1.8,4,'#f8ebff');
+  }
   else if(key==='time') mageClock(c,0,0,0.92,0.27);
   else if(key==='meteor' || key==='inferno') {
     if(key==='meteor') mageRock(c,-3,5,1.1,col);
@@ -13112,7 +13138,24 @@ function boot(saved) {
     if (!SET.cur) cur = '';
     if (canvas.dataset.cur !== cur) { if (cur) canvas.dataset.cur = cur; else delete canvas.dataset.cur; }
   });
-  canvas.addEventListener('pointerleave', () => { medalMouse = null; });
+  const skillHoverName = $('skill-hover-name');
+  function updateSkillHover(w, h) {
+    const mouse = medalMouse;
+    const index = mouse && !bigMap && !loading && !naming ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
+    if (index < 0) { skillHoverName.hidden = true; return; }
+    const name = index === SKILL_SLOTS ? 'Can İksiri' : index === SKILL_SLOTS + 1 ? 'Mana İksiri'
+      : skillAt(game, selected(), index).skill?.name || 'Uzmanlık yuvası';
+    const { slots, size } = skillSlots(w, h), slot = slots[index];
+    if (skillHoverName.textContent !== name) skillHoverName.textContent = name;
+    skillHoverName.hidden = false;
+    const rect = canvas.getBoundingClientRect(), half = skillHoverName.offsetWidth / 2;
+    const x = Math.max(half + 4, Math.min(window.innerWidth - half - 4, rect.left + canvas.clientLeft + slot.x + size / 2));
+    const y = rect.top + canvas.clientTop + slot.y - 6;
+    const left = Math.round(x) + 'px', top = Math.round(y) + 'px';
+    if (skillHoverName.style.left !== left) skillHoverName.style.left = left;
+    if (skillHoverName.style.top !== top) skillHoverName.style.top = top;
+  }
+  canvas.addEventListener('pointerleave', () => { medalMouse = null; skillHoverName.hidden = true; });
   function drawHud(w, h) {
     const shade = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
     shade.addColorStop(0, 'rgba(15,10,25,0)'); shade.addColorStop(1, 'rgba(15,10,25,.42)');
@@ -13292,6 +13335,7 @@ function boot(saved) {
       line += size + 10;
     }
     drawSkillBar(w, h);
+    updateSkillHover(w, h);
     const hero = game.members[0];
     // Bulunulan bölgenin adı küçük haritanın altında; yeni bölgeye girince bir kez duyurulur
     const here = regionAt(hero.x, hero.y), zn = inTown(hero) ? null : zoneOf(zoneLevel(hero.x, hero.y));
