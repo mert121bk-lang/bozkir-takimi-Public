@@ -8,56 +8,58 @@
 #rift-panel .rift-finale span { font-size:12px; }
 #rift-hud:not([hidden]) { box-sizing:border-box; max-width:calc(100vw - 18px); overflow:hidden; text-overflow:ellipsis; }
 .combat-progress-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.npc-window {
+ .npc-window {
   --npc-accent:#d7b28a;
-  align-content:start; gap:12px; padding:0 12px 12px;
-  border:1px solid color-mix(in srgb,var(--npc-accent) 53%,#252833);
-  border-radius:13px; background:#171b24;
-  box-shadow:0 14px 34px #080b10a3; color:#f0e9dc;
+  align-content:start; gap:7px; padding:0 8px 8px;
+  border:1px solid #44414a; border-radius:11px; background:#1a1d25;
+  box-shadow:0 10px 24px #080b1088; color:#efebe4;
 }
 .npc-window[hidden] { display:none; }
 .npc-window .win-x { display:grid; }
-html.fs .npc-window.win-left { width:min(410px,calc(100vw - 16px)); }
+html.fs .npc-window.win-left { width:min(320px,calc(100vw - 16px)); max-height:min(410px,calc(100dvh - 100px)); }
 .npc-window[data-npc-window="potion"] { --npc-accent:#c1a3df; }
-.npc-window[data-npc-window="smith"] { --npc-accent:#e2ad7c; }
+.npc-window[data-npc-window="smith"] { --npc-accent:#dfad80; }
 .npc-window[data-npc-window="merchant"] { --npc-accent:#9ac9b0; }
-.npc-window[data-npc-window="depot"] { --npc-accent:#9ab9e4; }
+.npc-window[data-npc-window="depot"] { --npc-accent:#a5bcde; }
 .npc-window[data-npc-window="inn"] { --npc-accent:#d9b58b; }
-html.fs .npc-window[data-npc-window="depot"].win-left { width:min(650px,calc(100vw - 16px)); }
 .npc-window .npc-head {
-  display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px;
-  margin:0 -12px; padding:10px 46px 10px 12px;
-  border-bottom:1px solid color-mix(in srgb,var(--npc-accent) 36%,#252833);
-  background:linear-gradient(112deg,color-mix(in srgb,var(--npc-accent) 18%,#141824),#202331 71%);
-  border-radius:12px 12px 0 0; min-height:68px;
+  display:grid; grid-template-columns:31px minmax(0,1fr); align-items:center; gap:7px;
+  margin:0 -8px; padding:6px 39px 6px 8px;
+  border-bottom:1px solid #383943;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--npc-accent) 13%,#181a22),#20222b 75%);
+  border-radius:10px 10px 0 0; min-height:43px;
 }
-.npc-head img { width:47px; height:47px; border-radius:9px; border:1px solid var(--npc-accent); object-fit:cover; }
-.npc-head h2 { margin:0; line-height:1.15; font-size:19px; color:#fff3e1; }
-.npc-head small { display:block; color:#b7b5bc; font-size:11px; margin-top:3px; }
-.npc-head strong { grid-column:2; color:#e0be84; font-size:12px; font-weight:650; }
-.npc-window .npc-body { display:grid; gap:8px; min-width:0; }
-.npc-window .npc-body p { margin:0; font-size:12px; color:#cec8c5; line-height:1.4; }
-.npc-window .deal { display:flex; gap:7px; padding:8px; margin:0; align-items:center; min-width:0; border:1px solid #383944; border-radius:8px; background:#202530; }
+.npc-head img { width:31px; height:31px; border-radius:6px; border:1px solid #66616a; object-fit:cover; }
+.npc-head h2 { margin:0; line-height:1.05; font-size:15px; color:#f5ece0; }
+.npc-head strong { display:block; margin-top:3px; color:#d9b77d; font-size:11px; font-weight:650; }
+.npc-window .npc-body { display:grid; gap:6px; min-width:0; max-height:min(285px,calc(100dvh - 191px)); overflow:auto; scrollbar-width:thin; }
+.npc-window .npc-body p { margin:0; font-size:11.5px; color:#d9d1c6; line-height:1.32; }
+.npc-window .deal { display:flex; gap:5px; padding:5px; margin:0; align-items:center; min-width:0; border:1px solid #343740; border-radius:7px; background:#22252e; }
 .npc-window .deal>span { flex:1 1 auto; min-width:0; }
-.npc-window .deal small { display:block; color:#bfbac1; font-size:11px; line-height:1.35; }
-.npc-window button:not(.win-x):not(.mslot) { min-height:32px; padding:4px 8px; border-radius:7px; }
-.npc-window button.main, .npc-window button[aria-pressed="true"] { border-color:var(--npc-accent); color:#fff2e0; }
-.npc-window .row { gap:5px; }
-.npc-window .shop-list { max-height: min(26vh,200px); overflow:auto; }
-.npc-window .mgrid { gap:5px; }
-.npc-window .mslot { border-radius:7px; }
-.npc-window .dwin { background:#202638; border:1px solid #435771; border-radius:9px; }
-.npc-window .dhead { background:#2a354c;color:#e4ebf7; border-radius:6px; padding:5px; }
+.npc-window .deal b { font-size:12px; }
+.npc-window .deal small { display:block; color:#bfbdc4; font-size:10.5px; line-height:1.28; }
+.npc-window button:not(.win-x):not(.mslot) { min-height:27px; padding:3px 6px; border-radius:6px; font-size:11.5px; }
+.npc-window button.main { border-color:var(--npc-accent); color:#fff2e0; }
+.npc-window .row { gap:4px; }
+.npc-window .npc-tabs { display:flex; flex-wrap:wrap; gap:3px; padding:2px; border-radius:7px; background:#12151d; border:1px solid #373842; }
+.npc-window .npc-tabs button { flex:1 1 0; background:transparent; border:1px solid transparent; white-space:nowrap; }
+.npc-window .npc-tabs button[aria-pressed="true"] { background:#30333f; border-color:#4b4b5a; color:var(--npc-accent); }
+.npc-window .shop-list { display:grid; gap:4px; max-height:170px; overflow:auto; }
+.npc-window .mgrid { gap:4px; grid-template-columns:repeat(auto-fill,34px); }
+.npc-window .mslot { width:34px; height:34px; border-radius:6px; }
+.npc-window .mslot img { width:27px; height:27px; }
+.npc-window .dwin { margin:0; padding:5px; background:#202638; border:1px solid #414c65; border-radius:7px; }
+.npc-window .dhead { background:transparent; color:#e4ebf7; border:0; padding:3px 0 5px; }
+.npc-window .dgrid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+.npc-window .dgrid .dslot,.npc-window .dgrid .dempty { width:100%; height:auto; aspect-ratio:1; max-height:35px; }
+.npc-window .dgrid .dslot img { width:75%; height:75%; }
 .npc-window .dgrid .dempty { background:#171e2d; border-color:#344058; }
 .npc-window [data-vendor-open] { justify-self:start; }
-.npc-window .npc-body h3 { font-size:13px; margin:3px 0 0; color:var(--npc-accent); }
+.npc-window .potion-ware-icon { width:24px; height:24px; }
 @media(max-width:640px) {
-  html.fs .npc-window.win-left { left:8px; top:8px; width:min(390px,calc(100vw - 16px)); max-height:calc(100dvh - 108px); }
-  .npc-window button:not(.win-x):not(.mslot) { min-height:36px; }
-  .npc-window .deal { padding:7px 5px; gap:5px; }
-  .npc-window .npc-head { gap:8px; padding-top:8px; padding-bottom:8px; }
-  .npc-window .npc-head img { width:41px;height:41px; }
-  .npc-window .npc-head h2 { font-size:17px; }
+  html.fs .npc-window.win-left { left:8px; top:8px; width:min(300px,calc(100vw - 16px)); max-height:min(390px,calc(100dvh - 112px)); }
+  .npc-window .npc-body { max-height:min(245px,calc(100dvh - 181px)); }
+  .npc-window button:not(.win-x):not(.mslot) { min-height:32px; }
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1445,27 +1447,27 @@ html.simple #pet-attack::after { content:attr(data-state); }
   </section>
 
   <section class="sheet win win-left npc-window" id="npc-smith" data-npc-window="smith" aria-labelledby="npc-smith-title" hidden>
-    <div class="npc-head"><img id="npc-smith-face" alt="" width="47" height="47"><div><h2 id="npc-smith-title">Demirci</h2><small>Tamir ve demircilik</small><strong id="npc-smith-gold"></strong></div></div>
+    <div class="npc-head"><img id="npc-smith-face" alt="" width="47" height="47"><div><h2 id="npc-smith-title">Demirci</h2><strong id="npc-smith-gold"></strong></div></div>
     <button type="button" id="npc-smith-sell" data-vendor-open class="main" aria-controls="vendor-tray" aria-expanded="false">Eşya Sat</button>
     <div class="npc-body" id="npc-smith-body"></div>
   </section>
   <section class="sheet win win-left npc-window" id="npc-potion" data-npc-window="potion" aria-labelledby="npc-potion-title" hidden>
-    <div class="npc-head"><img id="npc-potion-face" alt="" width="47" height="47"><div><h2 id="npc-potion-title">İksirci</h2><small>Can, mana ve Zerk iksirleri</small><strong id="npc-potion-gold"></strong></div></div>
+    <div class="npc-head"><img id="npc-potion-face" alt="" width="47" height="47"><div><h2 id="npc-potion-title">İksirci</h2><strong id="npc-potion-gold"></strong></div></div>
     
     <div class="npc-body" id="npc-potion-body"></div>
   </section>
   <section class="sheet win win-left npc-window" id="npc-merchant" data-npc-window="merchant" aria-labelledby="npc-merchant-title" hidden>
-    <div class="npc-head"><img id="npc-merchant-face" alt="" width="47" height="47"><div><h2 id="npc-merchant-title">Tüccar</h2><small>Eşya alım ve satımı</small><strong id="npc-merchant-gold"></strong></div></div>
+    <div class="npc-head"><img id="npc-merchant-face" alt="" width="47" height="47"><div><h2 id="npc-merchant-title">Tüccar</h2><strong id="npc-merchant-gold"></strong></div></div>
     <button type="button" id="npc-merchant-sell" data-vendor-open class="main" aria-controls="vendor-tray" aria-expanded="false">Eşya Sat</button>
     <div class="npc-body" id="npc-merchant-body"></div>
   </section>
   <section class="sheet win win-left npc-window" id="npc-depot" data-npc-window="depot" aria-labelledby="npc-depot-title" hidden>
-    <div class="npc-head"><img id="npc-depot-face" alt="" width="47" height="47"><div><h2 id="npc-depot-title">Depocu</h2><small>Eşya ve altın saklama</small><strong id="npc-depot-gold"></strong></div></div>
+    <div class="npc-head"><img id="npc-depot-face" alt="" width="47" height="47"><div><h2 id="npc-depot-title">Depocu</h2><strong id="npc-depot-gold"></strong></div></div>
     
     <div class="npc-body" id="npc-depot-body"></div>
   </section>
   <section class="sheet win win-left npc-window" id="npc-inn" data-npc-window="inn" aria-labelledby="npc-inn-title" hidden>
-    <div class="npc-head"><img id="npc-inn-face" alt="" width="47" height="47"><div><h2 id="npc-inn-title">Hancı</h2><small>Han görevleri</small><strong id="npc-inn-gold"></strong></div></div>
+    <div class="npc-head"><img id="npc-inn-face" alt="" width="47" height="47"><div><h2 id="npc-inn-title">Hancı</h2><strong id="npc-inn-gold"></strong></div></div>
     
     <div class="npc-body" id="npc-inn-body"></div>
   </section>
@@ -1661,7 +1663,7 @@ html.simple #pet-attack::after { content:attr(data-state); }
       <li>Zerk: canavar kestikçe Zerk barı dolar (10 canavarda dolar, boss kesince anında dolar). Bar dolunca Tab’a bas: 25 saniye saldırı gücün +%60 olur. İksirci “Zerk iksiri” satar (Z): barı %50 doldurur.</li>
       <li>Parti: çevrimiçi başka oyuncular olunca sol altta Parti paneli açılır. “Davet et” ile en çok 4 kişilik parti kurarsın; davet edilen Kabul ederse partiye girer. Yakındaki (3000 m içinde) her parti üyesi için canavardan aldığın deneyim +%10 artar (en çok +%30). Parti üyeleri birbirine düello açamaz; haritada yeşil görünürler. Parti panelini başlığından tutup istediğin yere sürükleyebilirsin (çift tıklayınca eski yerine döner).</li>
       <li>Mağazada (M) parşömenler ve görünüm eşyaları satılır: kıyafet, kanat, yoldaş, hale ve el parıltısı. Parşömen süresi yalnız şehir dışında işler. El parıltıları ve görünümler 7, 15 ya da 30 gün süreli satılır; her biri takılınca bir özelliği +%3 artırır (hangisi kartında yazar). Her karakter her bölümden birini aynı anda takabilir.</li>
-      <li>Dünya bossları: her 30 dakikada bir sıradaki dünya bossu kendi meydanında doğar. Sıra şöyledir: Kadim Taş Dev (Dev Meydanı, şehrin kuzeydoğusu), Buz Kraliçesi (Buz Tahtı, kuzey), Kum Hükümdarı (Kum Çukuru, doğu) ve Lanetli Kral (Lanet Salonu, güneybatı). Meydanlar büyük haritada işaretlidir; “için yürü” düğmesi şu anki bossun meydanına götürür. Bu sayfayı açan bütün oyuncuların vuruşları birleşir; canı herkes için ortaktır. Boss ölünce, canının en az %0,5’i kadar vurmuş herkes ödül alır: altın, Güç Cevheri, Koruma Tılsımı ve nadir, epik ya da efsane bir eşya. Ayrıca çok düşük bir ihtimalle (%1 ile %3 arası; payın büyüdükçe artar) yalnızca bu bosslardan düşen Destan eşya çıkar. Ödül tur başına bir kezdir.</li>
+      <li>Dünya bossları kendi meydanlarında sırayla doğar. Kül Tahtı, Karanlık Kürsü ve Cehennem Çukuru’nun turu 12 dakika sürer. Diğer dünya bossları 30 dakikalık turda kalır. Kırık Mızrak Kalesi ve Zümrüt Mahzen’in kendi bossları, yenildikten 2 dakika sonra döner.</li>
       <li>Diğer oyuncular haritada mavi halkayla, adları ve seviyeleriyle görünür.</li>
       <li>Pazar meydanında (şehrin güneydoğusu) tezgah kurabilirsin: envanterde bir eşyaya tıkla, fiyat yaz, “Tezgaha koy”. Satılana kadar eşya emanette durur, istediğin an geri alırsın. Sen yokken satılırsa parası oyuna dönünce gelir. Takas için listeden çevrimiçi bir oyuncu seç: o oyuncu istediğin altını ödeyip eşyayı alır ya da geri çevirir.</li>
       <li>Ortak oyun (Dev, pazar, takas) için sayfada yazma izni gerekir: sayfa sahibi seni Paylaş menüsünden “Düzenleyici” olarak eklemeli. Sunucu kontrolü yoktur; yalnızca güvendiğin kişilerle oyna.</li>
@@ -1708,7 +1710,20 @@ const ARENAS = [ARENA,
   { x: TOWN.x + 2900 * MAPK, y: TOWN.y + 1250 * MAPK, r: 330 },
   { x: TOWN.x - 1800 * MAPK, y: TOWN.y + 3600 * MAPK, r: 330 },
   // Savaş Diyarı'ndaki üç dünya bossu meydanı (yalnız 91. seviyeden sonra girilir)
-  { x: 32000, y: 4300, r: 360 }, { x: 32300, y: 14200, r: 360 }, { x: 29200, y: 22200, r: 420 }];
+  { x: 32000, y: 4300, r: 360 }, { x: 32300, y: 14200, r: 360 }, { x: 29200, y: 22200, r: 420 },
+  { x: 5250, y: 21800, r: 360 }, { x: 10400, y: 24100, r: 380 }];
+const WAR_ARENA_GUARDS = {
+  4: { title:'Kül Tahtı', kinds:['ifrit','drake','kristal'], glow:'#e89a64', rgb:'235,144,86', shade:'#694040' },
+  5: { title:'Karanlık Kürsü', kinds:['hayalet','harpi','haydut'], glow:'#aaa3ed', rgb:'147,132,220', shade:'#433657' },
+  6: { title:'Cehennem Çukuru', kinds:['ifrit','drake','hayalet'], glow:'#fd8974', rgb:'255,103,86', shade:'#72313c' },
+  7: { title:'Kırık Mızrak Kalesi', kinds:['haydut','yeti','harpi'], glow:'#e3bc79', rgb:'220,173,101', shade:'#624f42' },
+  8: { title:'Zümrüt Mahzen', kinds:['kristal','mantar','hayalet'], glow:'#8ed3ad', rgb:'116,207,161', shade:'#35534c' }
+};
+const WAR_SITE_BOSSES = [
+  { arena:7, level:96, name:'Mızrak Mareşali', color:'#cf9564', art:5, skills:['alan','zirh'] },
+  { arena:8, level:104, name:'Zümrüt Muhafızı', color:'#75bb93', art:1, skills:['alan','yenile'] }
+];
+const WAR_GUARD_RESPAWN = 6, WAR_SITE_RESPAWN = 120;
 const MOB_LIMIT = TOWN.r + 60;        // canavarlar şehre bundan fazla yaklaşamaz
 const TOWN_REGEN = 0.12;              // şehirde saniyede dolan can ve MP oranı
 const RECALL_TIME = 6;                // Şehre dönüş süresi
@@ -3752,6 +3767,7 @@ function chooseHero(g, role, gender) {
 }
 
 const normalCount = g => g.mobs.filter(m => !m.boss && !m.rift).length;
+const baseMobCount = g => g.mobs.filter(m => !m.boss && !m.rift && !m.warGuard).length;
 
 const firstAlpha = g => g.mobs.find(m => isFirstAlpha(m) && !m.dead);
 const alphaDefeated = g => !!(g.bossBook['Alfa Kurt'] || g.alphaReward);
@@ -3829,16 +3845,41 @@ function fixMobs(g) {
   }
 }
 
+function spawnWarArenaResidents(g) {
+  for (const spec of WAR_SITE_BOSSES) {
+    if (g.mobs.some(m => m.warSite === spec.arena)) continue;
+    const { x, y } = ARENAS[spec.arena];
+    const stats = { ...bossStats(spec.level), name:spec.name, color:spec.color, art:spec.art, skills:spec.skills };
+    g.mobs.push({ id:g.nextId++, boss:spec.level, war:true, warSite:spec.arena, stats,
+      x, y, homeX:x, homeY:y, hp:stats.hp, cd:0, slam:4, dead:0, aggro:null });
+  }
+  for (const [key, theme] of Object.entries(WAR_ARENA_GUARDS)) {
+    const arena = Number(key), { x, y, r } = ARENAS[arena];
+    const count = 6;
+    for (let i = 0; i < count; i++) {
+      const id = arena * 10 + i;
+      if (g.mobs.some(m => m.warGuard === id)) continue;
+      const a = Math.PI * .18 + Math.floor(i / 2) * TAU / 3 + (i % 2 ? .18 : -.16);
+      const px = x + Math.cos(a) * (r + 113 + i % 2 * 16);
+      const py = y + Math.sin(a) * (r + 132 + i % 2 * 18);
+      const kind = theme.kinds[Math.floor(i / 2)], lv = zoneLevel(px, py), k = scaledKind(kind, lv);
+      g.mobs.push({ id:g.nextId++, warGuard:id, warArena:arena, kind, lv, k,
+        x:px, y:py, homeX:px, homeY:py, hp:k.hp, cd:0, dead:0, aggro:null });
+    }
+  }
+}
+
 function fillMobs(g, random = Math.random) {
   fixMobs(g);
   spawnWarBosses(g);
-  while (normalCount(g) < mobCount(g.level)) {
-    const { kind, x: cx, y: cy } = SPOT_SEQ[normalCount(g) % SPOT_SEQ.length];
+  for (let count = baseMobCount(g); count < mobCount(g.level); count++) {
+    const { kind, x: cx, y: cy } = SPOT_SEQ[count % SPOT_SEQ.length];
     const angle = random() * Math.PI * 2, reach = Math.sqrt(random()) * GROUND_RADIUS;
     const x = cx + Math.cos(angle) * reach, y = cy + Math.sin(angle) * reach;
     const lv = zoneLevel(x, y), k = scaledKind(kind, lv);
     g.mobs.push({ id: g.nextId++, kind, lv, k, x, y, homeX: x, homeY: y, hp: k.hp, cd: 0, dead: 0, aggro: null });
   }
+  spawnWarArenaResidents(g);
 }
 
 
@@ -5830,7 +5871,7 @@ function kill(g, mob) {
     return;
   }
   if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
-  mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
+  mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : mob.warGuard ? WAR_GUARD_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
   g.fx.push({ type: 'shatter', x: mob.x, y: mob.y, ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: mob.boss ? 1.1 : 0.7 });
   seasonAdd(g, mob.boss ? 4 : 0.04);
   if (g.guild) { if (mob.boss) g.gq.b = Math.min(1e5, g.gq.b + 1); else g.gq.k = Math.min(1e6, g.gq.k + 1); }
@@ -5850,8 +5891,8 @@ function kill(g, mob) {
   dropChest(g, mob, drops);
   if (isFirstAlpha(mob) && g.alphaReward === 0) g.alphaReward = 1;
   if (mob.boss) {
-    if (mob.war) g.warKill = { lv: Math.max(WAR_LEVEL, Math.min(LEVEL_CAP, mob.lv || WAR_LEVEL)), name: mob.stats?.name || 'Boss' };
-    if (mob.war) mob.dead = WAR_BOSS_RESPAWN;   // Savaş Diyarı bossları bir süre sonra yeniden doğar
+    if (mob.war) g.warKill = { lv: Math.max(WAR_LEVEL, Math.min(LEVEL_CAP, mob.lv || mob.boss)), name: mob.stats?.name || 'Boss' };
+    if (mob.war) mob.dead = mob.warSite ? WAR_SITE_RESPAWN : WAR_BOSS_RESPAWN;   // Savaş Diyarı bossları bir süre sonra yeniden doğar
     else g.mobs = g.mobs.filter(m => m !== mob); // diğer bosslar yeniden doğmaz
     g.fx.push({ type: 'banner', text: mob.stats.name + ' yenildi', color: '#ffd873', size: 26, t: 2.8 });
   }
@@ -5870,7 +5911,7 @@ function levelUp(g) {
     if (g.autoPoints) { spendRecommended(g, m); spendSkillsRecommended(g, m); }
     if (!m.down) { m.hp = maxHp(g, m); m.mp = maxMp(g, m); }
   });
-  const added = mobCount(g.level) - normalCount(g);
+  const added = mobCount(g.level) - baseMobCount(g);
   fillMobs(g);
   const note = added > 0 ? `, ${added} yeni canavar` : '';
   g.fx.push({ type: 'levelup', t: 1.5 }, { type: 'banner', text: 'Seviye ' + g.level + note, color: '#ffe08a', size: 30, t: 2.2 });
@@ -6064,7 +6105,7 @@ function keepOutside(e, center, limit) {
 // Sıradan canavarlar şehre de ortak boss meydanına da giremez
 function keepOutOfTown(e) {
   keepOutside(e, TOWN, MOB_LIMIT);
-  for (const a of ARENAS) keepOutside(e, a, a.r);
+  for (const [i, a] of ARENAS.entries()) if (i !== e.warSite) keepOutside(e, a, a.r);
   keepOutside(e, WAR_PLAZA, WAR_PLAZA.r);
 }
 
@@ -6168,7 +6209,7 @@ function stepMob(g, dt, mob) {
     }
   } else {
     mob.aggro = null;
-    if (mob.world) {
+    if (mob.world || mob.warSite) {
       if (dist(mob, home) > 2) moveToward(mob, home, k.speed * dt);
       return;
     }
@@ -6407,13 +6448,12 @@ function stepDuel(g, dt, input) {
 }
 
 // ---- Dev: Dev Meydanı'nda bütün oyuncuların birlikte kestiği ortak boss ----
-// Her 30 dakikada yeni bir Dev doğar. Herkesin vurduğu hasar toplanır; toplam canı geçince Dev ölür.
+// Her turda sıradaki Dev doğar. Herkesin vurduğu hasar toplanır; toplam canı geçince Dev ölür.
 // Bu tur Dev'e canının en az %0,5'i kadar vuran herkes ödül alır (tur başına bir kez).
-const WB_PERIOD = 30 * 60 * 1000, WB_HP = 600000, WB_SHARE = 0.005;
+const WB_SCHEDULE_OFFSET = 10000000, WB_HP = 600000, WB_SHARE = 0.005;
 const WB_TYPES = ['kilic', 'hancer', 'yay', 'asa', 'sifaasa', 'zirh', 'deri', 'avci', 'cubbe', 'ayin', 'baslik', 'pantolon', 'bot', 'kolluk', 'yuzuk', 'kupe', 'kolye'];
 const LEGEND_RARITY = 4, LEGEND_BASE = 0.01, LEGEND_SHARE = 0.02; // katılım payına göre %1 ile %3 arası
-const wbCycle = now => Math.floor(now / WB_PERIOD);
-const wbLeftMs = now => WB_PERIOD - (now % WB_PERIOD);
+
 // Dünya bossları her turda sırayla çıkar (tur numarası % 7); üçü Savaş Diyarı'nda, biri çok güçlü; her biri kendi meydanında bekler.
 // legends: yalnızca bu bosslardan çok düşük ihtimalle düşen Destan eşyaların türleri.
 const WBOSSES = [
@@ -6433,7 +6473,16 @@ const WBOSSES = [
     info: 'Vurdukça can emer, çevresine lanet dalgası yayar', legends: ['kilic', 'yuzuk', 'baslik'] }
 ];
 const wbHp = cycle => Math.round(WB_HP * (wbDef(cycle).hpK || 1));
-const wbIndex = cycle => ((cycle % WBOSSES.length) + WBOSSES.length) % WBOSSES.length;
+const WB_WINDOWS = WBOSSES.map(b => (b.war ? 12 : 30) * 60 * 1000);
+const WB_ROTATION = WB_WINDOWS.reduce((sum, span) => sum + span, 0);
+const WB_WINDOW_ENDS = WB_WINDOWS.map((_, i) => WB_WINDOWS.slice(0, i + 1).reduce((sum, span) => sum + span, 0));
+const wbSlotAt = now => WB_WINDOW_ENDS.findIndex(end => now % WB_ROTATION < end);
+const wbCycle = now => WB_SCHEDULE_OFFSET + Math.floor(now / WB_ROTATION) * WBOSSES.length + wbSlotAt(now);
+const wbLeftMs = now => WB_WINDOW_ENDS[wbSlotAt(now)] - now % WB_ROTATION;
+const wbIndex = cycle => {
+  const slot = cycle >= WB_SCHEDULE_OFFSET ? cycle - WB_SCHEDULE_OFFSET : cycle;
+  return ((slot % WBOSSES.length) + WBOSSES.length) % WBOSSES.length;
+};
 const wbDef = cycle => WBOSSES[wbIndex(cycle)];
 const wbArena = cycle => ARENAS[wbDef(cycle).arena];
 function wbStats(g, cycle) {
@@ -10761,13 +10810,19 @@ const ARENA_THEMES = [
 ARENA_THEMES.push(
   { ...ARENA_THEMES[0], rim: '#3a1c14', floor: '#7a5646', inner: '#5e4034', glow: '255,110,40', ring: '#ff7a2a', disc: '#5a2a1c' },
   { ...ARENA_THEMES[3], rim: '#10143a', floor: '#3a3e78', inner: '#2a2e5c', glow: '110,120,255', ring: '#7f88ff', disc: '#222657', torch: 'rgba(130,140,255,1)' },
-  { ...ARENA_THEMES[0], rim: '#2a0608', floor: '#5a2428', inner: '#42181c', glow: '255,40,50', ring: '#ff3a46', disc: '#3a0e12', torch: 'rgba(255,70,80,1)' });
+  { ...ARENA_THEMES[0], rim: '#2a0608', floor: '#5a2428', inner: '#42181c', glow: '255,40,50', ring: '#ff3a46', disc: '#3a0e12', torch: 'rgba(255,70,80,1)' },
+  { ...ARENA_THEMES[2], haze:'89,58,48', rim:'#3d2b2e', floor:'#82684e', inner:'#543c36', glow:'237,170,90', ring:'#e0ac71', disc:'#71523e' },
+  { ...ARENA_THEMES[3], haze:'41,71,63', rim:'#253a3a', floor:'#5a7b6d', inner:'#354f4a', glow:'119,217,175', ring:'#8aceaf', disc:'#36534b', torch:'rgba(140,231,190,1)' });
 function regionAt(x, y) {
   if (Math.hypot(x - TOWN.x, y - TOWN.y) < TOWN.r) return 'Şehir Merkezi';
   if (inRift(x, y)) return 'Yarık Bölgesi';
-  if (inWar(x, y) && inRuins(x, y)) return 'Kadim Harabeler';
   if (Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 40) return 'Savaş Meydanı';
+  for (const [key, theme] of Object.entries(WAR_ARENA_GUARDS)) {
+    const a = ARENAS[key];
+    if (Math.hypot(x-a.x,y-a.y) < a.r + 230) return theme.title;
+  }
   for (const b of WBOSSES) { const a = ARENAS[b.arena]; if (Math.hypot(x - a.x, y - a.y) < a.r + 60) return b.region; }
+  if (inWar(x, y) && inRuins(x, y)) return 'Kadim Harabeler';
   return BIOMES[biomeAt(x, y)]?.name || 'Bozkır Çayırları';
 }
 
@@ -13075,6 +13130,7 @@ function boot(saved) {
   if (hot) fillMobs(game);   // eski sürümden kalan canavarları bölgesine göre düzelt
   let selectedId = game.members[0].id;
   let fgOpen = false, fgId = null, fgNote = null, fgView = '', petMode = false, petView = '', wSel = 0, lookSlot = 'outfit', lookView = '', lookMode = false, scrollMode = false, scrollView = '', stoneMode = false, stoneView = '', tab = 'stats', pickedId = null, bagView = '', skillView = '', shopView = '';
+  let touchNpcInput = matchMedia('(hover: none) and (pointer: coarse)').matches;
   let lastService = serviceAt(game), npcOpen = null, npcPending = null, armed = null, loading = false, saveFailed = false;
   let wide = false, sheetOpen = false, invOpen = false, menuOpen = false;
   const dismissed = { market: false };
@@ -13301,7 +13357,8 @@ function boot(saved) {
     // Vurulunca beyaz parlar ve vuruş yönüne doğru sarsılır
     const hurt = mob.flash > 0 ? Math.min(1, mob.flash / HIT_FLASH) : 0;
     const dx = hurt ? Math.cos(mob.hitAng) * 5 * hurt : 0, dy = hurt ? Math.sin(mob.hitAng) * 3 * hurt : 0;
-    const tint = mob.boss ? null : MOB_TINTS[mob.id % MOB_TINTS.length];
+    const guard = WAR_ARENA_GUARDS[mob.warArena];
+    const tint = mob.boss ? null : guard ? `rgba(${guard.rgb},.15)` : MOB_TINTS[mob.id % MOB_TINTS.length];
     const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
     if (mob.boss) {
       const rift = mob.rift && game.rift && !game.rift.den ? game.rift : null;
@@ -13311,7 +13368,7 @@ function boot(saved) {
         : look === 'final' && phase === 2 ? ['#1b193c','#434e9e','#a2d9ff','#fff2bc']
         : look === 'weekly' ? [ ...RIFT_BOSS_PALETTES.weekly.slice(0, 2), WEEKLY_ACCENTS[mob.stats.name] || '#78ebcb', '#f7fff4' ]
         : RIFT_BOSS_PALETTES[look];
-      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
+      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq || mob.warSite ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
       const ancient = !rift && !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
       const pulse = calmMotion ? 0 : Math.sin(clock * 3) * 3;
       const big = look === 'final' ? 1.37 : rift ? 1.11 : mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
@@ -13359,7 +13416,21 @@ function boot(saved) {
           : mob.raid ? ['#78616a','#493943','#d5b8a8','#a87577']
           : WOLF_COATS[mob.id % WOLF_COATS.length];
         drawWolf(c, stance, { color: coat[0], dark: coat[1], belly: coat[2], stripe: coat[3] });
-      } else art.draw(c, stance);
+      } else {
+        art.draw(c, stance);
+        if (guard) {
+          const swing = stance.swing == null ? 0 : Math.sin(Math.PI * stance.swing);
+          const hover = mob.kind === 'hayalet' || mob.kind === 'harpi';
+          const y = hover ? -20 : -4;
+          const drift = calmMotion ? 0 : Math.sin(stance.t * 5.3) * 1.3;
+          glow(c, 7, y, 10 + swing * 6, guard.rgb, .25 + swing * .24);
+          shape(c, [[5,y-3],[9,y+drift],[6,y+4],[2,y]], guard.glow, guard.shade, .9);
+          if (!calmMotion && !slow) for (let i = 0; i < 3; i++) {
+            const p = (stance.t * .7 + i / 3) % 1;
+            oval(c, -12 + i * 9 + Math.sin(stance.t + i) * 3, y + 12 - p * 22, 1, 1.3, `rgba(${guard.rgb},${Math.sin(p * Math.PI) * .64})`);
+          }
+        }
+      }
     });
     ctx.restore();
   }
@@ -14512,6 +14583,13 @@ function boot(saved) {
     drawPlates();
     if (talker) speech(talker.say, talker.x, talker.y - 50);
     for (const b of WBOSSES) { const AR = ARENAS[b.arena]; if (near(AR)) label(b.region, AR.x, AR.y - AR.r * 0.86 - 14, '#ffb37a', 22, '"Alegreya SC", Georgia, serif'); }
+    for (const site of WAR_SITE_BOSSES) {
+      const ar = ARENAS[site.arena];
+      if (!near(ar)) continue;
+      const guard = WAR_ARENA_GUARDS[site.arena], boss = game.mobs.find(m => m.warSite === site.arena);
+      label(guard.title, ar.x, ar.y - ar.r * .86 - 14, guard.glow, 22, '"Alegreya SC", Georgia, serif');
+      if (boss?.dead) label(`Yeniden doğuş · ${Math.ceil(boss.dead)} sn`, ar.x, ar.y - 24, guard.glow, 14);
+    }
     if (!game.rift) for (const key of NPC_SERVICES) {
       const at = npcLocation(key);
       if (!seen(at)) continue;
@@ -14666,6 +14744,12 @@ function boot(saved) {
       const [ax, ay] = at(ARENAS[b.arena].x, ARENAS[b.arena].y), now = b.arena === wbDef(wbCycle(Date.now())).arena;
       if (now) honorStar(ax, ay - 10, 8, '#ff9a4a'); else { oval(ctx, ax, ay - 9, 3.4, 3.4, '#201a24'); oval(ctx, ax, ay - 9, 2.6, 2.6, ARENA_THEMES[b.arena].ring); }
       label(b.region + (now ? ' · şimdi' : ''), ax, ay + 5, now ? '#ffd9a0' : '#c8a98a', size + (now ? 1 : 0), '"Alegreya SC", Georgia, serif');
+    }
+    for (const site of WAR_SITE_BOSSES) {
+      const [x,y] = at(ARENAS[site.arena].x, ARENAS[site.arena].y);
+      const boss = game.mobs.find(m => m.warSite === site.arena), theme = WAR_ARENA_GUARDS[site.arena];
+      oval(ctx,x,y-8,4,4,boss?.dead?'#473b42':theme.glow,'#211c26');
+      label(theme.title,x,y+7,theme.glow,size,'"Alegreya SC", Georgia, serif');
     }
     if (!guideBox.hidden && !guideCollapsed && guideWaypoint) {
       const [x, y] = at(guideWaypoint.x, guideWaypoint.y);
@@ -15099,6 +15183,8 @@ function boot(saved) {
 
   $('bag-pages').addEventListener('click', e => { const b = e.target.closest('[data-bag-page]'); if (!b) return; lookMode = b.dataset.bagPage === 'look'; scrollMode = b.dataset.bagPage === 'scroll'; stoneMode = b.dataset.bagPage === 'stone'; petMode = b.dataset.bagPage === 'pet'; if (!lookMode && !scrollMode && !stoneMode && !petMode) bagPage = Number(b.dataset.bagPage); bagView = ''; lookView = ''; updateBag(); });
   let rerollNote = null, smithTab = 'main', sockNote = null;
+  const townTabs = { potion:'hp', merchant:'buy', depot:'stored' };
+  const townOptions = { potion:[['hp','Can'],['mp','Mana'],['zerk','Zerk']], merchant:[['buy','Satın Al'],['sell','Toplu Sat'],['back','Geri Al']], depot:[['stored','Depo'],['bag','Çanta'],['gold','Altın']] };
   function rerollHTML(it, atSmith) {
     const lines = linesOf(it); if (!lines.length || it.starter) return '';
     const c = rerollCost(it), note = rerollNote && rerollNote.id === it.id ? `<small class="forge-ok">${rerollNote.text}</small>` : '';
@@ -15435,20 +15521,29 @@ function boot(saved) {
     return { list, worth, warning, key, risky: !!warning, confirming: !!warning && sellArmed === key };
   }
 
+  function npcTabs(key) {
+    return `<div class="npc-tabs" role="group" aria-label="${SHOPS[key].name}">${townOptions[key].map(([id,name]) =>
+      `<button type="button" data-npc-tab="${id}" aria-pressed="${id === townTabs[key]}">${name}</button>`).join('')}</div>`;
+  }
+
   function shopHTML(service) {
-    if (service === 'potion') return (() => {
+    if (service === 'potion') {
+      const tabs = npcTabs(service);
+      if (townTabs.potion === 'zerk') return tabs + (() => {
       const price = zerkPotionPrice(game), can = game.gold >= price && game.zerkPots < POTION_MAX;
       return `<div class="deal"><span title="${esc(`Zerk barını %${ZERK_POTION_FILL} doldurur. Bar dolunca ${ZERK_TIME} saniye saldırı gücü +%${Math.round((ZERK_POWER - 1) * 100)}.`)}"><b>🔥 Zerk iksiri</b><small>${fmt(price)} altın · sende ${game.zerkPots}</small></span>
         <button type="button" data-zbuy="1"${can ? '' : ' disabled'}>1</button>
         <button type="button" data-zbuy="10" title="Altının yettiği kadar, en fazla 10"${can ? '' : ' disabled'}>10</button></div>`;
-    })() + Object.entries(POTION_VARIANTS).filter(([,p]) => p.factor).map(([key, p]) => {
+    })();
+    return tabs + Object.entries(POTION_VARIANTS).filter(([,p]) => p.factor && p.kind === townTabs.potion).map(([key, p]) => {
       const price = potionPrice(game,key), can = game.gold >= price && potionCount(game,key) < POTION_MAX;
       return `<div class="deal"><img class="potion-ware-icon" src="${potionIconURL(key)}" alt=""><span><b>${potionName(key)}</b><small>%${Math.round(p.restore*100)} yeniler · ${fmt(price)} altın · Sende ${fmt(potionCount(game,key))}</small></span>
         <button type="button" data-buy="${key}" data-count="1"${can ? '' : ' disabled'}>1 al</button>
         <button type="button" data-buy="${key}" data-count="10"${can ? '' : ' disabled'}>10 al</button></div>`;
     }).join('');
+    }
     if (service === 'smith') {
-      const tabs = `<div class="row" role="tablist">${[['main', 'Tamir ve Malzeme'], ['sock', 'Soket Taşları']].map(([k, n]) => `<button type="button" role="tab" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
+      const tabs = `<div class="npc-tabs" role="group" aria-label="Demirci işlemleri">${[['main', 'Tamir'], ['materials','Malzeme'], ['sock', 'Soket']].map(([k, n]) => `<button type="button" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
       if (smithTab === 'sock') {
         const rows = Object.keys(ATTRS).map(key => `<div class="deal" style="flex-wrap:wrap;gap:4px"><span style="flex:1 1 100%" title="${esc(`Sv1 ${sockText(key, 1)}, Sv2 ${sockText(key, 2)}, Sv3 ${sockText(key, 3)}`)}"><b>${esc(SOCK_NAMES[key])} Soket Taşı</b><small>${esc(ATTRS[key].name)} +%${SOCK_VALUES.join(' / ')} · sende ${[1, 2, 3].map(lv => sockCount(game, key, lv)).join(' / ')}</small></span>${[1, 2, 3].map(lv => `<button type="button" data-sbuy="${key}:${lv}" style="flex:1;padding:4px 6px;font-size:13px" title="${esc(sockName(key, lv))}"${game.gold >= sockPrice(game, lv) && sockCount(game, key, lv) < SOCK_MAX ? '' : ' disabled'}>Sv${lv} · ${fmt(sockPrice(game, lv))}</button>`).join('')}</div>`).join('');
         return tabs + '<p class="hint">Soketli eşyanın bilgisinde (ya da Ocak’ta) taşı sokete tak. Taş her zaman tutar; yeni taş eskisinin yerine geçer. Canavarlar da soket taşı düşürür.</p>' + `<div class="shop-list">${rows}</div>`;
@@ -15461,15 +15556,20 @@ function boot(saved) {
         <button type="button" data-ore="1"${canO ? '' : ' disabled'}>1</button><button type="button" data-ore="10" title="Altının yettiği kadar, en fazla 10"${canO ? '' : ' disabled'}>10</button></div>`;
       const plusRow = `<div class="deal"><span title="${esc(`Eşyaya tıkla, bilgisinde “+ bas” çıkar (en fazla +${PLUS_MAX}). Altın ve Güç Cevheri harcanır; her basamakta şans düşer. +5 basarken tutmazsa eşya bir basamak düşer; +5 ve üstü eşya tutmazsa YANAR. Koruma Tılsımı ikisini de önler. Şanslar +5'ten sonra çok düşer.`)}"><b>⚒ + basma</b><small>${game.ores} cevher · ${game.talismans} tılsım · tılsım ${fmt(tp)} altın</small></span>
         <button type="button" data-talisman="1"${canT ? '' : ' disabled'}>1</button><button type="button" data-talisman="5" title="Altının yettiği kadar, en fazla 5"${canT ? '' : ' disabled'}>5</button></div>`;
-      const forgingAll = '<p class="hint">Satış penceresini açmak için Eşya Sat’a bas.</p>' + forging + oreRow + plusRow;
-      if (!list.length) return forgingAll + '<p class="hint">Tüm silahlar sağlam.</p>';
+      if (smithTab === 'materials') return forging + oreRow + plusRow;
+      if (!list.length) return '<p class="hint">Tamir gerekmez.</p>';
       const sum = list.reduce((a, e) => a + repairCost(e.it), 0);
-      return forgingAll + `<div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
+      return `<div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
         <div class="shop-list">${list.map(({ m, it, worn }) => `<div class="deal"><span title="${worn ? 'Elinde' : 'Çantasında'}"><b>${esc(memberLabel(m))}: ${itemName(it)}</b><small>Dayanıklılık ${Math.ceil(it.dur)} / ${it.maxDur}</small></span>
         <button type="button" data-repair="${it.id}"${game.gold >= repairCost(it) ? '' : ' disabled'}>${fmt(repairCost(it))}</button></div>`).join('')}</div>`;
       })();
     }
     if (service === 'merchant') {
+      const tabs = npcTabs(service);
+      if (townTabs.merchant === 'back') {
+        return tabs + (game.buyback.length ? `<p><b>Geri alım</b> · sattığın son eşyalar</p><div class="shop-list">${game.buyback.map((e, i) => `<div class="deal"><span><b>${itemName(e.it)}</b><small>Sattığın fiyat ${fmt(e.gold)}</small></span><button type="button" data-buyback="${i}"${game.gold >= buybackCost(e) && !full ? '' : ' disabled'}>${fmt(buybackCost(e))}</button></div>`).join('')}</div>` : '<p>Geri alınabilecek eşya yok.</p>');
+      }
+      if (townTabs.merchant === 'sell') {
       const sale = salePlan();
       // Seçili grupta olup koruma yüzünden listeye girmeyen eşya sayısı
       const held = bulkList(game, sellPick, false).length - sale.list.length;
@@ -15478,6 +15578,15 @@ function boot(saved) {
         return `<button type="button" data-sell-group="${key}" aria-pressed="${!!sellPick[key]}">${name} (${count})</button>`;
       }).join('');
       const dressable = game.members.some(m => m.bag.some(it => !isBroken(it) && isUpgrade(m, it)));
+        return tabs + `
+        <p title="Açık olanlar satılır; üstte giyilenlere dokunulmaz."><b>Toplu satış</b></p>
+        <div class="row sell-chips" role="group" aria-label="Satılacak eşya grupları">${chips}</div>
+        <div class="row"><button type="button" data-sell-keep aria-pressed="${sellKeep}" title="Açıkken sana daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar satılmaz.">İyi eşyaları sakla: ${sellKeep ? 'Açık' : 'Kapalı'}</button></div>
+        ${held ? `<p class="hint">${held} eşya korunuyor.</p>` : ''}
+        <div class="row"><button type="button" class="${sale.confirming ? 'danger' : 'main'}" data-sell-bulk${sale.list.length ? '' : ' disabled'}>${sale.confirming ? 'Emin misin? ' : ''}Sat (${sale.list.length} eşya, ${fmt(sale.worth)} altın)</button></div>
+        ${sale.confirming ? `<p><strong class="warn">${sale.warning}</strong> Satmak için bir daha bas.</p>` : ''}
+        ${dressable && !sellKeep ? '<p class="hint">Çantada giyilenden iyi eşya var; önce “Herkese en iyisini giydir”.</p>' : ''}`;
+      }
       const full = game.members.every(m => m.bag.length >= BAG_SIZE);
       const sel = game.stock.find(it => it.id === wSel);
       if (!sel) wSel = 0;
@@ -15487,18 +15596,11 @@ function boot(saved) {
         return `<button type="button" class="mslot${wSel === it.id ? ' sel' : ''}" style="--r:${RARITIES[it.rarity].color}" data-wsel="${it.id}" data-tip="${esc(tip)}" aria-label="${esc(itemName(it))}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44">${better.length ? '<i>▲</i>' : ''}</button>`;
       }).join('');
       const buyRow = sel ? `<div class="deal"><span><b>${itemName(sel)}</b><small>${bonusText(sel)}</small></span><button type="button" class="main" data-ware="${sel.id}"${game.gold >= buyPrice(sel) && !full ? '' : ' disabled'}>Al (${fmt(buyPrice(sel))})</button></div>` : '<p class="hint">Eşyanın üstüne gel: ayrıntı görünür. Tıklayınca seç, sonra “Al”.</p>';
-      return `<p><b>Satılık eşyalar</b>${full ? ' · çantalar dolu' : ''}</p>
-        ${wares ? `<div class="mgrid">${wares}</div>` : '<p class="hint">Hepsini aldın.</p>'}
+      return tabs + `
+        ${full ? '<p>Çantalar dolu.</p>' : ''}
+        ${wares ? `<div class="mgrid">${wares}</div>` : '<p>Stok boş.</p>'}
         ${buyRow}
-        ${game.buyback.length ? `<p><b>Geri alım</b> · sattığın son eşyalar</p><div class="shop-list">${game.buyback.map((e, i) => `<div class="deal"><span><b>${itemName(e.it)}</b><small>Sattığın fiyat ${fmt(e.gold)}</small></span><button type="button" data-buyback="${i}"${game.gold >= buybackCost(e) && !full ? '' : ' disabled'}>${fmt(buybackCost(e))}</button></div>`).join('')}</div>` : ''}
-        <div class="row"><button type="button" data-restock${game.gold >= refreshPrice(game) ? '' : ' disabled'}>Yenile (${fmt(refreshPrice(game))} altın)</button></div>
-        <p title="Açık olanlar satılır; üstte giyilenlere dokunulmaz."><b>Toplu satış</b></p>
-        <div class="row sell-chips" role="group" aria-label="Satılacak eşya grupları">${chips}</div>
-        <div class="row"><button type="button" data-sell-keep aria-pressed="${sellKeep}" title="Açıkken sana daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar satılmaz.">İyi eşyaları sakla: ${sellKeep ? 'Açık' : 'Kapalı'}</button></div>
-        ${held ? `<p class="hint">${held} eşya korunuyor.</p>` : ''}
-        <div class="row"><button type="button" class="${sale.confirming ? 'danger' : 'main'}" data-sell-bulk${sale.list.length ? '' : ' disabled'}>${sale.confirming ? 'Emin misin? ' : ''}Sat (${sale.list.length} eşya, ${fmt(sale.worth)} altın)</button></div>
-        ${sale.confirming ? `<p><strong class="warn">${sale.warning}</strong> Satmak için bir daha bas.</p>` : ''}
-        ${dressable && !sellKeep ? '<p class="hint">Çantada giyilenden iyi eşya var; önce “Herkese en iyisini giydir”.</p>' : ''}`;
+        <div class="row"><button type="button" data-restock${game.gold >= refreshPrice(game) ? '' : ' disabled'}>Yenile (${fmt(refreshPrice(game))} altın)</button></div>`;
     }
     if (service === 'depot') {
       const m = game.members[0], size = depotSize(game);
@@ -15508,13 +15610,17 @@ function boot(saved) {
         return `<button type="button" class="mslot dslot" style="--r:${RARITIES[it.rarity].color}" ${attr}="${it.id}" data-tip="${esc(tip)}" aria-label="${esc(itemName(it))}"${off ? ' disabled' : ''}><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44"></button>`;
       };
       const grid = (list, attr, off, total) => `<div class="dgrid">${list.map(it => cell(it, attr, off)).join('')}${'<span class="dempty"></span>'.repeat(Math.max(0, Math.ceil(total / 6) * 6 - list.length))}</div>`;
-      return `<div class="dpair"><div class="dwin"><div class="dhead">Depo</div>
-        ${grid(game.depot, 'data-wd', fullB, size)}
-        <div class="dfoot"><span>Depo ${game.depot.length} / ${size}${fullD ? ' · dolu' : ''}</span><span>Depo altını <b>${fmt(game.vault)}</b></span></div>
-        <div class="dgold"><span>Üstünde <b>${fmt(game.gold)}</b></span><button type="button" data-vault="in100"${game.gold >= 100 ? '' : ' disabled'}>+100</button><button type="button" data-vault="in"${game.gold > 0 ? '' : ' disabled'}>Hepsini yatır</button><button type="button" data-vault="out"${game.vault > 0 ? '' : ' disabled'}>Hepsini çek</button></div></div>
-        <div class="dwin"><div class="dhead">Çanta ${m.bag.length} / ${BAG_SIZE}${fullB ? ' · dolu' : ''}</div>
-        ${grid(m.bag, 'data-dep', fullD, BAG_SIZE)}</div></div>
-        <p class="hint">Depodaki eşyaya tıkla: çantana gelir; çantadakine tıkla: depoya gider. Depodaki eşya satılmaz, düşmez ve kaybolmaz.</p>`;
+      const tabs = npcTabs(service);
+      if (townTabs.depot === 'gold') {
+        return tabs + `<div class="deal"><span><b>Depodaki altın</b><small>${fmt(game.vault)} altın</small></span></div>
+          <div class="row"><button type="button" data-vault="in100"${game.gold >= 100 ? '' : ' disabled'}>100 yatır</button>
+          <button type="button" data-vault="in"${game.gold > 0 ? '' : ' disabled'}>Tümünü yatır</button>
+          <button type="button" data-vault="out"${game.vault > 0 ? '' : ' disabled'}>Tümünü çek</button></div>`;
+      }
+      const dep = townTabs.depot === 'stored';
+      const slots = dep ? grid(game.depot, 'data-wd', fullB, size) : grid(m.bag, 'data-dep', fullD, BAG_SIZE);
+      return tabs + `<div class="dwin"><div class="dhead">${dep ? `Depo ${game.depot.length}/${size}` : `Çanta ${m.bag.length}/${BAG_SIZE}`}</div>
+        ${slots}</div><p>${dep ? 'Almak için eşyaya dokun.' : 'Depoya koymak için eşyaya dokun.'}</p>`;
     }
     if (service === 'inn') {
       const open = hanOpen(game), mult = Math.max(1, game.level / 10 | 0);
@@ -15528,14 +15634,24 @@ function boot(saved) {
     return '';
   }
 
-  function openNpc(key) {
-    const service = serviceAt(game);
+  function setNpcInput(pointerType) {
+    touchNpcInput = pointerType === 'touch';
+    if (!touchNpcInput) npcPending = null;
+  }
+
+  function openNpc(key, approach) {
+    const h = game.members[0];
+    if (game.rift || h.down) return;
+    const service = inTown(h) ? serviceAt(game) : null;
     if (service === key) {
       stopAttack(game); npcPending = null; npcOpen = key;
-    } else {
+    } else if (approach) {
       const at = npcLocation(key);
       moveTo(game, at.x, at.y);
       npcOpen = null; npcPending = key;
+    } else {
+      duelBanner(game, 'NPC’ye biraz yaklaş.', '#ffca9b', 18, 1.8);
+      return;
     }
     updateShop(); fsLayout();
   }
@@ -15548,7 +15664,12 @@ function boot(saved) {
       else if (h.down || !h.dest || dist(h.dest, target) > 2) npcPending = null;
     }
     if (npcOpen && service !== npcOpen) npcOpen = null;
-    if (service !== lastService) { lastService = service; armed = null; sellArmed = ''; }
+    if (service !== lastService) {
+      lastService = service; armed = null; sellArmed = '';
+      if (touchNpcInput && !npcPending && NPC_SERVICES.includes(service)) {
+        stopAttack(game); npcOpen = service;
+      }
+    }
     updateVendorTray();
     for (const key of NPC_SERVICES) $(`npc-${key}`).hidden = key !== npcOpen;
     if (!npcOpen) { shopView = ''; return; }
@@ -16486,7 +16607,7 @@ function boot(saved) {
       const m = Math.hypot(x, y) / R; joy.on = m > DEAD; joy.dx = joy.on ? x / R : 0; joy.dy = joy.on ? y / R : 0;
     };
     const end = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.on = false; joy.dx = joy.dy = 0; knob.style.transform = ''; };
-    el.addEventListener('pointerdown', e => { e.preventDefault(); joy.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch {} set(e); });
+    el.addEventListener('pointerdown', e => { e.preventDefault(); setNpcInput(e.pointerType); joy.id = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch {} set(e); });
     el.addEventListener('pointermove', e => { if (e.pointerId === joy.id) set(e); });
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
@@ -16562,12 +16683,22 @@ function boot(saved) {
   const pinchEnd = e => { pinch.delete(e.pointerId); pinchD = pinch.size >= 2 ? pinchDist() : 0; };
   canvas.addEventListener('pointerup', pinchEnd); canvas.addEventListener('pointercancel', pinchEnd);
   canvas.addEventListener('wheel', e => { if (bigMap) return; e.preventDefault(); setUserZoom(userZoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });   // fare tekerleği: yakınlaş / uzaklaş
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
+    setNpcInput(e.pointerType);
     canvas.focus({ preventScroll: true });
     if (e.pointerType === 'touch') { pinch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch.size >= 2) { pinchD = pinchDist(); stopAttack(game); return; } }
     if (loading || naming) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left - canvas.clientLeft, sy = e.clientY - rect.top - canvas.clientTop;
+    const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
+    const reach = e.pointerType === 'touch' ? 36 : 26;
+    const hitDistance = (o, height = 25) => Math.hypot(o.x - p.x, p.y - Math.max(o.y - height, Math.min(o.y, p.y)));
+    const npc = !game.rift && NPC_SERVICES.find(key => hitDistance(npcLocation(key), 34) <= reach + 4);
+    if (e.pointerType !== 'touch' && e.button !== 0) {
+      if (e.button === 2 && !bigMap && npc) openNpc(npc, false);
+      return;
+    }
     // Şeref madalyasına dokunmak bilgisini açar / kapatır (yürüme komutu sayılmaz)
     const mh = medalRects.find(r => sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h);
     if (mh && !bigMap) { medalTap = medalTap && medalTap.key === mh.m.key ? null : { key: mh.m.key, until: performance.now() + 5000 }; pinch.delete(e.pointerId); return; }
@@ -16609,9 +16740,6 @@ function boot(saved) {
       moveTo(game, Math.max(0, Math.min(WORLD.w, V.h.x + (sx - V.cx) / V.k)), Math.max(0, Math.min(WORLD.h, V.h.y + (sy - V.cy) / V.k)));
       return;
     }
-    const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
-    const reach = e.pointerType === 'touch' ? 36 : 26;
-    const hitDistance = (o, height = 25) => Math.hypot(o.x - p.x, p.y - Math.max(o.y - height, Math.min(o.y, p.y)));
     const member = game.members.filter(m => hitDistance(m) <= reach).sort((a,b) => hitDistance(a)-hitDistance(b))[0];
     const peer = game.rift ? null : net.peers.map(o => ({ o, s: net.seen.get(o.id) }))
       .filter(v => v.s && hitDistance(v.s) <= reach + 9).sort((a,b) => hitDistance(a.s)-hitDistance(b.s))[0];
@@ -16645,8 +16773,7 @@ function boot(saved) {
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
     const hitChest = game.chests.filter(k => dist({ x: k.x, y: k.y - 4 }, p) <= chestReach * (k.boss ? 1.3 : 1)).sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (hitChest) { goToChest(game, hitChest.id); return; }
-    const npc = !game.rift && NPC_SERVICES.find(key => hitDistance(npcLocation(key), 34) <= reach + 4);
-    if (npc) openNpc(npc);
+    if (npc && e.pointerType === 'touch') openNpc(npc, true);
     else { npcPending = null; moveTo(game, p.x, p.y); }
 
   });
@@ -17124,7 +17251,8 @@ function boot(saved) {
         selectedId = owner.id; pickedId = bought.id; armed = null; invOpen = true; fsLayout();
       }
     } else if ('restock' in data) refreshStock(game);
-    else if (data.smithTab) { smithTab = data.smithTab === 'sock' ? 'sock' : 'main'; }
+    else if (data.smithTab) { smithTab = ['main', 'materials', 'sock'].includes(data.smithTab) ? data.smithTab : 'main'; }
+    else if (data.npcTab && townOptions[key]?.some(([id]) => id === data.npcTab)) { townTabs[key] = data.npcTab; sellArmed = ''; }
     else if (data.sbuy) {
       const [key, lv] = data.sbuy.split(':'), n = buySock(game, key, Number(lv), 1);
       if (n) game.fx.push({ type: 'banner', text: `${sockName(key, Number(lv))} alındı`, color: '#9fe6ff', size: 20, t: 2 });
@@ -18069,7 +18197,9 @@ function boot(saved) {
       const snap = await net.db.collection('dev').where('pid', '==', game.pid).get();
       for (const d of snap.docs) {
         const savedCycle = d.data()?.cycle;
-        if (!(savedCycle >= cycle) || (savedCycle >= RAID_OFFSET && savedCycle < raidCycle(eventNowMs()) - 2)) await net.db.collection('dev').doc(d.id).delete();
+        const oldBoss = savedCycle >= WB_SCHEDULE_OFFSET && savedCycle < RAID_OFFSET && savedCycle < cycle;
+        const oldRaid = savedCycle >= RAID_OFFSET && savedCycle < raidCycle(eventNowMs()) - 2;
+        if (oldBoss || oldRaid) await net.db.collection('dev').doc(d.id).delete();
       }
     } catch {}
   }
