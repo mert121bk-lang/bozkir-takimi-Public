@@ -61,6 +61,70 @@ html.fs .npc-window.win-left { width:min(320px,calc(100vw - 16px)); max-height:m
   .npc-window .npc-body { max-height:min(245px,calc(100dvh - 181px)); }
   .npc-window button:not(.win-x):not(.mslot) { min-height:32px; }
 }
+#npc-depot, #npc-depot .npc-body { max-height:none; overflow:visible; }
+html.fs #npc-depot { top:8px; }
+#npc-depot .dgrid { grid-template-columns:repeat(9,minmax(0,1fr)); gap:3px; }
+#npc-depot .dgrid .dslot, #npc-depot .dgrid .dempty {
+  height:clamp(15px,calc((100dvh - 185px) / 5),31px);
+  min-height:0; max-height:none; box-sizing:border-box;
+}
+#npc-depot .dgrid .dslot img { max-height:100%; object-fit:contain; }
+#npc-depot .dlocked { opacity:.45; background:repeating-linear-gradient(135deg,#141825 0 4px,#222a39 4px 6px); }
+#npc-depot .depot-nav { display:grid; grid-template-columns:34px 1fr 34px; gap:8px; align-items:center; text-align:center; }
+/* Compact inventory and equipment preview */
+#inv-win {
+  background:#171c26; border:1px solid #3d485b; border-radius:12px;
+  gap:6px; padding:8px; box-sizing:border-box;
+}
+html.fs #inv-win.win-right {
+  width:min(465px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
+}
+html.fs:has(#vendor-tray:not([hidden])) #inv-win.win-right { max-height:calc(55dvh - 16px); }
+#inv-win .sheet-head { margin:0; padding:2px 28px 5px 2px; }
+#inv-win .sheet-head h2 { font-size:15px; margin:0; }
+#inv-win #view-bag, html.fs #inv-win #view-bag { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+html.fs #inv-win #view-bag > #item, html.fs #inv-win #view-bag > .row { grid-row:auto; }
+#inv-win #view-bag > .inv, html.fs #inv-win #view-bag > .inv { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:6px; }
+#inv-win .inv-bag, #inv-win .inv-doll {
+  order:0; grid-column:auto; grid-row:auto; min-width:0;
+  padding:5px; background:#1d2431; border-color:#39465b; border-radius:8px; box-shadow:none;
+}
+html.fs #inv-win .inv-bag, html.fs #inv-win .inv-doll { grid-column:auto; grid-row:auto; }
+#inv-win .inv-doll { gap:4px; }
+#inv-win .inv-doll #doll {
+  max-width:136px; background:radial-gradient(ellipse at 50% 55%,#364958,#202936 66%,#171e29);
+  border:1px solid #354155; box-sizing:border-box; border-radius:12px;
+}
+#inv-win .inv-doll .gear > div { width:var(--gear-size,32px); }
+#inv-win .inv-doll .gear .slot {
+  box-sizing:border-box; width:100%; height:var(--gear-size,32px); border-radius:6px; padding:1px;
+}
+#inv-win .inv-bag > .bag { grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px; padding:3px; border-radius:6px; }
+#inv-win .inv-bag > .bag .slot { aspect-ratio:1; border-radius:4px; padding:1px; }
+#inv-win .inv-pages { gap:2px; margin-bottom:4px; }
+#inv-win .inv-pages button, #inv-win #view-bag > .row button {
+  font-size:11px; padding:3px 5px; min-height:24px; border-radius:5px;
+}
+#inv-win .inv-pages button[aria-selected="true"] { background:#2b4358; border-color:#779cb5; }
+#inv-win .inv-gold { margin-top:4px; padding:2px 5px; border-radius:5px; }
+#inv-win .inv-gold b { font-size:13px; }
+#inv-win .inv-looks {
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; margin-top:1px; padding-top:4px;
+  border-color:#374458;
+}
+#inv-win .inv-looks .slot { aspect-ratio:auto; height:34px; border-radius:5px; }
+#inv-win .inv-looks .slot img { max-width:22px; }
+#inv-win .inv-looks .slot small { font-size:9px; }
+#inv-win .inv-looks .look-vis { min-height:24px; padding:2px 4px; font-size:10px; }
+#inv-win #item { min-height:0; padding:5px; border-radius:6px; }
+#inv-win #loot-note { margin:0; font-size:11px; }
+#inv-win #loot-note:empty { display:none; }
+#inv-win #pouch { gap:3px; margin:0; }
+#inv-win #pouch .chip { font-size:10px; padding:2px 5px; }
+@media (max-width:520px) {
+  #inv-win { --gear-size:clamp(23px,7vw,30px); padding:6px; }
+  #inv-win .inv-bag > .bag { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -13156,7 +13220,7 @@ function boot(saved) {
     vendorOpen = false; clearVendorTray();
     cardSelection = null;
     game = next; selectedId = game.members[0].id; pickedId = null; armed = null; forge = null; sellArmed = '';
-    roster = bagView = skillView = shopView = storeView = ''; npcOpen = npcPending = null; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
+    roster = bagView = skillView = shopView = storeView = ''; npcOpen = npcPending = null; depotPages.stored = depotPages.bag = 0; lastService = serviceAt(game); motions.clear(); plusNote = null; region = ''; marketView = ''; listFor = null; net.wbSent = -1;
   }
 
   // Yüklenen kayıt eski haritadansa bir kez haber verilir
@@ -15184,6 +15248,7 @@ function boot(saved) {
   $('bag-pages').addEventListener('click', e => { const b = e.target.closest('[data-bag-page]'); if (!b) return; lookMode = b.dataset.bagPage === 'look'; scrollMode = b.dataset.bagPage === 'scroll'; stoneMode = b.dataset.bagPage === 'stone'; petMode = b.dataset.bagPage === 'pet'; if (!lookMode && !scrollMode && !stoneMode && !petMode) bagPage = Number(b.dataset.bagPage); bagView = ''; lookView = ''; updateBag(); });
   let rerollNote = null, smithTab = 'main', sockNote = null;
   const townTabs = { potion:'hp', merchant:'buy', depot:'stored' };
+  const depotPageSize = 45, depotPages = { stored:0, bag:0 };
   const townOptions = { potion:[['hp','Can'],['mp','Mana'],['zerk','Zerk']], merchant:[['buy','Satın Al'],['sell','Toplu Sat'],['back','Geri Al']], depot:[['stored','Depo'],['bag','Çanta'],['gold','Altın']] };
   function rerollHTML(it, atSmith) {
     const lines = linesOf(it); if (!lines.length || it.starter) return '';
@@ -15388,7 +15453,8 @@ function boot(saved) {
       : cell(it, false, isUpgrade(m, it), canWear(m, it) ? '' : ' no')).join('') + emptyBagCell.repeat(room);
 
     const p = picked();
-    if (!p) { $('item').innerHTML = '<p>Ayrıntılar için bir eşyaya tıkla. ▲ işareti, giyilenden daha iyi olanı gösterir.</p>'; }
+    $('item').hidden = !p;
+    if (!p) { $('item').innerHTML = ''; }
     else {
       const it = p.item, slots = slotsFor(it), main = targetSlot(m, it);
       const others = game.members.filter(a => a !== m);
@@ -15566,6 +15632,7 @@ function boot(saved) {
     }
     if (service === 'merchant') {
       const tabs = npcTabs(service);
+      const full = game.members.every(m => m.bag.length >= BAG_SIZE);
       if (townTabs.merchant === 'back') {
         return tabs + (game.buyback.length ? `<p><b>Geri alım</b> · sattığın son eşyalar</p><div class="shop-list">${game.buyback.map((e, i) => `<div class="deal"><span><b>${itemName(e.it)}</b><small>Sattığın fiyat ${fmt(e.gold)}</small></span><button type="button" data-buyback="${i}"${game.gold >= buybackCost(e) && !full ? '' : ' disabled'}>${fmt(buybackCost(e))}</button></div>`).join('')}</div>` : '<p>Geri alınabilecek eşya yok.</p>');
       }
@@ -15587,7 +15654,6 @@ function boot(saved) {
         ${sale.confirming ? `<p><strong class="warn">${sale.warning}</strong> Satmak için bir daha bas.</p>` : ''}
         ${dressable && !sellKeep ? '<p class="hint">Çantada giyilenden iyi eşya var; önce “Herkese en iyisini giydir”.</p>' : ''}`;
       }
-      const full = game.members.every(m => m.bag.length >= BAG_SIZE);
       const sel = game.stock.find(it => it.id === wSel);
       if (!sel) wSel = 0;
       const wares = game.stock.map(it => {
@@ -15609,7 +15675,6 @@ function boot(saved) {
         const tip = `<div style="--r:${RARITIES[it.rarity].color}"><b>${itemName(it)}</b><small>${bonusText(it)}</small>${linesOf(it).map(l => `<small>${lineHTML(l)}</small>`).join('')}</div>`;
         return `<button type="button" class="mslot dslot" style="--r:${RARITIES[it.rarity].color}" ${attr}="${it.id}" data-tip="${esc(tip)}" aria-label="${esc(itemName(it))}"${off ? ' disabled' : ''}><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="44" height="44"></button>`;
       };
-      const grid = (list, attr, off, total) => `<div class="dgrid">${list.map(it => cell(it, attr, off)).join('')}${'<span class="dempty"></span>'.repeat(Math.max(0, Math.ceil(total / 6) * 6 - list.length))}</div>`;
       const tabs = npcTabs(service);
       if (townTabs.depot === 'gold') {
         return tabs + `<div class="deal"><span><b>Depodaki altın</b><small>${fmt(game.vault)} altın</small></span></div>
@@ -15617,10 +15682,24 @@ function boot(saved) {
           <button type="button" data-vault="in"${game.gold > 0 ? '' : ' disabled'}>Tümünü yatır</button>
           <button type="button" data-vault="out"${game.vault > 0 ? '' : ' disabled'}>Tümünü çek</button></div>`;
       }
-      const dep = townTabs.depot === 'stored';
-      const slots = dep ? grid(game.depot, 'data-wd', fullB, size) : grid(m.bag, 'data-dep', fullD, BAG_SIZE);
-      return tabs + `<div class="dwin"><div class="dhead">${dep ? `Depo ${game.depot.length}/${size}` : `Çanta ${m.bag.length}/${BAG_SIZE}`}</div>
-        ${slots}</div><p>${dep ? 'Almak için eşyaya dokun.' : 'Depoya koymak için eşyaya dokun.'}</p>`;
+      const tab = townTabs.depot, dep = tab === 'stored';
+      const list = dep ? game.depot : m.bag, capacity = dep ? size : BAG_SIZE;
+      const pageCount = Math.max(1, Math.ceil(capacity / depotPageSize));
+      const page = depotPages[tab] = Math.max(0, Math.min(depotPages[tab], pageCount - 1));
+      const start = page * depotPageSize;
+      const slots = Array.from({ length:depotPageSize }, (_, i) => {
+        const item = list[start + i];
+        if (item) return cell(item, dep ? 'data-wd' : 'data-dep', dep ? fullB : fullD);
+        return start + i < capacity ? '<span class="dempty" aria-hidden="true"></span>' :
+          '<span class="dempty dlocked" title="Kilitli yuva" aria-hidden="true"></span>';
+      }).join('');
+      return tabs + `<div class="dwin"><div class="dhead">${dep ? 'Depo' : 'Çanta'} ${list.length}/${capacity}</div>
+        <div class="dgrid">${slots}</div></div>
+        <div class="depot-nav" role="group" aria-label="Sayfalar">
+          <button type="button" data-depot-page="-1" aria-label="Önceki sayfa"${page === 0 ? ' disabled' : ''}>‹</button>
+          <span aria-live="polite">Sayfa ${page + 1} / ${pageCount}</span>
+          <button type="button" data-depot-page="1" aria-label="Sonraki sayfa"${page + 1 === pageCount ? ' disabled' : ''}>›</button>
+        </div><p>${dep ? 'Almak için eşyaya dokun.' : 'Depoya koymak için eşyaya dokun.'}</p>`;
     }
     if (service === 'inn') {
       const open = hanOpen(game), mult = Math.max(1, game.level / 10 | 0);
@@ -17237,6 +17316,10 @@ function boot(saved) {
     if (data.vault) {
       if (vaultMove(game, data.vault === 'in100' ? 100 : Infinity, data.vault === 'out')) saver.touch();
       return;
+    }
+    if (key === 'depot' && data.depotPage && townTabs.depot !== 'gold') {
+      depotPages[townTabs.depot] += Number(data.depotPage);
+      updateShop(); return;
     }
     if (data.dep || data.wd) {
       if (performance.now() - dealtAt < 250) return; dealtAt = performance.now();
