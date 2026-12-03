@@ -1377,6 +1377,8 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
 .look-perk-list .deal { flex-wrap:wrap; }
 .look-perk-list .deal > span { flex-basis:100%; }
 .look-perk-list select { flex:1 1 110px; min-width:0; font-size:11px; }
+#spirit-inv { width:100%; margin-top:4px; padding:3px 5px; font-size:11px; color:#e1d6ff; background:#342756; border-color:#8271c0; }
+#spirit-awaken { color:#e1d6ff; }
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1517,6 +1519,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
   </div>
   <div class="row dk-nav">
     <button id="recall" class="sk">Şehre dön<kbd>T</kbd></button>
+    <button id="spirit-awaken" class="sk" type="button" hidden>Gölge Uyanışı</button>
     <button id="mount" title="Taktığın at ya da grifona binip iner (savaş dışında hızlı yolculuk)" class="sk">Bin<kbd>B</kbd></button>
     <button id="warp" title="Seni PvP’nin açık olduğu Savaş Meydanı’na ışınlar">Savaş Diyarı’na git</button>
   </div>
@@ -1584,6 +1587,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
     </div>
     <div class="store-sub" data-cat="power" hidden>
       <button type="button" data-store-tab="scrolls" aria-pressed="false">Parşömen</button>
+      <button type="button" data-store-tab="spirit" aria-pressed="false">Gölge Uyanışı</button>
       <button type="button" data-store-tab="potions" aria-pressed="false">İksir</button>
       <button type="button" data-store-tab="ore" aria-pressed="false">Cevher</button>
       <button type="button" data-store-tab="bag" aria-pressed="false">Çanta</button>
@@ -1690,6 +1694,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
           <div class="look-box" id="scroll-box" hidden></div>
           <div class="look-box" id="stone-box" hidden></div>
           <div class="look-box" id="pet-box" hidden></div>
+          <button type="button" id="spirit-inv" hidden>Gölge Uyanışı</button>
           <div class="inv-gold"><span id="inv-count"></span><b id="inv-gold">0</b><small>Altın</small></div>
         </div>
         <div class="inv-doll">
@@ -1817,7 +1822,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
       <li>Büyük haritada yol almak için mağazanın Yoldaşlar sekmesinden bir binek al (Bozkır Atı +%50, Gri Kurt +%75, Gök Grifonu 2 kat, Tulpar 2,4 kat hız; her binek takılıyken ayrıca bir özelliği artırır: hız, hasar, kritik, can), tak ve B tuşuyla (ya da “Bin” düğmesiyle) bin: savaş dışında tüm takım daha hızlı yürür; bindiğin sürece saldıramazsın, bir canavar saldırırsa ya da düello başlarsa otomatik inersin.</li>
       <li>Zerk: canavar kestikçe Zerk barı dolar (10 canavarda dolar, boss kesince anında dolar). Bar dolunca Tab’a bas: 25 saniye saldırı gücün +%60 olur. İksirci “Zerk iksiri” satar (Z): barı %50 doldurur.</li>
       <li>Parti: çevrimiçi başka oyuncular olunca sol altta Parti paneli açılır. “Davet et” ile en çok 4 kişilik parti kurarsın; davet edilen Kabul ederse partiye girer. Yakındaki (3000 m içinde) her parti üyesi için canavardan aldığın deneyim +%10 artar (en çok +%30). Parti üyeleri birbirine düello açamaz; haritada yeşil görünürler. Parti panelini başlığından tutup istediğin yere sürükleyebilirsin (çift tıklayınca eski yerine döner).</li>
-      <li>Mağazada (M) parşömenler ve görünüm eşyaları satılır: kıyafet, kanat, yoldaş, hale ve el parıltısı. Parşömen süresi yalnız şehir dışında işler. El parıltıları ve görünümler 7, 15 ya da 30 gün süreli satılır; görünümlere Demirci’de elmasla dört farklı özellik eklenebilir. Her karakter her bölümden birini aynı anda takabilir.</li>
+      <li>Mağazada (M) parşömenler ve görünüm eşyaları satılır: kıyafet, kanat, yoldaş, hale ve el parıltısı. Parşömen süresi yalnız şehir dışında işler. El parıltıları ve görünümler 7, 15 ya da 30 gün süreli satılır; görünümlere Demirci’de elmasla dört özellik eklenebilir. Her karakter her bölümden birini aynı anda takabilir.</li>
       <li>Dünya bossları kendi meydanlarında sırayla doğar. Kül Tahtı, Karanlık Kürsü ve Cehennem Çukuru’nun turu 12 dakika sürer. Diğer dünya bossları 30 dakikalık turda kalır. Kırık Mızrak Kalesi ve Zümrüt Mahzen’in kendi bossları, yenildikten 2 dakika sonra döner.</li>
       <li>Diğer oyuncular haritada mavi halkayla, adları ve seviyeleriyle görünür.</li>
       <li>Pazar meydanında (şehrin güneydoğusu) tezgah kurabilirsin: envanterde bir eşyaya tıkla, fiyat yaz, “Tezgaha koy”. Satılana kadar eşya emanette durur, istediğin an geri alırsın. Sen yokken satılırsa parası oyuna dönünce gelir. Takas için listeden çevrimiçi bir oyuncu seç: o oyuncu istediğin altını ödeyip eşyayı alır ya da geri çevirir.</li>
@@ -2127,11 +2132,41 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // Seviyenin kendiliğinden verdiği güç küçüktür, asıl gelişim stat puanlarından gelir
 const power = g => 1 + 0.04 * (g.level - 1);
 const total = (m, key) => m.stats[key] + gear(m, key); // dağıtılan puan + eşya
-const maxHp = (g, m) => Math.round(ROLES[m.role].hp * power(g) * (1 + 0.04 * m.stats.hp) * (1 + attr(m, 'hp') / 100)) + gear(m, 'hp');
-const maxMp = (g, m) => Math.round((ROLES[m.role].mp + 4 * (g.level - 1) + 10 * m.stats.mp) * (1 + attr(m, 'mp') / 100)) + gear(m, 'mp');
+const SPIRIT_NAME = 'Gölge Uyanışı', SPIRIT_PRICE = 500, SPIRIT_MAX = 10;
+const SPIRIT_LIFE = 4 * 3600000, SPIRIT_ACTIVE = 15 * 60000, SPIRIT_COOLDOWN = 30 * 60000;
+const spiritOwned = (g, now = Date.now()) => (g.spirit?.expiresAt || 0) > now;
+const spiritActive = (g, now = Date.now()) => spiritOwned(g, now) && (g.spirit?.activeUntil || 0) > now;
+const spiritPlus = g => g.spirit?.plus || 0;
+const spiritUpgradeCost = g => 100 * (spiritPlus(g) + 1);
+function buySpirit(g, now = Date.now()) {
+  if (spiritOwned(g, now) || g.gold < SPIRIT_PRICE) return false;
+  changeStats(g, g.members[0], () => {
+    g.gold -= SPIRIT_PRICE;
+    g.spirit = { expiresAt:now + SPIRIT_LIFE, activeUntil:0, readyAt:g.spirit?.readyAt || 0, plus:0 };
+  });
+  return true;
+}
+function upgradeSpirit(g, now = Date.now()) {
+  if (serviceAt(g) !== 'smith' || !spiritOwned(g, now) || spiritPlus(g) >= SPIRIT_MAX || g.gold < spiritUpgradeCost(g)) return false;
+  changeStats(g, g.members[0], () => { g.gold -= spiritUpgradeCost(g); g.spirit.plus++; });
+  return true;
+}
+function awakenSpirit(g, now = Date.now()) {
+  const h = g.members[0];
+  if (h.down || !spiritOwned(g, now) || spiritActive(g, now) || g.spirit.readyAt > now) return false;
+  g.spirit.activeUntil = Math.min(g.spirit.expiresAt, now + SPIRIT_ACTIVE);
+  g.spirit.readyAt = g.spirit.activeUntil + SPIRIT_COOLDOWN;
+  g.mounted = false;
+  g.fx.push({type:'revive',x:h.x,y:h.y,t:1.1},{type:'banner',text:SPIRIT_NAME,size:24,color:'#c3b8ff',t:2});
+  return true;
+}
+const spiritVital = (g,m) => m === g.members[0] && spiritOwned(g) ? 1 + (15 + spiritPlus(g)) / 100 : 1;
+const spiritPower = (g,m) => m === g.members[0] && spiritActive(g) ? (35 + spiritPlus(g)) / 100 : 0;
+const maxHp = (g, m) => Math.round((ROLES[m.role].hp * power(g) * (1 + 0.04 * m.stats.hp) * (1 + attr(m, 'hp') / 100) + gear(m, 'hp')) * spiritVital(g,m));
+const maxMp = (g, m) => Math.round(((ROLES[m.role].mp + 4 * (g.level - 1) + 10 * m.stats.mp) * (1 + attr(m, 'mp') / 100) + gear(m, 'mp')) * spiritVital(g,m));
 const weaponPower = (g, m) => ROLES[m.role].dmg * power(g) + gear(m, 'atk');
-const attackPower = (g, m) => weaponPower(g, m) * (1 + 0.03 * total(m, 'str') + 0.02 * total(m, 'dex')) * (1 + perk(g, m, 'atkp')) * (zerkOn(g) ? ZERK_POWER : 1);
-const skillBonus = (g, m) => weaponPower(g, m) * 1.2 * (1 + 0.05 * total(m, 'mag') + 0.03 * total(m, 'int')) * (1 + perk(g, m, 'magp'));
+const attackPower = (g, m) => weaponPower(g, m) * (1 + 0.03 * total(m, 'str') + 0.02 * total(m, 'dex')) * (1 + perk(g, m, 'atkp')) * (1 + spiritPower(g,m)) * (zerkOn(g) ? ZERK_POWER : 1);
+const skillBonus = (g, m) => weaponPower(g, m) * 1.2 * (1 + 0.05 * total(m, 'mag') + 0.03 * total(m, 'int')) * (1 + perk(g, m, 'magp')) * (1 + spiritPower(g,m));
 const healPower = (g, m) => (ROLES[m.role].heal * power(g) + gear(m, 'heal')) * (1 + 0.05 * total(m, 'mag')) * (1 + perk(g, m, 'magp'));
 const mpRegen = (g, m) => (4 + 0.25 * (g.level - 1)) * (1 + 0.08 * total(m, 'int'));
 const spentPoints = m => STATS.reduce((sum, s) => sum + m.stats[s.key], 0);
@@ -2761,7 +2796,7 @@ function buyZerkPotion(g, count) {
 function toggleMount(g) {
   if (g.mounted) { g.mounted = false; return true; }
   const h = g.members[0];
-  if (!mountKind(g) || h.down || g.mobs.some(m => m.aggro !== null) || g.duel) return false;
+  if (spiritActive(g) || !mountKind(g) || h.down || g.mobs.some(m => m.aggro !== null) || g.duel) return false;
   g.mounted = true; h.targetId = h.engagedId = null; return true;
 }
 const AURAS = {
@@ -2801,7 +2836,9 @@ function appearanceItem(slot, key) {
 }
 const appearancePerks = (g, slot, key) => g.appearancePerks?.[slot + ':' + key] || [];
 function appearancePerkText(g, slot, key) {
-  return appearancePerks(g, slot, key).map(attr => `${ATTRS[attr].name} +%${LOOK_PERK_PCT}`).join(' · ') || 'Hazır özellik yok';
+  const counts = {};
+  for (const attr of appearancePerks(g, slot, key)) counts[attr] = (counts[attr] || 0) + 1;
+  return Object.entries(counts).map(([attr, count]) => `${ATTRS[attr].name} +%${count * LOOK_PERK_PCT}`).join(' · ') || 'Hazır özellik yok';
 }
 function activeAppearanceItems(g, m) {
   const expired = (end, now) => !!end && end <= now;
@@ -2821,16 +2858,30 @@ function activeAppearanceItems(g, m) {
 function chosenAppearancePerk(g, m, attr) {
   if (!g.appearancePerks || !Object.keys(g.appearancePerks).length) return 0;
   return activeAppearanceItems(g, m).reduce((total, [slot, key]) =>
-    total + (appearancePerks(g, slot, key).includes(attr) ? LOOK_PERK_PCT : 0), 0);
+    total + appearancePerks(g, slot, key).filter(key => key === attr).length * LOOK_PERK_PCT, 0);
 }
 function addAppearancePerk(g, m, id, attr) {
   if (!g.members.includes(m) || serviceAt(g) !== 'smith' || !Object.hasOwn(ATTRS, attr) || g.gems < LOOK_PERK_COST) return false;
   const entry = activeAppearanceItems(g, m).find(([slot, key]) => slot + ':' + key === id && appearanceItem(slot, key));
   if (!entry) return false;
   const current = appearancePerks(g, ...entry);
-  if (current.length >= LOOK_PERK_MAX || current.includes(attr)) return false;
+  if (current.length >= LOOK_PERK_MAX) return false;
   g.gems -= LOOK_PERK_COST;
   g.appearancePerks[id] = [...current, attr];
+  return true;
+}
+
+function removeAppearancePerk(g, m, id, attr) {
+  if (!g.members.includes(m) || serviceAt(g) !== 'smith' || g.gems < LOOK_PERK_COST) return false;
+  const entry = activeAppearanceItems(g, m).find(([slot, key]) => slot + ':' + key === id && appearanceItem(slot, key));
+  if (!entry) return false;
+  const current = appearancePerks(g, ...entry);
+  const index = current.indexOf(attr);
+  if (index < 0) return false;
+  g.gems -= LOOK_PERK_COST;
+  const next = current.filter((_, i) => i !== index);
+  if (next.length) g.appearancePerks[id] = next;
+  else delete g.appearancePerks[id];
   return true;
 }
 
@@ -3967,7 +4018,7 @@ const emptyGame = () => ({
   level: 1, xp: 0, kills: 0, gold: START_GOLD, gems: START_GEMS, potions: { hp: START_POTIONS, mp: START_POTIONS, strongHp: 0 }, autoPotion: true, recall: 0, zerk: 0, zerkT: 0, zerkPots: 0, party: null, partyNear: 0,
   waiting: false, auto: false, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
   ores: 0, fineOres: 0, talismans: 0, stones: {}, sstones: {}, scrolls: Object.fromEntries(Object.keys(SCROLLS).map(key => [key, 0])), effects: {}, lucky: false,
-  bags: [], wardrobe: [], wardExp: {}, appearancePerks: {}, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
+  bags: [], wardrobe: [], wardExp: {}, appearancePerks: {}, spirit:null, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
   pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, pending: {}, mail: [],
   chests: [], chestId: 1, openId: null, instantLoot: false,
   par: 0, parXp: 0, han: [], petKills: {}, riftKeys: 1, rift: null, towerTry: { day: '', n: 0 }, guild: null, dailyDay: '', parena: { day: '', stage: 0, tries: 0 }, sn: { id: -1, pts: 0, claimed: 0 }, story: 0, streak: { day: '', n: 0 }, seenAt: 0, away: null, book: {}, bossBook: {}, title: '', lg: { key: weekKey(), n: 0, pk: '', pn: 0 }, lgClaim: prevWeekKey(), pvp: { w: 0, l: 0, honor: 0, spent: 0, wk: { key: weekKey(), n: 0, pk: '', pn: 0 }, mo: { key: monthKey(), n: 0, pk: '', pn: 0 } }, wkClaim: prevWeekKey(), quest: null, ach: {}, stat: { bosses: 0, war: 0, world: 0, questAll: 0, rift: 0, riftBest: 0, riftSet: 0, towerBest: 0, hizBest: 0, rushBest: 0, wkBoss: 0, rare: 0, uniq: 0, daily: 0 }, honorKing: false, flag: false, duel: null, challenge: null, out: [], duelSeen: {}, recallTo: null, parGiven: 0, depot: [], vault: 0, friends: [], capes: [], capeExp: {}, itemExp: {}, capeKey: null, apets: {}, apet: null, hide: {}, dbags: [], sTitles: [], sTitle: '', contact: new Map(), clk: DAY_LEN * 0.2, hid: { day: '', got: [] }, mats: { ot: 0, cevher: 0, kristal: 0 }, nodeT: {}
@@ -6267,7 +6318,7 @@ function applyDebuff(g, victim, mob) {
 }
 function hurtMember(g, member, dmg) {
   if (g.gmGod && isGM(g) && g.members.includes(member)) return;
-  let left = Math.round(dmg * damageTaken(member) * (1 - perk(g, member, 'def')));
+  let left = Math.round(dmg * damageTaken(member) * (1 - perk(g, member, 'def')) * (1 - spiritPower(g,member)));
   if (member.shield) {
     const soaked = Math.min(member.shield.hp, left);
     member.shield.hp -= soaked; left -= soaked;
@@ -6476,6 +6527,12 @@ function stepMob(g, dt, mob) {
 
 function step(g, dt, input = { dx: 0, dy: 0 }) {
   const h = g.members[0];
+  if (g.spirit && g.spirit.expiresAt && !spiritOwned(g)) {
+    g.spirit.expiresAt = 0;
+    g.spirit.activeUntil = 0;
+    h.hp = Math.min(h.hp, maxHp(g,h));
+    h.mp = Math.min(h.mp, maxMp(g,h));
+  }
   BOND = g.petKills; BAG_SIZE = BAG_BASE + bagPlusOf(g);
   riftTick(g, dt);
   wildTick(g, dt);
@@ -6488,7 +6545,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   const calm = !g.mobs.some(m => m.aggro !== null) && g.duel?.phase !== 'fight';
   if (g.zerkT > 0) { g.zerkT = Math.max(0, g.zerkT - dt); if (!g.zerkT) g.fx.push({ type: 'text', x: h.x, y: h.y - 62, text: 'Zerk bitti', color: '#c9b0aa', size: 14, t: 1.1 }); }
   if (g.mounted && (!calm || !mountKind(g) || h.down || g.duel)) g.mounted = false; // savaş başlayınca ya da binek çıkarılınca iner
-  g.pace = (calm ? CALM_SPEED * (1 + petSpeed(g)) : 1) * (active(g, 'ruzgar') ? 1 + SCROLLS.ruzgar.speed / 100 : 1) * (h.buffs.sersem ? 0 : h.buffs.yavas ? 0.6 : 1);
+  g.pace = (spiritActive(g) ? 1 + (25 + spiritPlus(g)) / 100 : 1) * (calm ? CALM_SPEED * (1 + petSpeed(g)) : 1) * (active(g, 'ruzgar') ? 1 + SCROLLS.ruzgar.speed / 100 : 1) * (h.buffs.sersem ? 0 : h.buffs.yavas ? 0.6 : 1);
   for (let i = 0; i < g.members.length; i++) {
     const m = g.members[i];
     if (m.down) {
@@ -6948,7 +7005,7 @@ function serialize(g) {
     v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
     autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '',
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
-    lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
+    lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
     pvp: { w: g.pvp.w, l: g.pvp.l, honor: g.pvp.honor, spent: Math.min(g.pvp.honor, g.pvp.spent || 0), wk: { ...g.pvp.wk }, mo: { ...g.pvp.mo } }, wkClaim: g.wkClaim,
     han: [...g.han], ach: { ...g.ach }, stat: { ...g.stat }, par: g.par, parGiven: g.parGiven || 0, parXp: g.parXp, petKills: { ...g.petKills }, riftKeys: g.riftKeys, towerTry: { ...g.towerTry }, guild: g.guild && { ...g.guild }, dailyDay: g.dailyDay, parena: { ...g.parena }, sn: { ...g.sn }, story: g.story, storyV: 2, streak: { ...g.streak }, seenAt: g.seenAt, book: { ...g.book }, bossBook: { ...g.bossBook }, title: g.title, lg: { ...g.lg }, lgClaim: g.lgClaim,
@@ -7005,11 +7062,17 @@ function restore(data, random = Math.random) {
   for (const [id, attrs] of Object.entries(data.appearancePerks || {})) {
     const [slot, key, extra] = id.split(':');
     if (extra !== undefined || !appearanceItem(slot, key) || !Array.isArray(attrs)) continue;
-    g.appearancePerks[id] = [...new Set(attrs.filter(attr => typeof attr === 'string' && Object.hasOwn(ATTRS, attr)))].slice(0, LOOK_PERK_MAX);
+    g.appearancePerks[id] = attrs.filter(attr => typeof attr === 'string' && Object.hasOwn(ATTRS, attr)).slice(0, LOOK_PERK_MAX);
   }
   // 5'ten önceki kayıtlar eski, 1,5 kat küçük haritadandır; 6'dan önceki kayıtlar ise 1,5 kat daha küçüktür:
   // konumlar aynı bölgede kalacak şekilde büyütülür
   const mv = data.v < 5 ? MAPK : data.v < 6 ? MAPK / 1.5 : 1;
+  if (data.spirit && Number.isFinite(data.spirit.expiresAt)) {
+    const now = Date.now(), expiresAt = int(data.spirit.expiresAt, 0, now + SPIRIT_LIFE, 0);
+    const activeUntil = int(data.spirit.activeUntil, 0, Math.min(expiresAt, now + SPIRIT_ACTIVE), 0);
+    const readyAt = int(data.spirit.readyAt, 0, now + SPIRIT_ACTIVE + SPIRIT_COOLDOWN, 0);
+    g.spirit = { expiresAt, activeUntil, readyAt:Math.max(readyAt, activeUntil ? activeUntil + SPIRIT_COOLDOWN : 0), plus:int(data.spirit.plus,0,SPIRIT_MAX,0) };
+  }
   g.heroName = cleanName(data.heroName);
   g.ores = int(data.ores, 0, ORE_MAX, 0);
   g.talismans = int(data.talismans, 0, TALISMAN_MAX, 0);
@@ -8780,7 +8843,8 @@ function drawHuman(c, variant, o) {
   if (form) c.scale(form[0], form[1]);
   const role = ART_OF[variant] || 'savasci';
   const worn = o.look || {}, female = worn.gender === 'f';
-  const outfit = worn.outfit && OUTFIT_LOOKS[worn.outfit] ? worn.outfit : null;
+  const transformed = worn.spirit && !o.fallen;
+  const outfit = transformed ? 'gumusnobet' : worn.outfit && OUTFIT_LOOKS[worn.outfit] ? worn.outfit : null;
   const gearArt = outfit ? 0 : validEquipmentArt(worn.equipmentArt);
   const armorArt = (gearArt >> 3) & 7, helmetArt = gearArt & 7;
   const base = LOOKS[variant] || LOOKS.savasci;
@@ -8788,7 +8852,17 @@ function drawHuman(c, variant, o) {
   // Kıyafet renkleri cinsiyete göre ayrılır: kadında açık, parlak tonlar; erkekte koyu, doygun tonlar
   if (outfit) L = female ? { ...L, body: tone(L.body, 0.14), legs: tone(L.legs, 0.1) } : { ...L, body: tone(L.body, -0.12), legs: tone(L.legs, -0.1) };
   if (worn.hair != null && HAIR_TONES[worn.hair]) L = { ...L, hair: HAIR_TONES[worn.hair] };
+  if (transformed) L = { ...L, body:'#343650', legs:'#202137', trim:'#aaa9eb', cape:'#412b67' };
   const { step, bob } = gait(o), sw = o.swing, hy = -15 + bob;
+  if (transformed) {
+    const t = o.t || 0;
+    glow(c,0,3,31,'122,101,255',.38);
+    for (const side of [-1,1]) {
+      const x = side * 17, lift = Math.sin(t * 5 + side) * 4;
+      shape(c, [[side*6,2],[x,-22+lift],[side*25,-28+lift],[side*20,7],[side*12,16]], '#382d64', '#a296ee', 1);
+      stroke(c, [[side*13,-8],[side*19,-15+lift],[side*16,-1],[side*22,4+lift]], '#babeff', 1.4);
+    }
+  }
   const alive = !o.fallen, glowKey = alive ? worn.glow : null, wp = o.weapon || WDEFAULT;
 
   const dyed = alive && worn.dye && DYES[worn.dye] && (worn.aura || worn.wings);
@@ -8969,6 +9043,16 @@ function drawHuman(c, variant, o) {
 
   if (!outfit && !helmetArt) classHead(c, role, o, hy, variant, female);
   if (outfit) drawOutfitHead(c, outfit, hy, L, o);
+  if (transformed) {
+    for (const side of [-1,1]) {
+      shape(c, [[side*5,hy-9],[side*13,hy-23],[side*11,hy-10],[side*8,hy-6]], '#4d407d', '#b4a5ff', 1);
+      stroke(c, [[side*2,hy-5],[side*7,hy-6]], '#d6d5ff', 1.4);
+    }
+    for (let i=0;i<5;i++) {
+      const phase = ((o.t || 0) * .9 + i / 5) % 1;
+      oval(c,-16+i*8,15-phase*54,1.6*(1-phase)+.4,1,`rgba(163,156,255,${1-phase})`);
+    }
+  }
   if (helmetArt) drawEquippedHelmet(c, variant, hy, helmetArt, gearArt >= 64);
   else if (female && outfit) { const bx = -7, by = hy - 8; shape(c, [[bx, by], [bx - 7, by - 4], [bx - 6, by + 3]], L.trim, OUT, 1); shape(c, [[bx, by], [bx + 6, by - 5], [bx + 6, by + 3]], L.trim, OUT, 1); oval(c, bx, by, 1.8, 1.8, tone(L.trim, -0.3), OUT); }
   else if (role === 'hero') {
@@ -13582,7 +13666,11 @@ function boot(saved) {
     let a = motions.get(e.id);
     if (!a) { a = { x: e.x, y: e.y, face: 1, walk: 0, moving: 0 }; motions.set(e.id, a); }
     const dx = e.x - a.x, d = Math.hypot(dx, e.y - a.y);
-    if (d > (mob ? 0.015 : 0.15) && d < 60) { a.moving = 0.12; a.walk += d * (mob ? 0.20 : 0.17); if (Math.abs(dx) > 0.12) a.face = Math.sign(dx); }
+    if (d > (mob ? 0.015 : 0.15) && d < 60) {
+      a.moving = 0.12; a.walk += d * (mob ? 0.20 : 0.17);
+      if (Math.abs(dx) > 0.12) a.face = Math.sign(dx);
+      if (!mob) a.heading = Math.atan2(e.y - a.y, dx);
+    }
     else a.moving -= dt;
     a.x = e.x; a.y = e.y;
     return a;
@@ -13609,9 +13697,15 @@ function boot(saved) {
     const swing = m.down ? null : active && !braced ? Math.max(0, progress / 0.68) : swingOf(m.cd, m.cdMax);
     if (swing != null && m.role !== 'sifaci') {
       const target = liveMob(game, game.members[0].engagedId);
-      if (target) a.face = target.x >= m.x ? 1 : -1;
+      if (target) {
+        a.face = target.x >= m.x ? 1 : -1;
+        a.heading = Math.atan2(target.y - m.y, target.x - m.x);
+      }
     }
-    if (active && !braced && Math.abs(cast.tx - cast.cx) > 2) a.face = cast.tx >= cast.cx ? 1 : -1;
+    if (active && !braced && Math.hypot(cast.tx - cast.cx, cast.ty - cast.cy) > 2) {
+      if (Math.abs(cast.tx - cast.cx) > 2) a.face = cast.tx >= cast.cx ? 1 : -1;
+      a.heading = Math.atan2(cast.ty - cast.cy, cast.tx - cast.cx);
+    }
     groundShadow(ctx, m.x + 4, m.y + 20, 27, 8.7, 0.54);
     if (!m.down) {
       groundShadow(ctx, m.x, m.y + 19, 15, 4.5, 0.38);
@@ -13627,6 +13721,12 @@ function boot(saved) {
       glow(ctx, m.x, m.y + 2, 30, rgb, 0.3);
       ring(m.x, m.y + 18, 27 + n * 5, 11.5 + n * 2.2, color, 2.2, [5, 4], clock * (n % 2 ? 14 : -14));
     });
+    if (i === 0 && game.banner && !m.down) {
+      const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
+      const x = m.x - Math.cos(heading) * 27;
+      const y = m.y + 20 - Math.sin(heading) * 27;
+      drawWavingBanner(ctx, x, y, game.banner, calmMotion ? 0 : clock, -a.face);
+    }
     const ride = i === 0 && game.mounted && !m.down && !game.hide.pet && mountKind(game);
     if (ride) {
       const mv = !!pose(a, null).moving, fly = FLYING_PETS.includes(ride), hover = fly ? 10 + Math.sin(clock * 3) * 2.5 : 0;
@@ -13637,6 +13737,7 @@ function boot(saved) {
     const zk = zerkOn(game) && !m.down;
     if (zk) zerkFx(m.x, m.y);
     ctx.save(); ctx.translate(m.x - (ride ? a.face * 9 : 0), m.y - HERO_GROUND_OFFSET - (ride ? 16 + (FLYING_PETS.includes(ride) ? 10 + Math.sin(clock * 3) * 2.5 : 0) : 0));
+    if (i === 0 && !m.down && spiritActive(game)) ctx.translate(0, -9 - (calmMotion ? 0 : Math.sin(clock * 3) * 2));
     if (m.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * a.face); }
     if (active) {
       const pulse = Math.sin(Math.PI * progress / 0.68);
@@ -13651,6 +13752,7 @@ function boot(saved) {
     ctx.scale(a.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     const appearance = characterAppearance(game, m);
     if (ride) appearance.pet = null;
+    appearance.spirit = i === 0 && spiritActive(game);
     if (riftSetCount(m) >= 6 && !m.look?.aura) appearance.aura = 'yarik';
     const look = { t: calmMotion ? 0 : clock + i * 0.7, look: appearance, weapon: weaponSpec(m.gear.weapon) };
     const stance = m.down ? { t: 0, walk: 0, moving: false, swing: null, look: look.look, fallen: true, weapon: look.weapon } : { ...pose(a, swing), ...look };
@@ -13817,9 +13919,6 @@ function boot(saved) {
         shape(ctx, [[m.x - 6, y - 15 + bounce], [m.x + 6, y - 15 + bounce], [m.x, y - 6 + bounce]], '#ffd15c', OUT);
         label(game.heroName || 'SEN', m.x, y - 19 + bounce, '#ffe39a', 13);
         let ly = 35; if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
-        if (game.banner) {
-          drawWavingBanner(ctx, m.x + 26, y + 46 + bounce, game.banner, calmMotion ? 0 : clock);
-        }
         if (game.guild) label('[' + game.guild.tag + '] ' + game.guild.name + (game.guild.al ? ' ⚑' : ''), m.x, y - ly + bounce, '#9be0a8', 11);
       }
     });
@@ -14355,6 +14454,7 @@ function boot(saved) {
       }
       // etkin güçlendirmeler ve parşömenler: çerçevenin soluna, simge + altında sayaç
       const list = [];
+      if (spiritActive(game)) list.push({key:'spirit',name:SPIRIT_NAME,color:'#aea1ff',glyph:'bolt',t:(game.spirit.activeUntil-Date.now())/1000,max:SPIRIT_ACTIVE/1000,info:spiritDescription(spiritPlus(game))});
       if (zOn) list.push({ key: 'zerk', name: 'Zerk', color: '#ff9a5a', t: game.zerkT, max: ZERK_TIME, info: 'Zerk açık: hasarın ve hızın artar.' });
       for (const [key, t] of Object.entries(game.effects)) { const sc = SCROLLS[key]; if (sc && t > 0) list.push({ key: 's' + key, name: sc.name, color: sc.color, t, max: (sc.minutes || 10) * 60, info: sc.info }); }
       for (const [key, b] of Object.entries(game.members[0].buffs || {})) { const bn = BUFF_NAMES[key]; if (bn && b.t > 0) list.push({ key: 'b' + key, name: bn[0], color: b.bad ? '#ff6b6b' : BUFF_COLORS[key] ? BUFF_COLORS[key][1] : '#fff', glyph: { zehir: 'skull', yavas: 'snow', sersem: 'bolt' }[key], bad: !!b.bad, t: b.t, max: b.max || b.t, info: bn[1](b.v) }); }
@@ -15915,7 +16015,12 @@ function boot(saved) {
     }).join('');
     }
     if (service === 'smith') {
-      const tabs = `<div class="npc-tabs" role="group" aria-label="Demirci işlemleri">${[['main', 'Tamir'], ['materials','Malzeme'], ['sock', 'Soket'], ['look-perks', 'Özellik Ekle']].map(([k, n]) => `<button type="button" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
+      const tabs = `<div class="npc-tabs" role="group" aria-label="Demirci işlemleri">${[['main', 'Tamir'], ['materials','Malzeme'], ['sock', 'Soket'], ['look-perks', 'Özellik Ekle'], ['spirit', 'Uyanış']].map(([k, n]) => `<button type="button" data-smith-tab="${k}" aria-pressed="${smithTab === k}">${n}</button>`).join('')}</div>`;
+      if (smithTab === 'spirit') {
+        const plus = spiritPlus(game), owned = spiritOwned(game), cost = spiritUpgradeCost(game);
+        return tabs + `<div class="deal"><span><b>${SPIRIT_NAME}${owned ? ' +' + plus : ''}</b><small>${owned ? spiritDescription(plus) : 'Mağaza → Güç → Gölge Uyanışı'}</small></span>
+          ${owned && plus < SPIRIT_MAX ? `<button type="button" data-spirit-upgrade${game.gold < cost ? ' disabled' : ''}>+${plus + 1} · ${fmt(cost)} altın</button>` : ''}</div>`;
+      }
       if (smithTab === 'look-perks') {
         const m = selected();
         const rows = activeAppearanceItems(game, m).map(([slot, key]) => {
@@ -15924,10 +16029,12 @@ function boot(saved) {
           const attrs = appearancePerks(game, slot, key);
           const id = slot + ':' + key, full = attrs.length >= LOOK_PERK_MAX;
           return `<div class="deal" data-look-perk-row><span><b>${esc(item.name)}</b><small>${esc(appearancePerkText(game, slot, key))} · ${attrs.length}/${LOOK_PERK_MAX}</small></span>
-            ${full ? '' : `<select data-look-attr="${id}" aria-label="${esc(item.name)} için özellik">${Object.entries(ATTRS).filter(([attr]) => !attrs.includes(attr)).map(([attr, meta]) => `<option value="${attr}">${esc(meta.name)} +%${LOOK_PERK_PCT}</option>`).join('')}</select>
-            <button type="button" data-add-look-perk="${id}"${game.gems < LOOK_PERK_COST ? ' disabled' : ''}>Ekle · ${LOOK_PERK_COST} 💎</button>`}</div>`;
+            ${full ? '' : `<select data-look-attr="${id}" aria-label="${esc(item.name)} için özellik">${Object.entries(ATTRS).map(([attr, meta]) => `<option value="${attr}">${esc(meta.name)} +%${LOOK_PERK_PCT}</option>`).join('')}</select>
+            <button type="button" data-add-look-perk="${id}"${game.gems < LOOK_PERK_COST ? ' disabled' : ''}>Ekle · ${LOOK_PERK_COST} 💎</button>`}
+            ${attrs.length ? `<select data-remove-look-attr="${id}" aria-label="${esc(item.name)} üzerinden silinecek özellik">${[...new Set(attrs)].map(attr => `<option value="${attr}">${esc(ATTRS[attr].name)} −%${LOOK_PERK_PCT}</option>`).join('')}</select>
+            <button type="button" data-remove-look-perk="${id}"${game.gems < LOOK_PERK_COST ? ' disabled' : ''}>Sil · ${LOOK_PERK_COST} 💎</button>` : ''}</div>`;
         }).join('');
-        return tabs + `<p>${esc(memberLabel(m))} · ${fmt(game.gems)} elmas. Takılı her görünüme en fazla ${LOOK_PERK_MAX} farklı özellik eklenebilir.</p>` +
+        return tabs + `<p>${esc(memberLabel(m))} · ${fmt(game.gems)} elmas. Takılı her görünüme en fazla ${LOOK_PERK_MAX} özellik eklenebilir. Aynı özellik tekrar seçilebilir. Silme işlemi bir yuvayı boşaltır.</p>` +
           (rows ? `<div class="shop-list look-perk-list">${rows}</div>` : '<p>Özellik eklemek için önce bir mağaza görünümü tak.</p>');
       }
       if (smithTab === 'sock') {
@@ -16170,26 +16277,26 @@ function boot(saved) {
     const html = `<div class="stock apets">${owned.length ? owned.map(k => apetCardHTML(k, 'inv')).join('') : '<p class="hint">Henüz savaş petin yok. Mağaza > Savaş Peti sekmesinden elmasla alabilirsin.</p>'}</div><p class="hint">Pet, sahibinin dövüştüğü canavara vurur ve kestiğin canavardan deneyim alır. Her 10 seviyede bonus +1 kat artar. Demircide işlemek bonusu +%8 yükseltir (üst sınır +${APET_FORGE_MAX}).${atSmith ? '' : ' İşlemek için Demirciye git.'}</p>`;
     if (html !== petView) { petView = html; render($('pet-box'), html); }
   }
-  function drawWavingBanner(c, x, y, key, t) {
+  function drawWavingBanner(c, x, y, key, t, direction = 1) {
     const banner = BANNERS[key];
     if (!banner) return;
     const wave = u => Math.sin(t * 5 - u * 4) * u * 4.5;
     const cloth = Array.from({ length:9 }, (_, i) => {
-      const u = i / 8, dx = u * 29, dy = wave(u);
+      const u = i / 8, dx = u * 29 * direction, dy = wave(u);
       return { top:[dx,-59 + dy], bottom:[dx,-34 + dy - (1 - Math.abs(2 * u - 1)) * 7] };
     });
     c.save(); c.translate(x, y);
     stroke(c, [[0,0],[0,-64]], '#584232', 2);
     oval(c, 0, -64, 2.1, 2.3, '#e5c99b');
     shape(c, [...cloth.map(p => p.top), ...cloth.map(p => p.bottom).reverse()],
-      blend(c,0,-58,29,-34,banner.c1,tone(banner.c1,-.22)), banner.c2, 1.2);
+      blend(c,0,-58,29 * direction,-34,banner.c1,tone(banner.c1,-.22)), banner.c2, 1.2);
     for (let i = 2; i < cloth.length - 1; i += 2) {
       const { top, bottom } = cloth[i];
       stroke(c, [[top[0],top[1]+2],[bottom[0],bottom[1]-2]], `rgba(242,239,219,${.07 + (wave(i/8)+4.5)*.023})`, 1.8);
     }
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = banner.c2;
-    c.fillText(EMB[banner.emb], 14, -48 + wave(.5));
+    c.fillText(EMB[banner.emb], 14 * direction, -48 + wave(.5));
     c.restore();
   }
   function bannerHTML() {
@@ -16198,6 +16305,7 @@ function boot(saved) {
         return `<div class="outfit${on ? ' on' : ''}" data-preview-banner="${k}"><img src="${banIcon(k)}" alt="" width="64" height="80"><b>${b.name}</b><small>${appearancePerkText(game, 'banner', k)}${on ? (game.guild ? ' · Etkin' : ' · Üzerinde') : ''}</small>
           ${own ? `${itemLeft(game, 'banner:' + k) === Infinity ? '' : `<small class="left">${leftText(itemLeft(game, 'banner:' + k))}</small>`}<button type="button" class="${on ? '' : 'main'}" data-banner-wear="${on ? '' : k}">${on ? 'Kaldır' : 'Kullan'}</button>` : `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-banner-buy="${k}" data-days="${d}"${game.gems >= bannerCost(d) ? '' : ' disabled'}>${d} gün · ${fmt(bannerCost(d))} 💎</button>`).join('')}</div>`}</div>`; }).join('')}</div>`;
   }
+  const spiritDescription = plus => `Can ve mana +%${15 + plus} · dönüşümde saldırı ve büyü +%${35 + plus}, hasar emilimi %${35 + plus}, hareket +%${25 + plus}`;
   function storeHTML() {
     if (storeTab === 'vitrin') return vitrinHTML();
     if (storeTab === 'sandik') return chestHTML();
@@ -16205,6 +16313,13 @@ function boot(saved) {
     if (storeTab === 'title') return titleHTML();
     if (storeTab === 'banner') return bannerHTML();
     if (storeTab === 'apet') return apetStoreHTML();
+    if (storeTab === 'spirit') {
+      const owned = spiritOwned(game);
+      return `<div class="stock"><div class="ware" data-preview-spirit="1"><div><b>${SPIRIT_NAME}${owned ? ' +' + spiritPlus(game) : ''}</b>
+        <small>${spiritDescription(owned ? spiritPlus(game) : 0)}</small><small>4 saat ömür · 15 dakika dönüşüm · bitince 30 dakika bekleme</small>
+        <small>Demirci’de altınla +${SPIRIT_MAX} seviyesine kadar güçlendirilebilir.</small></div>
+        <button type="button" data-spirit-buy${owned || game.gold < SPIRIT_PRICE ? ' disabled' : ''}>${owned ? 'Sende var' : SPIRIT_PRICE + ' altın'}</button></div></div>`;
+    }
     if (storeTab === 'potions') return `<div class="stock">${['strongHp','strongMp'].map(key => {
       const p = POTION_VARIANTS[key];
       return `<div class="ware" style="--r:#ffce77"><img src="${potionIconURL(key)}" alt="" width="48" height="48">
@@ -16284,9 +16399,9 @@ function boot(saved) {
     const art = card?.querySelector('img'), title = card?.querySelector('b');
     const image = $('store-preview-image'), stage = $('store-preview-live');
     const cosmetic = card?.querySelector('[data-wish]')?.dataset.wish;
-    const { previewApet, previewCape, previewGloves, previewBanner } = card?.dataset || {};
-    storeAnimation = !card || cosmetic || previewApet || previewCape || previewGloves || previewBanner ?
-      { cosmetic, previewApet, previewCape, previewGloves, previewBanner } : null;
+    const { previewApet, previewCape, previewGloves, previewBanner, previewSpirit } = card?.dataset || {};
+    storeAnimation = !card || cosmetic || previewApet || previewCape || previewGloves || previewBanner || previewSpirit ?
+      { cosmetic, previewApet, previewCape, previewGloves, previewBanner, previewSpirit } : null;
     stage.hidden = !storeAnimation;
     image.hidden = !!storeAnimation;
     if (!storeAnimation) {
@@ -16311,7 +16426,7 @@ function boot(saved) {
     $('store-open').setAttribute('aria-pressed', String(storeOpen));
     if (!storeOpen) return;
     $('store-gold').textContent = `Elmasın: ${fmt(game.gems)} 💎`;
-    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
+    const CAT = { vitrin: 'deal', sandik: 'deal', outfit: 'look', wings: 'look', aura: 'look', gloves: 'look', cape: 'look', banner: 'look', title: 'look', pet: 'mates', apet: 'mates', scrolls: 'power', spirit: 'power', potions: 'power', ore: 'power', bag: 'power', gems: 'gems' }, cat = CAT[storeTab] || 'look';
     document.querySelectorAll('#store [data-store-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('cat') ? b.dataset.cat === cat : b.dataset.storeTab === storeTab)));
     document.querySelectorAll('#store .store-sub').forEach(r => { r.hidden = r.dataset.cat !== cat; });
     if (previewTab !== storeTab) {
@@ -17005,6 +17120,19 @@ function boot(saved) {
     const hero = game.members[0], who = selected();
     $('gold').textContent = `${fmt(game.gold)} altın`;
     $('recall').disabled = !!hero.down || inTown(hero) || game.recall > 0 || inDuel(game);
+    {
+      const now = Date.now(), s = game.spirit, owned = spiritOwned(game,now);
+      for (const id of ['spirit-awaken', 'spirit-inv']) {
+        const button = $(id);
+        button.hidden = !owned;
+        if (!owned) continue;
+        const active = spiritActive(game,now), wait = Math.max(0,s.readyAt-now);
+        const text = active ? `Gölge etkin · ${mmss(Math.ceil((s.activeUntil-now)/1000))}` : wait ? `Gölge beklemede · ${mmss(Math.ceil(wait/1000))}` : `Gölge Uyanışı +${s.plus}`;
+        button.disabled = !!hero.down || active || wait > 0;
+        if (button.textContent !== text) button.textContent = text;
+        button.title = `Eşya süresi: ${Math.ceil((s.expiresAt-now)/60000)} dk · ${spiritDescription(s.plus)}`;
+      }
+    }
     { const mk = mountKind(game); $('mount').hidden = !mk; $('mount').firstChild.textContent = game.mounted ? 'İn' : 'Bin'; $('mount').disabled = !!hero.down || (!game.mounted && (inDuel(game) || game.mobs.some(m => m.aggro !== null))); $('mount').setAttribute('aria-pressed', !!game.mounted); }
     $('warp').title = warBlocked(game) ? `Savaş Diyarı yalnız ${WAR_LEVEL}-${LEVEL_CAP}. seviyeler içindir` : 'Seni PvP’nin açık olduğu Savaş Meydanı’na ışınlar'; $('warp').disabled = warBlocked(game) || !!hero.down || game.recall > 0 || inDuel(game) || Math.hypot(hero.x - WAR_PLAZA.x, hero.y - WAR_PLAZA.y) < WAR_PLAZA.r + 200;
     pvpUpdate(); partyUpdate();
@@ -17105,8 +17233,10 @@ function boot(saved) {
     if (options?.previewCape) { look.cape = options.previewCape; look.lead = false; }
     if (options?.previewGloves) look.gloves = options.previewGloves;
     const weapon = weaponSpec(m.gear.weapon), pet = options?.previewApet;
+    const transformed = !!options?.previewSpirit || m === game.members[0] && spiritActive(game);
+    look.spirit = transformed;
     const banner = options?.previewBanner || (m === game.members[0] && game.banner);
-    const key = pet || previewKey(m.role, look, weapon) + '|' + (banner || '');
+    const key = pet || previewKey(m.role, look, weapon) + '|' + (banner || '') + '|' + transformed;
     if (calmMotion && previewStill.get(surface) === key) return;
     const c = surface.getContext('2d');
     c.clearRect(0, 0, surface.width, surface.height);
@@ -17117,7 +17247,7 @@ function boot(saved) {
       APET_ART[pet](c, t, 0);
     } else {
       drawCharacterPreview(c, m.role, look, weapon, t, true);
-      if (banner) drawWavingBanner(c, 78, 91, banner, t);
+      if (banner) drawWavingBanner(c, 35, 91, banner, t, -1);
     }
     c.restore();
     if (calmMotion) previewStill.set(surface, key); else previewStill.delete(surface);
@@ -17710,6 +17840,9 @@ function boot(saved) {
     saver.touch(); roster = ''; updatePanel();
   });
   on($('warp'), () => startRecall(game, 'war'));
+  for (const id of ['spirit-awaken', 'spirit-inv']) {
+    on($(id), () => { if (awakenSpirit(game)) { saver.touch(); updatePanel(); } });
+  }
   on($('mount'), () => { toggleMount(game); updatePanel(); });
   on($('use-hp'), () => drink('hp'));
   on($('zerk'), () => { activateZerk(game); updatePanel(); });
@@ -17760,7 +17893,19 @@ function boot(saved) {
         selectedId = owner.id; pickedId = bought.id; itemPage = 'info'; itemDetailsOpen = true; armed = null; invOpen = true; fsLayout();
       }
     } else if ('restock' in data) refreshStock(game);
-    else if (data.smithTab) { smithTab = ['main', 'materials', 'sock', 'look-perks'].includes(data.smithTab) ? data.smithTab : 'main'; }
+    else if (data.smithTab) { smithTab = ['main', 'materials', 'sock', 'look-perks', 'spirit'].includes(data.smithTab) ? data.smithTab : 'main'; }
+    else if ('spiritUpgrade' in data) {
+      if (key === 'smith' && upgradeSpirit(game)) saver.touch();
+      updatePanel(); return;
+    }
+    else if (data.removeLookPerk) {
+      const attr = button.closest('[data-look-perk-row]')?.querySelector('[data-remove-look-attr]')?.value;
+      if (key === 'smith' && removeAppearancePerk(game, selected(), data.removeLookPerk, attr)) {
+        duelBanner(game, `${ATTRS[attr].name} −%${LOOK_PERK_PCT} silindi`, '#efd0b9', 18, 1.8);
+        saver.touch();
+      }
+      updatePanel(); return;
+    }
     else if (data.addLookPerk) {
       const attr = button.closest('[data-look-perk-row]')?.querySelector('[data-look-attr]')?.value;
       if (key === 'smith' && addAppearancePerk(game, selected(), data.addLookPerk, attr)) {
@@ -17905,6 +18050,7 @@ function boot(saved) {
     const button = e.target.closest('button');
     if (!button) return;
     const data = button.dataset;
+    if ('spiritBuy' in data) { if (buySpirit(game)) { saver.touch(); updatePanel(); } return; }
     if ('storeClose' in data) { openStore(false); return; }
     if ('storePreview' in data || button.id === 'store-preview-reset') return;
     if (data.storeTab) storeTab = data.storeTab;
@@ -18190,6 +18336,7 @@ function boot(saved) {
     for (const [k, slot] of [['o', 'outfit'], ['w', 'wings'], ['a', 'aura'], ['p', 'pet'], ['g', 'glow']]) look[slot] = typeof v[k] === 'string' && isCosmetic(slot, v[k]) ? v[k] : null;
     look.cape = isCape(v.cp) ? v.cp : null;
     look.equipmentArt = validEquipmentArt(v.eq);
+    look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
     return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
@@ -18566,7 +18713,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
-      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h) };
+      r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h) };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -19020,7 +19167,7 @@ function boot(saved) {
     ring(s.x, s.y + 18, activeTarget ? 28 : 22, activeTarget ? 11 : 9, appearance.color, activeTarget ? 3 : 1.8);
     const zk = p.zk && !p.down;
     if (zk) zerkFx(s.x, s.y);
-    ctx.save(); ctx.translate(s.x, s.y - HERO_GROUND_OFFSET);
+    ctx.save(); ctx.translate(s.x, s.y - HERO_GROUND_OFFSET - (p.look.spirit && !p.down ? 9 + (calmMotion ? 0 : Math.sin(clock * 3) * 2) : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { t: calmMotion ? 0 : clock, walk: s.walk, moving: s.moving > 0, swing: null, look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
