@@ -340,14 +340,31 @@ function landmark(d, y) {
 // base.glb: 1,9 birim boyunda, +z'ye bakan, dokusuz insan modeli. Kemikler rig3d.js'deki eklem yerlerinden kurulur.
 const CHAR_H = 60, CHAR_K = CHAR_H / 1.9;
 let BASE_GEO = null, BASE_TEX = null;
-function makeBones() {
+// Her sınıf ve cinsiyetin modeli. Olmayanlar erkek savaşçı modeliyle görünür.
+const MODEL_FILES = { 'savasci-m': 'savasci-e.glb', 'savasci-f': 'savasci-k.glb' };
+const MODELS = {};
+function loadModel(key) {
+  return MODELS[key] ||= new Promise((ok, no) => new THREE.GLTFLoader().load(MODEL_FILES[key], gltf => {
+    let mesh = null; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+    const Jm = { ...J, ...(mesh.userData.joints || {}) };
+    if (key === 'savasci-m') Object.assign(Jm, J);          // erkek savaşçının eklemleri elle ayarlı
+    buildRig(mesh.geometry, Jm);
+    if (mesh.material.map) mesh.material.map.anisotropy = 4;
+    // kol dinlenme açısı: kolları açık modellerde koşarken kollar aşağı indirilir
+    const ang = s => Math.atan2(Math.abs(Jm['wr' + s][0] - Jm['sh' + s][0]), Jm['sh' + s][1] - Jm['wr' + s][1]);
+    ok({ geo: mesh.geometry, tex: mesh.material, J: Jm, arm: [-(ang('L') - 0.22), ang('R') - 0.22].map(v => Math.abs(v) < 0.08 ? 0 : v) });
+  }, undefined, no));
+}
+const modelKey = m => MODEL_FILES[m.role + '-' + m.gender] ? m.role + '-' + m.gender : 'savasci-m';
+function makeBones(Jm = J) {
   const bones = {}, list = [];
   for (const [name, parent, from] of BONES) {
-    const b = new THREE.Bone(); b.name = name; const w = J[from];
-    if (parent) { const pw = J[BONES.find(x => x[0] === parent)[2]]; b.position.set(w[0] - pw[0], w[1] - pw[1], w[2] - pw[2]); bones[parent].add(b); }
+    const b = new THREE.Bone(); b.name = name; const w = Jm[from];
+    if (parent) { const pw = Jm[BONES.find(x => x[0] === parent)[2]]; b.position.set(w[0] - pw[0], w[1] - pw[1], w[2] - pw[2]); bones[parent].add(b); }
     else b.position.set(w[0], w[1], w[2]);
     bones[name] = b; list.push(b);
   }
+  bones.root.userData.hy = Jm.hips[1];
   return { bones, skeleton: new THREE.Skeleton(list) };
 }
 function weaponFor(role) {
@@ -367,11 +384,13 @@ function weaponFor(role) {
   return g;
 }
 function makeCharacter(color, role, opts = {}) {
-  const { bones, skeleton } = makeBones();
-  const tex = opts.tex && BASE_TEX;
-  const mat = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : col(color), map: tex ? BASE_TEX.map : null, normalMap: tex ? BASE_TEX.normalMap : null, roughness: opts.rough ?? (tex ? 0.8 : 0.72), metalness: opts.metal ?? 0.05, skinning: true,
+  const md = opts.model;
+  const { bones, skeleton } = makeBones(md ? md.J : J);
+  const tex = md ? md.tex : opts.tex && BASE_TEX;
+  const mat = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : col(color), map: tex ? tex.map : null, normalMap: tex ? tex.normalMap : null, roughness: opts.rough ?? (tex ? 0.8 : 0.72), metalness: opts.metal ?? 0.05, skinning: true,
     transparent: !!opts.ghost, opacity: opts.ghost ? 0.55 : 1, emissive: opts.emissive ? col(opts.emissive) : new THREE.Color(0) });
-  const mesh = new THREE.SkinnedMesh(BASE_GEO, mat);
+  const mesh = new THREE.SkinnedMesh(md ? md.geo : BASE_GEO, mat);
+  bones.root.userData.arm = md ? md.arm : [0, 0];
   mesh.add(bones.root); mesh.bind(skeleton);
   mesh.castShadow = true; mesh.frustumCulled = false;
   const g = new THREE.Group(); g.add(mesh);
@@ -384,7 +403,9 @@ function makeCharacter(color, role, opts = {}) {
   g.userData = { bones, mesh, phase: 0, atk: 9, color };
   return g;
 }
-function resetPose(B) { for (const b of Object.values(B)) b.rotation.set(0, 0, 0); B.root.position.set(J.hips[0], J.hips[1], J.hips[2]); }
+const HY = B => B.root.userData.hy ?? J.hips[1];
+function resetPose(B) { for (const b of Object.values(B)) b.rotation.set(0, 0, 0); B.root.position.set(0, HY(B), 0); }
+function restArms(B) { const a = B.root.userData.arm; if (a) { B.upperArmL.rotation.z += a[0]; B.upperArmR.rotation.z += a[1]; } }
 // Koşu: adım evresi yürünen mesafeye bağlı, böylece ayaklar yerde kaymaz
 function poseRun(B, p, k = 1) {
   const s = Math.sin(p * Math.PI * 2), c = Math.cos(p * Math.PI * 2);
@@ -392,7 +413,7 @@ function poseRun(B, p, k = 1) {
   const [hl, kl] = leg(p), [hr, kr] = leg(p + 0.5);
   B.thighL.rotation.x = hl; B.shinL.rotation.x = kl; B.footL.rotation.x = -0.2 * k;
   B.thighR.rotation.x = hr; B.shinR.rotation.x = kr; B.footR.rotation.x = -0.2 * k;
-  B.root.position.y = J.hips[1] - 0.03 * k + 0.035 * k * Math.abs(Math.cos(p * Math.PI * 2));
+  B.root.position.y = HY(B) - 0.03 * k + 0.035 * k * Math.abs(Math.cos(p * Math.PI * 2));
   B.spine.rotation.x = 0.16 * k; B.root.rotation.y = 0.1 * s * k; B.chest.rotation.y = -0.2 * s * k;
   B.upperArmL.rotation.x = 0.75 * s * k; B.upperArmR.rotation.x = -0.75 * s * k;
   B.upperArmL.rotation.z = 0.12; B.upperArmR.rotation.z = -0.12;
@@ -406,7 +427,7 @@ function poseIdle(B, t) {
   B.upperArmL.rotation.z = 0.1 + 0.03 * b; B.upperArmR.rotation.z = -0.1 - 0.03 * b;
   B.foreArmL.rotation.x = -0.25; B.foreArmR.rotation.x = -0.35;
   B.head.rotation.y = Math.sin(t * 0.45) * 0.25; B.head.rotation.x = 0.03 * b;
-  B.root.position.y = J.hips[1] - 0.006 * b;
+  B.root.position.y = HY(B) - 0.006 * b;
   B.thighL.rotation.x = 0.04; B.thighR.rotation.x = -0.04; B.thighL.rotation.z = 0.04; B.thighR.rotation.z = -0.04;
 }
 function poseCast(B, q) {    // iki kol öne açılır, gövde geriye esner
@@ -414,12 +435,12 @@ function poseCast(B, q) {    // iki kol öne açılır, gövde geriye esner
   B.upperArmL.rotation.x = -1.4 * e; B.upperArmR.rotation.x = -1.6 * e; B.upperArmL.rotation.z = 0.35 * e; B.upperArmR.rotation.z = -0.35 * e;
   B.foreArmL.rotation.x = -0.3 * e; B.foreArmR.rotation.x = -0.3 * e; B.spine.rotation.x = -0.15 * e; B.head.rotation.x = -0.15 * e;
 }
-function poseDown(B, q) { B.root.rotation.x = -Math.PI / 2 * Math.min(1, q * 2.5); B.root.position.y = J.hips[1] * (1 - Math.min(1, q * 2.5)) + 0.15; B.upperArmL.rotation.z = 0.9; B.upperArmR.rotation.z = -0.9; }
+function poseDown(B, q) { B.root.rotation.x = -Math.PI / 2 * Math.min(1, q * 2.5); B.root.position.y = HY(B) * (1 - Math.min(1, q * 2.5)) + 0.15; B.upperArmL.rotation.z = 0.9; B.upperArmR.rotation.z = -0.9; }
 
 // ---------- canavarlar ----------
 // Dört ayaklılar, örümcek, akrep, kuş ve insan biçimliler için basit eklemli modeller.
 const MOB_LOOK = {
-  kurt: { body: 'quad', c: '#8a8a90', c2: '#5a5a62', s: 1 }, domuz: { body: 'quad', c: '#6a4a34', c2: '#3e2a20', s: 0.95, tusk: true, stocky: true },
+  kurt: { body: 'quad', c: '#8a8a90', c2: '#5a5a62', s: 0.8 }, domuz: { body: 'quad', c: '#6a4a34', c2: '#3e2a20', s: 0.95, tusk: true, stocky: true },
   ayi: { body: 'quad', c: '#4e3626', c2: '#2e2018', s: 1.6, stocky: true }, drake: { body: 'quad', c: '#9a3a2a', c2: '#5a1e18', s: 1.7, wings: true, tail: true },
   orumcek: { body: 'spider', c: '#2e2a30', c2: '#8a2a2a', s: 1 }, akrep: { body: 'scorp', c: '#8a6a3a', c2: '#4e3a20', s: 1.1 },
   harpi: { body: 'bird', c: '#7a6a8a', c2: '#4a3e5a', s: 1.1 },
@@ -749,11 +770,16 @@ function syncChar(o, ent, dt, t, isHero) {
   return moving;
 }
 function heroView(i) {
-  if (heroViews[i]) return heroViews[i];
-  const m = game.members[i];
-  const o = makeCharacter(shade(ROLES[m.role].color), m.role, { tex: true });
+  const m = game.members[i], key = modelKey(m), have = heroViews[i];
+  if (have && have.userData.key === key) return have;
+  const md = MODEL_DATA[key];
+  if (!md) { loadModel(key).then(d => { MODEL_DATA[key] = d; }); if (have) return have; }
+  const o = makeCharacter(shade(ROLES[m.role].color), m.role, md ? { model: md } : { tex: true });
+  o.userData.key = md ? key : null;
+  if (have) { scene.remove(have); o.position.copy(have.position); o.rotation.copy(have.rotation); }
   scene.add(o); return heroViews[i] = o;
 }
+const MODEL_DATA = {};
 function shade(hex) { const c = new THREE.Color(hex); c.lerp(new THREE.Color('#6a5a4a'), 0.45); return '#' + c.getHexString(); }
 function updateHeroes(dt, t) {
   game.members.forEach((m, i) => {
@@ -761,11 +787,12 @@ function updateHeroes(dt, t) {
     const moving = syncChar(o, m, dt, t, true);
     resetPose(B);
     const sig = game.fx.find(f => f.type === 'sig' && f.memberId === m.id);
-    if (m.down) { u.downT = (u.downT || 0) + dt; poseIdle(B, t); poseDown(B, u.downT); return; }
+    if (m.down) { u.downT = (u.downT || 0) + dt; poseIdle(B, t); poseDown(B, u.downT); restArms(B); return; }
     u.downT = 0;
     if (moving) poseRun(B, u.phase); else poseIdle(B, t);
     if (sig && ['buyucu', 'sifaci', 'kam'].includes(m.role)) poseCast(B, 1 - sig.t / (sig.life || 0.7));
     else if (u.atk < 1) poseAttack(B, u.atk);
+    restArms(B);
     const gem = B.handR.children[0]?.userData.gem; if (gem) gem.rotation.y += dt * 3;
   });
 }

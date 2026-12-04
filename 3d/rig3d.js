@@ -1,6 +1,6 @@
 // Basit otomatik iskelet: OBJ'deki duran karaktere kemik yerleştirir, her köşeye en yakın kemiklerden ağırlık verir.
 // Model +z'ye bakar, y yukarı, boy ~1.9 birim. Eklem yerleri modelin ölçülerinden tahmin edilir.
-const J = {
+var J = {
   hips: [0, 0.95, 0], spine: [0, 1.18, 0], chest: [0, 1.38, 0], neck: [0, 1.6, 0.0], head: [0, 1.7, 0.02], headTop: [0, 1.9, 0.02],
   shL: [0.21, 1.48, -0.02], elL: [0.33, 1.17, -0.03], wrL: [0.37, 0.93, -0.01], haL: [0.38, 0.8, 0.0],
   shR: [-0.21, 1.48, -0.02], elR: [-0.33, 1.17, -0.03], wrR: [-0.37, 0.93, -0.01], haR: [-0.38, 0.8, 0.0],
@@ -10,29 +10,29 @@ const J = {
 // kemik: ad, ebeveyn, baş eklemi, uç eklemi, hangi köşeleri etkileyebilir
 const BONES = [
   ['root', null, 'hips', 'spine', () => 1],
-  ['spine', 'root', 'spine', 'chest', p => p.y > 0.95],
-  ['chest', 'spine', 'chest', 'neck', p => p.y > 1.1],
-  ['neck', 'chest', 'neck', 'head', p => p.y > 1.5 && Math.abs(p.x) < 0.16],
-  ['head', 'neck', 'head', 'headTop', p => p.y > 1.58 && Math.abs(p.x) < 0.16],
-  ['upperArmL', 'chest', 'shL', 'elL', p => p.x > 0.17 && p.y > 0.95],
-  ['foreArmL', 'upperArmL', 'elL', 'wrL', p => p.x > 0.24 && p.y < 1.3],
-  ['handL', 'foreArmL', 'wrL', 'haL', p => p.x > 0.26 && p.y < 1.0],
-  ['upperArmR', 'chest', 'shR', 'elR', p => p.x < -0.17 && p.y > 0.95],
-  ['foreArmR', 'upperArmR', 'elR', 'wrR', p => p.x < -0.24 && p.y < 1.3],
-  ['handR', 'foreArmR', 'wrR', 'haR', p => p.x < -0.26 && p.y < 1.0],
-  ['thighL', 'root', 'upL', 'knL', p => p.x > -0.03 && p.y < 1.0 && Math.abs(p.x) < 0.33],
-  ['shinL', 'thighL', 'knL', 'anL', p => p.x > 0.0 && p.y < 0.6 && Math.abs(p.x) < 0.33],
-  ['footL', 'shinL', 'anL', 'toL', p => p.x > 0.0 && p.y < 0.2],
-  ['thighR', 'root', 'upR', 'knR', p => p.x < 0.03 && p.y < 1.0 && Math.abs(p.x) < 0.33],
-  ['shinR', 'thighR', 'knR', 'anR', p => p.x < 0.0 && p.y < 0.6 && Math.abs(p.x) < 0.33],
-  ['footR', 'shinR', 'anR', 'toR', p => p.x < 0.0 && p.y < 0.2]
+  ['spine', 'root', 'spine', 'chest', (p, J) => p.y > J.hips[1]],
+  ['chest', 'spine', 'chest', 'neck', (p, J) => p.y > J.spine[1] - 0.08],
+  ['neck', 'chest', 'neck', 'head', (p, J) => p.y > J.neck[1] - 0.1 && Math.abs(p.x) < J.shL[0] * 0.75],
+  ['head', 'neck', 'head', 'headTop', (p, J) => p.y > J.neck[1] - 0.02 && Math.abs(p.x) < J.shL[0] * 0.75],
+  ['upperArmL', 'chest', 'shL', 'elL', (p, J) => p.x > J.shL[0] * 0.8 && p.y > J.wrL[1] - 0.1],
+  ['foreArmL', 'upperArmL', 'elL', 'wrL', (p, J) => p.x > (J.shL[0] + J.elL[0]) / 2 && p.y < (J.shL[1] + J.elL[1]) / 2 + 0.02],
+  ['handL', 'foreArmL', 'wrL', 'haL', (p, J) => p.x > (J.elL[0] + J.wrL[0]) / 2 && p.y < (J.elL[1] + J.wrL[1]) / 2 + 0.02],
+  ['upperArmR', 'chest', 'shR', 'elR', (p, J) => p.x < J.shR[0] * 0.8 && p.y > J.wrR[1] - 0.1],
+  ['foreArmR', 'upperArmR', 'elR', 'wrR', (p, J) => p.x < (J.shR[0] + J.elR[0]) / 2 && p.y < (J.shR[1] + J.elR[1]) / 2 + 0.02],
+  ['handR', 'foreArmR', 'wrR', 'haR', (p, J) => p.x < (J.elR[0] + J.wrR[0]) / 2 && p.y < (J.elR[1] + J.wrR[1]) / 2 + 0.02],
+  ['thighL', 'root', 'upL', 'knL', (p, J) => p.x > -0.03 && p.y < J.hips[1] + 0.05 && p.x < J.shL[0] * 1.6],
+  ['shinL', 'thighL', 'knL', 'anL', (p, J) => p.x > 0.0 && p.y < J.knL[1] + 0.1 && p.x < J.shL[0] * 1.6],
+  ['footL', 'shinL', 'anL', 'toL', (p, J) => p.x > 0.0 && p.y < J.anL[1] + 0.08],
+  ['thighR', 'root', 'upR', 'knR', (p, J) => p.x < 0.03 && p.y < J.hips[1] + 0.05 && p.x > J.shR[0] * 1.6],
+  ['shinR', 'thighR', 'knR', 'anR', (p, J) => p.x < 0.0 && p.y < J.knR[1] + 0.1 && p.x > J.shR[0] * 1.6],
+  ['footR', 'shinR', 'anR', 'toR', (p, J) => p.x < 0.0 && p.y < J.anR[1] + 0.08]
 ];
 function segDist(p, a, b) {
   const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p.x - a[0], p.y - a[1], p.z - a[2]];
   const t = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)));
   return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t);
 }
-function buildRig(geometry) {
+function buildRig(geometry, J = window.J) {
   const bones = {}, list = [];
   for (const [name, parent, from] of BONES) {
     const b = new THREE.Bone(); b.name = name; const w = J[from];
@@ -45,15 +45,15 @@ function buildRig(geometry) {
     p.fromBufferAttribute(pos, i);
     const cand = [];
     BONES.forEach(([name, , a, b, ok], k) => {
-      if (!ok(p)) return;
+      if (!ok(p, J)) return;
       const d = segDist(p, J[a], J[b]);
       cand.push([k, Math.exp(-(d * d) / (2 * 0.055 * 0.055)) + 1e-6]);
     });
     if (!cand.length) cand.push([0, 1]);
     // Ceket eteği: bacak ekseninden uzaktaki etek köşeleri bacakla birlikte yırtılmasın diye çoğunlukla gövdeye (kök) bağlanır
-    if (p.y > 0.3 && p.y < 1.0) {
+    if (p.y > J.knL[1] - 0.2 && p.y < J.hips[1] + 0.05) {
       const legD = Math.min(segDist(p, J.upL, J.knL), segDist(p, J.upR, J.knR), segDist(p, J.knL, J.anL), segDist(p, J.knR, J.anR));
-      const skirt = Math.max(0, Math.min(1, (legD - 0.06) / 0.07)) * Math.max(0, Math.min(1, (p.y - 0.3) / 0.25));
+      const skirt = Math.max(0, Math.min(1, (legD - 0.06) / 0.07)) * Math.max(0, Math.min(1, (p.y - (J.knL[1] - 0.2)) / 0.25));
       if (skirt > 0) {
         for (const c of cand) if (/thigh|shin/.test(BONES[c[0]][0])) c[1] *= (1 - skirt);
         const root = cand.find(c => c[0] === 0); if (root) root[1] += skirt; else cand.push([0, skirt + 1e-6]);
@@ -78,7 +78,7 @@ function poseWalk(B, t) {
   const [hl, kl, al] = leg(p), [hr, kr, ar] = leg((p + 0.5) % 1), st = (p % 0.5) / 0.5;
   B.thighL.rotation.x = hl; B.shinL.rotation.x = kl; B.footL.rotation.x = -al;
   B.thighR.rotation.x = hr; B.shinR.rotation.x = kr; B.footR.rotation.x = -ar;
-  B.root.position.y = J.hips[1] - 0.035 * Math.sin(st * Math.PI) * -1 - 0.02;
+  B.root.position.y = (B.root.userData.hy ?? J.hips[1]) - 0.035 * Math.sin(st * Math.PI) * -1 - 0.02;
   B.root.rotation.y = 0.08 * Math.sin(p * 2 * Math.PI);
   B.chest.rotation.y = -0.14 * Math.sin(p * 2 * Math.PI); B.spine.rotation.x = 0.06;
   const arm = q => Math.sin((q - 0.1) * 2 * Math.PI);
@@ -95,6 +95,6 @@ function poseAttack(B, q) {   // 0..1 kılıç inişi (sağ kol)
   B.chest.rotation.y = q < 0.35 ? 0.35 * e(up) : 0.35 - 0.6 * Math.min(1, (q - 0.35) / 0.25);
   B.thighR.rotation.x = -0.35 * Math.sin(Math.min(1, q * 1.6) * Math.PI); B.shinR.rotation.x = 0.3 * Math.sin(Math.min(1, q * 1.6) * Math.PI);
   B.thighL.rotation.x = 0.25 * Math.sin(Math.min(1, q * 1.6) * Math.PI);
-  B.root.position.y = J.hips[1] - 0.05 * Math.sin(Math.min(1, q * 1.4) * Math.PI);
+  B.root.position.y = (B.root.userData.hy ?? J.hips[1]) - 0.05 * Math.sin(Math.min(1, q * 1.4) * Math.PI);
   B.upperArmL.rotation.x = -0.3 * Math.sin(q * Math.PI); B.upperArmL.rotation.z = 0.25;
 }
