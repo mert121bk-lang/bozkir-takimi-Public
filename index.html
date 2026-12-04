@@ -1236,6 +1236,10 @@ html.fs #store.win-left { width: min(390px, calc(100vw - 16px)); }
 #store .outfit, #store .ware { border-radius: 14px; background: linear-gradient(180deg, #202840, var(--sink)); border: 1px solid #3f4a68; transition: transform .15s, border-color .15s, box-shadow .15s; }
 #store .outfit:hover, #store .ware:hover { transform: translateY(-2px); border-color: #8f7fd0; box-shadow: 0 6px 16px #0006; }
 #store .outfit img { width: 100%; height: auto; max-width: 128px; aspect-ratio: 1; background: radial-gradient(circle at 50% 40%, #46507a, #171d2a 75%); border-radius: 12px; }
+#store .stock.apets .ware { grid-template-columns:72px minmax(0,1fr); background:radial-gradient(ellipse at 0% 20%,color-mix(in srgb,var(--pet-accent,#8be39a) 16%,transparent),transparent 58%),linear-gradient(180deg,#202840,var(--sink)); }
+#store .stock.apets .ware > img { width:68px; height:68px; padding:2px; box-sizing:border-box; border:1px solid color-mix(in srgb,var(--pet-accent,#8be39a) 70%,#fff); border-radius:15px; background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pet-accent,#8be39a) 34%,#252c40),#151a27 76%); box-shadow:0 0 15px color-mix(in srgb,var(--pet-accent,#8be39a) 25%,transparent),inset 0 0 10px #ffffff12; }
+#pet-box .stock.apets .ware > img { width:52px; height:52px; padding:2px; box-sizing:border-box; border:1px solid color-mix(in srgb,var(--pet-accent,#8be39a) 66%,#fff); border-radius:12px; background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pet-accent,#8be39a) 28%,#252c40),#151a27 76%); }
+#store .stock.apets .ware:hover > img { filter:brightness(1.12); transform:scale(1.04); }
 #store .outfit > b { font-size: 14px; color: #ffe9b0; }
 #store .outfit small { font-size: 12px; }
 #store .rent { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; width: 100%; }
@@ -3792,7 +3796,10 @@ function dropLoot(g, mob, random = Math.random, box = null) {
     // Her sınıfın silahı ve zırhı herkese düşer; yalnızca kendi sınıfınınkini giyebilirsin
     const type = types[Math.floor(random() * types.length)];   // eldivenler yalnızca Mağazadan alınır
     const rarity = rollRarity(mob.boss ? BOSS_ODDS : RARITY_ODDS, random);
-    const item = rollLines(makeItem(g, type, rarity, Math.max(g.level, mob.boss || 1), random), random);
+    // Donanım seviyesi, oyuncunun seviyesine değil eşyayı düşüren canavarın seviyesine bağlıdır.
+    const lootLevel = Math.max(1, Math.min(LEVEL_CAP,
+      Math.floor(Number.isFinite(mob.lv) ? mob.lv : Number.isFinite(mob.boss) ? mob.boss : mob.world ? g.level : 1)));
+    const item = rollLines(makeItem(g, type, rarity, lootLevel, random), random);
     if (box) { box.items.push(item); continue; }
     const owner = giveLoot(g, item);
     g.lootNote = owner ? `Son düşen eşya: ${itemName(item)}, ${ROLES[owner.role].name} çantasına girdi.` : `Tüm çantalar dolu, ${itemName(item)} kayboldu. Şehirdeki Tüccara satış yap.`;
@@ -8490,80 +8497,157 @@ function drawMedal(c, key, cx, cy, size) {
 }
 // Savaş petlerinin kendi çizimleri (yoldaşlardan ayrı türler); hepsi sağa bakar
 const APET_ART = {
-  kristalgolem(c, t, step) {
-    const lift = Math.sin(t*3);
-    for (const side of [-1,1]) {
-      const x = side*8;
-      limb(c,[[x,0],[x+step*side*4,11]],'#557e9d',6);
-      shape(c,[[x,-13],[x+side*7,-10],[x+side*8,0],[x,3]],'#709dbc',OUT,1.3);
+  // Kaplan: alçak avcı duruşu, çizgili gövde ve saldırıda uzanan ön pençe.
+  kaplan(c, t, step, atk = 0) {
+    const tail = Math.sin(t * 4.2) * 3 + atk * 2;
+    bend(c,-8,-3,-18,-8,-22,1+tail,OUT,5.2); bend(c,-8,-3,-18,-8,-22,1+tail,'#d97922',3.3);
+    for (const [x,s] of [[-9,step],[-4,-step],[6,-step],[11,step]]) {
+      limb(c,[[x,-1],[x+s*2,5],[x+s*2,9]],'#743d23',4.3); limb(c,[[x,-1],[x+s*2,5],[x+s*2,9]],'#d57a2a',3.1);
+      oval(c,x+s*2,9,2.4,1.5,'#302025');
     }
-    shape(c,[[-9,-10],[0,-17],[9,-10],[8,5],[0,8],[-8,5]],'#578fab',OUT,1.6);
-    shape(c,[[0,-13],[5,-6],[0,1],[-5,-6]],'#baf8ff','#385b81',1);
-    oval(c,0,-17+lift,5,4,'#abcbe6');
-    glow(c,0,-6,8,'100,230,255',.35+lift*.1);
+    oval(c,0,-2,15,9,OUT); oval(c,-1,-3,13.7,7.5,'#db812c');
+    oval(c,-1,0,8,3.4,'#f5ca83'); bend(c,-10,-4,-3,-8,6,-5,'#ffe0a3',1.2);
+    for(const x of [-9,-5,-1,4,8]) shape(c,[[x,-9],[x+2,-8],[x+1,0],[x-1,1]],'#38202a',null,0);
+    const paw=8+atk*9;
+    limb(c,[[8,-5],[12,-7],[15+atk*4,-3]],'#713b26',5); limb(c,[[8,-5],[12,-7],[15+atk*4,-3]],'#e18b37',3.7);
+    oval(c,15+atk*4,-3,3,2.1,'#f0a748');
+    oval(c,14,-8,7,6,OUT); oval(c,14,-8,5.8,4.8,'#ed9b3b');
+    shape(c,[[9,-12],[10,-17],[14,-13]],'#b94f2e',OUT,.8); shape(c,[[15,-13],[19,-17],[20,-11]],'#b94f2e',OUT,.8);
+    oval(c,16,-9,1.1,1.4,'#211520'); oval(c,16.3,-9.3,.42,.5,'#fff3b1');
+    oval(c,19,-5,3.5,2.4,'#f7d9aa'); oval(c,22,-6,1.1,.8,'#2b1820');
+    bend(c,17,-3,19,-1,21,-3,'#fff0cf',.9);
+    if(atk>.15) for(let i=0;i<3;i++) stroke(c,[[paw+i*.7,-1],[paw+3+i*.7,2]],'#fff0c0',.75);
   },
-  kaplan(c, t, step) {
-    bend(c, -9, -3, -21, -6, -20, 6 + Math.sin(t * 5) * 2, OUT, 6.4); bend(c, -9, -3, -21, -6, -20, 6 + Math.sin(t * 5) * 2, '#e8892b', 4.6);
-    for (const [x, s2] of [[-7, step], [-3, -step], [5, -step], [9, step]]) limb(c, [[x, 3], [x + s2 * 3, 10 - Math.max(0, s2) * 2.5]], '#c8701c', 3);
-    oval(c, 0, -1, 13, 7, OUT); oval(c, 0, -1, 12, 6, '#f0a03a'); oval(c, 1, 2, 8, 2.6, '#fff1d4');
-    for (const x of [-7, -2, 3, 8]) shape(c, [[x, -7], [x + 2, -7], [x + 3.5, 0], [x + 1.5, 0]], '#2a1a10', null, 0);
-    oval(c, 15, -7, 5.8, 5, OUT); oval(c, 15, -7, 4.8, 4.1, '#f3a843'); oval(c, 18.5, -5.5, 3, 2.2, '#fff1d4');
-    shape(c, [[11, -11], [12, -16], [15, -11.5]], '#e8892b', OUT, 0.9); shape(c, [[15, -11], [18, -15.5], [18.5, -10.5]], '#e8892b', OUT, 0.9);
-    oval(c, 16.5, -8.5, 1, 1.2, '#1b1308'); oval(c, 16.8, -8.8, 0.4, 0.4, '#9cff7a'); oval(c, 21, -5.8, 1, 0.8, OUT);
+  // Zırhlı ayı: iri omuzlu, yere basan gövde ve yukarı savrulan ağır pençe.
+  ayi(c, t, step, atk = 0) {
+    const rear=Math.sin(t*2.4)*.45;
+    for(const [x,s] of [[-10,step],[-4,-step],[6,-step],[11,step]]) {
+      limb(c,[[x,-1],[x+s*2,5],[x+s*2,9]],'#493027',6); oval(c,x+s*2,9,3.1,1.8,'#241b20');
+    }
+    c.save(); c.rotate(-atk*.11+rear*.01);
+    oval(c,-1,-2,16,11,OUT); oval(c,-2,-3,14.7,9.4,'#76513a'); oval(c,-2,0,10,4.8,'#a67851');
+    bend(c,-10,-7,-4,-11,4,-8,'#c39b6b',1.25);
+    shape(c,[[-9,-11],[-5,-15],[1,-13],[5,-9],[1,-4],[-8,-5]],'#8e6b4d','#342730',1.1);
+    shape(c,[[-7,-11],[-5,-14],[-2,-11]],'#3c2930',null,0);
+    oval(c,11+atk*2,-7,7,7,OUT); oval(c,11+atk*2,-7,5.8,5.9,'#845a3f');
+    oval(c,13+atk*2,-4,4,3,'#d6b58c'); oval(c,16+atk*2,-5,1.1,.85,'#261820');
+    oval(c,10+atk*2,-11,2,2,'#3c2930'); oval(c,10+atk*2,-11,1.2,1.2,'#bb8060');
+    // Basit plaka zırhı omuzlarda; ayının gövde formunu kapatmaz.
+    shape(c,[[2,-10],[8,-13],[13,-10],[12,-5],[6,-4]],'#7a8790','#332a32',1); stroke(c,[[4,-9],[9,-11],[12,-9]],'#d0c7b5',.9);
+    c.restore();
+    const fx=14+atk*7, fy=-1-atk*6;
+    limb(c,[[7,-4],[11+atk*2,-2-atk*3],[fx,fy]],'#4a3028',7.2); limb(c,[[7,-4],[11+atk*2,-2-atk*3],[fx,fy]],'#8a6044',5.2);
+    oval(c,fx,fy,4,3,'#a47a5a');
+    for(let i=-1;i<=1;i++) stroke(c,[[fx+i*1.5,fy+1],[fx+i*2,fy+4]],'#f1dfc2',.85);
+    oval(c,16,-8,1.1,1.35,'#211620'); oval(c,16.3,-8.3,.4,.5,'#fff0aa');
   },
-  ayi(c, t, step) {
-    for (const [x, s2] of [[-8, step], [-3, -step], [5, -step], [10, step]]) limb(c, [[x, 3], [x + s2 * 2.5, 10 - Math.max(0, s2) * 2]], '#4a3322', 4);
-    oval(c, 0, -2, 14.5, 9, OUT); oval(c, 0, -2, 13.5, 8, '#7a5436'); oval(c, 0, -5, 9, 3.6, '#8a6342');
-    shape(c, [[-9, -9], [9, -10], [11, -3], [-9, -2]], '#8c96a8', OUT, 1.2); oval(c, -1, -9, 3.2, 1.4, '#c5cdda'); oval(c, 4, -5, 3, 2.4, '#6b7585');
-    oval(c, 16, -6, 6.4, 5.8, OUT); oval(c, 16, -6, 5.4, 4.9, '#8c6240'); oval(c, 20, -4.2, 3.2, 2.5, '#d9b78c'); oval(c, 22, -4.8, 1.2, 1, OUT);
-    oval(c, 12.6, -11.2, 2.2, 2.2, OUT); oval(c, 12.6, -11.2, 1.5, 1.5, '#8c6240'); oval(c, 17.8, -11.2, 2.2, 2.2, OUT); oval(c, 17.8, -11.2, 1.5, 1.5, '#8c6240');
-    oval(c, 17, -8, 1, 1.1, OUT); oval(c, 17.2, -8.3, 0.35, 0.35, '#ffd24a');
+  // Akrep: segmentli zırhlı kuyruk, makaslar ve öne saplanan iğne.
+  akrep(c,t,step,atk=0) {
+    for(const x of [-8,-3,2,7]) {
+      limb(c,[[x,0],[x-3+step*1.2,4],[x-4,8]],'#3b2225',2.8); limb(c,[[x,0],[x-3+step*1.2,4],[x-4,8]],'#b54b3a',1.5);
+      limb(c,[[x,0],[x+3-step*1.2,4],[x+4,8]],'#3b2225',2.8); limb(c,[[x,0],[x+3-step*1.2,4],[x+4,8]],'#a53f35',1.5);
+    }
+    oval(c,-1,0,13,7,OUT); oval(c,-1,-1,11.5,5.8,'#9d3a32');
+    for(const x of [-8,-4,0,4,8]) { bend(c,x,-3,x+1,-1,x,2,'#e27952',.8); oval(c,x,-1,1,1.4,'#61272c'); }
+    const coil=Math.sin(t*5)*2;
+    bend(c,-5,-2,-16,-8,-12,-15+coil,OUT,5.5); bend(c,-5,-2,-16,-8,-12,-15+coil,'#b54b3a',3.5);
+    bend(c,-12,-15+coil,-5,-22+atk*2,1+atk*7,-21-atk*4,OUT,4.8); bend(c,-12,-15+coil,-5,-22+atk*2,1+atk*7,-21-atk*4,'#c65a42',3.1);
+    shape(c,[[1+atk*7,-21-atk*4],[8+atk*8,-24-atk*4],[6+atk*8,-17-atk*4]],'#f3c85e',OUT,1);
+    for(const y of [-5,4]) {
+      bend(c,8,y/2,15,y,20,y+1,OUT,4.4); bend(c,8,y/2,15,y,20,y+1,'#c9563e',2.8);
+      shape(c,[[18,y-2],[25,y+1],[19,y+4]],'#d66a49',OUT,.8);
+    }
+    oval(c,13,-2,1.1,1.1,'#ffe47b'); oval(c,16,-2,1,1,'#ffe47b');
   },
-  akrep(c, t, step) {
-    const w = Math.sin(t * 6) * 2;
-    for (const k of [-6, -1, 4, 9]) { limb(c, [[k, 1], [k - 3 + step * 1.5, 6], [k - 4, 10]], '#6b2a1e', 1.8); limb(c, [[k, 1], [k + 3 - step * 1.5, 6], [k + 4, 10]], '#6b2a1e', 1.8); }
-    bend(c, -8, -2, -22, -14, -10, -22 + w, OUT, 6); bend(c, -8, -2, -22, -14, -10, -22 + w, '#a2402b', 4); bend(c, -10, -22 + w, -4, -26, -2, -20 + w, '#a2402b', 3.2);
-    shape(c, [[-3, -19 + w], [1.5, -17 + w], [-2.5, -15 + w]], '#ffd24a', OUT, 0.9);
-    oval(c, 0, 0, 12, 5.6, OUT); oval(c, 0, 0, 11, 4.7, '#b9482f'); for (const x of [-6, -2, 2, 6]) oval(c, x, -1.2, 1.5, 3.6, '#8a3322');
-    oval(c, 12.5, -1, 4.2, 3.4, OUT); oval(c, 12.5, -1, 3.3, 2.6, '#c9573a');
-    for (const dy of [-6, 4]) { bend(c, 14, dy / 2, 20, dy, 24, dy * 0.9, OUT, 4); bend(c, 14, dy / 2, 20, dy, 24, dy * 0.9, '#c9573a', 2.6); shape(c, [[23, dy * 0.9 - 3], [28, dy * 0.9], [23, dy * 0.9 + 3]], '#c9573a', OUT, 1); }
-    oval(c, 14, -2.4, 0.9, 0.9, '#ffe27a');
+  // Kobra: kıvrılmış kuyruk üstünde açılan başlık, çizgili pullar ve öne atılan kafa.
+  yilan(c,t,step,atk=0) {
+    const sway=Math.sin(t*2.4)*1.2, hx=8+atk*7, hy=-18+Math.sin(t*2.1)*.7;
+    oval(c,-8,5,14,5.8,OUT); oval(c,-8,4,12.5,4.4,'#267153');
+    bend(c,-16,5,-10,-1,-2,2,'#123c37',3.6); bend(c,-16,5,-10,-1,-2,2,'#47a876',2.3);
+    // Yayılan başlık ve parlak kenar çizgileri kobra silüetini netleştirir.
+    shape(c,[[-2,-12],[-10,-19],[-12,-31],[-5,-28],[0,-34],[5,-28],[13,-31],[11,-19],[3,-12]],'#183c42',OUT,1.4);
+    shape(c,[[-1,-13],[-7,-20],[-8,-27],[-2,-23],[2,-27],[8,-23],[7,-19],[3,-13]],'#2d8a68','#b1e39a',.9);
+    for(const [x,y] of [[-6,-25],[-3,-21],[2,-21],[6,-25],[-1,-17],[4,-17]]) oval(c,x,y,1.15,1.3,'#bbdf8c');
+    bend(c,0,-13,3+sway,-8,1,0,'#163b38',10); bend(c,0,-13,3+sway,-8,1,0,'#32875f',7.4);
+    bend(c,1,-1,-5,4,-13,4,'#173a37',8); bend(c,1,-1,-5,4,-13,4,'#2d7855',5.7);
+    shape(c,[[hx-5,hy-3],[hx-1,hy-8],[hx+6,hy-6],[hx+9,hy-1],[hx+5,hy+3],[hx-3,hy+2]],'#1b4b43',OUT,1.1);
+    oval(c,hx+2,hy-2,5.2,3.7,'#3b996e'); oval(c,hx+3,hy-2,1.7,1.1,'#e7c85f');
+    oval(c,hx+4,hy-2,0.55,1,'#1a1720'); stroke(c,[[hx-1,hy-5],[hx+3,hy-6]],'#c5e9a3',.8);
+    shape(c,[[hx+6,hy],[hx+10,hy+1],[hx+7,hy+2]],'#dec58a','#543e48',.5);
+    stroke(c,[[hx+4,hy+2],[hx+8,hy+4]],'#f0d48b',.8);
+    if(Math.sin(t*3.2)>0.72 || atk>.25) { stroke(c,[[hx+8,hy+3],[hx+13+atk*3,hy+4]],'#ee5575',1.25); stroke(c,[[hx+13+atk*3,hy+4],[hx+15+atk*3,hy+2]],'#ee5575',.65); stroke(c,[[hx+13+atk*3,hy+4],[hx+15+atk*3,hy+6]],'#ee5575',.65); }
   },
-  yilan(c, t, step) {
-    const sw = Math.sin(t * 4) * 2;
-    bend(c, -22, 8, -14, 12 + sw, -6, 6, OUT, 7.4); bend(c, -22, 8, -14, 12 + sw, -6, 6, '#2f6b4a', 5.4);
-    bend(c, -6, 6, 4, 0, 0, -6, OUT, 7.4); bend(c, -6, 6, 4, 0, 0, -6, '#3b8a5e', 5.4);
-    bend(c, 0, -6, -6, -14, 4, -18, OUT, 7); bend(c, 0, -6, -6, -14, 4, -18, '#3b8a5e', 5);
-    for (const [x, y] of [[-14, 9 + sw / 2], [-3, 4], [2, -8], [-1, -14]]) oval(c, x, y, 1.6, 1.6, '#a8e6b8');
-    shape(c, [[4, -24], [12, -22], [14, -14], [8, -10], [1, -12]], '#2f6b4a', OUT, 1.2); oval(c, 8, -17, 4.6, 5, '#4aa072');
-    oval(c, 8, -17, 2.4, 2.8, '#d8f0c0'); oval(c, 11, -19.5, 1.2, 1.4, '#ffe27a'); oval(c, 11.3, -19.5, 0.4, 0.8, OUT);
-    if (Math.sin(t * 5) > 0.3) { limb(c, [[13, -16], [18, -16]], '#d23a4a', 1); limb(c, [[18, -16], [20, -18]], '#d23a4a', 0.9); limb(c, [[18, -16], [20, -14]], '#d23a4a', 0.9); }
+  // Taş golem: geniş omuz, ağır yumruk ve çatlaklardan sızan mavi çekirdek.
+  golem(c,t,step,atk=0) {
+    const bob=Math.sin(t*2.5)*.6;
+    limb(c,[[-6,1],[-7+step*2,7],[-8+step*2,10]],'#57534d',6); limb(c,[[7,1],[8-step*2,7],[9-step*2,10]],'#57534d',6);
+    shape(c,[[-12,-13],[-7,-17],[6,-16],[13,-10],[11,3],[5,6],[-10,4]],'#756f65',OUT,1.6);
+    shape(c,[[-11,-11],[-5,-15],[4,-14],[9,-9],[6,-5],[-7,-5]],'#a69c89','#46434a',1);
+    shape(c,[[-13,-11],[-18,-7],[-16,0],[-10,-2],[-8,-9]],'#8c8375',OUT,1.2);
+    shape(c,[[8,-11],[14,-15],[20,-12],[19,-5],[12,-3]],'#8d8578',OUT,1.2);
+    // Sağ kol yumruk darbesi sırasında omuzdan hedefe doğru açılır.
+    limb(c,[[12,-7],[17+atk*5,-3-atk*4],[20+atk*9,1-atk*7]],'#4f4b48',7); limb(c,[[12,-7],[17+atk*5,-3-atk*4],[20+atk*9,1-atk*7]],'#8a8174',5.4);
+    shape(c,[[17+atk*9,-3-atk*7],[23+atk*9,-4-atk*7],[25+atk*9,2-atk*7],[19+atk*9,4-atk*7]],'#9d9587',OUT,1.3);
+    shape(c,[[-3,-11],[1,-7],[-2,-3],[2,1],[-2,3]],'#354c5b',null,0);
+    glow(c,1,-5+bob,9,'80,205,255',.42+Math.sin(t*4)*.06);
+    shape(c,[[-1,-9],[4,-6],[2,-2],[-2,-4]],'#72dbff','#31566a',.8);
+    oval(c,4,-11,1.2,1.2,'#f4fcff');
   },
-  golem(c, t, step) {
-    glow(c, 4, -4, 18, '110,200,255', 0.28);
-    for (const [x, s2] of [[-6, step], [8, -step]]) { shape(c, [[x - 4, 2], [x + 4, 2], [x + 3.5 + s2 * 2, 11], [x - 3.5 + s2 * 2, 11]], '#7c7468', OUT, 1.2); }
-    shape(c, [[-11, -14], [11, -15], [13, 3], [-12, 4]], '#9a9184', OUT, 1.4); shape(c, [[-11, -14], [11, -15], [9, -11], [-9, -10]], '#b3ab9d', null, 0);
-    oval(c, 1, -5, 4.2, 4.6, '#245c8a'); oval(c, 1, -5, 3, 3.4, '#6cd2ff'); oval(c, 0.4, -5.8, 1.2, 1.4, '#e8fbff');
-    shape(c, [[-9, -4], [-6, -8], [-3, -3]], '#7c7468', null, 0); shape(c, [[5, 0], [8, -4], [11, 1]], '#7c7468', null, 0);
-    for (const [x, ang] of [[-13, 0], [14, 1]]) { shape(c, [[x - 3, -12], [x + 3, -12], [x + 4.5, 0 + step * 2 * (ang ? -1 : 1)], [x - 4.5, 0 + step * 2 * (ang ? -1 : 1)]], '#8a8174', OUT, 1.2); oval(c, x, 3 + step * 2 * (ang ? -1 : 1), 4, 3.4, '#9a9184'); }
-    shape(c, [[-5, -21], [7, -22], [8, -14], [-6, -14]], '#a79f91', OUT, 1.3); oval(c, 0.5, -17.5, 2.6, 1.3, '#6cd2ff'); oval(c, 0.5, -17.5, 1.1, 0.6, '#fff');
+  // Kristal muhafız: yüzen, keskin silüetli ve parçacık saçan ayrı bir yapı.
+  kristalgolem(c,t,step,atk=0) {
+    const pulse=.5+.5*Math.sin(t*4);
+    glow(c,0,-4,18,'91,218,255',.22+pulse*.16);
+    for(const x of [-11,10]) {
+      shape(c,[[x-3,-10],[x,-19],[x+5,-13],[x+4,-5],[x,1]],'#3f7397','#c4f4ff',1.1);
+      stroke(c,[[x,-17],[x+1,-7],[x+3,-4]],'#e0fbff',.8);
+    }
+    shape(c,[[-10,-10],[-4,-17],[4,-16],[11,-9],[8,2],[0,7],[-9,2]],'#437da2',OUT,1.4);
+    shape(c,[[-6,-10],[0,-14],[6,-9],[4,1],[0,4],[-5,0]],'#75cbe6','#d2fbff',.9);
+    shape(c,[[-4,-8],[0,-5],[4,-9],[2,-1],[0,2],[-3,-1]],'#e0ffff','#538aac',.8);
+    for(const [x,s] of [[-5,step],[6,-step]]) {
+      limb(c,[[x,2],[x+s*2,8],[x+s*2,12]],'#41677e',4.6);
+      shape(c,[[x-4,-1],[x+4,-1],[x+5,5+s*2],[x,8+s*2],[x-4,4]],'#639bb8','#c6f5ff',1);
+    }
+    const arm=atk*7;
+    shape(c,[[8,-11],[14,-14],[17+arm,-10],[15+arm,-2],[10,-3]],'#538caf','#d1f8ff',1);
+    shape(c,[[13+arm,-13],[16+arm,-22],[19+arm,-14],[18+arm,-9]],'#8eeaff','#e3fcff',.8);
+    oval(c,2,-9,1.4,1.1,'#fff');
+    if(atk>.15) for(let i=0;i<3;i++) star(c,15+arm+i*3,-4-i*2,2.2,1,4,'#c8f8ff');
   },
-  anka(c, t) {
-    const f = Math.sin(t * 9) * 0.5;
-    glow(c, 0, 0, 30, '255,140,40', 0.35);
-    for (const dir of [-1, 1]) { c.save(); c.translate(-2, -3); c.rotate(dir * (0.5 + f)); c.scale(1, dir); shape(c, [[0, 0], [-6, -17], [-1, -24], [6, -17], [10, -6]], '#ff7a22', OUT, 1.2); shape(c, [[0, -2], [-3, -14], [0, -19], [4, -13]], '#ffcf45', null, 0); c.restore(); }
-    for (let i = 0; i < 3; i++) { const a = Math.sin(t * 7 + i); bend(c, -8, 3, -17 - i * 3, 8 + i * 4 + a * 3, -26 - i * 3, 5 + i * 5 + a * 4, OUT, 4.4 - i * 0.6); bend(c, -8, 3, -17 - i * 3, 8 + i * 4 + a * 3, -26 - i * 3, 5 + i * 5 + a * 4, ['#ff4a22', '#ff8a22', '#ffd23a'][i], 3 - i * 0.5); }
-    oval(c, 0, 0, 10, 6.4, OUT); oval(c, 0, 0, 9, 5.4, '#ff5a28'); oval(c, 2, 1.6, 6, 2.8, '#ffb347');
-    oval(c, 11, -5, 5, 4.6, OUT); oval(c, 11, -5, 4, 3.7, '#ff7a22'); shape(c, [[14, -6.4], [21, -4.4], [14, -3]], '#ffd23a', OUT, 1);
-    for (let i = 0; i < 3; i++) bend(c, 9 - i * 2, -9, 8 - i * 3, -16 - i, 6 - i * 4, -18 - i * 2 + Math.sin(t * 8 + i), '#ffcf45', 1.8);
-    oval(c, 12, -6.2, 1, 1.1, OUT); oval(c, 12.3, -6.5, 0.4, 0.4, '#fff');
+  // Ateş ankası: kanat çırpışı, gagalı kafa ve alev gibi uzayan kuyruk tüyleri.
+  anka(c,t,step,atk=0) {
+    const flap=Math.sin(t*8+atk*2)*.42+atk*.5;
+    glow(c,-1,-1,24,'255,116,35',.28+Math.sin(t*5)*.06);
+    // Kuyruk, gövdenin arkasından üç ayrı alev tüyü halinde akar.
+    for(let i=0;i<3;i++) {
+      const sway=Math.sin(t*5+i*1.4)*2;
+      bend(c,-5,1,-14-i*3,5+sway,-24-i*2,1+sway,OUT,4.5-i*.5);
+      bend(c,-5,1,-14-i*3,5+sway,-24-i*2,1+sway,['#d93b2e','#ff7027','#ffc343'][i],2.7-i*.35);
+      stroke(c,[[-8-i*2,2+sway],[-16-i*2,3+sway]],'#ffeaa0',.65);
+    }
+    c.save(); c.translate(0,-5); c.rotate(-flap);
+    shape(c,[[-3,0],[-13,-5],[-20,-17],[-11,-14],[-8,-23],[-2,-13],[4,-6],[4,1]],'#b93932',OUT,1.2);
+    shape(c,[[-3,-2],[-11,-8],[-15,-15],[-8,-12],[-5,-17],[0,-8],[3,-3]],'#ff9b31','#672634',.8);
+    for(let i=0;i<3;i++) stroke(c,[[-8-i*2,-7-i*2],[-14-i*2,-13-i*2]],'#ffd76a',.7);
+    c.restore();
+    c.save(); c.translate(1,0); c.rotate(flap*.65);
+    shape(c,[[-2,-1],[4,-10],[11,-13],[14,-4],[8,5],[0,5]],'#e14a30',OUT,1.2);
+    shape(c,[[0,-2],[7,-8],[11,-8],[7,1],[2,3]],'#ffbd42','#7d342d',.7);
+    c.restore();
+    limb(c,[[-2,3],[-4+step*1.5,8],[-5+step*1.5,10]],'#6e3030',2.2);
+    limb(c,[[4,3],[5-step*1.5,8],[6-step*1.5,10]],'#6e3030',2.2);
+    oval(c,7,-7,6.5,5.5,OUT); oval(c,7,-7,5.2,4.3,'#f06b2d');
+    shape(c,[[10,-9],[18,-7],[11,-4]],'#ffd24a',OUT,.9);
+    shape(c,[[3,-11],[3,-17],[7,-12],[10,-16],[11,-10]],'#ffc842','#87342f',.8);
+    oval(c,9,-8,1,1.3,'#2b1723'); oval(c,9.3,-8.4,.38,.48,'#fff8c6');
+    if(atk>.3) { stroke(c,[[13,-2],[20,1],[24,0]],'#ffdb64',1.3); glow(c,20,0,6,'255,120,38',.45); }
   }
 };
-const apetIconURL = kind => toImage('ap2-' + kind, 56, c => { c.translate(28, 32); c.scale(1.1, 1.1); c.translate(0, APET_FLY.includes(kind) ? 0 : 4); paintAttackPet(c, kind, 0.4, 0); });
+const apetIconURL = kind => toImage('ap3-' + kind, 72, c => { c.translate(36, 41); c.scale(1.22, 1.22); c.translate(0, APET_FLY.includes(kind) ? 0 : 3); paintAttackPet(c, kind, 0.8, 0); });
 const APET_ACCENTS = {kaplan:'#f8bb75',ayi:'#b1d0df',akrep:'#f6ab73',yilan:'#adecc1',
   golem:'#8fe8ff',anka:'#ffd38a',kristalgolem:'#bdd8ff'};
-function paintAttackPet(c, kind, t, step) {
-  APET_ART[kind](c,t,step);
+function paintAttackPet(c, kind, t, step, attack = 0) {
+  APET_ART[kind](c,t,step,attack);
   const color = APET_ACCENTS[kind] || '#e3f2ff';
   const metal = kind==='ayi' || kind==='golem' || kind==='kristalgolem';
   if (metal) {
@@ -8578,17 +8662,22 @@ function paintAttackPet(c, kind, t, step) {
 function drawAPet(c, ap, t) {
   const flying = APET_FLY.includes(ap.kind), hit = ap.strike;
   const phase = hit ? Math.max(0,Math.min(1,(.65-hit.left)/.65)) : 0;
-  const leap = Math.sin(phase*Math.PI), range = hit ? Math.hypot(hit.x-ap.x,hit.y-ap.y) : 0;
+  const leap = hit ? Math.sin(phase*Math.PI) : 0, range = hit ? Math.hypot(hit.x-ap.x,hit.y-ap.y) : 0;
   const reach = Math.min(170,Math.max(0,range-25)) / Math.max(1,range) * leap;
   const x = ap.x + (hit ? (hit.x-ap.x)*reach : 0), y = ap.y + (hit ? (hit.y-ap.y)*reach : 0);
-  const lift = flying ? -10+Math.sin(t*3)*3 : 10;
-  const step = hit ? Math.sin(phase*TAU) : ap.moving>0 ? Math.sin(ap.walk) : Math.sin(t*3)*.08;
+  const lift = flying ? -11+Math.sin(t*3.1)*3 : 8+Math.sin(t*2.8)*.9;
+  const attack = hit ? Math.sin(phase*Math.PI) : 0;
+  const step = hit ? Math.sin(phase*TAU)*.75 : ap.moving>0 ? Math.sin(ap.walk) : Math.sin(t*3)*.08;
   oval(c,x,y+19,12,3.8,'rgba(0,0,0,.29)');
-  c.save(); c.translate(x,y+lift-leap*(flying ? 16 : 10)); c.scale(ap.face*1.22,1.22);
-  c.rotate((hit ? -.24*leap : .025*Math.sin(t*4)));
-  c.scale(1+.12*leap,1-.13*leap);
-  paintAttackPet(c,ap.kind,t+ap.walk,step);
-  if (hit && phase < .58) glow(c,10,-4,12,'145,225,248',.42*leap);
+  c.save(); c.translate(x,y+lift-leap*(flying ? 17 : 11)); c.scale(ap.face*1.27,1.27);
+  const aim = hit ? Math.atan2(hit.y-ap.y,Math.max(1,Math.abs(hit.x-ap.x))) : 0;
+  c.rotate(hit ? aim*.32-.2*attack : .025*Math.sin(t*3.6));
+  c.scale(1+.13*attack,1-.1*attack);
+  if (hit && phase < .6) {
+    glow(c,-5,-1,21,ap.kind==='anka'?'255,120,35':ap.kind==='yilan'?'100,235,125':ap.kind==='akrep'?'125,244,112':'130,220,255',.26*attack);
+    stroke(c,[[-15,4],[-25-attack*7,1]],APET_ACCENTS[ap.kind]||'#d5f7ff',1.2*attack);
+  }
+  paintAttackPet(c,ap.kind,t+ap.walk,step,attack);
   c.restore();
 }
 function drawLootCompanion(c, run, t) {
@@ -14661,19 +14750,40 @@ function boot(saved) {
       ring(f.x, f.y + 10, f.r * (1 - 0.0 * p), f.r * 0.72, `rgba(255,90,70,${0.6 + 0.4 * pulse})`, 3);
       ring(f.x, f.y + 10, f.r * p, f.r * 0.72 * p, 'rgba(255,220,160,.7)', 2);
     } else if (f.type === 'pet-impact') {
-      const color = APET_ACCENTS[f.kind] || '#d2f5ff', claw = f.kind==='kaplan' || f.kind==='ayi' || f.kind==='akrep';
+      const color = APET_ACCENTS[f.kind] || '#d2f5ff';
       ctx.save(); ctx.globalAlpha *= fade;
       const angle = Math.atan2(f.y-f.y0,f.x-f.x0);
-      if (claw) {
-        ctx.translate(f.x,f.y-15);
-        ctx.rotate(angle*.35);
-        for (let i=-1;i<=1;i++) bend(ctx,-16+i*5,9,-3+i*5,-6,13+i*5,-14,color,2.5);
+      if (f.kind === 'kaplan' || f.kind === 'ayi') {
+        ctx.translate(f.x,f.y-15); ctx.rotate(angle*.35);
+        if(f.kind==='kaplan') {
+          for(let i=-1;i<=1;i++) { bend(ctx,-16+i*5,10,-2+i*5,-5,14+i*5,-14,color,3); bend(ctx,-16+i*5,10,-2+i*5,-5,14+i*5,-14,'#fff1c6',.8); }
+          for(let i=0;i<3;i++) star(ctx,5+i*8,-15-i*2,2.8,1.2,4,'#fff0bb');
+        } else {
+          bend(ctx,-18,10,-4,-13,17,-16,color,5); bend(ctx,-18,10,-4,-13,17,-16,'#fff0ce',1.2);
+          for(let i=0;i<4;i++) shape(ctx,[[10+i*3,-4-i*2],[15+i*3,-10-i*2],[17+i*3,-2-i*2]],'#b9c8ce','#354052',.7);
+        }
+      } else if(f.kind==='akrep' || f.kind==='yilan') {
+        stroke(ctx,[[f.x0,f.y0-10],[f.x,f.y-15]],color,f.kind==='akrep'?3.2:2.4);
+        glow(ctx,f.x,f.y-15,19,f.kind==='yilan'?'96,240,128':'128,235,94',.62*fade);
+        for(let i=0;i<5;i++) { const a=i*TAU/5+p*1.2, r=5+p*16; oval(ctx,f.x+Math.cos(a)*r,f.y-15+Math.sin(a)*r*.7,2.2*(1-p)+.6,2.8*(1-p)+.5,color); }
+        if(f.kind==='yilan') { stroke(ctx,[[f.x-4,f.y-17],[f.x+4,f.y-13]],'#ed5574',1.3); stroke(ctx,[[f.x+4,f.y-13],[f.x+8,f.y-17]],'#ed5574',.8); }
+        else shape(ctx,[[f.x+7,f.y-20],[f.x+15,f.y-16],[f.x+7,f.y-12]],'#e5d86a','#543943',.8);
+      } else if(f.kind==='golem' || f.kind==='kristalgolem') {
+        const crystal=f.kind==='kristalgolem';
+        stroke(ctx,[[f.x0,f.y0-9],[f.x-4,f.y-16]],color,crystal?4:7);
+        glow(ctx,f.x,f.y-15,28,crystal?'105,222,255':'102,194,255',.58*fade);
+        for(let i=0;i<5;i++) { const a=-Math.PI*.9+i*Math.PI*.45, r=8+p*18, sx=f.x+Math.cos(a)*r, sy=f.y-15+Math.sin(a)*r*.75; shape(ctx,[[sx,sy-4],[sx+3,sy],[sx,sy+4],[sx-3,sy]],crystal?'#d9fbff':'#b8eaff',color,.7); }
+        stroke(ctx,[[f.x-15,f.y-13],[f.x-5,f.y-18],[f.x+3,f.y-12],[f.x+13,f.y-20]],'#f1ffff',1.5*fade);
+      } else if(f.kind==='anka') {
+        ctx.translate(f.x,f.y-16); ctx.rotate(angle*.18);
+        const size=9+p*18; glow(ctx,0,0,size*1.8,'255,112,34',.7*fade);
+        for(let i=-1;i<=1;i++) { bend(ctx,-size*.7,i*4,0,-size*.7+i*3,size,i*3,color,3.5-i*.35); stroke(ctx,[[size*.5,i*3],[size*1.1,-4+i*4]],'#ffe89a',1.2*fade); }
+        star(ctx,0,0,size*.65,3,4,'#fff3bb');
       } else {
-        stroke(ctx,[[f.x0,f.y0-10],[f.x,f.y-15]],color,2.5);
-        star(ctx,f.x,f.y-15,8+p*10,3.5,4,color);
+        stroke(ctx,[[f.x0,f.y0-10],[f.x,f.y-15]],color,3); star(ctx,f.x,f.y-15,10+p*14,4,5,color);
       }
       ctx.restore();
-      ring(f.x,f.y+6,13+p*23,6+p*8,color,2*fade);
+      ring(f.x,f.y+6,13+p*25,6+p*9,color,2.4*fade);
     } else if (f.type === 'pet-loot') {
       ctx.save(); ctx.globalAlpha *= fade;
       for (let i=0;i<5;i++) {
@@ -17007,14 +17117,14 @@ function boot(saved) {
   function apetCardHTML(k, mode) {
     const A = APETS[k], p = game.apets[k], lv = p ? p.lv : 110, perks = Object.entries(A.perks).map(([key, v]) => `${APET_PERK_NAMES[key]} +%${(v * A.u).toFixed(2).replace(/\.?0+$/, '')}/10 sv`).join(' · ');
     const head = `<img src="${apetIconURL(k)}" alt="" width="56" height="56"><div><b>${A.name}${p ? ` · Sv ${p.lv}` : ''}</b><small>${A.info}</small><small>${perks}</small>${p ? `<small>Kazanılan: ${Object.entries(A.perks).map(([key]) => `${APET_PERK_NAMES[key]} +%${apetPerkOf(k, p, key).toFixed(1)}`).join(' · ')}${p.forge ? ` · Demir +${p.forge}` : ''}${p.evo ? ` · ${APET_EVO[p.evo - 1].name} (+%${p.evo * 20})${p.evo ? ' · yetenek' : ''}` : ''}</small><span class="apbar"><i style="width:${p.lv >= APET_MAX ? 100 : Math.round(p.xp / apetNeed(p.lv) * 100)}%"></i></span>` : ''}</div>`;
-    if (mode === 'store') return `<div class="ware" style="--r:#8be39a" data-preview-apet="${k}">${head}${p ? petLeft(p) : ''}${!p ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-buy="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : apetExpired(p) ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-renew="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : `<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}">${game.apet === k ? 'Gönder' : 'Çağır'}</button></div>`}</div>`;
+    if (mode === 'store') return `<div class="ware" style="--r:${APET_ACCENTS[k]||'#8be39a'};--pet-accent:${APET_ACCENTS[k]||'#8be39a'}" data-preview-apet="${k}">${head}${p ? petLeft(p) : ''}${!p ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-buy="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : apetExpired(p) ? `<div class="row rent">${RENT_DAYS.map(d => `<button type="button" class="${d === 30 ? 'main' : ''}" data-apet-renew="${k}" data-days="${d}"${game.gems >= apetCost(k, d) ? '' : ' disabled'}>${d} gün · ${fmt(apetCost(k, d))} 💎</button>`).join('')}</div>` : `<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}">${game.apet === k ? 'Gönder' : 'Çağır'}</button></div>`}</div>`;
     const evoNext = p ? APET_EVO[p.evo || 0] : null, feed = p && p.lv < APET_MAX ? apetFeedCost(p) : 0;
     const extra = p ? `<div class="row"><button type="button" data-apet-feed="${k}"${feed && game.gold >= feed ? '' : ' disabled'} title="Altınla pete deneyim yedirir">${feed ? `Besle · ${fmt(feed)} 🪙` : 'Tok'}</button>${evoNext ? `<button type="button" data-apet-evo="${k}"${p.lv >= evoNext.lv && game.gems >= evoNext.gems ? '' : ' disabled'}>${p.lv < evoNext.lv ? `Evrim: Sv ${evoNext.lv}` : `Evrimleş: ${evoNext.name} · ${evoNext.gems} 💎`}</button>` : '<small>Evrim tamam</small>'}</div>` : '';
     const atSmith = serviceAt(game) === 'smith', c = p && p.forge < APET_FORGE_MAX ? apetForgeCost(p) : null, need = p && p.forge < APET_FORGE_MAX && p.lv < (p.forge + 1) * 10 ? `Sv ${(p.forge + 1) * 10} gerekir` : '';
-    return `<div class="ware" style="--r:#8be39a" data-apet-drag="${k}" data-apet-on="${game.apet === k ? '1' : '0'}">${head}${petLeft(p)}<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}"${apetExpired(p) ? ' disabled title="Süresi doldu; Mağaza > Savaş Peti sekmesinden yenile"' : ''}>${game.apet === k ? 'Gönder' : 'Çağır'}</button>${c ? `<button type="button" data-apet-forge="${k}"${atSmith && !need && game.gold >= c.gold && game.ores >= c.ores ? '' : ' disabled'} title="${atSmith ? '' : 'Demirciye git'}">${need || `İşle +${p.forge + 1} · ${c.gold} 🪙 · ${c.ores} cevher`}</button>` : '<small>Demir en üstte</small>'}</div>${extra}</div>`;
+    return `<div class="ware" style="--r:${APET_ACCENTS[k]||'#8be39a'};--pet-accent:${APET_ACCENTS[k]||'#8be39a'}" data-apet-drag="${k}" data-apet-on="${game.apet === k ? '1' : '0'}">${head}${petLeft(p)}<div class="row"><button type="button" class="${game.apet === k ? '' : 'main'}" data-apet-summon="${game.apet === k ? '-' : k}"${apetExpired(p) ? ' disabled title="Süresi doldu; Mağaza > Savaş Peti sekmesinden yenile"' : ''}>${game.apet === k ? 'Gönder' : 'Çağır'}</button>${c ? `<button type="button" data-apet-forge="${k}"${atSmith && !need && game.gold >= c.gold && game.ores >= c.ores ? '' : ' disabled'} title="${atSmith ? '' : 'Demirciye git'}">${need || `İşle +${p.forge + 1} · ${c.gold} 🪙 · ${c.ores} cevher`}</button>` : '<small>Demir en üstte</small>'}</div>${extra}</div>`;
   }
   function apetStoreHTML() {
-    return `<p>Savaş petleri elmasla, 7, 15 ya da 30 gün süreli alınır. Süre bitince pet silinmez: seviyesini korur ve uyur, elmasla yenileyince geri uyanır. Çağırdığın pet yanında savaşır, sen canavar kestikçe seviye atlar (en fazla ${APET_MAX}). Her 10 seviyede sana kalıcı özellik verir; Demircide "işlenerek" bu bonus güçlenir (envanterde Petler sayfası).</p><div class="stock apets">${APET_ORDER.map(k => apetCardHTML(k, 'store')).join('')}</div>`;
+    return `<p>Savaş petleri elmasla, 7, 15 ya da 30 gün süreli alınır. Kaplan pençeler, ayı pençe savurur, kobra zehir sokar, akrep iğne saplar; golem yumruk atar, kristal muhafız parça fırlatır, anka dalış yapar. Her petin vuruş animasyonu ve renkli darbe efekti farklıdır. Süre bitince pet silinmez: seviyesini korur ve uyur, elmasla yenileyince geri uyanır. Çağırdığın pet yanında savaşır, sen canavar kestikçe seviye atlar (en fazla ${APET_MAX}). Her 10 seviyede sana kalıcı özellik verir; Demircide işlenerek bu bonus güçlenir.</p><div class="stock apets">${APET_ORDER.map(k => apetCardHTML(k, 'store')).join('')}</div>`;
   }
   function updatePets() {
     const owned = APET_ORDER.filter(k => game.apets[k]), atSmith = serviceAt(game) === 'smith';
@@ -17992,7 +18102,9 @@ function boot(saved) {
   }
 
   let frameAvg = 16, slow = false, autoSlow = false;
+  let framePaused = false;
   function frame(now) {
+    if (document.hidden) { framePaused = true; return; }
     requestAnimationFrame(frame);   // bir hata olsa bile döngü durmaz (siyah ekranı önler)
     const cap = fpsCap();
     if (cap < 60 && now - last < 1000 / cap - 3) return;
@@ -18024,9 +18136,15 @@ function boot(saved) {
     c.clearRect(0, 0, surface.width, surface.height);
     c.save(); c.scale(surface.width / 112, surface.height / 112);
     if (pet && APET_ART[pet]) {
-      c.translate(56, 65);
-      c.scale(1.55, 1.55);
-      paintAttackPet(c, pet, t, Math.sin(t*3)*.14);
+      const demoAttack = Math.pow(Math.max(0,Math.sin(t*1.55)),14);
+      c.translate(56, 65 - (APET_FLY.includes(pet) ? Math.sin(t*3)*3 : 0));
+      c.scale(1.55, 1.55); c.rotate(Math.sin(t*1.3)*.025);
+      paintAttackPet(c, pet, t, Math.sin(t*7)*.16, demoAttack);
+      if(demoAttack>.32) {
+        const accent=APET_ACCENTS[pet]||'#d5f7ff';
+        stroke(c,[[12,-2],[24,-8],[34,-4]],accent,2.1*demoAttack);
+        star(c,35,-5,3+demoAttack*3,1.2,4,'#fff1c2');
+      }
     } else {
       drawCharacterPreview(c, m.role, look, weapon, t, true);
       if (banner) drawWavingBanner(c, 35, 91, banner, t, -1);
@@ -20121,12 +20239,45 @@ function boot(saved) {
     document.querySelector('main').inert = veil || naming;
     if (on) keys.clear();
   }
-  setInterval(() => { if (!loading && !saveFailed && !document.hidden) saver.tick(); updateSaveStatus(); }, 500);
-  let hiddenAt = 0;
+  setInterval(() => { if (!loading && !saveFailed) saver.tick(); if (!document.hidden) updateSaveStatus(); }, 500);
+  let hiddenAt = 0, hiddenTimer = 0, hiddenSimAt = 0, hiddenSimulated = false;
+  function hiddenSimulationTick() {
+    if (!document.hidden) { hiddenTimer = 0; return; }
+    const now = performance.now();
+    // Arka plan zamanlayıcısı tarayıcı tarafından seyrekleştirilse de geçen süreyi
+    // küçük simülasyon adımlarına bölerek oyunun ilerlemesini sürdür.
+    let remaining = Math.min(10, Math.max(0, (now - hiddenSimAt) / 1000));
+    hiddenSimAt = now;
+    while (remaining > 0) {
+      const dt = Math.min(0.05, remaining);
+      if (!loading && !naming) {
+        step(game, dt, { dx: 0, dy: 0 });
+        fieldEvents(dt); devTick(Date.now()); pvpPump(dt); partyPump(dt);
+        hiddenSimulated = true;
+      }
+      remaining -= dt;
+    }
+    sendPresence(now);
+    if (!loading && !saveFailed) saver.tick();
+    hiddenTimer = setTimeout(hiddenSimulationTick, 100);
+  }
   document.addEventListener('visibilitychange', () => {
     if (loading || saveFailed) return;
-    if (document.hidden) { hiddenAt = Date.now(); keys.clear(); saver.flush(); return; }
+    if (document.hidden) {
+      hiddenAt = Date.now(); keys.clear(); joy.on = false; joy.dx = joy.dy = 0;
+      $('joy').firstElementChild.style.transform = '';
+      saver.flush(); hiddenSimAt = performance.now();
+      if (!hiddenTimer) hiddenTimer = setTimeout(hiddenSimulationTick, 100);
+      return;
+    }
+    if (hiddenTimer) clearTimeout(hiddenTimer); hiddenTimer = 0;
+    if (framePaused) { framePaused = false; requestAnimationFrame(frame); }
+    last = performance.now();
     if (!hiddenAt || Date.now() - hiddenAt < 3000) return;
+    if (hiddenSimulated) {
+      // Aynı sekmede arka planda ilerleyen yerel oyunu buluttaki eski bir anlık görüntüyle ezme.
+      hiddenSimulated = false; hiddenAt = 0; saver.flush(); updatePanel(); updateSaveStatus(); return;
+    }
     // Başka cihazda ya da sekmede ilerlendiyse o kayıt yüklenir; kontrol uzarsa perde gösterilir
     setLoading(true, false);
     const slow = setTimeout(() => setLoading(true), 600);
