@@ -11384,6 +11384,24 @@ const sigArrow = (c, x, y, angle, size, color, alpha = 1) => {
   shape(c, [[-15*size,1*size],[-21*size,5*size],[-19*size,0]], color, '#fff', .6*size);
   c.restore();
 };
+function sigWisp(c, x, y, size, color, p, phase = 0) {
+  c.save(); c.translate(x, y + Math.sin(p * 11 + phase) * 4); c.rotate(Math.sin(p * 7 + phase) * .18);
+  glow(c, 0, -3, size * 2.4, fxRgb(color), .44);
+  shape(c, [[-size*.72,0],[-size*.9,-size*.45],[-size*.48,-size*1.05],[0,-size*1.18],[size*.58,-size*.76],[size*.72,0],[size*.35,size*.35],[0,size*1.05],[-size*.35,size*.35]], color, '#30263d', 1.1);
+  oval(c,-size*.25,-size*.3,size*.12,size*.16,'#f5ffe1'); oval(c,size*.25,-size*.3,size*.12,size*.16,'#f5ffe1');
+  c.restore();
+}
+function sigTotem(c, x, y, size, color, reveal = 1, angle = 0) {
+  c.save(); c.translate(x,y); c.rotate(angle); c.globalAlpha *= Math.max(0,Math.min(1,reveal));
+  glow(c,0,-size*.62,size*.8,fxRgb(color),.48);
+  stroke(c,[[0,size*.25],[0,-size*.74]],'#4b302a',size*.2);
+  stroke(c,[[0,size*.25],[0,-size*.74]],'#b78651',size*.12);
+  shape(c,[[-size*.42,-size*.43],[-size*.34,-size*.78],[0,-size],[size*.34,-size*.78],[size*.42,-size*.43],[size*.22,-size*.12],[-size*.22,-size*.12]],'#72533f','#33242a',1.4);
+  shape(c,[[-size*.32,-size*.5],[-size*.2,-size*.77],[0,-size*.84],[size*.22,-size*.72],[size*.3,-size*.48],[0,-size*.28]],'#b18151','#523739',.8);
+  for(const side of [-1,1]){shape(c,[[side*size*.29,-size*.69],[side*size*.57,-size*.97],[side*size*.45,-size*.56]],'#7f9d5b','#394335',.8);glow(c,side*size*.14,-size*.58,4,fxRgb(color),.55);oval(c,side*size*.14,-size*.58,1.3,1.3,'#eaffc6');}
+  shape(c,[[-size*.16,-size*.37],[0,-size*.29],[size*.16,-size*.37],[size*.1,-size*.2],[-size*.1,-size*.2]],'#342a32','#d8bd86',.7);
+  c.restore();
+}
 const SIG = {
   // Savaşçı
   crescent(c, f, p, u) {   // geniş kılıç süpürmesi
@@ -11393,22 +11411,74 @@ const SIG = {
     c.globalAlpha = fade; hoop(c, 0, 0, R, R * 0.8, u.col, 20 * fade + 2, a0, a1); hoop(c, 0, 0, R, R * 0.8, '#fff6dd', 8 * fade + 1, a0 + 0.1, a1); hoop(c, 0, 0, R - 8, (R - 8) * 0.8, '#ffffff', 2.2, a0 + 0.3, a1);
     const tx = Math.cos(a1) * R, ty = Math.sin(a1) * R * 0.8; for (let i = 0; i < 6; i++) twinkle(c, tx + (sigRnd(i) - 0.5) * 36 * p, ty + (sigRnd(i, 2) - 0.5) * 30 * p, 6 * (1 - p) + 1, i % 2 ? '#fff' : u.col);
   },
-  wall(c, f, p, u) {   // kalkan plakaları / mızrak duvarı
-    c.translate(f.cx, f.cy + 6); const R = (f.r || 60) < 90 ? 34 : 62, grow = easeOut(Math.min(1, p * 3)), fade = p < 0.6 ? 1 : (1 - p) / 0.4;
-    c.globalAlpha = fade * 0.5; glow(c, 0, -14, R * 1.5, u.rgb, 0.6); c.globalAlpha = fade;
-    if (R < 50) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + p * 2.5, x = Math.cos(a) * R * grow, y = Math.sin(a) * R * 0.5 * grow - 14; shape(c, [[x, y - 10], [x + 8, y - 4], [x + 8, y + 6], [x, y + 12], [x - 8, y + 6], [x - 8, y - 4]], u.col, '#ffffff', 1.6); }
-    else for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, x = Math.cos(a) * R, y = Math.sin(a) * R * 0.5, h = 38 * grow * (0.8 + 0.2 * Math.sin(i * 3)); stroke(c, [[x, y], [x, y - h]], u.col, 3); shape(c, [[x, y - h - 9], [x + 4, y - h], [x - 4, y - h]], '#ffffff'); }
-    hoop(c, 0, 0, R * 1.1, R * 0.55, '#fff', 2, 0, TAU);
+  wall(c, f, p, u) {   // çelik muhafaza / mızrak duvarı
+    const spear=u.role==='mizrakli', R=(f.r||60)<90?38:Math.max(62,f.r*.62), e=easeOut(Math.min(1,p*2.5)), fade=p<.65?1:(1-p)/.35;
+    c.save();c.translate(f.cx,f.cy+7);c.globalAlpha=fade;
+    glow(c,0,-8,R*1.2, u.rgb,.42*fade);
+    hoop(c,0,0,R*e,R*.55*e,spear?'#e5c985':u.col,4*fade+1);
+    hoop(c,0,0,R*.68*e,R*.38*e,'#ffffff',1.7*fade+.5,p*2,-p*2+4.4);
+    if(spear){
+      for(let i=0;i<9;i++){
+        const a=i/9*TAU-p*.24,x=Math.cos(a)*R*.78*e,y=Math.sin(a)*R*.42*e;
+        const rise=Math.min(1,Math.max(0,p*3-(i%3)*.12)), h=(25+(i%3)*8)*rise;
+        c.save();c.translate(x,y);c.rotate(Math.cos(a)*.22);
+        stroke(c,[[0,10],[0,-h]],'#513a2c',4);stroke(c,[[0,9],[0,-h]],i%2?'#ead9af':'#c49b58',2.4);
+        shape(c,[[-4,-h+4],[0,-h-8],[4,-h+4]],'#fff2cf','#604731',1);c.restore();
+      }
+    }else{
+      // Savaşçıya ait çelik plakalar; katmanlar sırayla kapanıp koruma kubbesi kurar.
+      for(let i=0;i<8;i++){
+        const a=i/8*TAU+p*.12,x=Math.cos(a)*R*.76*e,y=Math.sin(a)*R*.43*e-12;
+        const k=Math.min(1,p*3.2);
+        c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+        shape(c,[[-7,8],[-6,-5],[0,-11],[6,-5],[7,8],[0,12]],i%2?'#c8d8e8':'#8fa9c2','#263347',1.2);
+        stroke(c,[[-3,5],[0,-5],[3,5]],'#f1f6ff',1);c.restore();
+      }
+      for(let i=0;i<8;i++){const a=i/8*TAU+p*1.6;twinkle(c,Math.cos(a)*R*.62,Math.sin(a)*R*.34-16,4,'#f3fbff');}
+    }
+    c.restore();
   },
-  shout(c, f, p, u) {   // ses dalgaları
-    c.translate(f.cx, f.cy - 6); c.globalAlpha = u.a * 0.45; glow(c, 0, 0, 120 * u.e + 20, u.rgb, 0.55); c.globalAlpha = 1;
-    for (let k = 0; k < 3; k++) { const q = Math.max(0, Math.min(1, p * 1.5 - k * 0.2)); if (!q) continue; const R = 24 + 110 * easeOut(q); c.globalAlpha = (1 - q) * 0.95; hoop(c, 0, 0, R, R * 0.62, k % 2 ? '#fff' : u.col, 7 * (1 - q) + 1.5); }
-    c.globalAlpha = u.a; sigRays(c, 14, 20, 20 + 90 * u.e, u.col, 3 * u.a + 0.6, p);
+  shout(c, f, p, u) {   // savaş narası, sancak çağrısı veya kutlu davul
+    const role=u.role||'';c.save();c.translate(f.cx,f.cy-6);
+    const R=24+110*easeOut(Math.min(1,p*1.5)),fade=1-p;
+    glow(c,0,0,120*easeOut(p)+24,u.rgb,.5*fade);
+    for(let k=0;k<3;k++){const q=Math.max(0,Math.min(1,p*1.5-k*.2));if(!q)continue;c.globalAlpha=(1-q)*.95;hoop(c,0,0,24+110*easeOut(q),(24+110*easeOut(q))*.62,k%2?'#fff':u.col,7*(1-q)+1.5);}
+    c.globalAlpha=fade;
+    if(role==='kam'){
+      // Davul önce belirir; her vuruşta ayrı bir halka ve ruh kıvılcımı yayılır.
+      const thump=Math.sin(p*TAU*3), sy=-4+Math.abs(thump)*3;
+      oval(c,0,sy,18,8,'#5b3d35','#e4bd74',2);oval(c,0,sy,12,5,'#c49358','#fff0bd',1.2);
+      stroke(c,[[-15,sy-1],[-18,sy-20+thump*3]],'#efd49a',2.3);stroke(c,[[15,sy-1],[18,sy-20+thump*3]],'#efd49a',2.3);
+      for(let i=0;i<6;i++){const a=i/6*TAU+p*5;sigWisp(c,Math.cos(a)*R*.48,Math.sin(a)*R*.28-12,7,u.col,p,i);}
+      for(let i=0;i<3;i++){const q=Math.max(0,Math.min(1,p*1.65-i*.25));hoop(c,0,-4,20+q*100,10+q*58,i===1?'#fff':u.col,3*(1-q)+1);}
+    }else if(role==='mizrakli'){
+      // Sancak direği ve kumaş, buff çağrısını mızraklı sınıfına özel yapar.
+      stroke(c,[[-2,18],[-2,-76]],'#4d3325',6);stroke(c,[[-2,17],[-2,-74]],'#e6c778',2.6);
+      const wave=Math.sin(p*14)*5;
+      shape(c,[[-1,-70],[38,-65+wave],[32,-45+wave*.7],[0,-48]],'#a83d3e','#f1d48b',1.4);
+      for(let i=0;i<3;i++)stroke(c,[[4+i*8,-64+wave*.7],[9+i*7,-51+wave*.5]],'#ffe6a4',1.4);
+      for(let i=0;i<7;i++){const a=i/7*TAU+p*2;sigArrow(c,Math.cos(a)*R*.68,Math.sin(a)*R*.38-10,a,0.6,'#ffe4a3',fade);}
+    }else{
+      for(let i=0;i<14;i++){const a=i/14*TAU+p*.2;stroke(c,[[Math.cos(a)*20,Math.sin(a)*13],[Math.cos(a)*(24+90*easeOut(p)),Math.sin(a)*(16+58*easeOut(p))]],i%2?'#fff0d8':u.col,2.6*fade);}
+      sigRays(c,14,20,20+90*easeOut(p),u.col,3*fade+.6,p);
+    }
+    c.restore();
   },
-  storm(c, f, p, u) {   // kılıç/ruh girdabı
-    c.translate(f.x, f.y); const R = Math.max(70, f.r || 100);
-    c.globalAlpha = u.a * 0.5; glow(c, 0, -6, R * 0.9, u.rgb, 0.55); c.globalAlpha = Math.min(1, u.a * 1.6);
-    for (let ring = 0; ring < 3; ring++) { const rr = R * (0.35 + 0.28 * ring) * (0.4 + 0.6 * easeOut(Math.min(1, p * 2.2))); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + p * (7 + ring * 3) * (ring % 2 ? -1 : 1); sigBlade(c, Math.cos(a) * rr, Math.sin(a) * rr * 0.55 - 6, a + Math.PI / 2, 9 + ring * 2, ring === 1 ? '#ffffff' : u.col); } hoop(c, 0, -6, rr, rr * 0.55, u.col, 2 * u.a + 0.4); }
+  storm(c, f, p, u) {   // kılıç girdabı, mızrak kasırgası veya ruh fırtınası
+    const role=u.role||'',R=Math.max(70,f.r||100),e=easeOut(Math.min(1,p*1.3)),fade=1-p;
+    c.save();c.translate(f.x,f.y);c.globalAlpha=fade;
+    glow(c,0,-6,R*.9,u.rgb,.52*fade);
+    for(let ring=0;ring<3;ring++){const rr=R*(.32+.29*ring)*(.35+.65*e),rot=p*(7+ring*3)*(ring%2?-1:1);hoop(c,0,-6,rr,rr*.55,role==='kam'?'#d9a0ff':u.col,3*fade+.5,rot,rot+4.8);}
+    if(role==='kam'){
+      // Üç ruh farklı yükseklik ve yarıçapta dönüp hedefe kapanır.
+      for(let i=0;i<3;i++){const a=p*(5+i*.7)+i*TAU/3,d=R*(.36+.12*Math.sin(p*6+i));sigWisp(c,Math.cos(a)*d,Math.sin(a)*d*.48-16,11+i%2*2,i%2?'#a6f287':'#d9a0ff',p,i);}
+      for(let i=0;i<8;i++){const a=i/8*TAU-p*4;star(c,Math.cos(a)*R*.78*e,Math.sin(a)*R*.42*e-8,4,1.4,4,i%2?'#e4baff':'#c5ff9c');}
+    }else if(role==='mizrakli'){
+      for(let i=0;i<8;i++){const a=i/8*TAU+p*5,d=R*(.36+.32*(i%2));c.save();c.translate(Math.cos(a)*d,Math.sin(a)*d*.55-7);c.rotate(a+Math.PI/2);stroke(c,[[-23,0],[18,0]],'#563b2a',5);stroke(c,[[-20,0],[15,0]],i%2?'#fff2c3':'#e5c372',2.8);shape(c,[[14,-5],[25,0],[14,5],[16,0]],'#fff6d9','#73502e',1);c.restore();}
+    }else{
+      for(let ring=0;ring<3;ring++){const rr=R*(.35+.27*ring)*(.4+.6*e);for(let i=0;i<7;i++){const a=i/7*TAU+p*(7+ring*3)*(ring%2?-1:1);sigBlade(c,Math.cos(a)*rr,Math.sin(a)*rr*.55-6,a+Math.PI/2,10+ring*2,ring===1?'#ffffff':u.col);}}
+    }
+    c.restore();
   },
   quake(c, f, p, u) {   // Titan darbesi: çatlaklar, kaya, toz
     c.translate(f.x, f.y + 8); const R = Math.max(80, f.r || 90);
@@ -11419,27 +11489,68 @@ const SIG = {
     for (let i = 0; i < 6; i++) sigPuff(c, Math.cos(i * 1.1) * R * 0.5 * u.e, -p * 30 + Math.sin(i * 1.1) * 10, 12 + 16 * p, 'rgba(190,160,120,.55)', u.a * 0.8);
   },
   // Suikastçı
-  dash(c, f, p, u) {   // gölge adımı / atılış: hayalet izi
-    const x1 = f.x, y1 = f.y, x2 = f.x2 ?? f.cx, y2 = f.y2 ?? f.cy;
-    for (let i = 0; i < 6; i++) { const k = i / 6, al = (1 - p) * (0.15 + 0.5 * k) * (p < 0.15 + k * 0.5 ? 1 : 0.5); c.globalAlpha = Math.max(0, al); oval(c, x1 + (x2 - x1) * k, y1 + (y2 - y1) * k - 14, 11, 20, u.col); }
-    c.globalAlpha = u.a; stroke(c, [[x1, y1 - 12], [x2, y2 - 12]], u.col, 8 * u.a + 1); stroke(c, [[x1, y1 - 12], [x2, y2 - 12]], '#ffffff', 2);
-    for (let i = 0; i < 5; i++) stroke(c, [[x1 + (x2 - x1) * (0.2 + i * 0.15), y1 - 20 + i * 4], [x1 + (x2 - x1) * (0.35 + i * 0.15), y1 - 20 + i * 4 + (y2 - y1) * 0.15]], '#fff', 1.4);
-    c.translate(x2, y2); sigShock(c, 40, p, u.col, 5);
+  dash(c, f, p, u) {   // suikastçının gölge kayışı / mızraklının çizgisel atılışı
+    const x1=f.x,y1=f.y,x2=f.x2??f.cx,y2=f.y2??f.cy,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx),role=u.role||'';
+    c.save();
+    if(role==='mizrakli'){
+      const q=easeOut(Math.min(1,p/.72)),fade=p<.72?1:(1-p)/.28;
+      for(let i=0;i<5;i++){const k=Math.max(0,q-i*.07),x=x1+dx*k,y=y1+dy*k;c.globalAlpha=u.a*fade*(1-i*.14);stroke(c,[[x-dx/L*30,y-dy/L*30-12],[x+dx/L*12,y+dy/L*12-12]],i%2?'#fff4d1':'#ffd873',5-i*.55);}
+      const tx=x1+dx*q,ty=y1+dy*q;c.globalAlpha=u.a;sigArrow(c,tx,ty-12,a,1.45,'#ffd873');
+      c.save();c.translate(tx,ty);sigShock(c,38,p,'#ffe9a8',4);c.restore();
+    }else{
+      // Altı gölge silüeti aralıklı kayar; ana karakter izi en parlak kalır.
+      for(let i=0;i<7;i++){
+        const k=i/7,travel=Math.max(0,Math.min(1,p*1.3-k*.12)),x=x1+dx*travel,y=y1+dy*travel;
+        c.globalAlpha=(1-p)*(.12+.56*(1-k));c.save();c.translate(x,y-14);c.rotate(a*.16);oval(c,0,0,9,15,i%2?'rgba(183,157,255,.55)':'rgba(75,53,125,.7)');star(c,0,-12,3,1,4,'#e9ddff');c.restore();
+      }
+      c.globalAlpha=u.a;stroke(c,[[x1,y1-12],[x2,y2-12]],u.col,6*u.a+1);stroke(c,[[x1,y1-12],[x2,y2-12]],'#fff',1.8);
+      for(let i=0;i<4;i++){const k=Math.max(0,Math.min(1,p*1.4-i*.2));if(k)stroke(c,[[x1+dx*k,y1+dy*k-20],[x1+dx*k-dx/L*18,y1+dy*k-20-dy/L*18]],'#eadfff',1.7*(1-k)+.5);}
+      c.translate(x2,y2);sigShock(c,44,p,u.col,5);for(let i=0;i<3;i++)sigBlade(c,Math.cos(i*TAU/3+p)*22,Math.sin(i*TAU/3+p)*12,p*3+i,11,'#e4d8ff');
+    }
+    c.restore();
   },
-  poison(c, f, p, u) {   // zehir: baloncuk, damla, çarpı kesik
-    c.translate(f.tx ?? f.x, (f.ty ?? f.y)); c.globalAlpha = u.a * 0.55; glow(c, 0, -6, 46, u.rgb, 0.7); c.globalAlpha = 1;
-    const k = Math.min(1, p * 3); stroke(c, [[-24, -26], [-24 + 48 * k, 20 * k - 26 + 6]], u.col, 6 * u.a + 1); stroke(c, [[-24, -26], [-24 + 48 * k, 20 * k - 20]], '#fff', 1.6);
-    for (let i = 0; i < 9; i++) { const q = (p * 1.1 + i / 9) % 1, x = (sigRnd(i) - 0.5) * 44, y = -q * 54; c.globalAlpha = (1 - q) * 0.9; oval(c, x, y, 4 + 3 * sigRnd(i, 1), 4 + 3 * sigRnd(i, 1), i % 2 ? u.col : '#d6ff9a'); oval(c, x - 1, y - 1, 1.3, 1.3, '#fff'); }
-    c.globalAlpha = u.a; for (let i = 0; i < 5; i++) { const x = (i - 2) * 11, y = 12 + p * 22; oval(c, x, y, 2.4, 4.6, u.col); }
+  poison(c, f, p, u) {   // zehirli bıçak veya Kam'ın yaşayan zehir ruhu
+    const role=u.role||'';c.save();c.translate(f.tx??f.x,(f.ty??f.y));
+    if(role==='kam'){
+      const fade=1-p;glow(c,0,-10,48,'156,226,111',.55*fade);
+      // Sisli ruh hedefe çarpar, sonra üç küçük ruh çevresinde dönerek zehir bırakır.
+      const sx=-f.cx+(f.tx??f.x),sy=-f.cy+(f.ty??f.y),q=easeOut(Math.min(1,p*2.3));
+      const px=-sx*(1-q),py=-sy*(1-q)-14*Math.sin(q*Math.PI);
+      sigWisp(c,px,py,12,'#a9ed6c',p,1);
+      for(let i=0;i<3;i++){const a=p*5+i*TAU/3,d=15+13*easeOut(Math.max(0,(p-.18)/.82));sigWisp(c,Math.cos(a)*d,Math.sin(a)*d*.55-8,7,i%2?'#c8ff88':'#9b75d7',p,i);}
+      for(let i=0;i<7;i++){const a=i*TAU/7+p*2.4,d=24+18*easeOut(p);stroke(c,[[Math.cos(a)*d*.5,Math.sin(a)*d*.25-8],[Math.cos(a)*d,Math.sin(a)*d*.5-8]],i%2?'#e2ffb4':'#cb9aff',2.2*fade);}
+      c.globalAlpha=fade;hoop(c,0,10,18+30*easeOut(p),10+15*easeOut(p),'#a9ed6c',3*fade+1);
+    }else{
+      const k=Math.min(1,p*3),fade=1-p;glow(c,0,-6,46,u.rgb,.62*fade);
+      c.globalAlpha=fade;stroke(c,[[-30,-28],[-18,-15],[4,4],[22,19]],u.col,9*fade+2);stroke(c,[[-30,-28],[-18,-15],[4,4],[22,19]],'#f3ffd9',2.2*fade);
+      for(let i=0;i<9;i++){const q=(p*1.1+i/9)%1,x=(sigRnd(i)-.5)*50,y=-q*58; c.globalAlpha=(1-q)*.9;glow(c,x,y,8,u.rgb,.4);oval(c,x,y,3+2*sigRnd(i,1),4+2*sigRnd(i,2),i%2?u.col:'#d6ff9a');}
+      c.globalAlpha=fade;for(let i=0;i<5;i++){const x=(i-2)*11,y=14+p*22;oval(c,x,y,2.4,4.6,u.col);}
+    }
+    c.restore();
   },
   smoke(c, f, p, u) {   // duman bulutu
     c.translate(f.cx, f.cy + 6); const R = Math.max(70, f.r || 100);
     for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + sigRnd(i), d = R * 0.7 * easeOut(Math.min(1, p * 1.6)) * (0.4 + 0.6 * sigRnd(i, 2)); sigPuff(c, Math.cos(a) * d, Math.sin(a) * d * 0.5 - 10 - p * 16, 16 + 16 * sigRnd(i, 3) + 10 * p, i % 3 ? 'rgba(60,52,80,.75)' : 'rgba(150,140,175,.6)', Math.min(1, u.a * 1.5)); }
     sigShock(c, R, p, u.col, 4);
   },
-  rain(c, f, p, u) {   // bıçak/ok yağmuru
-    const hits = f.hits?.length ? f.hits : [[f.x, f.y]];
-    hits.slice(0, 6).forEach(([hx, hy], j) => { for (let i = 0; i < 6; i++) { const q = Math.max(0, Math.min(1, (p * 1.4 - (j * 0.08 + i * 0.06)) / 0.45)); if (q <= 0 || q >= 1.3) continue; const x = hx + (sigRnd(i, j) - 0.5) * 50, y = hy - 130 * (1 - Math.min(1, q)); c.globalAlpha = q < 1 ? 1 : Math.max(0, 1.3 - q) * 3; stroke(c, [[x, y - 22], [x, y]], u.col, 2.4); sigBlade(c, x, y, Math.PI / 2, 8, '#ffffff'); if (q >= 0.95) { c.save(); c.translate(x, hy + 6); sigShock(c, 18, Math.min(1, (q - 0.95) * 3), u.col, 3); c.restore(); } } });
+  rain(c, f, p, u) {   // sınıfa göre düşen bıçaklar veya ok sağanağı
+    const hits=f.hits?.length?f.hits:[[f.x,f.y]],archer=u.role==='okcu';
+    hits.slice(0,6).forEach(([hx,hy],j)=>{
+      const count=archer?8:6;
+      for(let i=0;i<count;i++){
+        const delay=j*.075+i*(archer?.045:.06),q=Math.max(0,Math.min(1,(p-delay)/.38));if(q<=0)continue;
+        const a=i*2.4+j*.7,spread=archer?34:27,x=hx+(sigRnd(i,j)-.5)*spread,y=hy-138*(1-easeOut(q));
+        c.globalAlpha=u.a*(q<.84?1:Math.max(0,(1-q)/.16));
+        if(archer){
+          const angle=Math.PI/2+(sigRnd(i,j+2)-.5)*.18;
+          stroke(c,[[x-6,y-32],[x,y-7]],'rgba(175,220,255,.7)',3);sigArrow(c,x,y,angle,.82,u.col,1);
+        }else{
+          c.save();c.translate(x,y);c.rotate(a+p*2);sigBlade(c,0,0,Math.PI/2,10,i%2?'#ffffff':u.col);c.restore();
+        }
+        if(q>.82){c.save();c.translate(x,hy+5);sigShock(c,archer?22:18,(q-.82)/.18,u.col,3);c.restore();}
+      }
+    });
+    if(archer){c.save();c.globalAlpha=(1-p)*.5;hoop(c,f.x,f.y+8,Math.max(20,f.r||80),Math.max(12,(f.r||80)*.55),u.col,2,-p*2,-p*2+4.8);c.restore();}
   },
   execute(c, f, p, u) {   // infaz: dev çapraz kesik
     c.translate(f.tx ?? f.x, (f.ty ?? f.y) - 8); const k = easeOut(Math.min(1, p * 3.2)), fade = p < 0.5 ? 1 : (1 - p) / 0.5;
@@ -11488,11 +11599,25 @@ const SIG = {
     }
     if(p<.25){c.save();c.globalAlpha=(.25-p)/.25*u.a;const a=base;c.translate(x1,y1);c.rotate(a);hoop(c,0,0,25,13,u.col,2,-.8,.8);glow(c,0,0,28,u.rgb,.55);c.restore();}
   },
-  trap(c, f, p, u) {   // yer sembolü + dikenler
-    c.translate(f.x, f.y + 8); const R = Math.max(70, f.r || 90), grow = easeOut(Math.min(1, p * 2.5)), fade = p < 0.6 ? 1 : (1 - p) / 0.4; c.globalAlpha = fade;
-    hoop(c, 0, 0, R * grow, R * grow * 0.55, u.col, 4); hoop(c, 0, 0, R * grow * 0.7, R * grow * 0.38, '#ffffff', 1.6);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.cos(a) * R * 0.85, y = Math.sin(a) * R * 0.85 * 0.55, h = 26 * Math.min(1, p * 3) * (0.7 + 0.3 * sigRnd(i)); shape(c, [[x - 4, y], [x, y - h], [x + 4, y]], u.col, '#2a1d12', 1); }
-    c.globalAlpha = fade * 0.5; glow(c, 0, -6, R * 0.8, u.rgb, 0.45);
+  trap(c, f, p, u) {   // okçunun çelik tuzağı veya Kam'ın mühürlü totemi
+    const R=Math.max(70,f.r||90),grow=easeOut(Math.min(1,p*2.2)),fade=p<.62?1:(1-p)/.38;
+    c.save();c.translate(f.x,f.y+8);c.globalAlpha=fade;
+    if(u.role==='kam'){
+      hoop(c,0,0,R*grow,R*.53*grow,'#b0d06a',4*fade+1);hoop(c,0,0,R*.68*grow,R*.36*grow,'#d9b4ff',2*fade,p*2,-p*2+4.6);
+      // Totem yerden yükselirken kök halkaları açılır ve mühür parçacıkları döner.
+      const rise=easeOut(Math.min(1,p*2.5));sigTotem(c,0,18-rise*66,34,rise,'#b0d06a',1);
+      for(let i=0;i<6;i++){const a=i/6*TAU-p*2,d=R*.62*grow;const x=Math.cos(a)*d,y=Math.sin(a)*d*.5;stroke(c,[[x,y+10],[x+Math.cos(a)*14,y-15]],i%2?'#d5b1ff':'#c4e98a',2.5*fade);star(c,x+Math.cos(a)*14,y-15,4,1.5,4,i%2?'#efdfff':'#edffd0');}
+      for(let i=0;i<8;i++){const a=i/8*TAU+p*2.5;sigWisp(c,Math.cos(a)*R*.42,Math.sin(a)*R*.22-12,6,i%2?'#c58bff':'#b8ed7b',p,i);}
+    }else{
+      hoop(c,0,0,R*grow,R*.55*grow,u.col,4*fade+1);hoop(c,0,0,R*.7*grow,R*.4*grow,'#fff',1.8*fade+.5);
+      for(let i=0;i<12;i++){
+        const a=i/12*TAU+p*.12,x=Math.cos(a)*R*.78*grow,y=Math.sin(a)*R*.78*.55*grow;
+        const h=(18+(i%4)*5)*Math.min(1,Math.max(0,p*3-(i%3)*.12));
+        shape(c,[[x-5,y+3],[x-2,y-h*.55],[x,y-h],[x+3,y-h*.52],[x+5,y+3]],i%2?'#d9ecff':'#ffca87','#38415a',1.1);
+        stroke(c,[[x,y-h+3],[x+1,y-2]],'#fff',1.1*fade);
+      }
+    }
+    glow(c,0,-7,R*.78,u.rgb,.38*fade);c.restore();
   },
   eagle(c, f, p, u) {   // ruh kartalı: yatay süzülme + rüzgâr çizgileri
     c.translate(f.cx, f.cy - 18); c.globalAlpha = u.a * 0.5; glow(c, 0, 0, 70, u.rgb, 0.5); c.globalAlpha = 1;
@@ -11500,24 +11625,23 @@ const SIG = {
     shape(c, [[x - 30, y - flap], [x - 6, y - 4], [x + 22, y], [x - 6, y + 4]], u.col, '#fff', 1.4); shape(c, [[x + 30, y - flap], [x + 6, y - 4], [x - 22, y], [x + 6, y + 4]], u.col, '#fff', 1.4); oval(c, x + 6, y, 7, 4, '#ffffff'); shape(c, [[x + 12, y], [x + 22, y + 2], [x + 12, y + 3]], '#ffe08a');
     for (let i = 0; i < 7; i++) { const q = (p + i / 7) % 1; stroke(c, [[-60 + 120 * q - 24, -20 + i * 7], [-60 + 120 * q, -20 + i * 7]], 'rgba(220,255,248,.8)', 1.6); }
   },
-  pierce(c, f, p, u) {   // delici ok: uçta ok başı, geride katmanlı ışık izi
-    const x1=f.cx, y1=f.cy-12, x2=f.x2??f.tx??f.x, y2=(f.y2??f.ty??f.y)-8;
-    const q=Math.min(1,p/.72), e=easeOut(q), fade=p<.72?1:Math.max(0,(1-p)/.28);
-    const ex=x1+(x2-x1)*e, ey=y1+(y2-y1)*e, ang=Math.atan2(y2-y1,x2-x1);
-    c.save();
-    c.globalAlpha=u.a*fade;
-    stroke(c,[[x1,y1],[ex,ey]],'rgba(118,190,255,.38)',25*fade+2);
-    stroke(c,[[x1,y1],[ex,ey]],u.col,12*fade+1);
-    stroke(c,[[x1,y1],[ex,ey]],'#f6fdff',3.2*fade);
-    for(let i=0;i<4;i++){
-      const k=Math.max(0,e-i*.055), tx=x1+(x2-x1)*k, ty=y1+(y2-y1)*k;
-      if(k>0) sigArrow(c,tx,ty,ang,1.1-i*.12,i%2?'#ffffff':u.col,fade*(1-i*.16));
-    }
-    glow(c,x1,y1,30,u.rgb,.76*fade);
-    if(p>.58){
-      const impact=Math.min(1,(p-.58)/.42);
-      c.save();c.translate(x2,y2);glow(c,0,0,38,'180,220,255',.76*(1-impact));
-      sigShock(c,52,impact,u.col,6);sigRays(c,10,8,34,'#ffffff',2,impact*.22);sigSparks(c,13,38,impact,'#e5f7ff',5,3);c.restore();
+  pierce(c, f, p, u) {   // okçu ışın oku veya mızraklının delici hamlesi
+    const x1=f.cx,y1=f.cy-12,x2=f.x2??f.tx??f.x,y2=(f.y2??f.ty??f.y)-8;
+    const q=Math.min(1,p/(u.role==='mizrakli'?.78:.72)),e=easeOut(q),fade=p<(u.role==='mizrakli'?.78:.72)?1:Math.max(0,(1-p)/(u.role==='mizrakli'?.22:.28));
+    const ex=x1+(x2-x1)*e,ey=y1+(y2-y1)*e,ang=Math.atan2(y2-y1,x2-x1);
+    c.save();c.globalAlpha=u.a*fade;
+    if(u.role==='mizrakli'){
+      // Uzun mızrak gövdeden hedefe doğru uzar; ok gibi fırlamaz, itişin ağırlığı görünür.
+      stroke(c,[[x1,y1],[ex,ey]],'rgba(255,211,120,.34)',28*fade+2);
+      stroke(c,[[x1,y1],[ex,ey]],'#8c6441',13*fade+1);stroke(c,[[x1,y1],[ex,ey]],'#efd399',7*fade+1);stroke(c,[[x1,y1],[ex,ey]],'#fff6da',2.2*fade);
+      for(let i=0;i<4;i++){const k=Math.max(0,e-i*.065),tx=x1+(x2-x1)*k,ty=y1+(y2-y1)*k;c.globalAlpha=u.a*fade*(1-i*.17);stroke(c,[[tx,ty],[tx-27*Math.cos(ang),ty-27*Math.sin(ang)]],i%2?'#fff1bf':'#ffd873',4-i*.55);}
+      c.globalAlpha=u.a*fade;c.save();c.translate(ex,ey);c.rotate(ang);shape(c,[[-16,-5],[4,-5],[23,0],[4,5],[-16,5]],'#e6c37b','#533a2c',1.5);shape(c,[[3,-3],[19,0],[3,3]],'#fff3cf','#8f633a',.8);c.restore();
+      if(p>.55){const hit=Math.min(1,(p-.55)/.45);c.save();c.translate(x2,y2);sigShock(c,58,hit,'#ffe4a1',5);sigRays(c,9,8,32,'#fff4d6',2,hit*.3);sigSparks(c,12,42,hit,'#ffe3a0',5,4);c.restore();}
+    }else{
+      stroke(c,[[x1,y1],[ex,ey]],'rgba(118,190,255,.38)',25*fade+2);stroke(c,[[x1,y1],[ex,ey]],u.col,12*fade+1);stroke(c,[[x1,y1],[ex,ey]],'#f6fdff',3.2*fade);
+      for(let i=0;i<4;i++){const k=Math.max(0,e-i*.055),tx=x1+(x2-x1)*k,ty=y1+(y2-y1)*k;if(k>0)sigArrow(c,tx,ty,ang,1.1-i*.12,i%2?'#ffffff':u.col,fade*(1-i*.16));}
+      glow(c,x1,y1,30,u.rgb,.76*fade);
+      if(p>.58){const impact=Math.min(1,(p-.58)/.42);c.save();c.translate(x2,y2);glow(c,0,0,38,'180,220,255',.76*(1-impact));sigShock(c,52,impact,u.col,6);sigRays(c,10,8,34,'#ffffff',2,impact*.22);sigSparks(c,13,38,impact,'#e5f7ff',5,3);c.restore();}
     }
     c.restore();
   },
@@ -11549,14 +11673,34 @@ const SIG = {
     for (let i = 0; i < 8; i++) sigPuff(c, Math.cos(i) * R * 0.5 * e, -20 - q * 60 + Math.sin(i * 2) * 14, 14 + 18 * q, 'rgba(70,50,45,.6)', (1 - q) * 0.9);
   },
   // Şifacı / Kam
-  groupheal(c, f, p, u) {   // yükselen yeşil halkalar ve haçlar
-    c.translate(f.cx, f.cy + 6); const R = Math.max(80, f.r || 90); c.globalAlpha = u.a * 0.5; glow(c, 0, -10, R, u.rgb, 0.5); c.globalAlpha = 1;
-    for (let k = 0; k < 3; k++) { const q = Math.max(0, Math.min(1, p * 1.5 - k * 0.18)); if (!q) continue; c.globalAlpha = (1 - q); hoop(c, 0, -q * 30, R * (0.5 + 0.5 * easeOut(q)), R * 0.28 * (0.5 + 0.5 * easeOut(q)), u.col, 5 * (1 - q) + 1); }
-    for (let i = 0; i < 9; i++) { const q = (p * 1.1 + i / 9) % 1, x = Math.cos(i * 2.4) * R * 0.6, y = -q * 70; c.globalAlpha = (1 - q); stroke(c, [[x - 4, y], [x + 4, y]], '#ffffff', 2.4); stroke(c, [[x, y - 4], [x, y + 4]], '#ffffff', 2.4); }
+  groupheal(c, f, p, u) {   // şifacının kutsal artıları veya Kam'ın ata ruhları
+    const R=Math.max(80,f.r||90),fade=1-p; c.save();c.translate(f.cx,f.cy+6);
+    glow(c,0,-10,R,u.rgb,.5*fade);
+    for(let k=0;k<3;k++){const q=Math.max(0,Math.min(1,p*1.5-k*.18));if(!q)continue;c.globalAlpha=1-q;hoop(c,0,-q*30,R*(.5+.5*easeOut(q)),R*.28*(.5+.5*easeOut(q)),u.col,5*(1-q)+1);}
+    if(u.role==='kam'){
+      for(let i=0;i<5;i++){const a=p*1.4+i*TAU/5,d=R*(.32+.12*Math.sin(p*5+i)),x=Math.cos(a)*d,y=-18+Math.sin(a)*d*.4-p*24;sigWisp(c,x,y,9,i%2?'#c58bff':'#a9ed6c',p,i);}
+      for(let i=0;i<8;i++){const a=i/8*TAU+p*1.3,d=R*.62;const x=Math.cos(a)*d,y=Math.sin(a)*d*.34-10;stroke(c,[[x,y+6],[x+Math.cos(a)*10,y-7]],i%2?'#d9b4ff':'#d2f5a0',1.5);}
+    }else{
+      for(let i=0;i<9;i++){const q=(p*1.1+i/9)%1,x=Math.cos(i*2.4)*R*.6,y=-q*70;c.globalAlpha=1-q;stroke(c,[[x-4,y],[x+4,y]],'#ffffff',2.4);stroke(c,[[x,y-4],[x,y+4]],'#ffffff',2.4);}
+    }
+    c.restore();
   },
-  bloom(c, f, p, u) {   // doğa: yapraklar ve çiçek halkası
-    c.translate(f.cx, f.cy + 6); const R = Math.max(90, f.r || 110); c.globalAlpha = u.a * 0.5; glow(c, 0, -8, R, u.rgb, 0.5); c.globalAlpha = 1; sigShock(c, R, p, u.col, 6);
-    for (let i = 0; i < 16; i++) { const q = (p * 1.2 + i / 16) % 1, a = i * 2.4 + p * 3, d = R * 0.8 * q, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.5 - q * 50; c.globalAlpha = 1 - q; c.save(); c.translate(x, y); c.rotate(a); shape(c, [[-6, 0], [0, -3], [6, 0], [0, 3]], i % 3 ? '#8fe394' : '#ffe9a8', '#2a4a2a', 1); c.restore(); }
+  bloom(c, f, p, u) {   // şifacının çiçek halesi veya Kam'ın saldıran kökleri
+    const R=Math.max(90,f.r||110),e=easeOut(Math.min(1,p*1.35)),fade=1-p;c.save();c.translate(f.x,f.y+6);
+    glow(c,0,-8,R,'140,235,132',.48*fade);sigShock(c,R,p,u.col,6);
+    if(u.role==='kam'){
+      // Topraktan çıkan kökler hedefi sarar; mor ata ruhları damarlar boyunca ilerler.
+      for(let i=0;i<10;i++){const a=i/10*TAU+p*.13,d=R*(.35+.55*e),x=Math.cos(a)*d,y=Math.sin(a)*d*.52;
+        const q=Math.min(1,Math.max(0,p*2.6-(i%4)*.1)),h=20+27*q;
+        bend(c,0,8,x*.45,y-h*.4,x,y-h,'#67483b',5);bend(c,0,8,x*.45,y-h*.4,x,y-h,i%2?'#9bd66b':'#b99062',2.8);
+        shape(c,[[x-5,y-h+3],[x,y-h-5],[x+5,y-h+3]],'#a9dd70','#4f4938',.8);
+        if(i%2===0)sigWisp(c,x,y-h-8,6,'#c58bff',p,i);
+      }
+      for(let i=0;i<7;i++){const a=i/7*TAU-p*2;star(c,Math.cos(a)*R*.5*e,Math.sin(a)*R*.27*e-10,4,1.5,4,i%2?'#dbb3ff':'#d5ffa0');}
+    }else{
+      for(let i=0;i<12;i++){const q=(p*1.2+i/12)%1,a=i*2.4+p*2,d=R*.8*q,x=Math.cos(a)*d,y=Math.sin(a)*d*.5-q*50;c.globalAlpha=1-q;c.save();c.translate(x,y);c.rotate(a);shape(c,[[-7,0],[0,-4],[7,0],[0,4]],i%3?'#8fe394':'#ffe9a8','#2a4a2a',1);c.restore();}
+    }
+    c.restore();
   },
   smite(c, f, p, u) {   // kutsal ışık sütunu
     c.translate(f.x, f.y + 6); const fade = p < 0.5 ? 1 : (1 - p) / 0.5, w = 26 * Math.min(1, p * 5) * (1 - p * 0.4);
@@ -11955,7 +12099,7 @@ const SKILL_FX = {
   // ---- Skill imzası: her skilin kendi büyük animasyonu (f.icon'a göre). f: { x,y: merkez, cx,cy: kahraman, tx,ty: hedef, hits, r, ang, pts, x2,y2, color } ----
   sig(c, f, p, calm = false) {
     if (f.mageArt) { drawMageSpell(c, f, p, calm); return; }
-    const { color: col, icon, motion, cx, cy } = f, rgb = fxRgb(col);
+    const { color: col, icon, motion, cx, cy, role } = f, rgb = fxRgb(col);
     const release = motion === 'shot' ? 0.15 : 0.17;
     const art = SIG[icon] || SIG.burst;
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -11983,7 +12127,7 @@ const SKILL_FX = {
         hoop(c, f.x, f.y + 10, r, r * 0.48, col, 2);
         if (motion === 'shot' && (f.tx !== cx || f.ty !== cy)) stroke(c, [[cx, cy - 7], [f.tx, f.ty - 7]], col, 2);
       } else {
-        drawing(c, f, q, { a: 1 - q, e: easeOut(q), rgb, col });
+        drawing(c, f, q, { a: 1 - q, e: easeOut(q), rgb, col, role });
       }
       if (!calm && q > 0.22 && q < 0.74 && f.hits?.length) {
         const impact = (q - 0.22) / 0.52;
@@ -18448,7 +18592,10 @@ function boot(saved) {
   function useSkillSlot(i) {
     const m = selected(), { skill, rank } = skillAt(game, m, i);
     const ready = skill && rank && !m.down && m.castGap <= 0 && !isBroken(m.gear.weapon) && skillWait(m, i) <= 0 && m.mp >= skill.mp;
-    if (skill?.aimAtCursor && ready) { aimingSkillSlot = i; aimTouchConfirm = false; return true; }
+    if (skill?.aimAtCursor && ready) {
+      if (aimingSkillSlot === i) { aimingSkillSlot = -1; aimTouchConfirm = false; return true; }
+      aimingSkillSlot = i; aimTouchConfirm = false; return true;
+    }
     aimingSkillSlot = -1; aimTouchConfirm = false;
     const ok = castSkillNow(game, m, i);
     if (ok) { saver.touch(); updatePanel(); }
@@ -18476,7 +18623,7 @@ function boot(saved) {
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x, y); ctx.lineWidth = 1.5; ctx.strokeStyle = good ? `${color}a8` : 'rgba(255,110,110,.8)'; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = good ? '#fff1d1' : '#ffd0d0';
-    ctx.fillText(`${skill.name} · ${good ? (aimTouchConfirm ? 'Tekrar dokun: kullan' : 'Sol tıkla: kullan') : 'Menzil dışında'}`, x, Math.max(16, y - radius - 8));
+    ctx.fillText(`${skill.name} · ${good ? (touchUI(w,h) ? 'Dokun: kullan' : 'Sol tıkla: kullan') : 'Menzil dışında'}`, x, Math.max(16, y - radius - 8));
     ctx.restore();
   }
   // Telefonda iki parmakla yakınlaştırma / uzaklaştırma (bilgisayarda Ctrl + tekerlek)
@@ -18524,19 +18671,23 @@ function boot(saved) {
       return;
     }
     if (game.members[0].down) return;
-    // Skill çubuğuna dokunmak yürütme komutu sayılmaz
+    // Nişanlı alan yeteneği telefonda tek dokunuşla kullanılır. Çubuk dışındaki dokunuş,
+    // mob seçimi veya hareket komutu olarak yorumlanmadan önce hedef noktasıdır.
     const bar = skillBarRect(canvas.clientWidth, canvas.clientHeight);
+    const k = sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h
+      ? skillSlotAt(canvas.clientWidth, canvas.clientHeight, sx, sy) : -1;
+    if (aimingSkillSlot >= 0 && k < 0) {
+      aimTouchConfirm = false;
+      finishSkillAim(p);
+      return;
+    }
+    // Skill çubuğuna dokunmak yürütme komutu sayılmaz
     if (sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h) {
-      const k = skillSlotAt(canvas.clientWidth, canvas.clientHeight, sx, sy);
       if (k >= 0 && k < SKILL_SLOTS) useSkillSlot(k);
       else if (k === SKILL_SLOTS) { aimingSkillSlot = -1; drink('hp'); }
       else if (k === SKILL_SLOTS + 1) { aimingSkillSlot = -1; drink('mp'); }
       else if (k === SKILL_SLOTS + 2 && game.spirit?.quick && awakenSpirit(game)) { aimingSkillSlot = -1; saver.touch(); updatePanel(); }
       return;
-    }
-    if (aimingSkillSlot >= 0) {
-      if (e.pointerType === 'touch' && !aimTouchConfirm) { aimTouchConfirm = true; return; }
-      aimTouchConfirm = false; finishSkillAim(p); return;
     }
     if (apetActive(game)) {
       const F = playerFrameLayout(canvas.clientWidth);
