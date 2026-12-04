@@ -86,6 +86,9 @@ html.fs #npc-depot { top:8px; }
   backdrop-filter:blur(18px) saturate(1.18); scrollbar-width:thin; scrollbar-color:#63718e #182033;
   font:14px/1.45 var(--body,system-ui,sans-serif);
 }
+/* ID selectors above force the visible grid layout; restore hidden's intended behavior
+   with matching specificity so unopened hub panels never stack over the active panel. */
+#quest-panel[hidden],#ach-panel[hidden],#book-panel[hidden],#adv-panel[hidden],#guild-panel[hidden],#rift-panel[hidden],#honor-panel[hidden] { display:none!important; }
 #quest-panel{--hub-accent:#a8e6a1}
 #ach-panel{--hub-accent:#d7a9ff}
 #book-panel{--hub-accent:#8de2f6}
