@@ -106,7 +106,49 @@ html.fs #npc-depot { top:8px; }
 #ach-panel::before{content:"✦  KUPALAR & HEDEFLER"}
 #book-panel::before{content:"◈  MACERA DEFTERİ"}
 #adv-panel::before{content:"⚔  MACERA GÜNLÜĞÜ"}
-#guild-panel::before{content:"⚑  LONCA MERKEZİ"}
+#guild-panel::before{content:"⇄  TAKAS"}
+/* Lonca penceresi: Silkroad tarzı, kendi başına açılır ve başlığından sürüklenir */
+#lonca-win{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:72;box-sizing:border-box;width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 80px);display:flex;flex-direction:column;background:linear-gradient(#1c212d,#11141b);border:1px solid #66789a;border-radius:5px;box-shadow:0 0 0 1px #07090d,0 16px 44px #000d;color:#dfe6f2;font:13px/1.35 var(--body,system-ui,sans-serif)}
+#lonca-win[hidden]{display:none}
+#lonca-win .lw-title{position:relative;display:flex;justify-content:center;align-items:center;padding:6px 34px;background:linear-gradient(#45526e,#252d3f);border-bottom:1px solid #66789a;border-radius:5px 5px 0 0;font:700 13px var(--display,serif);letter-spacing:.16em;color:#f4f7ff;cursor:grab;touch-action:none;user-select:none}
+#lonca-win .lw-title button{position:absolute;right:5px;top:4px;width:24px;height:22px;padding:0;border:1px solid #9aa8c4;border-radius:3px;background:#2a3246;color:#fff;font-size:13px;cursor:pointer}
+#lonca-body{overflow:auto;padding:8px;display:grid;gap:7px;align-content:start;scrollbar-width:thin}
+#lonca-win .lw-tabs{display:flex;gap:3px;border-bottom:1px solid #3c4a63;padding-bottom:4px}
+#lonca-win .lw-tabs button{flex:0 0 auto;min-width:78px;padding:5px 10px;border:1px solid #4c5d7e;border-bottom:0;border-radius:4px 4px 0 0;background:linear-gradient(#2c3650,#1d2436);color:#aab6cf;font:600 12px var(--body,system-ui,sans-serif);cursor:pointer}
+#lonca-win .lw-tabs button[aria-selected=true]{background:linear-gradient(#5b7099,#34405c);color:#fff}
+#lonca-win .lw-name{display:grid;grid-template-columns:1fr auto;border:1px solid #3c4a63;background:#0c0f15}
+#lonca-win .lw-name b{padding:5px 10px;text-align:center;color:#fff;font-size:14px}
+#lonca-win .lw-name span{padding:5px 14px;border-left:1px solid #3c4a63;color:#ffe08a;font-weight:700}
+#lonca-win .lw-info{display:grid;grid-template-columns:auto 1fr auto auto;gap:5px 12px;align-items:center;padding:7px 10px;border:1px solid #2c3850;background:#151a25}
+#lonca-win .lw-info em{font-style:normal;color:#9fb0cc}
+#lonca-win .lw-gp{grid-column:2 / -1;position:relative;height:15px;border:1px solid #445371;background:#0b0e14}
+#lonca-win .lw-gp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6fd0,#7fd6ff)}
+#lonca-win .lw-gp small{position:relative;display:block;text-align:center;font-size:10.5px;line-height:13px;color:#fff}
+#lonca-win .lw-notice{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+#lonca-win .lw-notice em{font-style:normal;padding:4px 10px;background:linear-gradient(#34405c,#232b3e);border:1px solid #4c5d7e;color:#cfd9ee}
+#lonca-win .lw-notice span{padding:4px 8px;border:1px solid #2c3850;background:#0c0f15;min-height:16px;overflow-wrap:anywhere}
+#lonca-win .lw-table{overflow:auto;border:1px solid #3c4a63;background:#0b0e14;min-height:150px;max-height:260px}
+#lonca-win table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+#lonca-win th{position:sticky;top:0;padding:4px 6px;background:linear-gradient(#3e4c6c,#2a344b);color:#e9eefc;font-weight:600;text-align:center;border-right:1px solid #1a2030;white-space:nowrap}
+#lonca-win td{padding:4px 6px;text-align:center;color:#ffcf7a;border-bottom:1px solid #161c28;white-space:nowrap}
+#lonca-win td:first-child{text-align:left}
+#lonca-win tr[data-lw-sel]{cursor:pointer}
+#lonca-win tr[data-lw-sel]:hover td{background:#1a2234}
+#lonca-win tr.on td{background:#2d3f63;color:#fff}
+#lonca-win td .on{color:#7dff9b}
+#lonca-win td small{color:#9fb0cc}
+#lonca-win .lw-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+#lonca-win button.sro,#lonca-win .lw-edit button,#lonca-win .deal button,#lonca-win .row button{min-height:28px;padding:4px 12px;border:1px solid #8e8466;border-radius:3px;background:linear-gradient(#c7bc98,#8f8463);color:#1c1810;font:700 12px var(--body,system-ui,sans-serif);cursor:pointer}
+#lonca-win button:disabled{opacity:.45;cursor:not-allowed}
+#lonca-win .lw-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid #5d6f8f;background:#18202f}
+#lonca-win .lw-edit input,#lonca-win .lw-edit select,#lonca-win .row input,#lonca-win .row select{min-height:26px;padding:2px 6px;background:#0c0f15;color:#fff;border:1px solid #4c5d7e;border-radius:3px;font:12px var(--body,system-ui,sans-serif)}
+#lonca-win .lw-edit input{flex:1 1 160px}
+#lonca-win .deal{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #2c3850;background:#151a25}
+#lonca-win .deal>span{flex:1 1 auto;min-width:0}
+#lonca-win .deal small,#lonca-win small{display:block;color:#aab6cf;font-size:12px}
+#lonca-win .lw-msg{color:#ffe08a}
+#lonca-win .lw-sel{color:#cfd9ee;font-size:12px}
+@media (max-width:560px){#lonca-win{top:8px;max-height:calc(100dvh - 16px)}#lonca-win .lw-info{grid-template-columns:auto 1fr}#lonca-win .lw-gp{grid-column:1 / -1}#lonca-win .lw-btns button{flex:1 1 30%}}
 #rift-panel::before{content:"✧  GÖK YARIĞI"}
 #honor-panel::before{content:"♛  ONUR & ŞEREF"}
 #quest-panel .panel-x,#ach-panel .panel-x,#book-panel .panel-x,#adv-panel .panel-x,#guild-panel .panel-x,#rift-panel .panel-x,#honor-panel .panel-x {
@@ -487,6 +529,7 @@ html.simple #quest-open::before { content: '📜'; }
 html.simple #book-open::before { content: '📖'; }
 html.simple #adv-open::before { content: '🧭'; }
 html.simple #guild-open::before { content: '🛡️'; }
+html.simple #trade-open::before { content: '⇄'; }
 html.simple #rift-open::before { content: '🌀'; }
 html.simple #set-open::before { content: '⚙️'; }
 html.simple #music-toggle::before { content: '🎵'; }
@@ -1842,6 +1885,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="book-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Defter sekmesini kapat">✕</button><div id="book-body"></div></div>
   <div id="adv-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Macera sekmesini kapat">✕</button><div id="adv-body" style="display:grid;gap:6px"></div></div>
   <div id="guild-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9be0a8;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Lonca sekmesini kapat">✕</button><div id="guild-body" style="display:grid;gap:6px"></div></div>
+  <section id="lonca-win" role="dialog" aria-label="Lonca" hidden><div class="lw-title" title="Tut ve sürükle; çift tıkla: ilk yerine"><span>LONCA</span><button type="button" data-lw-close aria-label="Lonca penceresini kapat">✕</button></div><div id="lonca-body"></div></section>
   <div id="rift-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #d9b8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Yarık sekmesini kapat">✕</button><div id="rift-body"></div></div>
   <div id="rift-hud" hidden style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(30,16,48,.85);border:1px solid #d9b8ff;border-radius:8px;padding:2px 10px;font:700 12px var(--body);color:#ecd9ff;pointer-events:none;white-space:nowrap"></div>
   <div id="set-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9fd4ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(290px,calc(100vw - 24px))"><b style="color:#9fd4ff">Ayarlar</b>
@@ -1881,7 +1925,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <button id="honor-open" aria-pressed="false" aria-controls="honor-panel" title="Düello onur puanınla süreli buf al (şehirde)">Onur</button>
     <button id="music-toggle" class="sk" aria-pressed="true" title="Oyun müziği: Açık, Kısık, Kapalı">Müzik: Açık</button>
     <button id="rift-open" class="sk" hidden aria-pressed="false" aria-controls="rift-panel" title="Gök Yarığı: anahtarla girilen 110. seviye meydan okuma haritası">Yarık</button>
-    <button id="guild-open" class="sk" aria-pressed="false" aria-controls="guild-panel" title="Lonca ve oyuncular arası takas">Lonca</button>
+    <button id="guild-open" class="sk" aria-pressed="false" aria-controls="lonca-win" title="Lonca penceresi">Lonca</button>
+    <button id="trade-open" class="sk" aria-pressed="false" aria-controls="guild-panel" title="Oyuncular arası takas ve hediye">Takas</button>
     <button id="adv-open" class="sk" aria-pressed="false" aria-controls="adv-panel" title="Günlük zindan, sezon ödül yolu ve hikâye">Macera</button>
     <button id="book-open" class="sk" aria-pressed="false" aria-controls="book-panel" title="Giriş serin, koleksiyon defterin, unvanların ve Yarık ligi">Defter</button>
     <button id="ach-open" aria-pressed="false" aria-controls="ach-panel" title="Başarımların ve ilerlemen">Başarım</button>
@@ -2981,16 +3026,17 @@ const OUTFITS = {
   seher: { name: 'Seher Muhafızı', price: 2800, info: 'Fildişi işlemeli zırh, bakır omuzluklar ve güneş arması' },
   ayisi: { name: 'Ay İzi', price: 3200, info: 'Gece mavisi kumaş, gümüş sorguç ve hilal kuşak' },
   ruzgarizcisi: { name:'Rüzgâr İzcisi', price:3600, info:'Tüylü başlık, turkuaz boncuklar ve dokuma deri kuşak' },
-  gumusnobet: { name:'Gümüş Nöbetçi', price:3900, info:'Kapalı çelik miğfer, fildişi kaftan ve kızıl arma' }
+  gumusnobet: { name:'Gümüş Nöbetçi', price:3900, info:'Kapalı çelik miğfer, fildişi kaftan ve kızıl arma' },
+  iblis: { name:'Kızıl İblis', price:6000, info:'Kara dikenli zırh, kızıl omuzluklar ve boynuzlu taç; İblis Kanadı ile takım olur' }
 };
 // Kıyafetler cinsiyete göre ayrı tasarlanır: erkekte pelerinli tunik, kadında etekli elbise ve saç süsü
 const OUTFIT_TEXT = {
   m: { orman: ['Orman Bekçisi', 'Yosun yeşili tunik, yapraklı başlık'], kis: ['Kış Ruhu', 'Buz mavisi tunik, kürk yaka, kar taneleri'], gece: ['Gece Muhafızı', 'Gece moru tunik, kukuleta, parlayan gözler'],
     sakura: ['Kiraz Şövalyesi', 'Pembe pelerin, uçuşan çiçek yaprakları'], alev: ['Alev Savaşçısı', 'Kor kızılı tunik, alev sorgucu, kıvılcımlar'], okyanus: ['Derin Deniz Kaptanı', 'Turkuaz tunik, mercan başlık, kabarcıklar'],
-    altin: ['Altın Bozkır Hanı', 'Altın işlemeli tunik, taç ve ışıltı'], ejder: ['Ejderha Zırhı', 'Pullu zırh, boynuzlu miğfer, yeşil ateş'] },
+    altin: ['Altın Bozkır Hanı', 'Altın işlemeli tunik, taç ve ışıltı'], ejder: ['Ejderha Zırhı', 'Pullu zırh, boynuzlu miğfer, yeşil ateş'], iblis: ['Kızıl İblis', 'Kara dikenli zırh, kızıl omuzluklar, boynuzlu taç'] },
   f: { orman: ['Orman Perisi', 'Yosun yeşili elbise, yapraklı taç, saç tokası'], kis: ['Kış Kraliçesi', 'Buz mavisi elbise, kürk yaka, kar taneleri'], gece: ['Gece Sihirbazı', 'Gece moru elbise, kukuleta, parlayan gözler'],
     sakura: ['Kiraz Çiçeği', 'Pembe elbise, çiçek taç, uçuşan yapraklar'], alev: ['Alev Prensesi', 'Kor kızılı elbise, alev sorgucu, kıvılcımlar'], okyanus: ['Deniz Kızı', 'Turkuaz elbise, mercan taç, kabarcıklar'],
-    altin: ['Altın Prenses', 'Altın işlemeli elbise, taç ve ışıltı'], ejder: ['Ejderha Kraliçesi', 'Pullu zırh elbise, boynuzlu taç, yeşil ateş'] }
+    altin: ['Altın Prenses', 'Altın işlemeli elbise, taç ve ışıltı'], ejder: ['Ejderha Kraliçesi', 'Pullu zırh elbise, boynuzlu taç, yeşil ateş'], iblis: ['Kızıl İblis Kraliçesi', 'Kara deri zırh, kızıl kuşak şeritleri, boynuzlu taç'] }
 };
 const cosText = (slot, key, item, gender) => slot === 'outfit' && OUTFIT_TEXT[gender]?.[key] ? { name: OUTFIT_TEXT[gender][key][0], info: OUTFIT_TEXT[gender][key][1] } : item;
 const WINGS = {
@@ -3002,7 +3048,8 @@ const WINGS = {
   ejder:   { name: 'Ejder Kanadı',    price: 6500,  info: 'Pençeli, damarlı ejderha kanatları' },
   altin:   { name: 'Altın Kanat',     price: 10000, info: 'Altı parçalı ışıldayan altın kanatlar' },
   kehribar: { name: 'Kehribar Kanatları', price: 2900, info: 'Altın damarlı, kat kat kehribar kristalleri' },
-  sisyeli: { name: 'Sis Yeli Kanatları', price: 3400, info: 'Gümüş kenarlı, mavi ve lavanta tüyler' }
+  sisyeli: { name: 'Sis Yeli Kanatları', price: 3400, info: 'Gümüş kenarlı, mavi ve lavanta tüyler' },
+  iblis: { name: 'İblis Kanadı', price: 6000, info: 'Kocaman kızıl yarasa kanatları, kemik pençeli; Kızıl İblis ile takım olur' }
 };
 const PETS = {
   tilki:   { name: 'Kızıl Tilki',     price: 1200, info: 'Peşinden koşan minik tilki; ganimet kutularını senin yerine açar' },
@@ -5038,7 +5085,9 @@ function guildSync(S, g) {
   const gd = S.guilds[g.guild.id];
   if (!gd || !gd.members[g.pid]) { g.guild = null; return null; }
   g.guild = { id: gd.id, tag: gd.tag, name: gd.name, lv: guildLevelOf(gd.pts), pts: gd.pts, al: unionAllies(S, gd.id).length };
-  gd.members[g.pid].n = g.heroName;
+  const me = gd.members[g.pid], h = g.members?.[0];
+  me.n = g.heroName; me.lv = g.level; if (!(Date.now() - (me.s || 0) < 30e3)) me.s = Date.now();
+  if (h) { me.c = h.role; if (typeof regionAt === 'function') { try { me.z = g.rift ? 'Yarık' : regionAt(h.x, h.y); } catch {} } }
   return gd;
 }
 function guildCreate(S, g, name, tag) {
@@ -5061,8 +5110,46 @@ function guildJoin(S, g, id) {
   if (!gd) return 'Lonca bulunamadı';
   if (Object.keys(gd.members).length >= GUILD_MAX) return 'Lonca dolu';
   gd.members[g.pid] = { n: g.heroName, p: 0 };
+  if (gd.inv) delete gd.inv[g.pid];
   g.guild = { id, tag: gd.tag, name: gd.name, lv: guildLevelOf(gd.pts), pts: gd.pts };
   return '';
+}
+// Rütbe: lider > yetkili (davet, at, takma ad, görev, duyuru) > üye. Yetkiyi yalnız lider verir/alır.
+const guildRank = (gd, pid) => !gd?.members[pid] ? '' : gd.leader === pid ? 'lider' : gd.members[pid].r === 'yetkili' ? 'yetkili' : 'uye';
+const guildCanManage = (gd, pid) => ['lider', 'yetkili'].includes(guildRank(gd, pid));
+const guildText = (t, n) => String(t || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n);
+function guildInvite(S, g, pid, name) {
+  const gd = guildSync(S, g); pid = String(pid || '').trim();
+  if (!gd) return 'Bir loncada değilsin';
+  if (!guildCanManage(gd, g.pid)) return 'Davet için lider ya da yetkili olmalısın';
+  if (!pid || pid === g.pid) return 'Davet edilecek oyuncuyu seç';
+  if (gd.members[pid]) return 'O oyuncu zaten loncada';
+  if (Object.keys(gd.members).length >= GUILD_MAX) return 'Lonca dolu';
+  gd.inv = gd.inv || {}; gd.inv[pid] = { n: guildText(name, 16) || pid, t: Date.now() };
+  return '';
+}
+function guildInviteDecline(S, g, id) { const gd = S.guilds[id]; if (gd?.inv) delete gd.inv[g.pid]; return ''; }
+function guildManage(S, g, pid, kind, text) {
+  const gd = guildSync(S, g);
+  if (!gd) return 'Bir loncada değilsin';
+  const mine = guildRank(gd, g.pid), his = guildRank(gd, pid);
+  if (kind === 'notice') { if (!guildCanManage(gd, g.pid)) return 'Duyuruyu lider ya da yetkili yazar'; gd.notice = guildText(text, 90); return ''; }
+  if (!his) return 'Önce listeden bir üye seç';
+  if (kind === 'rank') {
+    if (mine !== 'lider') return 'Yetkiyi yalnız lider verir';
+    if (pid === g.pid) return 'Kendine yetki veremezsin';
+    if (gd.members[pid].r === 'yetkili') delete gd.members[pid].r; else gd.members[pid].r = 'yetkili';
+    return '';
+  }
+  if (!guildCanManage(gd, g.pid)) return 'Bunun için lider ya da yetkili olmalısın';
+  if (kind === 'kick') {
+    if (pid === g.pid) return 'Kendini atamazsın; “Loncadan ayrıl”ı kullan';
+    if (his === 'lider' || (his === 'yetkili' && mine !== 'lider')) return 'Bu üyeyi yalnız lider atabilir';
+    delete gd.members[pid]; return '';
+  }
+  if (kind === 'nick') { const t = guildText(text, 14); if (t) gd.members[pid].nk = t; else delete gd.members[pid].nk; return ''; }
+  if (kind === 'task') { const t = guildText(text, 48); if (t) gd.members[pid].gt = t; else delete gd.members[pid].gt; return ''; }
+  return 'Bilinmeyen işlem';
 }
 function guildLeave(S, g) {
   const gd = g.guild && S.guilds[g.guild.id];
@@ -5865,7 +5952,8 @@ const CAPES = {
   gece:  { name: 'Gece Pelerini',          color: '#232a5c', trim: '#8fa4ff', emblem: 'star',  gems: 450, perks: { def: 3, hp: 2 } },
   sampiyon: { name: 'Şampiyon Pelerini',   color: '#5fe3ff', trim: '#ffffff', emblem: 'star', gems: 0, special: true, perks: { atkp: 3, magp: 3, def: 2, hp: 3 } },
   kar:   { name: 'Kar Pelerini',           color: '#f4f8ff', trim: '#6cc4ff', emblem: 'snow',  gems: 450, perks: { haste: 2, hp: 2 } },
-  kehribar: { name:'Kehribar Pelerin', color:'#b86a38', trim:'#ffe0a8', emblem:'star', gems:420, perks:{def:2,magp:2} }
+  kehribar: { name:'Kehribar Pelerin', color:'#b86a38', trim:'#ffe0a8', emblem:'star', gems:420, perks:{def:2,magp:2} },
+  akhan: { name: 'Ak Hakan Pelerini', color: '#f4efe4', trim: '#d9a93f', emblem: 'seal', royal: true, gems: 650, perks: {} }
 };
 // Pelerin amblemi: her pelerini simgede ve sırtta ayrı gösterir
 function capeEmblem(c, kind, x, y, r, col) {
@@ -5875,6 +5963,11 @@ function capeEmblem(c, kind, x, y, r, col) {
   else if (kind === 'leaf') { shape(c, [[x, y - r], [x + r * 0.8, y], [x, y + r], [x - r * 0.8, y]], '#e4ffc2', '#1f5f2a', 1); stroke(c, [[x, y - r * 0.8], [x, y + r * 0.9]], '#2f8a3c', 1); }
   else if (kind === 'moon') { oval(c, x, y, r, r, '#fbf0ff'); oval(c, x + r * 0.5, y - r * 0.15, r * 0.85, r * 0.85, col); }
   else if (kind === 'star') star(c, x, y, 5, r * 0.45, r, '#e6ecff', '#0d1230');
+  else if (kind === 'seal') {   // altın mühür: halka içinde dört kollu düğüm
+    oval(c, x, y, r, r, '#d9a93f'); oval(c, x, y, r * 0.78, r * 0.78, '#f8f2e2');
+    stroke(c, [[x - r * .5, y], [x + r * .5, y]], '#a57418', r * .22); stroke(c, [[x, y - r * .5], [x, y + r * .5]], '#a57418', r * .22);
+    oval(c, x, y, r * .22, r * .22, '#a57418');
+  }
   else if (kind === 'snow') { for (const a of [0, Math.PI / 3, 2 * Math.PI / 3]) stroke(c, [[x + Math.cos(a) * r, y + Math.sin(a) * r], [x - Math.cos(a) * r, y - Math.sin(a) * r]], '#3aa6ff', 1.6); oval(c, x, y, r * 0.3, r * 0.3, '#ffffff'); }
 }
 const CAPE_ORDER = Object.keys(CAPES), isCape = k => typeof k === 'string' && Object.hasOwn(CAPES, k);
@@ -6567,7 +6660,7 @@ const EXTRA_DEFS = {
     { icon: 'multi', name: 'Beşli Ok', color: '#ffe27a', mp: 28, cd: 8, kind: 'multishot', arrows: 5, ratio: 1.45, reach: 330, text: 'Aynı anda 5 ok atar: hedefe ve çevresindekilere; düşman azsa oklar hedefe toplanır. Silkroad’daki 5’li ok gibi.' },
     { icon: 'rain', name: 'Gök Ok Fırtınası', color: '#b8e6ff', mp: 56, cd: 28, kind: 'aoe', atTarget: true, r: 200, ratio: 5, reach: 380, text: 'Gökyüzünü oklarla kaplar: çok geniş alanda büyük hasar.' }],
   buyucu: [
-    { icon: 'frost', name: 'Buz Kafes', mageArt: 'frost', color: '#9fdcff', mp: 28, cd: 16, kind: 'nuke', ratio: 3.4, stun: 3, reach: MAGE_SKILL_RANGE, text: 'Hedefi buzdan bir kafese hapseder: hasar ve 3 sn donma.' },
+    { icon: 'lightning', name: 'Takım Çağrısı', color: '#c7b3ff', mp: 40, cd: 2, kind: 'summon', cast: 0, text: 'Partideki arkadaşlarını anında yanına ışınlar. Bekleme süresi 2 sn.' },
     { icon: 'lightning', name: 'Işınlanma', color: '#c7e0ff', mp: 18, cd: 9, kind: 'blink', dist: 340, text: 'Baktığın yöne anında 340 birim ışınlanır (Knight Online’daki Blink gibi).' },
     { icon: 'storm', name: 'Yıldırım Fırtınası', color: '#bfe6ff', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 200, ratio: 5.6, stun: 1, reach: MAGE_SKILL_RANGE, text: 'Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.' }],
   sifaci: [
@@ -6594,6 +6687,7 @@ const EXTRA_SKILLS = Object.fromEntries(Object.entries(EXTRA_DEFS).map(([role, l
     // hareket skilleri (atılma, ışınlanma, çekme) yalnız oyuncu basınca çalışır; otomatik dövüş karakteri savurmasın
     if (MOVE_KINDS.has(d.kind) && !g.castManual) return null;
     if (d.kind === 'blink') return rank => extraAct(g, m, d, null, rank);
+    if (d.kind === 'summon') return g.rift || g.summonCast || !g.castManual ? null : rank => extraAct(g, m, d, null, rank);
     const t = d.atTarget && g.castAimPoint ? g.castAimPoint : d.mageArt && d.reach ? mageTarget(g, m) : focus(g, m, d.reach || 180);
     if (d.kind === 'heal1' || d.kind === 'cleanse') {
       const hurt = g.members.some(x => !x.down && x.hp < maxHp(g, x) * (d.kind === 'heal1' ? 0.8 : 0.7));
@@ -6620,6 +6714,12 @@ function extraAct(g, m, d, t, rank) {
     fxAt(m.x, m.y, 40); m.x = to.x; m.y = to.y; m.dest = null; m.route = []; m.holdX = m.x; m.holdY = m.y; fxAt(m.x, m.y, 60);
     return true;
   };
+  if (d.kind === 'summon') {
+    // Odaklanma: süre step() içinde azalır; bitince g.summonReady ile parti üyelerine çağrı gider
+    g.summonCast = { t: d.cast || 0.001, max: d.cast || 0.001, x: m.x, y: m.y };
+    g.fx.push({ type: 'specfx', x: m.x, y: m.y, r: 70, role: m.role, color: d.color, kind: 'heal', t: d.cast });
+    return;
+  }
   if (d.kind === 'blink') {
     const a = m.heading ?? -Math.PI / 2;
     let ok = false;
@@ -7339,6 +7439,15 @@ function stepMob(g, dt, mob) {
 
 function step(g, dt, input = { dx: 0, dy: 0 }) {
   const h = g.members[0];
+  if (g.summonCast) {
+    const sc = g.summonCast;
+    if (h.down || g.rift || Math.hypot(h.x - sc.x, h.y - sc.y) > 30) { g.summonCast = null; g.fx.push({ type: 'text', x: h.x, y: h.y - 70, text: 'Çağrı bozuldu', color: '#ffb4a8', size: 14, t: 1 }); }
+    else if ((sc.t -= dt) <= 0) {
+      g.summonCast = null; g.summonReady = { x: h.x, y: h.y };
+      g.members.forEach((x, i) => { if (i && !x.down) { x.x = h.x + Math.cos(i * 2.1) * 40; x.y = h.y + Math.sin(i * 2.1) * 40; x.dest = null; x.route = []; } });
+      g.fx.push({ type: 'shadow-awaken', x: h.x, y: h.y, t: 1.1 }, { type: 'text', x: h.x, y: h.y - 76, text: 'Takım çağrıldı!', color: '#c7b3ff', size: 16, t: 1.4 });
+    }
+  }
   if (g.rift) {
     // Ortak zindan: aynı anda girilen kopyalarda canavarlar aynı sırayla doğar; sıra numarası (rs) herkeste aynıdır
     let n = g.rift.seqN || 0; for (const m of g.mobs) if (m.rift && !m.rs) m.rs = ++n; g.rift.seqN = n;
@@ -8534,7 +8643,8 @@ const OUTFIT_LOOKS = {
   alev:    { body: '#a82a1c', trim: '#ffb347', legs: '#431a12', cape: '#e4561d' },
   okyanus: { body: '#137d8e', trim: '#a8f7ec', legs: '#0e3b4a', cape: '#0c5a6c' },
   altin:   { body: '#d6a21f', trim: '#fff3b0', legs: '#6b4712', cape: '#8e1f2c' },
-  ejder:   { body: '#2f6e3c', trim: '#e6cd5c', legs: '#1d3324', cape: '#7a2226' }
+  ejder:   { body: '#2f6e3c', trim: '#e6cd5c', legs: '#1d3324', cape: '#7a2226' },
+  iblis:   { body: '#2a2429', trim: '#b8263a', legs: '#1b1619', cape: '#5a0f1c' }
 };
 
 // Çizim sırasında kullanılan baş yarıçapı; kıyafet başlıkları 9,4'e göre çizilidir
@@ -8608,6 +8718,10 @@ function drawOutfitHead(c, kind, hy, L, o) {
     for (const x of [-2.4, 0, 2.4]) stroke(c, [[x * 0.4, hy - 8], [x, hy - 14]], '#e79c86', 0.9);
     box(c, -9.5, hy - 4, 19, 3.2, 1.5, L.trim, OUT);
     oval(c, 4, hy - 2.4, 2.2, 2.2, '#fffdf7');
+  } else if (kind === 'iblis') {
+    for (const side of [-1, 1]) curve(c, [side * 4.5, hy - 8.5], [[side * 13, hy - 12, side * 11, hy - 22], [side * 9, hy - 15, side * 2.5, hy - 11]], blend(c, 0, hy - 22, 0, hy - 8, '#ff5a5a', '#3a0a12'), OUT, 1.1);
+    shape(c, [[-9, hy - 6], [-6, hy - 10], [-3, hy - 8], [0, hy - 13], [3, hy - 8], [6, hy - 10], [9, hy - 6], [0, hy - 7.5]], blend(c, 0, hy - 13, 0, hy - 6, '#9aa0aa', '#26262c'), OUT, 1);
+    glow(c, 0, hy - 10, 3.5, '255,60,80', .8); oval(c, 0, hy - 9.6, 1.3, 1.6, '#ff3a4a');
   } else if (kind === 'ejder') {
     for (const side of [-1, 1]) curve(c, [side * 5, hy - 8], [[side * 17, hy - 10, side * 16, hy - 23], [side * 11, hy - 15, side * 3, hy - 11]], blend(c, 0, hy - 23, 0, hy - 8, '#fff3c4', '#c9962e'), OUT, 1.2);
     c.beginPath(); c.arc(0, hy - 1.5, 9.8, Math.PI * 0.95, Math.PI * 2.05); c.closePath(); paint(c, blend(c, 0, hy - 12, 0, hy, '#4f9a4e', '#1f4a2b'), OUT);
@@ -8656,6 +8770,13 @@ function drawOutfitTrim(c, kind, bob, L, step, female) {
   else if (kind === 'orman') for (const x of [-5.5, 5.5]) oval(c, x, -5 + bob, 4.2, 2.4, '#8fca55', x < 0 ? -0.5 : 0.5);
   else if (kind === 'sakura') { for (const x of [-4.5, 4.5]) oval(c, x * 0.9, 3.5 + bob, 3.6, 2.2, '#fff0f6', x < 0 ? 0.5 : -0.5); oval(c, 0, 3.8 + bob, 2, 2, '#ff6fa0'); }
   else if (kind === 'okyanus') for (const y of [-3, 1]) { c.beginPath(); c.moveTo(-7, y + bob); c.quadraticCurveTo(-3.5, y - 3 + bob, 0, y + bob); c.quadraticCurveTo(3.5, y + 3 + bob, 7, y + bob); c.strokeStyle = L.trim; c.lineWidth = 1.4; c.stroke(); }
+  else if (kind === 'iblis') {
+    shape(c, [[-6.5, -7 + bob], [6.5, -7 + bob], [5, 1 + bob], [0, 3.5 + bob], [-5, 1 + bob]], blend(c, 0, -7 + bob, 0, 3 + bob, '#4a4248', '#141114'), L.trim, 1.3);
+    for (const side of [-1, 1]) { stroke(c, [[side * 1.2, -5 + bob], [side * 4.5, -1.5 + bob]], '#b8263a', 1.3); stroke(c, [[side * 1.2, -2 + bob], [side * 3.6, 1 + bob]], '#7a1424', 1); }
+    shape(c, [[0, -6 + bob], [1.6, -3 + bob], [0, -1 + bob], [-1.6, -3 + bob]], '#ff4a5a', '#3a0a12', .7);
+    box(c, -7, 2.5 + bob, 14, 2.6, 1, '#1b1619', '#8a8f98');
+    if (female) for (const x of [-4.5, 4.5]) shape(c, [[x - 2, 5 + bob], [x + 2, 5 + bob], [x * 1.25 + 1, 17 + bob + step * (x < 0 ? 1 : -1)], [x * 1.25 - 1, 18 + bob]], blend(c, 0, 5 + bob, 0, 18 + bob, '#c42a40', '#5a0f1c'), OUT, 1);
+  }
   else if (kind === 'ejder') {
     for (const [x, y] of [[-4, -3], [0, -3], [4, -3], [-2, 0], [2, 0]]) { c.beginPath(); c.arc(x, y + bob, 2.3, 0, Math.PI); c.strokeStyle = '#9fd27a'; c.lineWidth = 1.1; c.stroke(); }
     stroke(c, [[-7, -6 + bob], [0, -4 + bob], [7, -6 + bob]], L.trim, 2.2);
@@ -8666,11 +8787,12 @@ function drawOutfitTrim(c, kind, bob, L, step, female) {
 function drawOutfitAura(c, kind, t) {
   c.save();
   for (let i = 0; i < 5; i++) {
-    const phase = (t * (kind === 'alev' || kind === 'ejder' ? 0.8 : 0.45) + i * 0.21) % 1, x = -17 + (i * 13) % 35;
+    const phase = (t * (kind === 'alev' || kind === 'ejder' || kind === 'iblis' ? 0.8 : 0.45) + i * 0.21) % 1, x = -17 + (i * 13) % 35;
     const fade = Math.sin(phase * Math.PI);
     c.globalAlpha = 0.25 + 0.75 * fade;
     if (kind === 'alev') oval(c, x + Math.sin(t * 6 + i) * 2, 14 - phase * 44, 2.2 - phase, 2.8 - phase, i % 2 ? '#ffd45a' : '#ff6a26');
     else if (kind === 'ejder') oval(c, x + Math.sin(t * 5 + i) * 2, 14 - phase * 44, 2.2 - phase, 2.8 - phase, i % 2 ? '#d8ff7a' : '#4fe06a');
+    else if (kind === 'iblis') oval(c, x + Math.sin(t * 5 + i) * 2, 14 - phase * 44, 1.8 - phase, 2.4 - phase, i % 2 ? '#ff5a4a' : '#a01426');
     else if (kind === 'kis') { const y = -30 + phase * 46; stroke(c, [[x - 2.4, y], [x + 2.4, y]], '#eefaff', 1.2); stroke(c, [[x, y - 2.4], [x, y + 2.4]], '#eefaff', 1.2); }
     else if (kind === 'altin') star(c, x, -26 + (i * 17) % 40, 1 + 3.4 * fade, (1 + 3.4 * fade) * 0.35, 4, '#fff2a8');
     else if (kind === 'orman') oval(c, x + Math.sin(t * 3 + i * 2) * 4, -24 + phase * 38, 2.6, 1.3, i % 2 ? '#a8dc62' : '#d9c452', t * 2 + i);
@@ -8733,6 +8855,13 @@ const WING_ART = {
     for (const tip of [[30, -23], [34, -12], [22, 9]]) stroke(c, [[3, -1], tip], 'rgba(40,20,60,.45)', 1);
   },
   yarasa(c) { c.rotate(-0.2); c.scale(1.06, 1.16); batWing(c, '#8c2a4a', '#2a0f20', '#c8607c'); },
+  iblis(c, t) {
+    c.rotate(-0.28 + Math.sin(t * 2.6) * 0.07); c.scale(1.08, 1.16);
+    curve(c, [0, 0], [[9, -22], [22, -31], [42, -25], [36, -21, 37, -11], [33, -14, 29, -3], [26, -9, 21, 4], [17, -2, 13, 9], [9, 2, 5, 8]], blend(c, 6, -28, 34, 6, '#c8182e', '#3a0610'), OUT, 1.4);
+    for (const tip of [[42, -25], [37, -11], [29, -3], [21, 4], [13, 9]]) stroke(c, [[22, -30], tip], '#2a0a10', 1.5);
+    limb(c, [[1, -1], [10, -21], [22, -30], [42, -25]], '#2a0a10', 2.4);
+    for (const [x, y] of [[22, -30], [42, -25]]) shape(c, [[x - 2, y], [x + 1, y - 7], [x + 2.5, y + .5]], '#e8dcc0', OUT, .9);
+  },
   buz(c, t) {
     glow(c, 20, -12, 26, '150,225,255', 0.45);
     for (const [a, len, w] of [[-1.15, 33, 4.6], [-0.78, 40, 5.4], [-0.42, 36, 5], [-0.06, 28, 4.4], [0.34, 19, 3.6]]) {
@@ -9746,15 +9875,46 @@ function drawEyes(c,hy,iris,blink=false) {
 const ART_OF = { savasci: 'savasci', suikastci: 'okcu', okcu: 'okcu', buyucu: 'sifaci', sifaci: 'sifaci', mizrakli: 'savasci', kam: 'sifaci' };
 // Pelerinin ön geçişi: gövde, silah ve silah parıltısı çizildikten SONRA çağrılır; böylece pelerin arkada saklanmaz.
 // Arka tarafı gövdenin üstüne yeniden çizilir, omuzda renkli pelerin yakası durur, lider pelerininde parıltı ve ışık çizgisi en üstte kalır.
+// Ak Hakan gibi krallık pelerini: omuzlardan ayak bileğine inen, iki yandan görünen geniş manto; altın kenarlı
+function drawRoyalMantle(c, C, o, bob) {
+  const wave = Math.sin(o.t * 4) * 1.6, wind = o.moving ? 4 : 0, hem = 20 + bob;
+  const L = [-10, -9.5 + bob], R = [10, -9.5 + bob];
+  const lx = -21 - wind - wave * .5, rx = 20 - wind * .4 + wave * .4;
+  const body = blend(c, lx, 0, rx, 0, tone(C.color, -.28), tone(C.color, -.05), C.color, tone(C.color, -.08), tone(C.color, -.3));
+  curve(c, L, [[R[0], R[1]], [17, -2 + bob, rx, hem - 3], [rx - 1, hem + 1], [rx * .45, hem + 3 + wave * .4, 0, hem + 1], [lx * .45, hem + 3 - wave * .4, lx + 1, hem + 1], [lx, hem - 3], [-17, -2 + bob, L[0], L[1]]], body, OUT, 1.6);
+  // kıvrım gölgeleri
+  for (const x of [-11, -6, 6, 11]) bend(c, x * .7, -5 + bob, x * 1.02 - wind * .5, 6 + bob, x * 1.12 - wind * .6, hem, 'rgba(90,70,50,.22)', 1.2);
+  // altın kenarlar: iki yan ve etek, içte ince ikinci şerit
+  stroke(c, [L, [-16, 1 + bob], [lx, hem - 3], [lx + 1, hem + 1]], C.trim, 3);
+  stroke(c, [R, [16, 1 + bob], [rx, hem - 3], [rx - 1, hem + 1]], C.trim, 3);
+  bend(c, lx + 1, hem + 1, 0, hem + 4, rx - 1, hem + 1, C.trim, 3);
+  bend(c, lx + 3.5, hem - 1.5, 0, hem + 1.5, rx - 3.5, hem - 1.5, '#a57418', .9);
+  if (C.emblem) capeEmblem(c, C.emblem, lx + 5, hem - 7, 3.2, C.color);
+}
 function capeFront(c, o, worn, bob) {
   const lead = !!worn.lead, CC = lead ? null : CAPES[worn.cape], col = lead ? '#ffd23f' : CC.color, trim = lead ? '#fff6c0' : CC.trim, wave = Math.sin(o.t * 5) * 1.5 + (o.moving ? 5 : 0);
+  if (CC?.royal) {
+    // önden yalnız yaka: iki omuza oturan altın kenarlı beyaz manto omuzluğu, kara dikenler ve altın toka
+    for (const side of [-1, 1]) {
+      shape(c, [[side * 3, -9.5 + bob], [side * 10.5, -9 + bob], [side * 12, -4 + bob], [side * 8, -2.5 + bob]], blend(c, 0, -10 + bob, 0, -2 + bob, '#ffffff', CC.color, tone(CC.color, -.2)), OUT, 1.1);
+      stroke(c, [[side * 3.5, -8.8 + bob], [side * 10.3, -8.4 + bob], [side * 11.5, -4.4 + bob]], trim, 1.3);
+      for (const [x, y, a, l] of [[side * 10, -8.5, side > 0 ? -.55 : -2.6, 5.5], [side * 7.5, -9.4, side > 0 ? -.95 : -2.2, 5]]) shape(c, [[x - 1.2, y + bob], [x + Math.cos(a) * l, y + Math.sin(a) * l + bob], [x + 1.2, y + bob]], blend(c, x, y + bob, x, y - l + bob, '#26262c', '#9aa0aa'), OUT, .6);
+    }
+    oval(c, 0, -7.5 + bob, 2.6, 2.6, OUT); capeEmblem(c, CC.emblem, 0, -7.5 + bob, 2.1, CC.color);
+    return;
+  }
   c.save(); c.beginPath(); c.rect(-80, -60, 73, 130); c.clip();
   c.translate(-5, -7 + bob); c.scale(lead ? 1.9 : 1.35, lead ? 1.5 : 1.2); c.translate(5, 7 - bob);
   curve(c, [-5, -7 + bob], [[5, -7 + bob], [0, 4, -2, 13 + bob], [-7, 10 + bob, -10 - wave / 2, 13 + bob], [-13 - wave / 2, 10 + bob, -17 - wave, 14 + bob], [-13 - wave / 2, 1 + bob, -5, -7 + bob]], blend(c, 0, -7, -14, 14, tone(col, 0.18), tone(col, -0.3)), OUT, 1.6);
   stroke(c, [[-3, -3 + bob], [-9 - wave / 2, 9 + bob]], 'rgba(0,0,0,.2)', 1.2);
   c.restore();
   stroke(c, [[-5, -7 + bob], [-13 - wave / 2, 1 + bob], [-17 - wave, 14 + bob]], trim, lead ? 1.6 : 2);
-  if (!lead) capeEmblem(c, CC.emblem, -13 - wave * 0.6, 7 + bob, 3.6, col);
+  if (!lead && CC.royal) {
+    stroke(c, [[-6, -5 + bob], [-14 - wave / 2, 3 + bob], [-18 - wave, 15 + bob]], '#a57418', 1);
+    // Ak Hakan: omuzda yukarı kıvrılan kara dikenli yaka
+    for (const [x, y, a, l] of [[-10, -6.5, -2.6, 5], [-8.6, -8, -2.3, 5.5], [5, -6.5, -.55, 5], [3.6, -8, -.85, 5.5]]) shape(c, [[x - 1.3, y + bob], [x + Math.cos(a) * l, y + Math.sin(a) * l + bob], [x + 1.3, y + bob]], blend(c, x, y + bob, x, y - l + bob, '#2a2a30', '#9aa0aa'), OUT, .6);
+  }
+  if (!lead) capeEmblem(c, CC.emblem, -13 - wave * 0.6, 7 + bob, CC.royal ? 4.4 : 3.6, col);
   // omuz yakası: önden de pelerinin rengi hemen görünsün
   shape(c, [[-8.5, -9 + bob], [3.5, -9.5 + bob], [4.5, -5.5 + bob], [-9, -3.5 + bob]], blend(c, -8, -9, 4, -4, tone(col, 0.25), tone(col, -0.2)), OUT, 1.2);
   stroke(c, [[-8, -8.4 + bob], [3.4, -8.9 + bob]], trim, 1.2);
@@ -9873,175 +10033,166 @@ function protectFaceFromWeapon(c, headY, radiusX, radiusY) {
   c.clip('evenodd');
 }
 
+// Gölge Uyanışı yer halkası: altın-turuncu ateş çemberi, içinde dönen kara pençe izleri (Silkroad'daki şeytan ruhu gibi)
 function spiritRings(c, x, y, t, scale = 1) {
-  c.save(); c.translate(x,y); c.scale(scale,scale);
-  oval(c,0,0,32,10,'rgba(75,37,114,.38)');
-  for (const [rx,ry,dir,color] of [[31,10,1,'#d290ff'],[24,7,-1,'#ab71f6'],[34,12,-1,'#e8ae65']]) {
-    c.beginPath(); c.ellipse(0,0,rx,ry,0,0,TAU);
-    c.setLineDash([9,6,2,5]); c.lineDashOffset = t*dir*31;
-    c.strokeStyle=color; c.lineWidth=1.35; c.stroke();
+  c.save(); c.translate(x, y); c.scale(scale, scale);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const fire = c.createRadialGradient(0, 0, 4, 0, 0, 36);
+  fire.addColorStop(0, 'rgba(255,250,220,.55)'); fire.addColorStop(.38, 'rgba(255,190,80,.38)'); fire.addColorStop(.72, 'rgba(255,110,30,.22)'); fire.addColorStop(1, 'rgba(255,80,20,0)');
+  c.save(); c.scale(1, .3); oval(c, 0, 0, 36, 36, fire); c.restore();
+  for (const [rx, ry, w, col] of [[30, 9, 2.6, 'rgba(255,196,90,.9)'], [22, 6.4, 1.4, 'rgba(255,236,170,.8)']]) {
+    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); c.strokeStyle = col; c.lineWidth = w; c.stroke();
   }
+  c.restore();
+  // dönen kara kıvrımlar (pençe izleri)
+  for (let i = 0; i < 4; i++) {
+    const a0 = t * 1.6 + i * TAU / 4;
+    c.beginPath();
+    for (let k = 0; k <= 10; k++) { const a = a0 + k * .13, r = 34 - k * 1.3; const px = Math.cos(a) * r, py = Math.sin(a) * r * .3; k ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.strokeStyle = 'rgba(30,14,28,.75)'; c.lineWidth = 2.2; c.lineCap = 'round'; c.stroke();
+  }
+  // yükselen alev dilleri
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU + t * .7, px = Math.cos(a) * 29, py = Math.sin(a) * 8.7, h = 6 + 4 * Math.abs(Math.sin(t * 5 + i * 1.7));
+    shape(c, [[px - 2.4, py], [px, py - h], [px + 2.4, py]], 'rgba(255,170,70,.55)');
+  }
+  c.restore();
   c.restore();
 }
 
+// Gölge Uyanışı biçimi: solgun tenli, ak saçlı, kızıl-kara dikenli zırhlı iblis savaşçı; elleri mor alevle yanar,
+// arkasında mor ışık sütunları yükselir. Adım atmaz, havada süzülür.
 function drawShadowForm(c, variant, o) {
-  const t = o.t || 0, strike = o.swing == null ? 0 : Math.sin(o.swing*Math.PI);
-  const glideX = o.glideX || 0, glideY = o.glideY || 0;
-  // This renderer is declared outside boot(), so receive the reduced-motion flag
-  // through the pose instead of reading boot()'s private variable by name.
-  const calm = !!o.calmMotion;
-  const moving = o.moving ? 1 : 0;
-  const breath = calm ? 0 : Math.sin(t*2.4)*.65;
-  // Gölge formu adım atmaz: gövdesi ve bacakları aynı akışla havada süzülür.
-  const drift = Math.sin(t*2.2) * 1.1;
-  // Keep the sprite's proportions intact. Lean through joints and pose instead of shearing
-  // the whole drawing, which made the transformation read like a flat paper cutout.
-  c.translate(-glideX*1.4, glideY*.7);
-  c.rotate(-glideX*.095 + glideY*.04);
-  const torsoTwist = (calm ? 0 : Math.sin(t*2.1)*.025) + glideX*.055 + strike*.04;
-  const female = o.look?.gender === 'f', waist = female ? 5 : 7;
-  const shadow = '#17122a', flare = '#e4b6ff';
-  const skin = blend(c,-17,-16,15,18,'#dfb7df','#9366ad','#382142');
-  const muscleLight = 'rgba(255,218,255,.58)', muscleShade = 'rgba(39,19,57,.64)';
-  const pulse = calm ? .5 : .5 + .5*Math.sin(t*2.7);
-  // Backlit aura sits behind the silhouette and fades softly into the scene.
-  c.save(); c.globalCompositeOperation='screen';
-  const aura=c.createRadialGradient(0,-7,5,0,-7,49);
-  aura.addColorStop(0,`rgba(192,112,255,${.24+pulse*.08})`); aura.addColorStop(.52,'rgba(107,52,188,.15)'); aura.addColorStop(1,'rgba(72,28,132,0)');
-  oval(c,0,-7,40,57,aura);
-  for(const side of [-1,1]){
-    const sway=calm?0:Math.sin(t*1.8+side)*4;
-    c.beginPath();c.moveTo(side*5,19);c.bezierCurveTo(side*(30+sway),8,side*(26-sway),-20,side*9,-37);
-    c.strokeStyle=`rgba(188,113,255,${.18+pulse*.14})`;c.lineWidth=2.4;c.stroke();
-    c.beginPath();c.moveTo(side*12,16);c.bezierCurveTo(side*(36-sway),-1,side*(23+sway),-20,side*15,-31);
-    c.strokeStyle='rgba(232,196,255,.20)';c.lineWidth=.8;c.stroke();
+  const t = o.t || 0, strike = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
+  const glideX = o.glideX || 0, glideY = o.glideY || 0, calm = !!o.calmMotion;
+  const female = o.look?.gender === 'f';
+  const breath = calm ? 0 : Math.sin(t * 2.4) * .6, drift = calm ? 0 : Math.sin(t * 2.2) * 1.1;
+  const pulse = calm ? .5 : .5 + .5 * Math.sin(t * 2.7);
+  const OUTL = '#140a12';
+  const skin = blend(c, -14, -18, 14, 10, '#e6d8e0', '#a48fa6', '#4c3852');
+  c.scale(.86, .86);
+  const armorG = (x0, y0, x1, y1) => blend(c, x0, y0, x1, y1, '#7a1d26', '#3b0d16', '#120509');
+  c.translate(-glideX * 1.4, glideY * .7 - 2 + drift * .6);
+  c.rotate(-glideX * .09 + glideY * .04);
+
+  // ---- arkadaki ışık sütunları ve mor duman ----
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [dx, w, a] of [[-11, 5, .35], [0, 8, .55], [10, 5, .35], [-19, 3, .2], [18, 3, .2]]) {
+    const fl = calm ? 1 : .75 + .25 * Math.sin(t * 6 + dx);
+    const g = c.createLinearGradient(0, -80, 0, 26);
+    g.addColorStop(0, 'rgba(190,130,255,0)'); g.addColorStop(.45, `rgba(200,150,255,${a * .55 * fl})`); g.addColorStop(.85, `rgba(255,240,255,${a * fl})`); g.addColorStop(1, 'rgba(255,220,160,0)');
+    c.fillStyle = g; c.fillRect(dx - w / 2, -80, w, 106);
   }
+  const aura = c.createRadialGradient(0, -8, 4, 0, -8, 44);
+  aura.addColorStop(0, `rgba(170,90,255,${.22 + pulse * .1})`); aura.addColorStop(1, 'rgba(120,50,200,0)');
+  oval(c, 0, -8, 34, 48, aura);
   c.restore();
-  glow(c,0,-12,31,'150,73,243',.35);
-  glow(c,0,14,22,'183,101,254',.20);
-  // Bacakları sırayla kaldırıp indirmek yürüyüş hissi veriyordu. Dizler ve ayaklar
-  // artık birlikte, hareket yönünün tersine hafifçe sürükleniyor.
-  for (const side of [-1,1]) {
-    c.save(); c.scale(side,1);
-    const air=calm?0:Math.sin(t*2.1+side*.45)*.55;
-    const trail=glideX*4.4, hip=3.7;
-    const kneeX=4.4-trail*.48, kneeY=12.5+air;
-    const ankleX=3.2-trail-glideY*1.3-strike*.7, ankleY=23.2+air*.7+glideY*1.5;
-    const shinX=(kneeX+ankleX)*.5+1.2, shinY=(kneeY+ankleY)*.5;
-    const limbColor=side<0?'#8c5aab':skin;
-    stroke(c,[[hip,4],[kneeX,kneeY]],'rgba(29,17,42,.76)',7.3);
-    stroke(c,[[hip,4],[kneeX,kneeY]],limbColor,5.8);
-    oval(c,kneeX,kneeY,3.35,3.5,blend(c,kneeX-3,kneeY-3,kneeX+3,kneeY+3,'#d9b0e5','#9669ad','#4b2b61'));
-    stroke(c,[[kneeX,kneeY],[shinX,shinY],[ankleX,ankleY]],'rgba(29,17,42,.76)',5.8);
-    stroke(c,[[kneeX,kneeY],[shinX,shinY],[ankleX,ankleY]],limbColor,4.4);
-    bend(c,hip-1,6,kneeX-1,kneeY-2,shinX-1,shinY-1,muscleLight,.9);
-    bend(c,shinX+1,shinY,ankleX+1,ankleY-2,ankleX+2,ankleY-3,muscleShade,.9);
-    oval(c,ankleX,ankleY,2.4,2.2,skin);
-    // Bare, pointed feet trail behind the hovering body; there is no plant-and-step cycle.
-    curve(c,[ankleX-2.1,ankleY-1.4],[[ankleX+1.4,ankleY-2],[ankleX+4.2,ankleY+1,ankleX+5.4,ankleY+4.2],[ankleX+2.3,ankleY+5.3,ankleX-2.4,ankleY+3.1],[ankleX-2.1,ankleY-1.4]],skin,shadow,.65);
-    bend(c,ankleX,ankleY+1,ankleX+2.3,ankleY+2.4,ankleX+4,ankleY+3.1,muscleLight,.65);
-    c.restore();
+
+  // ---- bacaklar: kara-kızıl zırhlı, aşağı doğru incelen; sivri dizlik ----
+  for (const side of [-1, 1]) {
+    const air = calm ? 0 : Math.sin(t * 2.1 + side * .5) * .6, trail = glideX * 4;
+    const hip = [side * 4, 4], knee = [side * 5 - trail * .4, 13 + air], ank = [side * 3.6 - trail - strike * .6, 23 + air + glideY];
+    shape(c, [[hip[0] - 3.4, hip[1]], [hip[0] + 3.4, hip[1]], [knee[0] + 2.6, knee[1]], [ank[0] + 1.8, ank[1]], [ank[0] - 1.8, ank[1]], [knee[0] - 2.6, knee[1]]], armorG(hip[0] - 3, 4, hip[0] + 3, 22), OUTL, .9);
+    stroke(c, [[hip[0] + side * 1.6, hip[1] + 1.5], [knee[0] + side * 1.2, knee[1] - 1], [ank[0] + side * .8, ank[1] - 1]], 'rgba(255,120,110,.4)', .8);
+    shape(c, [[knee[0] - 2.8, knee[1] - 1.5], [knee[0] + side * 1.2, knee[1] - 6.5], [knee[0] + 2.8, knee[1] + 1], [knee[0], knee[1] + 2.3]], '#a32a36', OUTL, .7);
+    shape(c, [[ank[0] - 2.2, ank[1] - 1.5], [ank[0] + 2.2, ank[1] - 1.5], [ank[0] + side * 2 + 4.2, ank[1] + 2.6], [ank[0] - 1.4, ank[1] + 2.4]], '#1d070c', OUTL, .7);
   }
-  c.save(); c.rotate(torsoTwist);
-  curve(c,[-waist,5],[
-    [-waist-1,-2,-13,-4],[-19,-10,-14,-15],[-10,-18,-4,-15],[0,-13],
-    [4,-15,10,-18],[14,-15,19,-10],[13,-4,waist+1,-2],[waist,5],[0,8,-waist,5]
-  ],skin,'rgba(35,19,48,.72)',1.0);
-  // Rounded deltoids and separated pectorals give the transformed body real volume.
-  for(const side of [-1,1]){
-    const sh=blend(c,side*8,-18,side*21,-5,'#d9aee4','#80579b','#321b45');
-    oval(c,side*14,-11,7.8,7.2,sh);
-    oval(c,side*6.5,-10.5,7.3,4.9,blend(c,side*2,-14,side*12,-6,'#dcaee7','#9566ab','#4b2b61'));
-    bend(c,side*2,-6,side*7,-4,side*12,-7,muscleShade,1.15);
-    bend(c,side*4,-14,side*8,-16,side*12,-13,muscleLight,1.05);
-    for(let i=0;i<3;i++){
-      const y=-1+i*2.3, x=side*(5.5-i*.6);
-      oval(c,x,y,2.7,1.55,blend(c,x-2,y-2,x+2,y+2,'#bd8bcf','#785090','#3b234f'));
-      bend(c,side*(3-i*.35),y,side*2,y+1.2,side*.7,y+.6,muscleLight,.75);
+
+  // ---- kalça: kızıl zırh etekleri ve kemer ----
+  const sway = drift * 1.5 - glideX * 6;
+  for (const [x, w, len] of [[-6.5, 5, 13], [0, 5.5, 15], [6.5, 5, 13]]) {
+    shape(c, [[x - w / 2, 3], [x + w / 2, 3], [x + w / 2 + sway * .4, 3 + len], [x + sway * .5, 5 + len], [x - w / 2 + sway * .4, 3 + len]], armorG(x, 3, x, 3 + len), OUTL, .8);
+    stroke(c, [[x - w / 2 + .8, 4], [x - w / 2 + .8 + sway * .3, 1 + len]], 'rgba(255,120,110,.45)', .7);
+  }
+  shape(c, [[-9, 0], [9, 0], [8.5, 4.5], [-8.5, 4.5]], '#2b0f15', OUTL, .9);
+  oval(c, 0, 2.2, 2.6, 2.4, '#c9a24a'); oval(c, 0, 2.2, 1.2, 1.1, '#ff4a3a');
+
+  // ---- gövde: çıplak solgun göğüs ve kızıl dövmeler (kadında zırhlı göğüslük) ----
+  c.save(); c.rotate((calm ? 0 : Math.sin(t * 2.1) * .02) + glideX * .05 + strike * .04);
+  const w = female ? 5.5 : 6.5;
+  curve(c, [-w, 1], [[-w - 1, -7, -12, -14], [-10, -19, -3, -18], [0, -17], [3, -18, 10, -19], [12, -14, w + 1, -7], [w, 1], [0, 2.5, -w, 1]], skin, OUTL, 1);
+  c.save(); c.globalCompositeOperation = 'lighter'; bend(c, -11, -14, -9, -6, -w, 0, 'rgba(190,120,255,.45)', 1.2); bend(c, 11, -14, 9, -6, w, 0, 'rgba(190,120,255,.45)', 1.2); c.restore();
+  if (female) {
+    curve(c, [-8, -14], [[-6, -9, 0, -9], [6, -9, 8, -14], [6, -6, 0, -5], [-6, -6, -8, -14]], armorG(0, -14, 0, -5), OUTL, .8);
+    stroke(c, [[-7, -13], [0, -10.5], [7, -13]], '#c03040', .8);
+  } else {
+    for (const side of [-1, 1]) {
+      bend(c, side * 1, -9, side * 4.5, -7.5, side * 7.5, -10, 'rgba(90,70,95,.55)', 1);
+      for (let i = 0; i < 3; i++) bend(c, side * 1.2, -4 + i * 2.6, side * 3, -3.4 + i * 2.6, side * 4.6, -4 + i * 2.6, 'rgba(90,70,95,.45)', .8);
     }
+    // kızıl dövmeler
+    // kızıl kabile dövmeleri: köprücük kemiğinden göğüs ortasına inen kıvrımlar
+    for (const side of [-1, 1]) {
+      bend(c, side * 9, -16, side * 4, -13, side * .8, -8, '#c41e30', 1.2);
+      bend(c, side * 6, -7, side * 3.5, -5, side * 1.2, -1, '#c41e30', .9);
+      stroke(c, [[side * 9, -16], [side * 10.5, -14.5]], '#c41e30', .9);
+    }
+    shape(c, [[0, -9.5], [1.3, -7], [0, -4.5], [-1.3, -7]], '#c41e30');
   }
-  stroke(c,[[-9,-16],[-4,-13],[0,-12],[4,-13],[9,-16]],'rgba(250,209,255,.48)',.9);
-  if (female) curve(c,[-13,-10],[[-7,-8,0,-8],[7,-8,13,-10],[10,-4,0,-3],[-10,-4,-13,-10]],'#553861',null);
-  const hem = drift*1.75 - glideX*7, rise = glideY*3 + breath;
-  curve(c,[-waist-1,3],[
-    [0,5,waist+1,3],[8+hem*.45,12+rise],[11+hem,21+rise],
-    [1+hem,18+rise,-3+hem,24+rise],[-10+hem,19+rise,-7,11],[-waist-1,3]
-  ],blend(c,-9,6,12,23,'#c69bd7','#8a59ab','#482b6e'),'#b280cb',1);
-  bend(c,-4,6,-4+hem*.5,14+rise,-5+hem,20+rise,'#ebc8eb99',1);
-  bend(c,3,6,5+hem*.5,12+rise,6+hem,19+rise,'#48285d',1);
   c.restore();
-  for (const side of [-1,1]) {
-    const armSwing=(calm?0:Math.sin(t*1.65+side)*1.4)-glideX*1.4;
-    const lift = (calm?0:Math.sin(t*2.8+side)*1.5) + armSwing*.2;
-    const fistX = side*(19+strike*9)+armSwing+glideX*2, fistY = -1+lift-strike*10;
-    const shoulder = side*13.5, elbowX = side*(17+strike*5)+armSwing*.55, elbowY = 3.5+lift+glideY;
-    const handNear=side===1;
-    c.save(); if(!handNear)c.globalAlpha=.82;
-    // Upper arm and forearm bend at the elbow; their separate highlights add roundness.
-    stroke(c,[[shoulder,-10],[elbowX,elbowY]],'rgba(35,20,48,.78)',8.3);
-    stroke(c,[[shoulder,-10],[elbowX,elbowY]],skin,6.2);
-    oval(c,elbowX,elbowY,3.6,3.8,blend(c,elbowX-3,elbowY-3,elbowX+3,elbowY+3,'#d8afe2','#9365a9','#48265d'));
-    stroke(c,[[elbowX,elbowY],[fistX,fistY]],'rgba(35,20,48,.78)',6.8);
-    stroke(c,[[elbowX,elbowY],[fistX,fistY]],skin,5.1);
-    oval(c,shoulder,-11,6,6.6,skin);
-    oval(c,shoulder-side*1.7,-13.5,2.2,3.4,muscleLight,side*.3);
-    bend(c,side*9,-12,side*14,-16,side*18,-12,muscleLight,1.25);
-    bend(c,side*15,-7,side*19,-3,elbowX,elbowY,muscleShade,1.1);
-    oval(c,fistX,fistY,4,3.4,blend(c,fistX-3,fistY-3,fistX+3,fistY+3,'#e2c0e8','#a674bb','#4a2c60'));
-    c.beginPath(); c.ellipse(fistX,fistY,4,3.4,0,0,TAU); c.strokeStyle=shadow; c.lineWidth=.8; c.stroke();
-    for(let finger=0;finger<3;finger++) bend(c,fistX+side*1.1,fistY+finger*.8,fistX+side*2.5,fistY+1.2+finger*.8,fistX+side*2.9,fistY+2+finger*.8,'rgba(255,226,255,.58)',.55);
-    glow(c,fistX,fistY,14,'183,100,255',.5);
-    const wiggle = calm?0:Math.sin(t*13+side)*4;
-    const bolt = [[fistX,fistY],[fistX+side*6,fistY-6+wiggle],[fistX+side*3,fistY-13],[fistX+side*11,fistY-20-wiggle]];
-    glow(c,fistX+side*6,fistY-8,13,'169,91,255',.48);
-    stroke(c,bolt,'rgba(111,54,205,.72)',4.5);
-    stroke(c,bolt,flare,1.2);
-    stroke(c,[bolt[1],[fistX+side*12,fistY-4],[fistX+side*15,fistY-8+wiggle]],'#c493ff',.8);
+
+  // ---- kollar: solgun üst kol, pençeli kara bileklik, mor alevin sardığı pençe eller ----
+  for (const side of [-1, 1]) {
+    const sw = (calm ? 0 : Math.sin(t * 1.7 + side) * 1.3) - glideX * 1.4;
+    const lift = (calm ? 0 : Math.sin(t * 2.8 + side) * 1.4);
+    const sh = [side * 10.5, -14], el = [side * (13.5 + strike * 4) + sw * .5, -4 + lift], fist = [side * (15 + strike * 8) + sw, 5 + lift - strike * 12];
+    stroke(c, [sh, el], OUTL, 5.6); stroke(c, [sh, el], skin, 4.2);
+    shape(c, [[el[0] - 2.6, el[1]], [el[0] + 2.6, el[1]], [fist[0] + 2, fist[1] - 1.5], [fist[0] - 2, fist[1] - 1.5]], armorG(el[0], el[1], fist[0], fist[1]), OUTL, .8);
+    for (let k = 0; k < 2; k++) shape(c, [[el[0] + side * 2, el[1] + 1.5 + k * 2.6], [el[0] + side * (6.5 + k), el[1] - .5 + k * 2.6], [el[0] + side * 2, el[1] + 3.2 + k * 2.6]], '#1d070c', OUTL, .5);
+    // el çevresinde mor alev (elin arkasında)
+    c.save(); c.globalCompositeOperation = 'lighter';
+    glow(c, fist[0], fist[1], 12, '170,80,255', .7);
+    for (let k = 0; k < 3; k++) {
+      const fl = calm ? 0 : Math.sin(t * 10 + side + k * 2) * 1.6, ox = (k - 1) * 2.4;
+      shape(c, [[fist[0] + ox - 1.8, fist[1] + 1], [fist[0] + ox + fl * .4, fist[1] - 8 - k % 2 * 2 - fl], [fist[0] + ox + 1.8, fist[1] + 1]], k === 1 ? 'rgba(245,215,255,.85)' : 'rgba(190,120,255,.7)');
+    }
+    c.restore();
+    oval(c, fist[0], fist[1] + 1, 2.9, 2.6, skin); c.beginPath(); c.ellipse(fist[0], fist[1] + 1, 2.9, 2.6, 0, 0, TAU); c.strokeStyle = OUTL; c.lineWidth = .7; c.stroke();
+    for (let k = -1; k <= 1; k++) stroke(c, [[fist[0] + k * 1.2, fist[1] + 3], [fist[0] + k * 1.5 + side * .4, fist[1] + 5.2]], '#2a0b12', .8);
+  }
+
+  // ---- omuzlar: kızıl-kara dikenli zırh, yukarı kıvrılan kemik pençeler ----
+  for (const side of [-1, 1]) {
+    c.save(); c.translate(side * 11, -15); c.scale(side, 1);
+    shape(c, [[-4, 1], [-1, -5], [7, -6], [10, -1], [8, 3], [1, 4]], armorG(0, -6, 0, 4), OUTL, .9);
+    shape(c, [[0, 2], [3, -1], [9, 0], [9.5, 4], [5, 6.5], [1, 5]], '#4a1018', OUTL, .7);
+    stroke(c, [[-1, -4], [6, -5.2], [9, -1.4]], 'rgba(255,120,110,.6)', .8);
+    for (const [bx, by, len, ang] of [[1, -5, 13, -1.25], [5, -5, 15, -.95], [8.5, -3, 12, -.55]]) {
+      const tipX = bx + Math.cos(ang) * len, tipY = by + Math.sin(ang) * len;
+      curve(c, [bx - 1.8, by], [[bx + Math.cos(ang) * len * .6 - 2, by + Math.sin(ang) * len * .6, tipX, tipY], [bx + Math.cos(ang) * len * .6 + 1.5, by + Math.sin(ang) * len * .6 + 1, bx + 1.8, by]], blend(c, bx, by, tipX, tipY, '#3b0d16', '#9c2a34', '#f1d9d0'), OUTL, .6);
+    }
     c.restore();
   }
-  const hy = -21 + drift*.45 + breath - Math.max(0,glideY)*1.2;
-  // Neck and collarbone remain visible between the chest and head, so the upper
-  // body reads as anatomy rather than one continuous flat silhouette.
-  curve(c,[-4,-18],[[-4,-21,0,-22],[4,-21,4,-18],[3,-14,0,-13],[-3,-14,-4,-18]],
-    blend(c,-4,-21,4,-13,'#d6abe1','#89599f','#42234f'),shadow,.7);
-  bend(c,-3,-17,-1,-16,0,-15,'rgba(255,224,255,.52)',.75);
-  stroke(c,[[-10,-17],[-5,-18],[0,-17],[5,-18],[10,-17]],'rgba(246,202,255,.42)',.8);
-  c.save();
-  c.translate(0,hy);
-  c.rotate(-glideX*.08 + (calm?0:Math.sin(t*2.2)*.025) - strike*.035);
-  glow(c,0,0,10,'214,152,255',.2);
-  for (const side of [-1,1]) {
-    // Süpürülmüş şeytan boynuzları ve kemiksi omuz dikenleri zırh görünümü vermeden silüeti değiştirir.
-    shape(c,[[side*2,-7],[side*5,-13],[side*5,-20],[side*10,-27],[side*8,-17],[side*11,-12],[side*7,-6]],
-      blend(c,0,-2,side*10,-25,'#24172f','#7c4a9b','#d5a0fa'),shadow,1.1);
-    stroke(c,[[side*7,-14],[side*9,-21],[side*10,-25]],'#e0b4ff',.9);
-    shape(c,[[side*9,2],[side*14,-6],[side*17,-15],[side*18,-8],[side*23,-12],[side*20,-3],[side*15,1]],
-      blend(c,side*9,0,side*22,-12,'#43284f','#8a55a8','#c386e8'),shadow,.9);
+
+  // ---- baş: solgun yüz, ak dikenli saç, kızıl gözler ----
+  const hy = -24 + breath * .5 - Math.max(0, glideY) * 1.2;
+  stroke(c, [[0, -18], [0, hy + 6]], OUTL, 5.6); stroke(c, [[0, -18], [0, hy + 6]], skin, 4);
+  c.save(); c.translate(0, hy); c.rotate(-glideX * .08 + (calm ? 0 : Math.sin(t * 2.2) * .03) - strike * .035);
+  // arka saç (kadında uzun, savrulan)
+  if (female) curve(c, [-7, -4], [[-12, 6, -10 + sway * .5, 18], [-4, 12, 0, 8], [4, 12, 10 + sway * .5, 18], [12, 6, 7, -4]], blend(c, 0, -6, 0, 18, '#ffffff', '#d8d0e8', '#8f86a6'), OUTL, .8);
+  curve(c, [-6.5, -4], [[-7, -11, 0, -11], [7, -11, 6.5, -4], [6, 4, 0, 8], [-6, 4, -6.5, -4]], skin, OUTL, .9);
+  bend(c, -5, 2, -3, 6, 0, 7.4, 'rgba(120,100,125,.5)', .8);
+  // gözler
+  for (const side of [-1, 1]) {
+    glow(c, side * 2.8, -2, 5, '255,40,60', .7);
+    shape(c, [[side * .9, -2.2], [side * 2.9, -3.4], [side * 5, -2.4], [side * 3.4, -1.1], [side * 1.4, -1.2]], '#ff2a44', OUTL, .5);
+    bend(c, side * .8, -4.2, side * 3, -5.6, side * 5.4, -4.2, OUTL, 1.2);
   }
-  curve(c,[-8,-5],[[-7,-10,-3,-10],[3,-9,8,-5],[7,3,5,7],[2,10,-2,10],[-7,7,-8,-5]],
-    blend(c,-8,-9,8,9,'#d4b0df','#80618e','#352343'),shadow,.9);
-  // Side-plane shading, cheekbones, nose and jaw highlights give the face volume.
-  curve(c,[-6,-4],[[-5,-8,-1,-8],[2,-6,3,-1],[2,4,0,7],[-5,5,-6,-4]],'rgba(235,202,244,.24)',null);
-  bend(c,-6,3,-4,6,-1,7,'rgba(248,218,255,.58)',.8);
-  stroke(c,[[-1,-2],[0,1],[1,1]],'rgba(43,23,58,.8)',.85);
-  for(const side of [-1,1]) {
-    // Narrow crimson slit eyes under a heavy brow replace the round, surprised-looking eyes.
-    glow(c,side*3.7,-1.2,5,'255,35,76',.72);
-    shape(c,[[side*1.2,-1.1],[side*3.6,-3],[side*6.3,-2.1],[side*4.7,.1],[side*2,.2]],'#251126','#160e20',.65);
-    oval(c,side*3.8,-1.2,1.75,.7,'#ff426b');
-    stroke(c,[[side*3.8,-2],[side*3.8,-.35]],'#fff0e2',.65);
-    bend(c,side*1.4,-3.4,side*3.7,-5.1,side*6.4,-3.4,'#211329',1.5);
-    oval(c,side*5.4,3.2,1.1,.75,'rgba(238,115,159,.58)');
-  }
-  // A small infernal rune and sharp fangs finish the face without hiding its features.
-  shape(c,[[-1.4,-7],[0,-9],[1.4,-7],[0,-5]],'#f26786','#551d54',.6);
-  stroke(c,[[-3,5],[-1,5.8],[0,5.2],[1,5.8],[3,5]],'#28132f',1.1);
-  shape(c,[[-2.4,5.3],[-1.3,5.6],[-1.8,7.4]],'#f0d7ed','#6d4a77',.35);
-  shape(c,[[2.4,5.3],[1.3,5.6],[1.8,7.4]],'#f0d7ed','#6d4a77',.35);
+  stroke(c, [[-1.6, 3.4], [0, 3.9], [1.6, 3.4]], '#5a1a24', .9);
+  // ak, geriye taranmış dikenli saç
+  const hair = blend(c, 0, -26, 0, -4, '#ffffff', '#cfc8e6', '#6e6690');
+  curve(c, [-7, -5], [[-9, -10, -12, -14], [-8, -13, -7, -16], [-6, -20, -10, -23], [-4, -20, -2, -21], [-1, -25, 2, -27], [2, -22, 5, -22], [6, -24, 10, -24], [8, -19, 9, -16], [12, -15, 13, -12], [9, -11, 7, -5], [3, -10, -2, -9], [-7, -5]], hair, OUTL, .9);
+  stroke(c, [[-5, -12], [-2, -18], [1, -23]], 'rgba(255,255,255,.8)', .7);
+  // alında kızıl iblis işareti
+  shape(c, [[-1.2, -8.6], [0, -10.8], [1.2, -8.6], [0, -6.8]], '#ff3048', OUTL, .4);
   c.restore();
-  for (let i=0;i<5;i++) {
-    const phase=(t*.65+i/5)%1, x=Math.sin(i*3+t*2)*22;
-    glow(c,x,24-phase*63,3,'176,110,255',Math.sin(phase*Math.PI)*.65);
+
+  // ---- yükselen mor kıvılcımlar ----
+  if (!calm) {
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 7; i++) { const ph = (t * .6 + i / 7) % 1, x = Math.sin(i * 2.7 + t * 1.9) * 20; glow(c, x, 22 - ph * 80, 3, i % 2 ? '200,140,255' : '255,200,120', Math.sin(ph * Math.PI) * .7); }
+    c.restore();
   }
 }
 
@@ -10071,14 +10222,16 @@ function drawHuman(c, variant, o) {
   if (dyed && !ART_LITE) c.restore();
 
   if (!outfit && !worn.lead && !isCape(worn.cape)) drawFieldCloth(c, variant, bob, o);
-  if (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive)) {
+  const royal = alive && !worn.lead && isCape(worn.cape) && CAPES[worn.cape].royal;
+  if (royal) drawRoyalMantle(c, CAPES[worn.cape], o, bob);
+  if (!royal && (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive))) {
     const wave = Math.sin(o.t * 5) * 1.5 + (o.moving ? 5 : 0), cape = worn.lead ? '#ffd23f' : isCape(worn.cape) ? CAPES[worn.cape].color : outfit ? L.cape : '#b3332f';
     const big = worn.lead || isCape(worn.cape);
     if (big) { if (worn.lead) { const pu = 0.5 + 0.5 * Math.sin(o.t * 3); glow(c, -10, 5 + bob, 40, '255,200,70', 0.75 + pu * 0.2); glow(c, -12, 8 + bob, 26, '255,240,150', 0.6); } c.save(); c.translate(-5, -7 + bob); c.scale(worn.lead ? 1.9 : 1.35, worn.lead ? 1.5 : 1.2); c.translate(5, 7 - bob); }
     curve(c, [-5, -7 + bob], [[5, -7 + bob], [0, 4, -2, 13 + bob], [-7, 10 + bob, -10 - wave / 2, 13 + bob], [-13 - wave / 2, 10 + bob, -17 - wave, 14 + bob], [-13 - wave / 2, 1 + bob, -5, -7 + bob]], blend(c, 0, -7, -14, 14, tone(cape, 0.12), tone(cape, -0.35)), OUT, 1.5);
     stroke(c, [[-3, -3 + bob], [-9 - wave / 2, 9 + bob]], 'rgba(0,0,0,.22)', 1.2);
     if (big) c.restore();
-    if (isCape(worn.cape) && !worn.lead) stroke(c, [[-5, -7 + bob], [-13 - wave / 2, 1 + bob], [-17 - wave, 14 + bob]], CAPES[worn.cape].trim, 1.6);
+    if (isCape(worn.cape) && !worn.lead) { stroke(c, [[-5, -7 + bob], [-13 - wave / 2, 1 + bob], [-17 - wave, 14 + bob]], CAPES[worn.cape].trim, CAPES[worn.cape].royal ? 2.6 : 1.6); if (CAPES[worn.cape].royal) stroke(c, [[-17 - wave, 14 + bob], [-10 - wave / 2, 13 + bob], [-2, 13 + bob]], CAPES[worn.cape].trim, 2.2); }
     if (worn.lead) { stroke(c, [[-5, -7 + bob], [-13 - wave / 2, 1 + bob], [-17 - wave, 14 + bob], [-13 - wave / 2, 10 + bob]], '#fff1a8', 1.4); oval(c, -10 - wave / 2, 4 + bob, 1.6, 1.6, '#fff8d6'); { const sp = [[-14 - wave * 0.7, 8 + bob]]; const pts = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? 2.2 : 5, a = -Math.PI / 2 + k * Math.PI / 5; pts.push([sp[0][0] + Math.cos(a) * r, sp[0][1] + Math.sin(a) * r]); } shape(c, pts, '#fff6c0', '#8a5a08', 0.9); }
     }
   }
@@ -10180,7 +10333,7 @@ function drawHuman(c, variant, o) {
     else drawClassInsignia(c, variant, bob);
   }
   // Omuzluklar
-  if (!armorArt && (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || outfit === 'gumusnobet' || (!female && (outfit || role === 'suikastci' || role === 'okcu')))) {
+  if (!armorArt && (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || outfit === 'gumusnobet' || outfit === 'iblis' || (!female && (outfit || role === 'suikastci' || role === 'okcu')))) {
     const metal = outfit ? [tone(L.trim, 0.3), tone(L.trim, -0.35)] : role === 'suikastci' || role === 'okcu' ? ['#a8794a', '#5d3a20'] : role === 'hero' ? ['#fff0a8', '#c98a1c'] : ['#eef2f9', '#6f788c'];
     for (const x of [-7.8, 7.8]) {
       if (role === 'savasci') shape(c, [[x - 2, -8.4 + bob], [x * 1.42, -13.6 + bob], [x + 2.2, -7.6 + bob]], '#efe3c4', OUT, 1.1);
@@ -15841,12 +15994,17 @@ function boot(saved) {
     const p = Math.max(0, Math.min(1, 1 - f.t / f.life)), fade = 1 - p;
     if (f.type === 'shadow-awaken') {
       ctx.save(); ctx.globalAlpha *= Math.sin(p*Math.PI);
-      spiritRings(ctx,f.x,f.y+22,calmMotion ? 0 : clock,1+p*.45);
-      for (const dx of [-15,0,15]) {
-        const shaft = ctx.createLinearGradient(0,f.y-115,0,f.y+15);
-        shaft.addColorStop(0,'#b09bff00'); shaft.addColorStop(.62,dx ? '#9f6bfa74' : '#d8a6ffb8'); shaft.addColorStop(1,'#ffdf95aa');
-        shape(ctx,[[f.x+dx-6,f.y+20],[f.x+dx-2,f.y-116],[f.x+dx+2,f.y-116],[f.x+dx+6,f.y+20]],shaft);
+      // Dönüşüm anı: yerden göğe beyaz-mor ışık sütunları, genişleyen ateş çemberi ve parlama
+      spiritRings(ctx,f.x,f.y+22,calmMotion ? 0 : clock,1+p*.9);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [dx, wd, al] of [[-22,8,.5],[-9,12,.75],[0,20,1],[10,12,.75],[23,8,.5]]) {
+        const shaft = ctx.createLinearGradient(0,f.y-170,0,f.y+24);
+        shaft.addColorStop(0,'rgba(200,150,255,0)'); shaft.addColorStop(.5,`rgba(205,160,255,${.45*al})`); shaft.addColorStop(.9,`rgba(255,245,255,${.85*al})`); shaft.addColorStop(1,'rgba(255,210,140,0)');
+        const ww = wd * (0.6 + 0.6 * Math.sin(Math.min(1, p * 1.4) * Math.PI));
+        shape(ctx,[[f.x+dx-ww/2,f.y+24],[f.x+dx-ww/4,f.y-170],[f.x+dx+ww/4,f.y-170],[f.x+dx+ww/2,f.y+24]],shaft);
       }
+      glow(ctx,f.x,f.y-10,70*(0.6+p),'190,120,255',.5*(1-p));
+      glow(ctx,f.x,f.y+20,50*(0.8+p),'255,190,90',.45*(1-p));
       ctx.restore();
       return;
     }
@@ -16320,7 +16478,7 @@ function boot(saved) {
   }
   // Silkroad tarzı MENÜ: çubuğun sağ ucunun üstünde açılan simgeli liste; her satır oyundaki ilgili düğmeye basar
   const BAR_MENU = [['👤', 'Karakter', 'sheet-open', 'C'], ['🎒', 'Envanter', 'inv-open', 'F'], ['⚡', 'Beceriler', '#skills', 'K'], ['💎', 'Mağaza', 'store-open', 'M'],
-    ['🔥', 'Ocak', 'forge-open'], ['🌀', 'Yarık', 'rift-open'], ['🛡', 'Lonca', 'guild-open'], ['📜', 'Görev', 'quest-open'], ['🧭', 'Macera', 'adv-open'],
+    ['🔥', 'Ocak', 'forge-open'], ['🌀', 'Yarık', 'rift-open'], ['🛡', 'Lonca', 'guild-open'], ['⇄', 'Takas', 'trade-open'], ['📜', 'Görev', 'quest-open'], ['🧭', 'Macera', 'adv-open'],
     ['🏅', 'Onur', 'honor-open'], ['📖', 'Defter', 'book-open'], ['🏆', 'Başarım', 'ach-open'], ['🗺', 'Büyük harita', 'map-open', 'H'], ['🏰', 'Şehre dön', 'recall', 'T'],
     ['🐎', 'Bin / in', 'mount', 'B'], ['⚙', 'Ayarlar', 'set-open'], ['❔', 'Rehber', 'tour-open'], ['🚪', 'Karakter seçimi · Çıkış', 'menu-open']];
   const barMenu = document.createElement('div'); barMenu.id = 'bar-menu'; barMenu.hidden = true; barMenu.setAttribute('role', 'menu'); document.body.append(barMenu);
@@ -18759,18 +18917,18 @@ function boot(saved) {
     write(S) { try { localStorage.setItem(this.key, JSON.stringify(S)); } catch {} }
   };
   const withStore = fn => { const S = backend.read(), r = fn(S); backend.write(S); return r; };
-  let guildSig = '', guildMsg = '', tradeSel = '';
+  let guildSig = '', guildMsg = '', tradeSel = '', lwTab = 'info', lwSel = '', lwEdit = '';
   function updateGuild(force = false) {
-    const panel = $('guild-panel');
-    $('guild-open').setAttribute('aria-pressed', String(!panel.hidden));
-    if (panel.hidden) return;
-    const focus = document.activeElement && panel.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+    const panel = $('guild-panel'), lw = $('lonca-win');
+    $('trade-open').setAttribute('aria-pressed', String(!panel.hidden)); $('guild-open').setAttribute('aria-pressed', String(!lw.hidden));
+    if (panel.hidden && lw.hidden) return;
+    const focus = document.activeElement && (panel.contains(document.activeElement) || lw.contains(document.activeElement)) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
     if (focus && !force) return;
     const g = game, m = g.members[0];
     const S = withStore(S => { guildFlush(S, g); const n = tradeCollect(S, g, m); if (n) guildMsg = `Postadan ${n} şey teslim alındı.`; return JSON.parse(JSON.stringify(S)); });
     const known = new Map(); if (g.guild && S.guilds[g.guild.id]) for (const [pid, mm] of Object.entries(S.guilds[g.guild.id].members)) known.set(pid, mm.n + ' (loncadaş)');
     for (const o of net.peers) if (o.pid) known.set(o.pid, o.name + ' (oyunda)'); known.delete(g.pid);
-    const sig = JSON.stringify([S, g.gold, g.gems, g.guild, m.bag.length, guildMsg, tradeSel, [...known]]);
+    const sig = JSON.stringify([S, g.gold, g.gems, g.guild, m.bag.length, guildMsg, tradeSel, [...known], lwTab, lwSel, lwEdit, panel.hidden, lw.hidden, Math.floor(Date.now() / 30e3)]);
     if (!force && sig === guildSig) return; guildSig = sig;
     const gd = g.guild && S.guilds[g.guild.id];
     const list = Object.values(S.guilds).sort((a, b) => b.pts - a.pts);
@@ -18792,7 +18950,8 @@ function boot(saved) {
       <small style="display:block">Bu hafta: ${thisWeek.slice(0, 5).map((x, i) => `${i + 1}. [${esc(x.tag)}] ${x.ls.n}`).join(' · ') || 'henüz puan yok'}${un ? ` · birlik skoru ${unionScore(S, gd.id)}` : ''}</small>
       <small style="display:block">Geçen hafta: ${rankLast.slice(0, 3).map((x, i) => `${['🥇', '🥈', '🥉'][i]} [${esc(x.tag)}] ${x.prev.n}`).join(' · ') || 'kayıt yok'}${myRank >= 0 && myRank < 3 ? ` · loncan ${myRank + 1}. oldu` : ''}</small>
       ${myRank >= 0 && myRank < 3 ? `<div class="row"><button type="button" data-gl-claim${mw.lc === prevWeekKey() ? ' disabled' : ''}>${mw.lc === prevWeekKey() ? 'Lig ödülü alındı' : `Lig ödülü (${LEAGUE_REWARDS[myRank].gems} elmas, ${LEAGUE_REWARDS[myRank].talismans} tılsım)`}</button></div>` : ''}
-      <b style="color:#9be0a8">Lonca dükkanı · harcanabilir katkı: ${guildSpare(gd, g.pid)}</b>
+` : '';
+    const shopHtml = gd && q ? `<b style="color:#9be0a8">Lonca dükkanı · harcanabilir katkı: ${guildSpare(gd, g.pid)}</b>
       ${Object.entries(GSHOP).map(([k, it]) => `<div class="deal"><span><b>${it.name}</b><small>${it.pts} puan${it.lv > g.guild.lv ? ` · lonca seviyesi ${it.lv} gerekir` : ''}</small></span><button type="button" data-gs-buy="${k}"${g.guild.lv >= it.lv && guildSpare(gd, g.pid) >= it.pts && !(k === 'sancak' && g.banners.includes('lonca')) ? '' : ' disabled'}>Al</button></div>`).join('')}` : '';
     const guildHtml = gd ? `<b style="color:#9be0a8">[${esc(gd.tag)}] ${esc(gd.name)} · Seviye ${g.guild.lv}</b>
       <small style="display:block">Lonca puanı ${gd.pts}${g.guild.lv < 10 ? ` (sonraki seviye ${guildNeedFor(g.guild.lv)})` : ''} · üye ${Object.keys(gd.members).length}/${GUILD_MAX} · bonus: deneyim +%${g.guild.lv}. Altın bağışlayınca puan olur (100 altın = 1 puan).</small>
@@ -18815,14 +18974,107 @@ function boot(saved) {
       <div class="row"><input id="t-code" placeholder="Alıcının kodu" size="12" aria-label="Alıcının takas kodu"${known.size ? ' hidden' : ''}><input id="t-price" type="number" min="0" value="0" size="7" aria-label="Fiyat (altın)"><button type="button" data-t-price="0">Hediye</button><button type="button" data-t-offer>Teklif et</button></div>
       <small style="display:block;color:#9aa3b8">Kod ile gönderecekten: senin kodun <b style="user-select:all">${esc(g.pid)}</b>.</small>` : '<small style="display:block">Çantanda takas edilebilir eşya yok.</small>'}`;
     const testTools = `<div class="row"><small style="display:block;color:#9aa3b8">Test araçları:</small><button type="button" data-test-offer>Sahte takas teklifi al</button><button type="button" data-test-guild>Sahte lonca ekle</button></div>`;
-    $('guild-body').innerHTML = `<small style="display:block;color:#9aa3b8">Test sürümü: veriler yalnız bu tarayıcıda durur; sunucu gelince herkesle ortak olacak.</small>${guildMsg ? `<small style="display:block;color:#ffe08a">${esc(guildMsg)}</small>` : ''}${guildHtml}${tradeHtml}${testTools}`;
+    if (!panel.hidden) $('guild-body').innerHTML = `<small style="display:block;color:#9aa3b8">Test sürümü: veriler yalnız bu tarayıcıda durur; sunucu gelince herkesle ortak olacak.</small>${guildMsg ? `<small style="display:block;color:#ffe08a">${esc(guildMsg)}</small>` : ''}${tradeHtml}${testTools}`;
+    if (!lw.hidden) $('lonca-body').innerHTML = loncaHtml({ S, g, gd, list, lead, known, unionHtml, questHtml, shopHtml });
   }
-  $('guild-open').addEventListener('click', () => { const p = $('guild-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'adv-panel']) $(id).hidden = true; guildMsg = ''; updateGuild(true); });
+  // ---- Lonca penceresi (Silkroad tarzı): Bilgi / Görev / Dükkan / Birlik sekmeleri, üye tablosu ve yönetim düğmeleri ----
+  const LW_RANK = { lider: 'Başkan', yetkili: 'Yetkili', uye: 'Üye' };
+  const lwSeen = (pid, mm, g) => {
+    if (pid === g.pid || net.peers.some(o => o.pid === pid)) return '<span class="on">Çevrimiçi</span>';
+    const d = Date.now() - (mm.s || 0);
+    if (!mm.s) return '—'; if (d < 90e3) return '<span class="on">Çevrimiçi</span>';
+    return d < 36e5 ? Math.max(1, Math.floor(d / 6e4)) + ' dk önce' : d < 864e5 ? Math.floor(d / 36e5) + ' sa önce' : Math.floor(d / 864e5) + ' gün önce';
+  };
+  function loncaHtml({ S, g, gd, list, lead, known, unionHtml, questHtml, shopHtml }) {
+    const msg = guildMsg ? `<small class="lw-msg">${esc(guildMsg)}</small>` : '';
+    if (!gd) {
+      lwTab = 'info';
+      const invited = list.filter(x => x.inv && x.inv[g.pid]);
+      return `<div class="lw-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Lonca</button></div>${msg}
+        ${invited.map(x => `<div class="deal"><span><b>[${esc(x.tag)}] ${esc(x.name)} seni loncaya davet ediyor</b><small>Seviye ${guildLevelOf(x.pts)} · ${Object.keys(x.members).length}/${GUILD_MAX} üye</small></span><button type="button" data-g-join="${esc(x.id)}">Kabul et</button><button type="button" data-lw-invno="${esc(x.id)}">Reddet</button></div>`).join('')}
+        <small>Lonca kurmak ${GUILD_COST} altın ve ${GUILD_MIN_LEVEL}. seviye ister. Lonca seviyesi arttıkça tüm üyeler fazladan deneyim alır.</small>
+        ${list.length ? list.map(x => `<div class="deal"><span><b>[${esc(x.tag)}] ${esc(x.name)}</b><small>Seviye ${guildLevelOf(x.pts)} · ${Object.keys(x.members).length}/${GUILD_MAX} üye</small></span><button type="button" data-g-join="${esc(x.id)}">Katıl</button></div>`).join('') : '<small>Henüz lonca yok.</small>'}
+        <div class="row"><input id="g-name" placeholder="Lonca adı" maxlength="16" size="12" aria-label="Lonca adı"><input id="g-tag" placeholder="ETİKET" maxlength="4" size="5" aria-label="Lonca etiketi"><button type="button" data-g-create>Kur</button></div>`;
+    }
+    const tabs = [['info', 'Bilgi'], ['gorev', 'Görev · Lig'], ['dukkan', 'Dükkan'], ['birlik', 'Birlik']];
+    const head = `<div class="lw-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-lw-tab="${k}" aria-selected="${lwTab === k}">${t}</button>`).join('')}</div>${msg}`;
+    if (lwTab === 'gorev') return head + questHtml;
+    if (lwTab === 'dukkan') return head + shopHtml;
+    if (lwTab === 'birlik') return head + (unionHtml || '<small>Birlik bilgisi yok.</small>');
+    const lv = g.guild.lv, base = lv * lv * GUILD_STEP, need = guildNeedFor(lv), pct = lv >= 10 ? 100 : Math.max(0, Math.min(100, (gd.pts - base) / (need - base) * 100));
+    const order = { lider: 0, yetkili: 1, uye: 2 };
+    const mem = Object.entries(gd.members).sort((a, b) => order[guildRank(gd, a[0])] - order[guildRank(gd, b[0])] || b[1].p - a[1].p);
+    if (lwSel && !gd.members[lwSel]) lwSel = '';
+    const mine = guildRank(gd, g.pid), mg = guildCanManage(gd, g.pid), sel = lwSel && gd.members[lwSel], selRank = sel ? guildRank(gd, lwSel) : '';
+    const canKick = sel && lwSel !== g.pid && mg && selRank !== 'lider' && !(selRank === 'yetkili' && mine !== 'lider');
+    const cand = [...known].filter(([pid]) => !gd.members[pid]);
+    let edit = '';
+    if (lwEdit === 'invite') edit = `<div class="lw-edit">${cand.length ? `<select id="lw-inv-to" aria-label="Davet edilecek oyuncu">${cand.map(([pid, n]) => `<option value="${esc(pid)}">${esc(n)}</option>`).join('')}<option value="__code">Kod ile…</option></select>` : ''}<input id="lw-inv-code" placeholder="Oyuncunun kodu" maxlength="40"${cand.length ? ' hidden' : ''} aria-label="Oyuncunun kodu"><button type="button" data-lw-ok="invite">Davet gönder</button><button type="button" data-lw-edit="">Vazgeç</button></div>`;
+    else if (lwEdit === 'nick' && sel) edit = `<div class="lw-edit"><small>${esc(sel.n)} için takma ad:</small><input id="lw-text" maxlength="14" value="${esc(sel.nk || '')}" placeholder="Boş bırakırsan silinir"><button type="button" data-lw-ok="nick">Kaydet</button><button type="button" data-lw-edit="">Vazgeç</button></div>`;
+    else if (lwEdit === 'task' && sel) edit = `<div class="lw-edit"><small>${esc(sel.n)} için görev:</small><input id="lw-text" maxlength="48" value="${esc(sel.gt || '')}" placeholder="Örn. Kurt İni’ne 3 kez gir"><button type="button" data-lw-ok="task">Ata</button><button type="button" data-lw-edit="">Vazgeç</button></div>`;
+    else if (lwEdit === 'notice') edit = `<div class="lw-edit"><input id="lw-text" maxlength="90" value="${esc(gd.notice || '')}" placeholder="Loncaya duyuru"><button type="button" data-lw-ok="notice">Yayınla</button><button type="button" data-lw-edit="">Vazgeç</button></div>`;
+    return head + `<div class="lw-name"><b>[${esc(gd.tag)}] ${esc(gd.name)}</b><span>Seviye ${lv}</span></div>
+      <div class="lw-info"><em>Lonca başkanı</em><span>${esc(gd.members[gd.leader]?.n || '?')}</span><em>Üye sayısı</em><span>${mem.length} / ${GUILD_MAX}</span>
+        <em>Lonca puanı (GP)</em><div class="lw-gp"><i style="width:${pct}%"></i><small>${lv >= 10 ? `${gd.pts} · en üst seviye` : `${gd.pts} / ${need} · %${Math.floor(pct)}`}</small></div></div>
+      <div class="lw-notice"><em>Duyuru</em><span>${gd.notice ? esc(gd.notice) : '<small>Duyuru yok.</small>'}</span>${mg ? '<button type="button" class="sro" data-lw-edit="notice" title="Duyuruyu düzenle">✎</button>' : ''}</div>
+      <div class="lw-table"><table><thead><tr><th>Üye</th><th>Konum</th><th>Son giriş</th><th>Seviye</th><th>Rütbe</th><th>GP katkısı</th></tr></thead><tbody>
+        ${mem.map(([pid, mm]) => `<tr data-lw-sel="${esc(pid)}"${pid === lwSel ? ' class="on"' : ''}><td>${guildRank(gd, pid) === 'lider' ? '★ ' : guildRank(gd, pid) === 'yetkili' ? '☆ ' : ''}${esc(mm.n)}${mm.nk ? ` <small>«${esc(mm.nk)}»</small>` : ''}${pid === g.pid ? ' <small>(sen)</small>' : ''}${mm.gt ? ' 📜' : ''}</td><td>${esc(mm.z || '—')}</td><td>${lwSeen(pid, mm, g)}</td><td>${mm.lv || '—'}</td><td>${LW_RANK[guildRank(gd, pid)]}</td><td>${mm.p}</td></tr>`).join('')}
+      </tbody></table></div>
+      <small class="lw-sel">${sel ? `Seçili: <b>${esc(sel.n)}</b>${sel.gt ? ` · Görev: ${esc(sel.gt)}` : ''}` : 'Bir üyeye dokunup seç; sonra aşağıdaki düğmeleri kullan.'}</small>
+      ${edit}
+      <div class="lw-btns">
+        <button type="button" class="sro" data-lw-edit="invite"${mg ? '' : ' disabled title="Lider ya da yetkili davet eder"'}>Davet et</button>
+        <button type="button" class="sro" data-lw-act="rank"${mine === 'lider' && sel && lwSel !== g.pid ? '' : ' disabled'}>${sel && selRank === 'yetkili' ? 'Yetkiyi al' : 'Yetki ver'}</button>
+        <button type="button" class="sro" data-lw-act="kick"${canKick ? '' : ' disabled'}>Loncadan at</button>
+        <button type="button" class="sro" data-lw-edit="nick"${mg && sel ? '' : ' disabled'}>Takma ad ver</button>
+        <button type="button" class="sro" data-lw-edit="task"${mg && sel ? '' : ' disabled'}>Görev ata</button>
+      </div>
+      <div class="row"><button type="button" data-g-donate="1000"${g.gold >= 1000 ? '' : ' disabled'}>1.000 altın bağışla</button><button type="button" data-g-donate="10000"${g.gold >= 10000 ? '' : ' disabled'}>10.000 altın bağışla</button><button type="button" data-g-leave>Loncadan ayrıl</button></div>
+      <small>Bonus: deneyim +%${lv}. 100 altın bağış = 1 GP.</small>`;
+  }
+  { // başlıktan sürüklenir; konum hatırlanır, çift tıklayınca ortaya döner
+    const win = $('lonca-win'), head = win.querySelector('.lw-title'), POS = 'bozkir-lonca-pos'; let dg = null;
+    const place = (x, y) => { x = Math.max(0, Math.min(innerWidth - Math.min(win.offsetWidth || 300, innerWidth), x)); y = Math.max(0, Math.min(innerHeight - 40, y)); Object.assign(win.style, { left: x + 'px', top: y + 'px', transform: 'none' }); };
+    const reset = () => { for (const k of ['left', 'top', 'transform']) win.style[k] = ''; };
+    try { const v = JSON.parse(localStorage.getItem(POS) || 'null'); if (v && Number.isFinite(v.x) && Number.isFinite(v.y)) place(v.x, v.y); } catch {}
+    head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = win.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top }; try { head.setPointerCapture(e.pointerId); } catch {} head.style.cursor = 'grabbing'; e.preventDefault(); });
+    head.addEventListener('pointermove', e => { if (dg) place(e.clientX - dg.dx, e.clientY - dg.dy); });
+    const end = () => { if (!dg) return; dg = null; head.style.cursor = ''; try { localStorage.setItem(POS, JSON.stringify({ x: parseFloat(win.style.left) || 0, y: parseFloat(win.style.top) || 0 })); } catch {} };
+    head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+    head.addEventListener('dblclick', e => { if (e.target.closest('button')) return; reset(); try { localStorage.removeItem(POS); } catch {} });
+    addEventListener('resize', () => { if (win.style.left) place(parseFloat(win.style.left), parseFloat(win.style.top)); });
+    addEventListener('keydown', e => { if (e.code === 'Escape' && !win.hidden && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { win.hidden = true; updateGuild(true); } });
+  }
+  $('guild-open').addEventListener('click', () => { const w = $('lonca-win'); w.hidden = !w.hidden; guildMsg = ''; lwEdit = ''; updateGuild(true); });
+  $('trade-open').addEventListener('click', () => { const p = $('guild-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'adv-panel']) $(id).hidden = true; guildMsg = ''; updateGuild(true); });
   for (const id of ['quest-open', 'honor-open', 'backup-open', 'ach-open', 'book-open', 'rift-open', 'adv-open']) $(id).addEventListener('click', () => { $('guild-panel').hidden = true; });
-  $('guild-panel').addEventListener('click', e => {
+  const guildClick = e => {
+    const row = e.target.closest('tr[data-lw-sel]');
+    if (row) { lwSel = lwSel === row.dataset.lwSel ? '' : row.dataset.lwSel; if (lwEdit !== 'invite' && lwEdit !== 'notice') lwEdit = ''; updateGuild(true); return; }
     const t = e.target.closest('button'); if (!t) return;
     const g = game, m = g.members[0];
     if (t.hasAttribute('data-pclose')) { $('guild-panel').hidden = true; updateGuild(true); return; }
+    if (t.hasAttribute('data-lw-close')) { $('lonca-win').hidden = true; updateGuild(true); return; }
+    if (t.dataset.lwTab) { lwTab = t.dataset.lwTab; guildMsg = ''; lwEdit = ''; updateGuild(true); return; }
+    if (t.dataset.lwEdit !== undefined) { lwEdit = lwEdit === t.dataset.lwEdit ? '' : t.dataset.lwEdit; guildMsg = ''; updateGuild(true); setTimeout(() => $('lw-text')?.focus(), 0); return; }
+    if (t.dataset.lwInvno) { withStore(S => guildInviteDecline(S, g, t.dataset.lwInvno)); guildMsg = 'Davet reddedildi.'; updateGuild(true); return; }
+    if (t.dataset.lwAct) {
+      const kind = t.dataset.lwAct, who = lwSel;
+      guildMsg = withStore(S => guildManage(S, g, who, kind)) || (kind === 'kick' ? 'Üye loncadan atıldı.' : 'Rütbe değişti.');
+      if (kind === 'kick' && guildMsg === 'Üye loncadan atıldı.') lwSel = '';
+      saver.touch(); updateGuild(true); return;
+    }
+    if (t.dataset.lwOk) {
+      const kind = t.dataset.lwOk;
+      if (kind === 'invite') {
+        const sel = $('lw-inv-to'), code = $('lw-inv-code');
+        const pid = sel && sel.value !== '__code' ? sel.value : (code?.value || '').trim();
+        const name = sel && sel.value !== '__code' ? sel.selectedOptions[0].textContent.replace(/ \(.*\)$/, '') : pid;
+        guildMsg = withStore(S => guildInvite(S, g, pid, name)) || `${name} loncaya davet edildi.`;
+      } else guildMsg = withStore(S => guildManage(S, g, lwSel, kind, $('lw-text')?.value)) || ({ nick: 'Takma ad kaydedildi.', task: 'Görev atandı.', notice: 'Duyuru yayınlandı.' })[kind];
+      if (!/gerek|olmalı|seç|yok|değil|zaten|dolu/i.test(guildMsg)) lwEdit = '';
+      saver.touch(); updateGuild(true); return;
+    }
     let msg = '';
     if (t.dataset.testOffer !== undefined) {   // yalnız deneme: başka bir oyuncudan gelmiş gibi teklif
       withStore(S => { const fake = { id: 'Ttest' + Date.now().toString(36), from: 'testoyuncu01', fromName: 'Test Ahmet', to: g.pid, item: JSON.parse(JSON.stringify(rollLines(makeItem(g, 'zirh', 2, Math.max(1, g.level)), Math.random, 1))), price: 200, st: 'open', at: Date.now() }; S.trades[fake.id] = fake; });
@@ -18849,9 +19101,12 @@ function boot(saved) {
     else if (t.dataset.tAccept) { msg = withStore(S => tradeAccept(S, g, m, t.dataset.tAccept)); if (!msg) msg = 'Takas tamamlandı.'; }
     else if (t.dataset.tDecline) { msg = withStore(S => tradeDecline(S, g, t.dataset.tDecline)); if (!msg) msg = 'Teklif kapatıldı; eşya sahibine döner.'; }
     guildMsg = msg; saver.touch(); updateGuild(true);
-  });
+  };
+  $('guild-panel').addEventListener('click', guildClick); $('lonca-win').addEventListener('click', guildClick);
   $('guild-panel').addEventListener('change', e => { if (e.target.id === 't-to') $('t-code').hidden = e.target.value !== '__code'; });
-  window.addEventListener('storage', e => { if (e.key === backend.key && !$('guild-panel').hidden) updateGuild(); });
+  $('lonca-win').addEventListener('change', e => { if (e.target.id === 'lw-inv-to') $('lw-inv-code').hidden = e.target.value !== '__code'; });
+  $('lonca-win').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lw-text') $('lonca-win').querySelector('[data-lw-ok]')?.click(); });
+  window.addEventListener('storage', e => { if (e.key === backend.key && (!$('guild-panel').hidden || !$('lonca-win').hidden)) updateGuild(); });
   // ---- Macera paneli: günlük zindan, sezon, hikâye ----
   let advSig = '';
   function updateAdv(force = false) {
@@ -20995,6 +21250,16 @@ function boot(saved) {
         if (!game.rift?.zi || d.zi !== game.rift.zi || !Array.isArray(d.m) || game.party?.id !== from.pid) return;
         applyCoopPos(game, d.m.slice(0, 120));
       }
+      else if (d.t === 'tp') {
+        // Parti büyücüsü 'Takım Çağrısı' yaptı: oyuncu büyücünün yanına ışınlanır
+        if (!game.party || from.pt !== game.party.id) return;
+        if (!Number.isFinite(d.x) || !Number.isFinite(d.y) || d.x < 0 || d.y < 0 || d.x > WORLD.w || d.y > WORLD.h) return;
+        const me = game.members[0];
+        if (game.rift || game.recall > 0 || me.down) { partySay(`${from.name} seni çağırdı ama şu an gelemiyorsun.`); return; }
+        game.members.forEach((x, i) => { if (x.down) return; x.x = d.x + Math.cos(i * 2.1 + 1) * 45; x.y = d.y + Math.sin(i * 2.1 + 1) * 45; x.dest = null; x.route = []; x.holdX = x.x; x.holdY = x.y; });
+        game.fx.push({ type: 'shadow-awaken', x: me.x, y: me.y, t: 1.1 });
+        partySay(`${from.name} seni yanına çekti.`);
+      }
       else if (d.t === 'kick') { if (game.party && game.party.id === from.pid) { game.party = null; game.partyNear = 0; partySay('Partiden çıkarıldın.'); } }
     });
   }
@@ -21031,7 +21296,16 @@ function boot(saved) {
     for (let i = 0; i < out.length; i += 60) for (const p of mates) partyOut({ t: 'zh', to: p.pid, zi: game.rift.zi, h: out.slice(i, i + 60) });
   }
   // Her karede: parti geçerli mi, yakındaki üye sayısı (deneyim bonusu), süresi geçen davetler
+  function summonPump() {
+    const s = game.summonReady; if (!s) return;
+    game.summonReady = null;
+    if (!game.party) return;
+    const mem = partyMembers().filter(p => p.pid !== game.pid && !p.zi);
+    for (const p of mem) partyOut({ t: 'tp', to: p.pid, x: Math.round(s.x), y: Math.round(s.y) });
+    partySay(mem.length ? `${mem.length} parti arkadaşın yanına çağrıldı.` : 'Çağrılacak parti arkadaşı yok.');
+  }
   function partyPump(dt) {
+    summonPump();
     const now = performance.now(), n0 = party.invites.length;
     party.invites = party.invites.filter(i => now - i.t < 30000 && net.peers.some(p => p.pid === i.pid));
     if (party.invites.length !== n0) party.key = '';
