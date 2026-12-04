@@ -6016,6 +6016,9 @@ const stunMob = (x, secs) => { x.stun = Math.max(x.stun || 0, secs * (x.boss ? 0
 const engaged = (g, m) => !inTown(m) && skillTargets(g).some(x => x.pvp ? dist(m, x) <= 200 : x.aggro === m.id);
 // Tek karakterli oyun: her sınıfın 5 skilli var (7, 10, 15, 20 ve 30. seviyede açılır)
 const MAGE_SKILL_RANGE = 450;
+// Yere hedeflenen alan yeteneklerinin atış menzili (tanımlardaki menzil × bu çarpan)
+const AIM_REACH_K = 1.35;
+const aimReach = s => Math.round((s.aimRange || s.reach || MAGE_SKILL_RANGE) * AIM_REACH_K);
 function mageTarget(g, m) {
   if (inTown(m) || g.mounted) return null;
   if (g.castAimPoint) return g.castAimPoint;
@@ -6504,7 +6507,7 @@ function castSkillNow(g, m, i, targetPoint = null) {
   if (m.mp < skill.mp) return why('MP yetmiyor');
   if (skill.aimAtCursor) {
     if (!targetPoint || !Number.isFinite(targetPoint.x) || !Number.isFinite(targetPoint.y)) return why('Hedef alanını seç');
-    const reach = skill.aimRange || skill.reach || MAGE_SKILL_RANGE;
+    const reach = aimReach(skill);
     if (dist(m, targetPoint) > reach) return why(`Menzil dışı (${reach})`);
   }
   const previousAim = g.castAimPoint;
@@ -15194,9 +15197,12 @@ function boot(saved) {
         label((mob.uniq ? 'Eşsiz · ' : '') + k.name + (mob.world || mob.uniq ? '' : ' · Sv ' + mob.boss), mob.x, mob.y + (mob.world ? 70 : 48), mob.world ? '#ffb37a' : '#ffd982', mob.world ? 19 : 16, '"Alegreya SC", Georgia, serif');
         continue;
       }
-      if (!targeted && mob.hp >= k.hp && dist(h, mob) > 240) continue;
+      // Kalabalıkta yazılar üst üste binmesin: çubuk yalnız hedefte ya da yaralıda, isim yalnız hedefte ya da çok yakında
+      const near = dist(h, mob), hurt = mob.hp < k.hp;
+      if (!targeted && !hurt && near > 240) continue;
       const top = mob.y - MOB_ART[mob.kind].top * (MOB_SCALE / 1.12) - 6;
-      bar(mob.x - 18, top, 36, 4, mob.hp / k.hp, '#ff8a7a', '#c8392f');
+      if (targeted || hurt) bar(mob.x - 18, top, 36, 4, mob.hp / k.hp, '#ff8a7a', '#c8392f');
+      if (!targeted && near > 75) continue;
       const gap = (mob.lv || 1) - h0lv();
       label(`${k.name} · Sv ${mob.lv || 1}`, mob.x, mob.y + 34, gap > 5 ? '#ff9a8a' : gap < -GAP_FREE ? '#b9b2a6' : targeted ? '#ffd982' : '#f4ecd9', 12);
     }
@@ -15410,7 +15416,31 @@ function boot(saved) {
   const BY_ICON = { blast: 'Ateş Topu', meteor: 'Meteor', lightning: 'Zincirleme Yıldırım', frost: 'Buz Halkası', storm: 'Kılıç Girdabı', quake: 'Titan Darbesi', crescent: 'Yarma Darbesi',
     shout: 'Savaş Narası', wall: 'Çelik Deri', dash: 'Gölge Adımı', poison: 'Zehirli Bıçak', smoke: 'Duman Bombası', rain: 'Ok Fırtınası', execute: 'İnfaz', snipe: 'Keskin Atış', pierce: 'Delici Işın',
     trap: 'Tuzak', heal: 'Şifa Dalgası', smite: 'Kutsal Işık', bloom: 'Doğa Nefesi', revive: 'Son Umut', mana: 'Mana Patlaması', spear: 'Delici Hamle', drum: 'Kutlu Davul', totem: 'Toprak Totemi', spirit: 'Ata Ruhları' };
+  // Vuruş hissi: kritik, öldürme ve yetenek anlarında oyun bir an yavaşlar; art arda öldürmeler seri sayar
+  let hitStop = 0; const feelSeen = new WeakSet(), comboT = []; let comboShown = 0;
+  function feelScan() {
+    const h = game.members?.[0]; if (!h) return;
+    for (const f of game.fx) {
+      if (feelSeen.has(f)) continue; feelSeen.add(f);
+      if (!Number.isFinite(f.x) || Math.abs(f.x - h.x) > 650 || Math.abs(f.y - h.y) > 500) continue;
+      let s = 0;
+      if (f.type === 'impact' && f.crit) s = 0.07;
+      else if (f.type === 'shatter') {
+        s = f.big ? 0.2 : 0.035; if (f.big) shakeIt(0.35);
+        const now = performance.now(); comboT.push(now); while (comboT.length && now - comboT[0] > 3200) comboT.shift();
+        const n = comboT.length;
+        if (n >= 3 && n > comboShown) {
+          comboShown = n;
+          game.fx.push({ type: 'text', x: h.x, y: h.y - 92, text: n >= 10 ? `${n}'lu SERİ! Durdurulamaz!` : n >= 6 ? `${n}'lı SERİ! Muhteşem!` : `${n}'lü SERİ!`, color: n >= 10 ? '#ff7a4d' : n >= 6 ? '#ffb84d' : '#ffe08a', size: Math.min(26, 16 + n), t: 1.3 });
+        }
+      } else if (f.type === 'sig' && f.memberId === h.id) s = 0.045;
+      if (s && !calmMotion) hitStop = Math.max(hitStop, s);
+    }
+    if (comboT.length && performance.now() - comboT[comboT.length - 1] > 3200) { comboT.length = 0; comboShown = 0; }
+  }
+  window.__hitStop = dt => { if (hitStop <= 0) return dt; hitStop -= dt; return dt * 0.15; };
   function vfxScan() {
+    feelScan();
     for (const f of game.fx) {
       if (f.type !== 'sig' || f.vfx) continue;
       f.vfx = true;
@@ -16249,10 +16279,13 @@ function boot(saved) {
     // Bulunulan bölgenin adı küçük haritanın altında; yeni bölgeye girince bir kez duyurulur
     const here = regionAt(hero.x, hero.y);
     const openPvP = !game.rift && pvpWar(hero.x, hero.y);
-    label(openPvP ? '⚔ Savaş Diyarı · PvP Açık' : here, map.x + map.w / 2, map.y + map.h + 24,
+    // Kısa (yatay telefon) ekranlarda harita altı yetenek çubuğuna değiyorsa yazılar haritanın soluna geçer
+    const barTop = skillSlots(w, h).rect.y, side = map.y + map.h + 46 > barTop;
+    const zx = side ? map.x - 78 : map.x + map.w / 2, zy = side ? map.y + map.h - 30 : map.y + map.h + 24;
+    label(openPvP ? '⚔ Savaş Diyarı · PvP Açık' : here, zx, zy,
       openPvP ? '#ffc3a3' : '#f3e2b8', 13, '"Alegreya SC", Georgia, serif');
     { const ph = dayPhase(game), mins = Math.floor(ph * 24 * 60), hh = String(Math.floor(mins / 60)).padStart(2, '0'), mm = String(mins % 60).padStart(2, '0');
-      label(`${isNight(game) ? '☾ Gece +%10' : '☀ Gündüz'} ${hh}:${mm}${rainOn(game) ? ' · Yağmur' : ''}`, map.x + map.w / 2, map.y + map.h + 40, isNight(game) ? '#a8b8ff' : '#ffe9a8', 12); }
+      label(`${isNight(game) ? '☾ Gece +%10' : '☀ Gündüz'} ${hh}:${mm}${rainOn(game) ? ' · Yağmur' : ''}`, zx, zy + 16, isNight(game) ? '#a8b8ff' : '#ffe9a8', 12); }
 
     if (here !== region) {
       if (region && clock - regionAt0 > 4) { game.fx.push({ type: 'banner', text: here, color: '#f3e2b8', size: 22, t: 2.2 }); regionAt0 = clock; }
@@ -19079,7 +19112,7 @@ function boot(saved) {
     if (frameAvg > budget * 1.6) autoSlow = true; else if (frameAvg < budget * 1.2) autoSlow = false;
     slow = autoSlow || gfxLevel() <= 1.5;
     last = now;
-    if (!loading && !naming) step(game, dt, input());
+    if (!loading && !naming) step(game, window.__hitStop ? window.__hitStop(dt) : dt, input());
     Music.scan(game.fx);
     if (tourState === 'off' && !remindDone && !loading && !naming) {
       remindDone = true;
@@ -19136,15 +19169,12 @@ function boot(saved) {
     const skill = skillAt(game, selected(), aimingSkillSlot).skill;
     if (!skill?.aimAtCursor) { aimingSkillSlot = -1; return; }
     const hero = game.members[0], wx = aimingCursor.x / zoom + cam.x, wy = aimingCursor.y / zoom + cam.y;
-    const inRange = dist(hero, { x: wx, y: wy }) <= (skill.aimRange || skill.reach || MAGE_SKILL_RANGE);
+    const inRange = dist(hero, { x: wx, y: wy }) <= aimReach(skill);
     const good = inRange, color = good ? skill.color : '#ff6f70';
     const x = aimingCursor.x, y = aimingCursor.y, radius = Math.max(8, (skill.aimRadius || 24) * zoom);
     ctx.save(); ctx.globalAlpha = .9;
     ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fillStyle = good ? `${color}20` : 'rgba(255,75,75,.12)'; ctx.fill();
     ctx.setLineDash([8, 5]); ctx.lineDashOffset = -clock * 18; ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]);
-    const hx = (hero.x - cam.x) * zoom, hy = (hero.y - cam.y) * zoom;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x, y); ctx.lineWidth = 1.5; ctx.strokeStyle = good ? `${color}a8` : 'rgba(255,110,110,.8)'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = good ? '#fff1d1' : '#ffd0d0';
     ctx.fillText(`${skill.name} · ${good ? (touchUI(w,h) ? 'Dokun: kullan' : 'Sol tıkla: kullan') : 'Menzil dışında'}`, x, Math.max(16, y - radius - 8));
     ctx.restore();
