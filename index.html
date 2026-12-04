@@ -21280,7 +21280,7 @@ function boot(saved) {
     let remaining = Math.min(30, Math.max(0, (now - hiddenSimAt) / 1000));
     hiddenSimAt = now;
     while (remaining > 0) {
-      const dt = Math.min(0.05, remaining);
+      const dt = Math.min(document.hidden ? 0.1 : 0.05, remaining);   // gizlide daha iri adım: işlemciyi yarı yarıya az yorar
       if (!loading && !naming) {
         step(game, dt, { dx: 0, dy: 0 });
         fieldEvents(dt); devTick(Date.now()); pvpPump(dt); partyPump(dt); coopPump(dt);
@@ -21289,13 +21289,26 @@ function boot(saved) {
       remaining -= dt;
     }
   }
-  function hiddenSimulationTick() {
+  function hiddenSimulationTick(fromWorker) {
     if (!document.hidden) { hiddenTimer = 0; return; }
     const now = Date.now();
     advanceHiddenSimulation(now);
     sendPresence(now);
     if (!loading && !saveFailed) saver.tick();
-    hiddenTimer = setTimeout(hiddenSimulationTick, 100);
+    if (fromWorker !== true) hiddenTimer = setTimeout(hiddenSimulationTick, 100);
+  }
+  // Tarayıcı gizli sekmedeki zamanlayıcıları dakikada bire kadar uyutur; ayrı bir işçinin (Worker) gönderdiği
+  // tıkırtılar bu kısıtlamaya takılmaz, böylece başka sekmeye geçince de oyun akmaya devam eder.
+  let bgWorker = null;
+  function bgTicker(on) {
+    try {
+      if (on && !bgWorker) {
+        bgWorker = new Worker(URL.createObjectURL(new Blob(['let t=null;onmessage=e=>{clearInterval(t);t=null;if(e.data)t=setInterval(()=>postMessage(0),250)}'], { type: 'text/javascript' })));
+        bgWorker.onmessage = () => hiddenSimulationTick(true);
+      }
+      bgWorker?.postMessage(on ? 1 : 0);
+      return !!bgWorker;
+    } catch { bgWorker = null; return false; }
   }
   document.addEventListener('visibilitychange', () => {
     if (loading || saveFailed) return;
@@ -21303,9 +21316,10 @@ function boot(saved) {
       hiddenAt = Date.now(); keys.clear(); joy.on = false; joy.dx = joy.dy = 0;
       $('joy').firstElementChild.style.transform = '';
       saver.flush(); hiddenSimAt = Date.now();
-      if (!hiddenTimer) hiddenTimer = setTimeout(hiddenSimulationTick, 100);
+      if (!bgTicker(true) && !hiddenTimer) hiddenTimer = setTimeout(hiddenSimulationTick, 100);
       return;
     }
+    bgTicker(false);
     if (hiddenTimer) clearTimeout(hiddenTimer); hiddenTimer = 0;
     // Tarayıcı gizli sekme zamanlayıcısını uyutur ise son kaçan aralığı dönüşte işle.
     if (hiddenAt) advanceHiddenSimulation(Date.now());
