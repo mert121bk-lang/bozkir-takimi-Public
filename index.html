@@ -18664,7 +18664,10 @@ function boot(saved) {
   let expiryAt = 0;
   function expiryTick() {
     const now = performance.now(); if (now - expiryAt < 20000) return; expiryAt = now;
-    if (game.guild && (game.gq.k || game.gq.b)) withStore(S => guildFlush(S, game));
+    if (backend.ready()) {
+      if (game.guild && (game.gq.k || game.gq.b)) withStore(S => guildFlush(S, game));
+      if (backend.mail()) { const n = withStore(S => tradeCollect(S, game, game.members[0])); if (n > 0) { game.fx.push({ type: 'banner', text: `Postadan ${n} şey geldi`, color: '#ffe08a', size: 22, t: 3 }); saver.touch(); } }
+    }
     { const w = wishAlerts(game); if (w.length) { const [sl, k] = w[0].split(':'); game.fx.push({ type: 'banner', text: `İstek listendeki ${COSMETICS[sl].items[k].name} bugün fırsatta!`, color: '#ffd25a', size: 22, t: 4 }); saver.touch(); } }
     const lost = expireRented(game);
     if (lost.length) { game.fx.push({ type: 'banner', text: `Süresi doldu: ${lost.map(it => ITEM_TYPES[it.type].name).join(', ')}`, color: '#ffb4a8', size: 22, t: 4 }); saver.touch(); roster = ''; bagView = ''; storeView = ''; }
@@ -18910,13 +18913,91 @@ function boot(saved) {
       ${r ? '' : `<small style="display:block">${riftBlock(game, 1) || (game.recall > 0 ? 'Işınlanıyorsun…' : 'Bir kademe seç: ışınlanma birkaç saniye sürer.')}</small>`}`;
   }
   // ---- Lonca ve takas paneli ----
-  // Sunucu deposu şimdilik tarayıcıda (localStorage): aynı tarayıcıdaki iki sekme iki oyuncu gibi denenebilir. Sunucu gelince yalnız backend değişir.
-  const backend = {
-    key: 'bozkir-sunucu-test',
-    read() { try { return cleanStore(JSON.parse(localStorage.getItem(this.key) || '{}')); } catch { return newStore(); } },
-    write(S) { try { localStorage.setItem(this.key, JSON.stringify(S)); } catch {} }
-  };
-  const withStore = fn => { const S = backend.read(), r = fn(S); backend.write(S); return r; };
+  // Sunucu deposu Firestore'da: lonca/{id}, birlik/{id}, takas/{id}, posta/{id}. Oyuncu giriş yapmamışsa (çevrimdışı) eskisi gibi tarayıcıda durur.
+  // Kurallar (sim) aynı S nesnesi üzerinde çalışır; yazarken önceki hâlle fark çıkarılır ve yalnız değişen alanlar gönderilir.
+  // Sayaçlar (puan, katkı, görev ilerlemesi) artış olarak yazılır, böylece aynı anda bağış yapan iki üyenin puanı birbirini ezmez.
+  const backend = (() => {
+    const KEY = 'bozkir-sunucu-test', INC = new Set(['p', 'pts', 'prog', 'n']);
+    let cache = newStore(), mode = '', ready = { lonca: false, birlik: false, gelen: false, giden: false, posta: false }, unsub = [], uidNow = '', pidNow = '', denied = false;
+    const clone = v => JSON.parse(JSON.stringify(v));
+    const plain = v => v && typeof v === 'object' && !Array.isArray(v);
+    const fsOk = () => { if (denied) return false; try { const u = firebase.auth().currentUser; return !!(u && u.emailVerified && firebase.firestore && firebase.firestore.FieldPath && game?.pid); } catch { return false; } };
+    const changed = () => { if (!$('guild-panel').hidden || !$('lonca-win').hidden) updateGuild(); };
+    function start() {
+      const u = firebase.auth().currentUser;
+      if (mode === 'fs' && uidNow === u.uid && pidNow === game.pid) return;
+      unsub.forEach(f => { try { f(); } catch {} }); unsub = []; cache = newStore();
+      for (const k in ready) ready[k] = false;
+      mode = 'fs'; uidNow = u.uid; pidNow = game.pid;
+      const fs = firebase.firestore(), me = game.pid;
+      const watch = (q, key, apply) => unsub.push(q.onSnapshot(snap => { apply(snap.docs); ready[key] = true; changed(); }, e => { console.warn('lonca/takas dinlemesi', e?.code || e); if (e?.code === 'permission-denied') { denied = true; sync(); changed(); } }));
+      watch(fs.collection('lonca'), 'lonca', docs => { cache.guilds = {}; for (const d of docs) { const x = d.data(); if (x && x.members) cache.guilds[d.id] = { ...x, id: d.id }; } });
+      watch(fs.collection('birlik'), 'birlik', docs => { cache.unions = {}; for (const d of docs) { const x = d.data(); if (x && Array.isArray(x.guilds)) cache.unions[d.id] = { ...x, id: d.id, inv: x.inv || [] }; } });
+      const trades = (key, field) => watch(fs.collection('takas').where(field, '==', me), key, docs => {
+        for (const id of Object.keys(cache.trades)) if (cache.trades[id][field] === me) delete cache.trades[id];
+        for (const d of docs) { try { const t = JSON.parse(d.data().j); t.id = d.id; cache.trades[d.id] = t; } catch {} }
+      });
+      trades('gelen', 'to'); trades('giden', 'from');
+      watch(fs.collection('posta').where('to', '==', me), 'posta', docs => { cache.inbox = { [me]: docs.map(d => { try { return { ...JSON.parse(d.data().j), _id: d.id }; } catch { return null; } }).filter(Boolean) }; });
+    }
+    function sync() {
+      if (fsOk()) start();
+      else if (mode !== 'local') { unsub.forEach(f => { try { f(); } catch {} }); unsub = []; mode = 'local'; }
+    }
+    // Belge içi fark: [yol, değer] çiftleri. Haftalık sıfırlama (wk değişti) tüm alt nesneyi yeniden yazar.
+    function diff(a, b, path, out) {
+      for (const k of Object.keys(b)) {
+        const pa = [...path, k], x = a[k], y = b[k];
+        if (!(k in a)) out.push([pa, y]);
+        else if (plain(x) && plain(y) && !('wk' in y && x.wk !== y.wk)) diff(x, y, pa, out);
+        else if (typeof x === 'number' && typeof y === 'number') { if (x !== y) out.push([pa, INC.has(k) ? { inc: y - x } : y]); }
+        else if (JSON.stringify(x) !== JSON.stringify(y)) out.push([pa, y]);
+      }
+      for (const k of Object.keys(a)) if (!(k in b)) out.push([[...path, k], { del: true }]);
+    }
+    function pushDocs(col, A, B) {
+      const fs = firebase.firestore(), FV = firebase.firestore.FieldValue, FP = firebase.firestore.FieldPath, u = firebase.auth().currentUser.uid;
+      for (const id of Object.keys(A)) if (!(id in B)) fs.collection(col).doc(id).delete().catch(() => {});
+      for (const [id, y] of Object.entries(B)) {
+        const ref = fs.collection(col).doc(id), body = clone(y); delete body.id;
+        if (!(id in A)) { ref.set({ ...body, _u: u }).catch(e => console.warn(col, e?.code)); continue; }
+        const x = clone(A[id]); delete x.id;
+        const out = []; diff(x, body, [], out); if (!out.length) continue;
+        const args = []; for (const [pa, v] of out) args.push(new FP(...pa), v && v.inc !== undefined && Object.keys(v).length === 1 ? FV.increment(v.inc) : v && v.del === true && Object.keys(v).length === 1 ? FV.delete() : v);
+        args.push(new FP('_u'), u);
+        ref.update(...args).catch(e => { console.warn(col, e?.code); });
+      }
+    }
+    function pushServer(A, B) {
+      pushDocs('lonca', A.guilds, B.guilds);
+      pushDocs('birlik', A.unions, B.unions);
+      const fs = firebase.firestore(), u = firebase.auth().currentUser.uid, me = game.pid;
+      for (const id of Object.keys(A.trades)) if (!(id in B.trades)) fs.collection('takas').doc(id).delete().catch(() => {});
+      for (const [id, t] of Object.entries(B.trades)) if (!(id in A.trades)) fs.collection('takas').doc(id).set({ from: t.from, to: t.to, at: Date.now(), j: JSON.stringify(t), _u: u }).catch(e => console.warn('takas', e?.code));
+      const mineA = (A.inbox[me] || []).map(e => e._id).filter(Boolean), keepB = new Set((B.inbox[me] || []).map(e => e._id).filter(Boolean));
+      for (const id of mineA) if (!keepB.has(id)) fs.collection('posta').doc(id).delete().catch(() => {});
+      for (const [to, list] of Object.entries(B.inbox)) for (const e of list || []) if (!e._id) {
+        const ref = fs.collection('posta').doc(); e._id = ref.id; const body = { ...e }; delete body._id;
+        ref.set({ to, at: Date.now(), j: JSON.stringify(body), _u: u }).catch(err => console.warn('posta', err?.code));
+      }
+    }
+    return {
+      mode: () => (sync(), mode),
+      denied: () => denied,
+      ready: () => (sync(), mode === 'local' || Object.values(ready).every(Boolean)),
+      mail: () => (sync(), mode === 'fs' ? (cache.inbox[game.pid] || []).length : 0),
+      run(fn) {
+        sync();
+        if (mode === 'local') { let S; try { S = cleanStore(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = newStore(); } const r = fn(S); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} return r; }
+        const A = clone(cache), S = clone(cache), r = fn(S);
+        unionClean(S);
+        try { pushServer(A, S); } catch (e) { console.warn('lonca yazma', e); }
+        cache = S; return r;
+      },
+      key: KEY
+    };
+  })();
+  const withStore = fn => backend.ready() ? backend.run(fn) : 'Sunucuya bağlanıyor, birazdan tekrar dene.';
   let guildSig = '', guildMsg = '', tradeSel = '', lwTab = 'info', lwSel = '', lwEdit = '';
   function updateGuild(force = false) {
     const panel = $('guild-panel'), lw = $('lonca-win');
@@ -18925,7 +19006,8 @@ function boot(saved) {
     const focus = document.activeElement && (panel.contains(document.activeElement) || lw.contains(document.activeElement)) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
     if (focus && !force) return;
     const g = game, m = g.members[0];
-    const S = withStore(S => { guildFlush(S, g); const n = tradeCollect(S, g, m); if (n) guildMsg = `Postadan ${n} şey teslim alındı.`; return JSON.parse(JSON.stringify(S)); });
+    if (!backend.ready()) { const wait = '<small style="display:block;color:#ffe08a">Sunucuya bağlanıyor…</small>'; if (!panel.hidden) $('guild-body').innerHTML = wait; if (!lw.hidden) $('lonca-body').innerHTML = wait; guildSig = ''; return; }
+    const S = withStore(S => { guildFlush(S, g); const n = tradeCollect(S, g, m); if (n) { guildMsg = `Postadan ${n} şey teslim alındı.`; saver.touch(); } return JSON.parse(JSON.stringify(S)); });
     const known = new Map(); if (g.guild && S.guilds[g.guild.id]) for (const [pid, mm] of Object.entries(S.guilds[g.guild.id].members)) known.set(pid, mm.n + ' (loncadaş)');
     for (const o of net.peers) if (o.pid) known.set(o.pid, o.name + ' (oyunda)'); known.delete(g.pid);
     const sig = JSON.stringify([S, g.gold, g.gems, g.guild, m.bag.length, guildMsg, tradeSel, [...known], lwTab, lwSel, lwEdit, panel.hidden, lw.hidden, Math.floor(Date.now() / 30e3)]);
@@ -18973,8 +19055,8 @@ function boot(saved) {
       ${tradable.length ? `<div class="row"><select id="t-item" aria-label="Takas edilecek eşya">${tradable.map(x => `<option value="${x.id}"${String(x.id) === tradeSel ? ' selected' : ''}>${esc(itemName(x))} (sv ${x.level})</option>`).join('')}</select><select id="t-to" aria-label="Alıcı">${[...known].map(([pid, n]) => `<option value="${esc(pid)}">${esc(n)}</option>`).join('')}<option value="__code">Başkası (kod ile)…</option></select></div>
       <div class="row"><input id="t-code" placeholder="Alıcının kodu" size="12" aria-label="Alıcının takas kodu"${known.size ? ' hidden' : ''}><input id="t-price" type="number" min="0" value="0" size="7" aria-label="Fiyat (altın)"><button type="button" data-t-price="0">Hediye</button><button type="button" data-t-offer>Teklif et</button></div>
       <small style="display:block;color:#9aa3b8">Kod ile gönderecekten: senin kodun <b style="user-select:all">${esc(g.pid)}</b>.</small>` : '<small style="display:block">Çantanda takas edilebilir eşya yok.</small>'}`;
-    const testTools = `<div class="row"><small style="display:block;color:#9aa3b8">Test araçları:</small><button type="button" data-test-offer>Sahte takas teklifi al</button><button type="button" data-test-guild>Sahte lonca ekle</button></div>`;
-    if (!panel.hidden) $('guild-body').innerHTML = `<small style="display:block;color:#9aa3b8">Test sürümü: veriler yalnız bu tarayıcıda durur; sunucu gelince herkesle ortak olacak.</small>${guildMsg ? `<small style="display:block;color:#ffe08a">${esc(guildMsg)}</small>` : ''}${tradeHtml}${testTools}`;
+    const testTools = backend.mode() === 'fs' ? '' : `<div class="row"><small style="display:block;color:#9aa3b8">Test araçları:</small><button type="button" data-test-offer>Sahte takas teklifi al</button><button type="button" data-test-guild>Sahte lonca ekle</button></div>`;
+    if (!panel.hidden) $('guild-body').innerHTML = `${backend.mode() === 'fs' ? '' : backend.denied() ? '<small style="display:block;color:#ffb4a8">Sunucu izin vermedi (Firebase kuralları eklenmemiş): veriler şimdilik yalnız bu tarayıcıda.</small>' : '<small style="display:block;color:#9aa3b8">Çevrimdışı: veriler yalnız bu tarayıcıda durur.</small>'}${guildMsg ? `<small style="display:block;color:#ffe08a">${esc(guildMsg)}</small>` : ''}${tradeHtml}${testTools}`;
     if (!lw.hidden) $('lonca-body').innerHTML = loncaHtml({ S, g, gd, list, lead, known, unionHtml, questHtml, shopHtml });
   }
   // ---- Lonca penceresi (Silkroad tarzı): Bilgi / Görev / Dükkan / Birlik sekmeleri, üye tablosu ve yönetim düğmeleri ----
@@ -18986,7 +19068,7 @@ function boot(saved) {
     return d < 36e5 ? Math.max(1, Math.floor(d / 6e4)) + ' dk önce' : d < 864e5 ? Math.floor(d / 36e5) + ' sa önce' : Math.floor(d / 864e5) + ' gün önce';
   };
   function loncaHtml({ S, g, gd, list, lead, known, unionHtml, questHtml, shopHtml }) {
-    const msg = guildMsg ? `<small class="lw-msg">${esc(guildMsg)}</small>` : '';
+    const msg = (backend.denied() ? '<small style="color:#ffb4a8">Sunucu izin vermedi (Firebase kuralları eklenmemiş): lonca şimdilik yalnız bu tarayıcıda.</small>' : '') + (guildMsg ? `<small class="lw-msg">${esc(guildMsg)}</small>` : '');
     if (!gd) {
       lwTab = 'info';
       const invited = list.filter(x => x.inv && x.inv[g.pid]);
@@ -19045,8 +19127,8 @@ function boot(saved) {
     addEventListener('resize', () => { if (win.style.left) place(parseFloat(win.style.left), parseFloat(win.style.top)); });
     addEventListener('keydown', e => { if (e.code === 'Escape' && !win.hidden && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) { win.hidden = true; updateGuild(true); } });
   }
-  $('guild-open').addEventListener('click', () => { const w = $('lonca-win'); w.hidden = !w.hidden; guildMsg = ''; lwEdit = ''; updateGuild(true); });
-  $('trade-open').addEventListener('click', () => { const p = $('guild-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'adv-panel']) $(id).hidden = true; guildMsg = ''; updateGuild(true); });
+  $('guild-open').addEventListener('click', () => { const w = $('lonca-win'); w.hidden = !w.hidden; w.style.zIndex = ''; guildMsg = ''; lwEdit = ''; updateGuild(true); });
+  $('trade-open').addEventListener('click', () => { const p = $('guild-panel'); p.hidden = !p.hidden; $('lonca-win').style.zIndex = p.hidden ? '' : '69'; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'adv-panel']) $(id).hidden = true; guildMsg = ''; updateGuild(true); });
   for (const id of ['quest-open', 'honor-open', 'backup-open', 'ach-open', 'book-open', 'rift-open', 'adv-open']) $(id).addEventListener('click', () => { $('guild-panel').hidden = true; });
   const guildClick = e => {
     const row = e.target.closest('tr[data-lw-sel]');
@@ -19106,7 +19188,7 @@ function boot(saved) {
   $('guild-panel').addEventListener('change', e => { if (e.target.id === 't-to') $('t-code').hidden = e.target.value !== '__code'; });
   $('lonca-win').addEventListener('change', e => { if (e.target.id === 'lw-inv-to') $('lw-inv-code').hidden = e.target.value !== '__code'; });
   $('lonca-win').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lw-text') $('lonca-win').querySelector('[data-lw-ok]')?.click(); });
-  window.addEventListener('storage', e => { if (e.key === backend.key && (!$('guild-panel').hidden || !$('lonca-win').hidden)) updateGuild(); });
+  window.addEventListener('storage', e => { if (e.key === backend.key && backend.mode() === 'local' && (!$('guild-panel').hidden || !$('lonca-win').hidden)) updateGuild(); });
   // ---- Macera paneli: günlük zindan, sezon, hikâye ----
   let advSig = '';
   function updateAdv(force = false) {
