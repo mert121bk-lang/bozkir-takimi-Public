@@ -190,7 +190,9 @@ window.FB_CONFIG = {
       if (connected) myRef.onDisconnect().remove().catch(console.warn);
     });
     let last = 0, pend = null, timer = null;
-    const push = v => myRef.set({ u: u.uid, v, t: firebase.database.ServerValue.TIMESTAMP });
+    // Realtime Database 'undefined' değer kabul etmez: JSON'dan geçirince bu alanlar düşer
+    const clean = v => JSON.parse(JSON.stringify(v ?? null));
+    const push = v => myRef.set({ u: u.uid, v: clean(v), t: firebase.database.ServerValue.TIMESTAMP });
     return {
       now: srvNow,
       isConnected: () => connected,
@@ -213,7 +215,7 @@ window.FB_CONFIG = {
         const r = base.child('e/' + topic).push();
         setTimeout(() => r.remove().catch(() => {}), 20000);
         r.onDisconnect().remove();
-        return r.set({ p: peerId, u: u.uid, d: data, t: firebase.database.ServerValue.TIMESTAMP });
+        return r.set({ p: peerId, u: u.uid, d: clean(data), t: firebase.database.ServerValue.TIMESTAMP });
       },
       on(topic, fn) {
         const q = base.child('e/' + topic).orderByChild('t').startAt(srvNow() - 3000);
@@ -18636,13 +18638,15 @@ function boot(saved) {
     if (pinch.size >= 2) { const d = pinchDist(); if (pinchD > 0 && d > 0) setUserZoom(userZoom * d / pinchD); pinchD = d; }
   });
   const pinchEnd = e => { pinch.delete(e.pointerId); pinchD = pinch.size >= 2 ? pinchDist() : 0; };
-  canvas.addEventListener('pointerup', pinchEnd); canvas.addEventListener('pointercancel', pinchEnd);
+  // Parmak haritadan bir düğmenin üstüne kayıp orada kalkarsa canvas bunu duymaz; pencere düzeyinde de dinlenir.
+  // Takılı kalan dokunuş, sonraki her dokunuşu 'iki parmak yakınlaştırma' sandırıp skilleri kilitliyordu.
+  addEventListener('pointerup', pinchEnd, true); addEventListener('pointercancel', pinchEnd, true);
   canvas.addEventListener('wheel', e => { if (bigMap) return; e.preventDefault(); setUserZoom(userZoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });   // fare tekerleği: yakınlaş / uzaklaş
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
     setNpcInput(e.pointerType);
     canvas.focus({ preventScroll: true });
-    if (e.pointerType === 'touch') { pinch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch.size >= 2) { pinchD = pinchDist(); stopAttack(game); return; } }
+    if (e.pointerType === 'touch') { if (e.isPrimary) pinch.clear(); pinch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch.size >= 2) { pinchD = pinchDist(); stopAttack(game); return; } }
     if (loading || naming) return;
     // Telefonda eski bir dokunma hedefi hareketi sürdürmesin; yön yalnız joystick'ten gelsin.
     if (e.pointerType === 'touch') game.members[0].dest = null;
