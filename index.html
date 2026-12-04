@@ -9229,26 +9229,29 @@ function spiritRings(c, x, y, t, scale = 1) {
 function drawShadowForm(c, variant, o) {
   const t = o.t || 0, strike = o.swing == null ? 0 : Math.sin(o.swing*Math.PI);
   const glideX = o.glideX || 0, glideY = o.glideY || 0;
+  // This renderer is declared outside boot(), so receive the reduced-motion flag
+  // through the pose instead of reading boot()'s private variable by name.
+  const calm = !!o.calmMotion;
   const moving = o.moving ? 1 : 0, walk = o.walk || 0;
-  const stride = Math.sin(walk), breath = calmMotion ? 0 : Math.sin(t*2.4)*.65;
+  const stride = Math.sin(walk), breath = calm ? 0 : Math.sin(t*2.4)*.65;
   const drift = Math.sin(t*2.2) * 1.1 + stride*moving*1.2;
   // Keep the sprite's proportions intact. Lean through joints and pose instead of shearing
   // the whole drawing, which made the transformation read like a flat paper cutout.
   c.translate(-glideX*1.4, glideY*.7);
   c.rotate(-glideX*.095 + glideY*.04);
-  const torsoTwist = (calmMotion ? 0 : Math.sin(t*2.1)*.025) + glideX*.055 + strike*.04;
+  const torsoTwist = (calm ? 0 : Math.sin(t*2.1)*.025) + glideX*.055 + strike*.04;
   const female = o.look?.gender === 'f', waist = female ? 5 : 7;
   const shadow = '#17122a', flare = '#e4b6ff';
   const skin = blend(c,-17,-16,15,18,'#dfb7df','#9366ad','#382142');
   const muscleLight = 'rgba(255,218,255,.58)', muscleShade = 'rgba(39,19,57,.64)';
-  const pulse = calmMotion ? .5 : .5 + .5*Math.sin(t*2.7);
+  const pulse = calm ? .5 : .5 + .5*Math.sin(t*2.7);
   // Backlit aura sits behind the silhouette and fades softly into the scene.
   c.save(); c.globalCompositeOperation='screen';
   const aura=c.createRadialGradient(0,-7,5,0,-7,49);
   aura.addColorStop(0,`rgba(192,112,255,${.24+pulse*.08})`); aura.addColorStop(.52,'rgba(107,52,188,.15)'); aura.addColorStop(1,'rgba(72,28,132,0)');
   oval(c,0,-7,40,57,aura);
   for(const side of [-1,1]){
-    const sway=calmMotion?0:Math.sin(t*1.8+side)*4;
+    const sway=calm?0:Math.sin(t*1.8+side)*4;
     c.beginPath();c.moveTo(side*5,19);c.bezierCurveTo(side*(30+sway),8,side*(26-sway),-20,side*9,-37);
     c.strokeStyle=`rgba(188,113,255,${.18+pulse*.14})`;c.lineWidth=2.4;c.stroke();
     c.beginPath();c.moveTo(side*12,16);c.bezierCurveTo(side*(36-sway),-1,side*(23+sway),-20,side*15,-31);
@@ -9310,7 +9313,7 @@ function drawShadowForm(c, variant, o) {
   c.restore();
   for (const side of [-1,1]) {
     const armSwing=Math.sin(walk+(side>0?0:Math.PI))*7.2*moving;
-    const lift = (calmMotion?0:Math.sin(t*2.8+side)*1.5) + armSwing*.2;
+    const lift = (calm?0:Math.sin(t*2.8+side)*1.5) + armSwing*.2;
     const fistX = side*(19+strike*9)+armSwing+glideX*2, fistY = -1+lift-strike*10;
     const shoulder = side*13.5, elbowX = side*(17+strike*5)+armSwing*.55, elbowY = 3.5+lift+glideY;
     const handNear=side===1;
@@ -9329,7 +9332,7 @@ function drawShadowForm(c, variant, o) {
     c.beginPath(); c.ellipse(fistX,fistY,4,3.4,0,0,TAU); c.strokeStyle=shadow; c.lineWidth=.8; c.stroke();
     for(let finger=0;finger<3;finger++) bend(c,fistX+side*1.1,fistY+finger*.8,fistX+side*2.5,fistY+1.2+finger*.8,fistX+side*2.9,fistY+2+finger*.8,'rgba(255,226,255,.58)',.55);
     glow(c,fistX,fistY,14,'183,100,255',.5);
-    const wiggle = calmMotion?0:Math.sin(t*13+side)*4;
+    const wiggle = calm?0:Math.sin(t*13+side)*4;
     const bolt = [[fistX,fistY],[fistX+side*6,fistY-6+wiggle],[fistX+side*3,fistY-13],[fistX+side*11,fistY-20-wiggle]];
     glow(c,fistX+side*6,fistY-8,13,'169,91,255',.48);
     stroke(c,bolt,'rgba(111,54,205,.72)',4.5);
@@ -9346,7 +9349,7 @@ function drawShadowForm(c, variant, o) {
   stroke(c,[[-10,-17],[-5,-18],[0,-17],[5,-18],[10,-17]],'rgba(246,202,255,.42)',.8);
   c.save();
   c.translate(0,hy);
-  c.rotate(-glideX*.08 + (calmMotion?0:Math.sin(t*2.2)*.025) - strike*.035);
+  c.rotate(-glideX*.08 + (calm?0:Math.sin(t*2.2)*.025) - strike*.035);
   glow(c,0,0,10,'214,152,255',.2);
   for (const side of [-1,1]) {
     shape(c,[[side*5,-6],[side*10,-13],[side*14,-23],[side*16,-16],[side*11,-7],[side*8,-4]],
@@ -14221,7 +14224,7 @@ function boot(saved) {
   const pose = (a, swing) => {
     const flow = Math.max(0, Math.min(1, a.moving / .08));
     const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
-    return { t:calmMotion ? 0 : clock, walk:a.walk, moving:a.moving > 0, swing,
+    return { t:calmMotion ? 0 : clock, walk:a.walk, moving:a.moving > 0, swing, calmMotion,
       // drawHuman mirrors local X according to facing, so convert world movement
       // into the character's local space before leaning and posing the limbs.
       glideX:Math.cos(heading) * flow * (a.face || 1), glideY:Math.sin(heading) * flow };
