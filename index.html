@@ -2387,7 +2387,7 @@ function bindSpirit(g) {
   g.spirit.quick = true;
   return true;
 }
-const maxHp = (g, m) => Math.round((ROLES[m.role].hp * power(g) * (1 + 0.04 * m.stats.hp) * (1 + attr(m, 'hp') / 100) + gear(m, 'hp')) * spiritVital(g,m));
+const maxHp = (g, m) => m.remote ? 1 : Math.round((ROLES[m.role].hp * power(g) * (1 + 0.04 * m.stats.hp) * (1 + attr(m, 'hp') / 100) + gear(m, 'hp')) * spiritVital(g,m));
 const maxMp = (g, m) => Math.round(((ROLES[m.role].mp + 4 * (g.level - 1) + 10 * m.stats.mp) * (1 + attr(m, 'mp') / 100) + gear(m, 'mp')) * spiritVital(g,m));
 const weaponPower = (g, m) => ROLES[m.role].dmg * power(g) + gear(m, 'atk');
 const attackPower = (g, m) => weaponPower(g, m) * (1 + 0.03 * total(m, 'str') + 0.02 * total(m, 'dex')) * (1 + perk(g, m, 'atkp')) * (1 + spiritPower(g,m)) * (zerkOn(g) ? ZERK_POWER : 1);
@@ -4495,9 +4495,34 @@ function fillMobs(g, random = Math.random) {
 
 const liveMob = (g, id) => id === DUEL_FOE ? (g.duel?.phase === 'fight' ? g.duel.foe : null) : g.mobs.find(m => m.id === id && !m.dead) || null;
 
+// Şehir suru: hedefe giden düz çizgi suru kapı dışından kesiyorsa en uygun kapıdan dolaşan ara noktalar
+const TOWN_GATES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+function crossesTownWall(a, b) {
+  const L = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.ceil(L / 8), clear = TOWN_WALL_HALF + 10;
+  for (let i = 1; i < steps; i++) {
+    const x = a.x + (b.x - a.x) * i / steps - TOWN.x, y = a.y + (b.y - a.y) * i / steps - TOWN.y;
+    if (Math.abs(Math.hypot(x, y) - TOWN.r) < clear && Math.min(Math.abs(x), Math.abs(y)) >= TOWN_GATE_HALF - 12) return true;
+  }
+  return false;
+}
+function townRoute(from, to) {
+  if (!crossesTownWall(from, to)) return [];
+  const inside = Math.hypot(from.x - TOWN.x, from.y - TOWN.y) < TOWN.r;
+  let best = null;
+  for (const [dx, dy] of TOWN_GATES) {
+    const pin = { x: TOWN.x + dx * (TOWN.r - 70), y: TOWN.y + dy * (TOWN.r - 70) }, pout = { x: TOWN.x + dx * (TOWN.r + 70), y: TOWN.y + dy * (TOWN.r + 70) };
+    const path = inside ? [pin, pout] : [pout, pin];
+    const cost = Math.hypot(path[0].x - from.x, path[0].y - from.y) + Math.hypot(to.x - path[1].x, to.y - path[1].y) + (crossesTownWall(from, path[0]) ? 1e6 : 0);
+    if (!best || cost < best.cost) best = { cost, path };
+  }
+  return best.path;
+}
 function moveTo(g, x, y) {
   const h = g.members[0];
-  h.dest = { x: Math.max(20, Math.min(WORLD.w - 20, x)), y: Math.max(20, Math.min(WORLD.h - 20, y)) };
+  const goal = { x: Math.max(20, Math.min(WORLD.w - 20, x)), y: Math.max(20, Math.min(WORLD.h - 20, y)) };
+  const via = g.rift ? [] : townRoute(h, goal);
+  h.route = via.length ? [...via.slice(1), goal] : [];
+  h.dest = via.length ? via[0] : goal;
   h.targetId = h.engagedId = null;
   cancelRecall(g, 'Hareket ettin · Dönüş iptal');
   g.openId = null;
@@ -4587,7 +4612,8 @@ function arriveTown(g) {
   g.recall = 0; g.recallTo = null; g.waiting = false;
   stopAttack(g);
   Object.assign(h, { x: at.x, y: at.y, heading: war || rift ? 0 : -Math.PI / 2 });
-  if (rift) beginRift(g);
+  if (rift) { beginRift(g); if (g.rift) g.rift.zi = g.coopZi || null; }
+  g.coopZi = null;
   g.members.slice(1).forEach((m, i) => { Object.assign(m, formationSlot(h, i)); m.holdX = m.x; m.holdY = m.y; });
   g.mobs.forEach(mob => { mob.aggro = null; });
   const type = city ? 'recall-portal' : 'portal';
@@ -5886,6 +5912,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
     if (!dmg) return;
     raid.mine += dmg;
   } else if (mob.world) g.wb.dmg += Math.min(dmg, Math.max(0, mob.hp));
+  if (mob.rift && mob.rs && g.rift?.zi && !g.coopApplying) (g.coopOut ||= []).push([mob.rs, Math.min(dmg, Math.max(0, mob.hp))]);
   mob.hp -= dmg;
   mob.flash = HIT_FLASH; mob.hitAng = Math.atan2(mob.y - member.y, mob.x - member.x);
   g.fx.push({ type: 'impact', x: mob.x, y: mob.y - (mob.boss ? 14 : 6), ang: mob.hitAng, ...lookOf(mob), crit, big: !!mob.boss, seed: nextSeed(g), t: crit ? 0.46 : 0.34 });
@@ -6565,6 +6592,38 @@ function contactTick(g, dt) {
 }
 const contactProgress = (g, mob) => g.contact && !mob.dead ? Math.max(0, Math.min(1, (g.contact.get(mob.id) || 0) / CONTACT.ticks)) : 0;
 
+// Ortak zindan: partideki oyuncunun aynı canavara verdiği hasar buradaki kopyaya da işlenir; ölen canavar
+// herkeste ölür ve herkes kendi ödülünü alır. Canavar bu kopyada henüz doğmadıysa vuruş birkaç saniye bekletilir.
+function applyCoopHits(g, list, dt = 0) {
+  if (!g.rift?.zi || !Array.isArray(list)) return;
+  const keep = [];
+  for (const e of list) {
+    const [rs, dmg, age = 0, by = null] = e;
+    if (!Number.isInteger(rs) || !Number.isFinite(dmg) || dmg <= 0) continue;
+    const mob = g.mobs.find(m => m.rift && m.rs === rs);
+    if (!mob) { if (age + dt < 6) keep.push([rs, dmg, age + dt, by]); continue; }
+    if (mob.dead || mob.hp <= 0) continue;
+    g.coopApplying = true;
+    try {
+      mob.hp -= Math.min(dmg, 1e12); mob.flash = HIT_FLASH;
+      if (by != null && mob.aggro == null) mob.aggro = by;
+      g.fx.push({ type: 'text', x: mob.x + 10, y: mob.y - 34, text: String(Math.round(dmg)), color: '#9fd8ff', size: 11, t: 0.7 });
+      if (mob.hp <= 0) kill(g, mob);
+    } finally { g.coopApplying = false; }
+  }
+  if (keep.length) (g.coopPend ||= []).push(...keep);
+}
+// Liderden gelen canavar konumları: [sıra no, x, y, bu oyuncuyu mu kovalıyor]
+function applyCoopPos(g, list) {
+  if (!g.rift?.zi || g.coopHost || !Array.isArray(list)) return;
+  const by = new Map(); for (const m of g.mobs) if (m.rift && m.rs) by.set(m.rs, m);
+  for (const e of list) {
+    if (!Array.isArray(e)) continue;
+    const mob = by.get(e[0]);
+    if (!mob || mob.dead || !Number.isFinite(e[1]) || !Number.isFinite(e[2])) continue;
+    mob.netX = e[1]; mob.netY = e[2]; mob.netMe = !!e[3]; mob.netT = 1.2;
+  }
+}
 function kill(g, mob) {
   if (mob.raid) return;
   if (mob.den) {
@@ -6656,11 +6715,14 @@ function stepHero(g, dt, input) {
     }
   } else if (h.dest) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
-    if (dist(h, h.dest) < 1) h.dest = null;
+    if (dist(h, h.dest) < 1) h.dest = h.route?.length ? h.route.shift() : null;
   }
   if (!g.rift && stopAtTownWall(h, before)) {
-    h.dest = h.targetId = h.engagedId = null;
-    h.state = 'Sur önünde';
+    // Yürüme hedefi varken sura takılırsa kapıdan dolaşılır
+    const goal = h.route?.length ? h.route[h.route.length - 1] : h.dest;
+    const via = goal && !h.targetId ? townRoute(h, goal) : [];
+    if (via.length) { h.route = [...via.slice(1), goal]; h.dest = via[0]; }
+    else { h.dest = h.targetId = h.engagedId = null; h.route = []; h.state = 'Sur önünde'; }
   }
   if (g.recall > 0) h.state = g.recallTo === 'war' ? 'Savaş Diyarı’na gidiyor' : g.recallTo === 'rift' ? 'Zindana gidiyor' : 'Şehre dönüyor';
   else if (h.state === 'Hazır' && inTown(h)) h.state = 'Şehirde';
@@ -6728,6 +6790,7 @@ function stepAlly(g, dt, m, i) {
 // Debuflar (yalnız oyuncu tarafında): düşman türüne göre şansla uygulanır; m.buffs içinde bad:true ile durur
 const DEBUFFS = ['zehir', 'yavas', 'sersem'];
 function applyDebuff(g, victim, mob) {
+  if (victim.remote) return;
   if (!victim || victim.down || !g.members.includes(victim)) return;
   const nm = String(mob.stats?.name || mob.kind || ''); let hsh = 0; for (let i = 0; i < nm.length; i++) hsh = (hsh * 31 + nm.charCodeAt(i)) >>> 0;
   const type = ['zehir', 'yavas', 'sersem', null, null][hsh % 5]; if (!type) return;
@@ -6740,6 +6803,7 @@ function applyDebuff(g, victim, mob) {
   g.fx.push({ type: 'text', x: victim.x, y: victim.y - 56, text: { zehir: 'Zehirlendin', yavas: 'Yavaşladın', sersem: 'Sersemledin' }[type], color: '#c98cff', size: 14, t: 1.1 });
 }
 function hurtMember(g, member, dmg) {
+  if (member.remote) return;   // ortak zindandaki diğer oyuncu: hasarı kendi ekranındaki kopya verir
   if (g.gmGod && isGM(g) && g.members.includes(member)) return;
   let left = Math.round(dmg * damageTaken(member) * (1 - perk(g, member, 'def')) * (1 - spiritAbsorb(g,member)));
   if (member.shield) {
@@ -6871,6 +6935,20 @@ function stepMob(g, dt, mob) {
     return;
   }
   if (mob.stun > 0) { mob.stun -= dt; return; }
+  // Ortak zindanda lider olmayan oyuncu: canavar liderin ekranındaki konumuna kayar, yalnız bu oyuncuyu kovalıyorsa ona vurur
+  if (mob.rift && mob.netT > 0 && g.rift?.zi && !g.coopHost) {
+    mob.netT -= dt; mob.cd -= dt;
+    const to = { x: mob.netX, y: mob.netY }, d = dist(mob, to);
+    if (d > 320) { mob.x = to.x; mob.y = to.y; } else moveToward(mob, to, Math.max(k.speed * 1.4, d * 8) * dt);
+    const me = g.members[0];
+    if (mob.netMe && !me.down && dist(mob, me) <= (k.reach || 40 + standOff(mob)) + 14 && mob.cd <= 0) {
+      mob.cd = mob.cdMax = k.rate || 1.3;
+      hurtMember(g, me, k.dmg); applyDebuff(g, me, mob);
+      if (k.reach) g.fx.push({ type: 'bolt', x: mob.x, y: mob.y - 20, x2: me.x, y2: me.y - 4, color: k.color, t: 0.24 });
+      g.fx.push({ type: 'mobhit', x: me.x, y: me.y - 4, ang: Math.atan2(me.y - mob.y, me.x - mob.x), ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: 0.36 });
+    }
+    return;
+  }
   mob.cd -= dt;
   const prey = g.members.find(m => m.id === mob.aggro && !m.down && !inTown(m));
   if (prey && dist(mob, home) < 480) {
@@ -6950,6 +7028,11 @@ function stepMob(g, dt, mob) {
 
 function step(g, dt, input = { dx: 0, dy: 0 }) {
   const h = g.members[0];
+  if (g.rift) {
+    // Ortak zindan: aynı anda girilen kopyalarda canavarlar aynı sırayla doğar; sıra numarası (rs) herkeste aynıdır
+    let n = g.rift.seqN || 0; for (const m of g.mobs) if (m.rift && !m.rs) m.rs = ++n; g.rift.seqN = n;
+    if (g.coopPend?.length) applyCoopHits(g, g.coopPend.splice(0), dt);
+  }
   if (g.spirit && g.spirit.expiresAt && !spiritOwned(g)) {
     g.spirit.expiresAt = 0;
     g.spirit.activeUntil = 0;
@@ -7012,7 +7095,10 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
     castSkills(g, m);
     if (i === 0) stepHero(g, dt, input); else stepAlly(g, dt, m, i - 1);
   }
-  g.mobs.forEach(mob => stepMob(g, dt, mob));
+  // Ortak zindanın lideri: diğer oyuncular canavar yapay zekâsına "uzak üye" olarak katılır; canavarlar onları da kovalar
+  const prox = g.rift?.zi && g.coopHost && g.coopProxies?.length ? g.coopProxies : null, own = g.members;
+  if (prox) g.members = own.concat(prox);
+  try { g.mobs.forEach(mob => stepMob(g, dt, mob)); } finally { g.members = own; }
   if (g.level < WAR_LEVEL && inWar(h.x, h.y) && !(g.rift?.den && inRift(h.x, h.y, 40))) warGate(g);
   if (g.pvpPending && ((g.pvpPending.t -= dt) <= 0 || h.down || !pvpWar(h.x, h.y))) g.pvpPending = null;
   for (const pid in g.duelSeen) if ((g.duelSeen[pid] -= dt) <= 0) delete g.duelSeen[pid];
@@ -15074,7 +15160,7 @@ function boot(saved) {
   const { vfxScan, vfxStep, vfxDraw, vfxFlash, VFX } = (() => {
   // Parçacık sayısı grafik ayarına göre azalır (düşük grafikte ~%35); "Sakin hareket" açıksa sarsıntı/parlama olmaz.
   const VFX = { parts: [], items: [], shake: 0, flash: null };
-  const vfxQ = () => (calmMotion ? 0.5 : 1) * (gfxLevel() >= 2 ? 1 : gfxLevel() >= 1.5 ? 0.6 : 0.35);
+  const vfxQ = () => (calmMotion ? 0.5 : 1) * (gfxLevel() >= 2 ? 1 : gfxLevel() >= 1.5 ? 0.45 : 0.25);
   const vfxSprites = {};
   // Renkli yumuşak ışık lekesi: her renk için bir kez çizilip saklanır (her karede gradyan kurmaktan çok ucuz)
   function vfxGlow(color) {
@@ -15087,7 +15173,7 @@ function boot(saved) {
   }
   const R = (a, b) => a + Math.random() * (b - a);
   const vfxN = n => Math.max(1, Math.round(n * vfxQ()));
-  const PART_CAP = 900;
+  const PART_CAP = 700;
   function part(o) { if (VFX.parts.length < PART_CAP * vfxQ()) VFX.parts.push({ t: 0, drag: 0.9, grav: 0, size: 3, spin: 0, rot: 0, ...o }); }
   function item(kind, o) { VFX.items.push({ kind, t: 0, delay: 0, ...o }); }
   const later = (delay, fn) => item('delay', { life: delay, fn });
@@ -15131,7 +15217,7 @@ function boot(saved) {
   }
   // --- şekiller (items) ---
   const ring = (x, y, r0, r1, color, life = 0.5, w = 8, o = {}) => item('ring', { x, y, r0, r1, color, life, w, ...o });
-  const flare = (x, y, r, color, life = 0.45, o = {}) => item('flare', { x, y, r, color, life, ...o });
+  const flare = (x, y, r, color, life = 0.45, o = {}) => item('flare', { x, y, r: r * (gfxLevel() >= 2 ? 1 : 0.8), color, life, ...o });
   const pillar = (x, y, w, h, color, life = 0.8, o = {}) => item('pillar', { x, y, w, h, color, life, ...o });
   const rays = (x, y, n, len, color, life = 0.6, o = {}) => item('rays', { x, y, n: Math.max(5, vfxN(n)), len, color, life, a0: R(0, TAU), ...o });
   const arc = (x, y, r, a0, a1, color, life = 0.35, w = 14, o = {}) => item('arc', { x, y, r, a0, a1, color, life, w, ...o });
@@ -16609,7 +16695,8 @@ function boot(saved) {
         if (a.say && dist(a, h) < 95 && (!talker || dist(a, h) < dist(talker, h))) talker = a;
       }
     }
-    for (const o of game.rift ? [] : net.peers) {
+    // Zindandakiler yalnız aynı ortak zindandakilere görünür; dışarıdakiler zindandakileri görmez
+    for (const o of net.peers.filter(p => game.rift ? !!game.rift.zi && p.zi === game.rift.zi : !p.zi)) {
       const s = peerMotion(o, dt), du = game.duel;
       if (du && du.pid === o.pid) { du.foe.x = s.x; du.foe.y = s.y; }
       if (seen(s)) layers.push([s.y, () => drawPeer(o, s)]);
@@ -18933,7 +19020,7 @@ function boot(saved) {
       let last = 0; try { last = +localStorage.getItem('bozkir-yedek-an') || 0; } catch {}
       if (saver.status().mode !== 'on' && game.level >= 5 && Date.now() - last > 7 * 864e5) game.fx.push({ type: 'banner', text: 'Kaydın yalnız bu tarayıcıda: Yedek düğmesinden yedek al', color: '#9fd4ff', size: 20, t: 5 });
     }
-    fieldEvents(dt); devTick(Date.now()); sendPresence(now); pvpPump(dt); partyPump(dt);
+    fieldEvents(dt); devTick(Date.now()); sendPresence(now); pvpPump(dt); partyPump(dt); coopPump(dt);
     draw(dt);
     animatePreviews(now);
     if (now - lastPanel > (cap < 60 ? 240 : 120)) { updatePanel(); lastPanel = now; }
@@ -20153,7 +20240,7 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -20386,8 +20473,55 @@ function boot(saved) {
         if (party.accepting === from.pid && !game.party) { game.party = { id: from.pid }; party.accepting = ''; party.bad = 0; partySay(`${from.name} ile parti kuruldu.`); }
       } else if (d.t === 'full') { if (party.accepting === from.pid) { party.accepting = ''; partySay('Parti dolu.'); } }
       else if (d.t === 'dec') { party.sent.delete(from.pid); partySay(`${from.name} daveti reddetti.`); }
+      else if (d.t === 'zn') {
+        // Parti lideri zindana girdi: üye de aynı zindanın ortak kopyasına götürülür
+        if (!game.party || game.party.id !== from.pid || !Number.isInteger(d.pick) || typeof d.zi !== 'string' || d.zi.length > 40) return;
+        if (game.rift || game.recall > 0) { partySay(`${from.name} zindana girdi; sen şu an başka bir yerdesin.`); return; }
+        const why = riftBlockAny(game, d.pick);
+        if (why) { partySay(`${from.name} zindana girdi ama sen giremiyorsun: ${why}`); return; }
+        game.riftPick = d.pick; game.coopZi = d.zi;
+        if (startRecall(game, 'rift')) partySay(`${from.name} partiyi zindana götürüyor…`); else game.coopZi = null;
+      } else if (d.t === 'zh') {
+        if (!game.rift?.zi || d.zi !== game.rift.zi || !Array.isArray(d.h) || !game.party) return;
+        (game.coopPend ||= []).push(...d.h.slice(0, 80).filter(e => Array.isArray(e)).map(([rs, dmg]) => [rs, dmg, 0, coopProxyId(from.pid)]));
+      } else if (d.t === 'zp') {
+        if (!game.rift?.zi || d.zi !== game.rift.zi || !Array.isArray(d.m) || game.party?.id !== from.pid) return;
+        applyCoopPos(game, d.m.slice(0, 120));
+      }
       else if (d.t === 'kick') { if (game.party && game.party.id === from.pid) { game.party = null; game.partyNear = 0; partySay('Partiden çıkarıldın.'); } }
     });
+  }
+  // Ortak zindan: lider girişi partiye duyurur; zindandayken verilen hasar aynı kopyadaki parti üyelerine gönderilir
+  let coopSendT = 0, coopPosT = 0;
+  const coopProxyId = pid => { let h = 0; for (const ch of String(pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return -(1e6 + h % 1e6); };
+  function coopPump(dt) {
+    // Lider (parti kuran) zindanın canavarlarını yönetir; diğerleri onun gönderdiği konumları izler
+    game.coopHost = !!(game.party && game.party.id === game.pid);
+    const zi = game.rift?.zi, mates = zi && game.party ? partyMembers().filter(p => p.zi === zi) : [];
+    game.coopProxies = game.coopHost ? mates.map(p => ({ id: coopProxyId(p.pid), pid: p.pid, remote: true, x: p.x, y: p.y, down: p.down, role: p.role, buffs: {}, gear: {} })) : null;
+    if (game.coopHost && mates.length && (coopPosT -= dt) <= 0) {
+      coopPosT = 0.15;
+      const live = game.mobs.filter(m => m.rift && m.rs && !m.dead).slice(0, 120);
+      for (const p of mates) {
+        const pid = coopProxyId(p.pid);
+        partyOut({ t: 'zp', to: p.pid, zi, m: live.map(m => [m.rs, Math.round(m.x), Math.round(m.y), m.aggro === pid ? 1 : 0]) });
+      }
+    }
+    if (game.coopZi && game.recall <= 0 && !game.rift) game.coopZi = null;
+    if (game.party && game.party.id === game.pid && game.recall > 0 && game.recallTo === 'rift' && !game.coopZi && !game.rift) {
+      const mem = partyMembers();
+      if (mem.length) {
+        game.coopZi = game.pid.slice(0, 10) + '-' + Date.now().toString(36);
+        for (const p of mem) partyOut({ t: 'zn', to: p.pid, pick: game.riftPick, zi: game.coopZi });
+        partySay('Parti seninle birlikte zindana giriyor.');
+      }
+    }
+    if ((coopSendT -= dt) > 0) return;
+    coopSendT = 0.1;
+    const out = game.coopOut; if (!out?.length) return;
+    game.coopOut = [];
+    if (!game.rift?.zi || !game.party) return;
+    for (let i = 0; i < out.length; i += 60) for (const p of mates) partyOut({ t: 'zh', to: p.pid, zi: game.rift.zi, h: out.slice(i, i + 60) });
   }
   // Her karede: parti geçerli mi, yakındaki üye sayısı (deneyim bonusu), süresi geçen davetler
   function partyPump(dt) {
@@ -20520,7 +20654,7 @@ function boot(saved) {
   function sendPresence(now) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
-    const v = { pid: game.pid, n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
+    const v = { pid: game.pid, zi: game.rift?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
       r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h) };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
@@ -21053,7 +21187,7 @@ function boot(saved) {
       const dt = Math.min(0.05, remaining);
       if (!loading && !naming) {
         step(game, dt, { dx: 0, dy: 0 });
-        fieldEvents(dt); devTick(Date.now()); pvpPump(dt); partyPump(dt);
+        fieldEvents(dt); devTick(Date.now()); pvpPump(dt); partyPump(dt); coopPump(dt);
         hiddenSimulated = true;
       }
       remaining -= dt;
