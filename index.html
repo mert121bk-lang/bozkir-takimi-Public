@@ -204,8 +204,8 @@ window.FB_CONFIG = {
       isConnected: () => connected,
       presence(v) {
         pend = v; const now = Date.now();
-        if (now - last >= 450) { last = now; const x = pend; pend = null; return push(x); }
-        if (!timer) timer = setTimeout(() => { timer = null; if (pend) { last = Date.now(); const x = pend; pend = null; push(x).catch(() => {}); } }, 450 - (now - last));
+        if (now - last >= 120) { last = now; const x = pend; pend = null; return push(x); }
+        if (!timer) timer = setTimeout(() => { timer = null; if (pend) { last = Date.now(); const x = pend; pend = null; push(x).catch(() => {}); } }, 120 - (now - last));
         return Promise.resolve();
       },
       onPeers(fn) {
@@ -20947,7 +20947,8 @@ function boot(saved) {
   function peerMotion(p, dt) {
     let s = net.seen.get(p.id);
     if (!s) { s = { x: p.x, y: p.y, face: 1, walk: 0, moving: 0 }; net.seen.set(p.id, s); }
-    const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy), stepLen = Math.min(d, 320 * dt);
+    // Hızlı giden (binekli, hız buffı) oyuncu geride kalmasın: uzaklık arttıkça yakalama hızı da artar (en çok ~0,1 sn gecikme)
+    const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy), stepLen = Math.min(d, Math.max(320 * dt, d * Math.min(1, dt * 10)));
     if (d > 500) { s.x = p.x; s.y = p.y; }
     else if (d > 0.5) { s.x += dx / d * stepLen; s.y += dy / d * stepLen; s.walk += stepLen * 0.17; s.moving = 0.15; s.heading = Math.atan2(dy,dx); if (Math.abs(dx) > 1) s.face = Math.sign(dx); }
     else s.moving -= dt;
