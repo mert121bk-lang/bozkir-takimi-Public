@@ -173,11 +173,17 @@ window.FB_CONFIG = {
   const auth = firebase.auth(), fs = firebase.firestore(), rt = firebase.database();
   window.FB = { auth, fs, rt };
   // Yalnız e-postası doğrulanmış oturumla açılır
+  // E-posta yeni doğrulandıysa eldeki kimlik bileti hâlâ "doğrulanmadı" diyebilir; bileti yenilemeden
+  // dinlemeye başlanırsa sunucu reddeder ve oyuncu kimseyi göremez. Bu yüzden önce bilet tazelenir.
+  let freshP = null;
   const signedIn = () => new Promise(done => {
     const ok = u => u && u.emailVerified;
-    if (ok(auth.currentUser)) return done(auth.currentUser);
-    const off = auth.onIdTokenChanged(u => { if (ok(u)) { off(); done(u); } });
+    const go = u => { freshP ||= u.getIdToken(true).catch(() => {}); freshP.then(() => done(u)); };
+    if (ok(auth.currentUser)) return go(auth.currentUser);
+    const off = auth.onIdTokenChanged(u => { if (ok(u)) { off(); go(u); } });
   });
+  // Dinleme reddedilir ya da koparsa birkaç saniye sonra yeniden bağlanılır (eskiden sessizce kesilip kalıyordu)
+  const retryWait = n => Math.min(15000, 1500 * 2 ** Math.min(n, 4));
   const tabId = Math.random().toString(36).slice(2, 10);
   let skew = 0; rt.ref('.info/serverTimeOffset').on('value', s => { skew = s.val() || 0; });
   const srvNow = () => Date.now() + skew;
@@ -208,8 +214,10 @@ window.FB_CONFIG = {
           const peers = Object.entries(all).filter(([, x]) => x && x.v && (x.t || 0) > cut).map(([k, x]) => ({ peer: k, isMe: k === peerId, kind: 'viewer', updatedAt: x.t, presence: x.v }));
           fn({ peers });
         };
-        base.child('p').on('value', cb);
-        return () => base.child('p').off('value', cb);
+        let stop = false, n = 0;
+        const attach = () => { if (stop) return; base.child('p').on('value', s => { n = 0; cb(s); }, () => { if (!stop) setTimeout(attach, retryWait(n++)); }); };
+        attach();
+        return () => { stop = true; base.child('p').off('value'); };
       },
       emit(topic, data) {
         const r = base.child('e/' + topic).push();
@@ -218,10 +226,11 @@ window.FB_CONFIG = {
         return r.set({ p: peerId, u: u.uid, d: clean(data), t: firebase.database.ServerValue.TIMESTAMP });
       },
       on(topic, fn) {
-        const q = base.child('e/' + topic).orderByChild('t').startAt(srvNow() - 3000);
-        const cb = s => { const x = s.val(); if (x && x.d !== undefined) fn({ peer: x.p, isMe: x.p === peerId, data: x.d }); };
-        q.on('child_added', cb);
-        return () => q.off('child_added', cb);
+        const seen = new Set(); let stop = false, n = 0, q = null;
+        const cb = s => { n = 0; if (seen.has(s.key)) return; seen.add(s.key); if (seen.size > 500) seen.clear(); const x = s.val(); if (x && x.d !== undefined) fn({ peer: x.p, isMe: x.p === peerId, data: x.d }); };
+        const attach = () => { if (stop) return; q = base.child('e/' + topic).orderByChild('t').startAt(srvNow() - 3000); q.on('child_added', cb, () => { if (!stop) setTimeout(attach, retryWait(n++)); }); };
+        attach();
+        return () => { stop = true; q?.off('child_added', cb); };
       }
     };
   }
@@ -251,7 +260,19 @@ window.FB_CONFIG = {
     });
     const wrapQ = (q, col) => ({
       where: (...a) => wrapQ(q.where(...a), col), limit: n => wrapQ(q.limit(n), col), orderBy: (...a) => wrapQ(q.orderBy(...a), col),
-      get: () => q.get(), onSnapshot: (...a) => q.onSnapshot(...a),
+      get: () => q.get(),
+      // Firestore dinlemesi izin/bağlantı hatasıyla düşerse sessizce yeniden kurulur; başka hatalar oyuna iletilir
+      onSnapshot(...a) {
+        const opts = typeof a[0] === 'object' && a[0] && typeof a[0].next !== 'function' && typeof a[1] === 'function' ? a.shift() : null;
+        const next = typeof a[0] === 'function' ? a[0] : a[0]?.next, fail = typeof a[1] === 'function' ? a[1] : a[0]?.error;
+        let stop = false, un = null, n = 0;
+        const attach = () => { if (stop) return; const h = [s => { n = 0; next?.(s); }, e => {
+          if (stop) return;
+          if (['permission-denied', 'unauthenticated', 'unavailable', 'internal'].includes(e?.code) && n < 6) setTimeout(attach, retryWait(n++)); else fail?.(e);
+        }]; un = opts ? q.onSnapshot(opts, ...h) : q.onSnapshot(...h); };
+        attach();
+        return () => { stop = true; un?.(); };
+      },
       doc: id => wrapDoc(q.doc(id), col)
     });
     return { collection: c => wrapQ(fs.collection(c), c), doc: p => wrapDoc(fs.doc(p), p.split('/').slice(0, -1).join('/')) };
@@ -4071,6 +4092,7 @@ function goToChest(g, id) {
   g.openId = id;
 }
 
+const CHEST_STEP = 34;   // üstüne basma mesafesi (peti olmayanlar için otomatik açma)
 function tickChests(g, dt) {
   if (!g.chests.length && g.openId == null && !g.lootPet) return;
   const h = g.members[0], owner = lootCompanion(g), room = g.members.some(m => m.bag.length < BAG_SIZE);
@@ -4083,6 +4105,8 @@ function tickChests(g, dt) {
     if (!c) g.openId = null;
     else if (!h.down && dist(h, c) <= CHEST_REACH) { g.openId = null; if (h.dest && dist(h.dest, c) < 2) h.dest = null; openChest(g, c.id); }
   }
+  // Peti (yoldaşı) olmayan kahraman, kutunun üstünden geçince kutuyu kendiliğinden açar
+  if (!owner && !h.down) for (const c of [...g.chests]) if (c.age >= 0.3 && dist(h, c) <= CHEST_STEP && (room || !c.items.length)) openChest(g, c.id);
   if (h.down || !owner) { g.lootPet = null; return; }
   let run = g.lootPet;
   if (run && (run.owner !== owner.id || run.kind !== owner.look.pet)) run = g.lootPet = null;
