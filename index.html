@@ -1505,6 +1505,40 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
   #first-guide { bottom:calc(8px + env(safe-area-inset-bottom,0px)); width:min(270px,calc(100vw - 116px)); left:auto; right:9px; transform:none; }
   #first-guide.collapsed { width:auto; }
 }
+/* Mobil hareket çubuğu: camlı, oyunun bronz ve lacivert HUD diliyle uyumlu yön pedi. */
+html.touch #joy {
+  display:block; width:clamp(96px,25vw,116px); height:clamp(96px,25vw,116px);
+  left:max(14px,env(safe-area-inset-left,0px));
+  bottom:calc(112px + env(safe-area-inset-bottom,0px));
+  overflow:hidden; box-sizing:border-box; border:1px solid rgba(236,207,151,.76);
+  background:radial-gradient(circle at 50% 44%,rgba(74,88,112,.74),rgba(27,34,51,.82) 57%,rgba(15,19,31,.76));
+  box-shadow:inset 0 0 0 4px rgba(12,17,28,.38),inset 0 2px 12px rgba(255,255,255,.12),
+    0 8px 24px rgba(0,0,0,.36),0 0 0 1px rgba(255,230,179,.13);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+html.touch #joy::before {
+  content:""; position:absolute; inset:9px; border:1px solid rgba(227,207,163,.23);
+  border-radius:50%; pointer-events:none;
+  background:linear-gradient(90deg,transparent 49.5%,rgba(234,216,176,.12) 49.5%,rgba(234,216,176,.12) 50.5%,transparent 50.5%),
+    linear-gradient(transparent 49.5%,rgba(234,216,176,.12) 49.5%,rgba(234,216,176,.12) 50.5%,transparent 50.5%);
+}
+html.touch #joy::after {
+  content:"✦"; position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  color:rgba(255,225,164,.78); font-size:9px; line-height:1; text-shadow:0 0 7px #f2cd83;
+  pointer-events:none;
+}
+html.touch #joy i {
+  width:46px; height:46px; margin:-23px 0 0 -23px; border:2px solid #f2dcae;
+  box-sizing:border-box; border-radius:50%;
+  background:radial-gradient(circle at 34% 27%,#fff5d8 0%,#e7c779 22%,#bd8954 62%,#684536 100%);
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.42),inset 0 -5px 9px rgba(49,29,24,.4),
+    0 3px 11px rgba(0,0,0,.5),0 0 12px rgba(245,205,126,.23);
+  pointer-events:none;
+}
+@media (orientation:landscape) and (max-height:460px) {
+  html.touch #joy { width:88px; height:88px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+  html.touch #joy i { width:38px; height:38px; margin:-19px 0 0 -19px; }
+}
 </style>
 
 <div class="loading" id="loading" role="status" hidden>Kayıt yükleniyor…</div>
@@ -1602,7 +1636,7 @@ html.fs #store.win-left { width:min(860px,calc(100vw - 20px)); left:50%; right:a
     <button id="first-guide-toggle" type="button" aria-label="İlk macerayı küçült" title="İlk macerayı küçült" aria-expanded="true" aria-controls="first-guide-action">−</button>
   </aside>
   
-  <div id="joy" aria-label="Yürüme çubuğu"><i></i></div>
+  <div id="joy" aria-label="Hareket joystick'i · Sürükleyerek yürü"><i></i></div>
   <div id="skill-hover-name" role="tooltip" hidden></div>
   <section id="target-card" aria-label="Seçili hedef" hidden>
     <div id="target-card-head"><img id="target-card-kind" alt=""><strong id="target-card-name"></strong><button id="target-card-close" type="button" aria-label="Hedef kartını kapat">✕</button></div>
@@ -9232,9 +9266,10 @@ function drawShadowForm(c, variant, o) {
   // This renderer is declared outside boot(), so receive the reduced-motion flag
   // through the pose instead of reading boot()'s private variable by name.
   const calm = !!o.calmMotion;
-  const moving = o.moving ? 1 : 0, walk = o.walk || 0;
-  const stride = Math.sin(walk), breath = calm ? 0 : Math.sin(t*2.4)*.65;
-  const drift = Math.sin(t*2.2) * 1.1 + stride*moving*1.2;
+  const moving = o.moving ? 1 : 0;
+  const breath = calm ? 0 : Math.sin(t*2.4)*.65;
+  // Gölge formu adım atmaz: gövdesi ve bacakları aynı akışla havada süzülür.
+  const drift = Math.sin(t*2.2) * 1.1;
   // Keep the sprite's proportions intact. Lean through joints and pose instead of shearing
   // the whole drawing, which made the transformation read like a flat paper cutout.
   c.translate(-glideX*1.4, glideY*.7);
@@ -9260,14 +9295,14 @@ function drawShadowForm(c, variant, o) {
   c.restore();
   glow(c,0,-12,31,'150,73,243',.35);
   glow(c,0,14,22,'183,101,254',.20);
-  // Back leg first, then the forward leg. Separate thigh, knee and calf movement so
-  // the feet actually step and plant while the character glides in any direction.
+  // Bacakları sırayla kaldırıp indirmek yürüyüş hissi veriyordu. Dizler ve ayaklar
+  // artık birlikte, hareket yönünün tersine hafifçe sürükleniyor.
   for (const side of [-1,1]) {
     c.save(); c.scale(side,1);
-    const phase=walk+(side>0?Math.PI:0), legSwing=Math.sin(phase)*moving;
-    const lift=Math.max(0,Math.cos(phase))*5.4*moving;
-    const hip=3.7, kneeX=5.6+legSwing*4.4+drift*.35, kneeY=12.4-lift*.34;
-    const ankleX=4.2+legSwing*8.2+glideX*2.5-strike*1.2, ankleY=21.2-lift+glideY*3.5;
+    const air=calm?0:Math.sin(t*2.1+side*.45)*.55;
+    const trail=glideX*4.4, hip=3.7;
+    const kneeX=4.4-trail*.48, kneeY=12.5+air;
+    const ankleX=3.2-trail-glideY*1.3-strike*.7, ankleY=23.2+air*.7+glideY*1.5;
     const shinX=(kneeX+ankleX)*.5+1.2, shinY=(kneeY+ankleY)*.5;
     const limbColor=side<0?'#8c5aab':skin;
     stroke(c,[[hip,4],[kneeX,kneeY]],'rgba(29,17,42,.76)',7.3);
@@ -9278,7 +9313,7 @@ function drawShadowForm(c, variant, o) {
     bend(c,hip-1,6,kneeX-1,kneeY-2,shinX-1,shinY-1,muscleLight,.9);
     bend(c,shinX+1,shinY,ankleX+1,ankleY-2,ankleX+2,ankleY-3,muscleShade,.9);
     oval(c,ankleX,ankleY,2.4,2.2,skin);
-    // Bare, tapered feet with a heel/toe highlight keep the form organic rather than armored.
+    // Bare, pointed feet trail behind the hovering body; there is no plant-and-step cycle.
     curve(c,[ankleX-2.1,ankleY-1.4],[[ankleX+1.4,ankleY-2],[ankleX+4.2,ankleY+1,ankleX+5.4,ankleY+4.2],[ankleX+2.3,ankleY+5.3,ankleX-2.4,ankleY+3.1],[ankleX-2.1,ankleY-1.4]],skin,shadow,.65);
     bend(c,ankleX,ankleY+1,ankleX+2.3,ankleY+2.4,ankleX+4,ankleY+3.1,muscleLight,.65);
     c.restore();
@@ -9303,7 +9338,7 @@ function drawShadowForm(c, variant, o) {
   }
   stroke(c,[[-9,-16],[-4,-13],[0,-12],[4,-13],[9,-16]],'rgba(250,209,255,.48)',.9);
   if (female) curve(c,[-13,-10],[[-7,-8,0,-8],[7,-8,13,-10],[10,-4,0,-3],[-10,-4,-13,-10]],'#553861',null);
-  const hem = drift*1.75 - glideX*7 + stride*moving*3, rise = glideY*3 + breath;
+  const hem = drift*1.75 - glideX*7, rise = glideY*3 + breath;
   curve(c,[-waist-1,3],[
     [0,5,waist+1,3],[8+hem*.45,12+rise],[11+hem,21+rise],
     [1+hem,18+rise,-3+hem,24+rise],[-10+hem,19+rise,-7,11],[-waist-1,3]
@@ -9312,7 +9347,7 @@ function drawShadowForm(c, variant, o) {
   bend(c,3,6,5+hem*.5,12+rise,6+hem,19+rise,'#48285d',1);
   c.restore();
   for (const side of [-1,1]) {
-    const armSwing=Math.sin(walk+(side>0?0:Math.PI))*7.2*moving;
+    const armSwing=(calm?0:Math.sin(t*1.65+side)*1.4)-glideX*1.4;
     const lift = (calm?0:Math.sin(t*2.8+side)*1.5) + armSwing*.2;
     const fistX = side*(19+strike*9)+armSwing+glideX*2, fistY = -1+lift-strike*10;
     const shoulder = side*13.5, elbowX = side*(17+strike*5)+armSwing*.55, elbowY = 3.5+lift+glideY;
@@ -9352,8 +9387,12 @@ function drawShadowForm(c, variant, o) {
   c.rotate(-glideX*.08 + (calm?0:Math.sin(t*2.2)*.025) - strike*.035);
   glow(c,0,0,10,'214,152,255',.2);
   for (const side of [-1,1]) {
-    shape(c,[[side*5,-6],[side*10,-13],[side*14,-23],[side*16,-16],[side*11,-7],[side*8,-4]],
-      blend(c,0,-2,side*16,-20,shadow,'#75578b','#bc84db'),shadow,1);
+    // Süpürülmüş şeytan boynuzları ve kemiksi omuz dikenleri zırh görünümü vermeden silüeti değiştirir.
+    shape(c,[[side*2,-7],[side*5,-13],[side*5,-20],[side*10,-27],[side*8,-17],[side*11,-12],[side*7,-6]],
+      blend(c,0,-2,side*10,-25,'#24172f','#7c4a9b','#d5a0fa'),shadow,1.1);
+    stroke(c,[[side*7,-14],[side*9,-21],[side*10,-25]],'#e0b4ff',.9);
+    shape(c,[[side*9,2],[side*14,-6],[side*17,-15],[side*18,-8],[side*23,-12],[side*20,-3],[side*15,1]],
+      blend(c,side*9,0,side*22,-12,'#43284f','#8a55a8','#c386e8'),shadow,.9);
   }
   curve(c,[-8,-5],[[-7,-10,-3,-10],[3,-9,8,-5],[7,3,5,7],[2,10,-2,10],[-7,7,-8,-5]],
     blend(c,-8,-9,8,9,'#d4b0df','#80618e','#352343'),shadow,.9);
@@ -9362,13 +9401,19 @@ function drawShadowForm(c, variant, o) {
   bend(c,-6,3,-4,6,-1,7,'rgba(248,218,255,.58)',.8);
   stroke(c,[[-1,-2],[0,1],[1,1]],'rgba(43,23,58,.8)',.85);
   for(const side of [-1,1]) {
-    glow(c,side*3.7,-1,4.3,'202,111,255',.62);
-    oval(c,side*3.6,-1,1.8,1.15,'#f1d1ff');
-    oval(c,side*3.8,-1,.65,.8,'#39234f');
-    bend(c,side*1.8,-3,side*3.6,-3.8,side*5.4,-3.1,'#352340',.9);
-    oval(c,side*5.4,3.2,1.1,.75,'rgba(238,169,211,.52)');
+    // Narrow crimson slit eyes under a heavy brow replace the round, surprised-looking eyes.
+    glow(c,side*3.7,-1.2,5,'255,35,76',.72);
+    shape(c,[[side*1.2,-1.1],[side*3.6,-3],[side*6.3,-2.1],[side*4.7,.1],[side*2,.2]],'#251126','#160e20',.65);
+    oval(c,side*3.8,-1.2,1.75,.7,'#ff426b');
+    stroke(c,[[side*3.8,-2],[side*3.8,-.35]],'#fff0e2',.65);
+    bend(c,side*1.4,-3.4,side*3.7,-5.1,side*6.4,-3.4,'#211329',1.5);
+    oval(c,side*5.4,3.2,1.1,.75,'rgba(238,115,159,.58)');
   }
-  stroke(c,[[-2,5],[0,5.8],[2,5]],'#4a2b59',.85);
+  // A small infernal rune and sharp fangs finish the face without hiding its features.
+  shape(c,[[-1.4,-7],[0,-9],[1.4,-7],[0,-5]],'#f26786','#551d54',.6);
+  stroke(c,[[-3,5],[-1,5.8],[0,5.2],[1,5.8],[3,5]],'#28132f',1.1);
+  shape(c,[[-2.4,5.3],[-1.3,5.6],[-1.8,7.4]],'#f0d7ed','#6d4a77',.35);
+  shape(c,[[2.4,5.3],[1.3,5.6],[1.8,7.4]],'#f0d7ed','#6d4a77',.35);
   c.restore();
   for (let i=0;i<5;i++) {
     const phase=(t*.65+i/5)%1, x=Math.sin(i*3+t*2)*22;
@@ -14527,7 +14572,10 @@ function boot(saved) {
       label(`${k.name} · Sv ${mob.lv || 1}`, mob.x, mob.y + 34, gap > 5 ? '#ff9a8a' : gap < -GAP_FREE ? '#b9b2a6' : targeted ? '#ffd982' : '#f4ecd9', 12);
     }
     game.members.forEach((m, i) => {
-      const y = m.y - (m.role === 'buyucu' ? 67 : 64), hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
+      // Gölge Uyanışı gövdeyi havaya kaldırıp boynuzları yükselttiği için
+      // kendi can/mana çubuklarını ve isim işaretini de onun üstünde tut.
+      const lifted = i === 0 && spiritActive(game);
+      const y = m.y - (m.role === 'buyucu' ? 67 : 64) - (lifted ? 30 : 0), hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
       // Kalabalık takımda ekran sade kalsın: canı ve MP'si dolu üyenin çubuğu gizlenir
       if (i === 0 || m.id === selectedId || hp < 0.995 || mp < 0.995) {
         bar(m.x - 17, y, 34, 4, hp, '#9be58a', '#3f9a4c');
@@ -17919,12 +17967,13 @@ function boot(saved) {
   // Sanal çubuk: dokunmatik ekranda ya da dar pencerede görünür
   const joy = { on: false, dx: 0, dy: 0, id: null };
   {
-    const el = $('joy'), knob = el.firstElementChild, R = 58, DEAD = 0.18;
+    const el = $('joy'), knob = el.firstElementChild, DEAD = 0.18;
     const touchy = () => matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || innerWidth <= 760;
     const sync = () => document.documentElement.classList.toggle('touch', touchy());
     sync(); addEventListener('resize', sync);
     const set = e => {
       const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const R = Math.max(12, r.width / 2 - knob.offsetWidth / 2 - 4);
       let x = e.clientX - cx, y = e.clientY - cy; const len = Math.hypot(x, y), k = len > R ? R / len : 1; x *= k; y *= k;
       knob.style.transform = `translate(${x}px, ${y}px)`;
       const m = Math.hypot(x, y) / R; joy.on = m > DEAD; joy.dx = joy.on ? x / R : 0; joy.dy = joy.on ? y / R : 0;
@@ -18057,6 +18106,8 @@ function boot(saved) {
     canvas.focus({ preventScroll: true });
     if (e.pointerType === 'touch') { pinch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch.size >= 2) { pinchD = pinchDist(); stopAttack(game); return; } }
     if (loading || naming) return;
+    // Telefonda eski bir dokunma hedefi hareketi sürdürmesin; yön yalnız joystick'ten gelsin.
+    if (e.pointerType === 'touch') game.members[0].dest = null;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left - canvas.clientLeft, sy = e.clientY - rect.top - canvas.clientTop;
     const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
@@ -18075,7 +18126,7 @@ function boot(saved) {
     if (medalTap) medalTap = null; if (buffTap) buffTap = null;
     if (bigMap) {
       const r = bigMapRect(canvas.clientWidth, canvas.clientHeight);
-      if (!game.members[0].down && sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) moveTo(game, (sx - r.x) / r.k, (sy - r.y) / r.k);
+      if (e.pointerType !== 'touch' && !game.members[0].down && sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) moveTo(game, (sx - r.x) / r.k, (sy - r.y) / r.k);
       setBigMap(false);
       return;
     }
@@ -18106,7 +18157,7 @@ function boot(saved) {
     if (mb) { mmStep(mb.d); return; }
     const map = mapRect(canvas.clientWidth), V = mmView(map);
     if (Math.hypot(sx - V.cx, sy - V.cy) <= V.R) {
-      moveTo(game, Math.max(0, Math.min(WORLD.w, V.h.x + (sx - V.cx) / V.k)), Math.max(0, Math.min(WORLD.h, V.h.y + (sy - V.cy) / V.k)));
+      if (e.pointerType !== 'touch') moveTo(game, Math.max(0, Math.min(WORLD.w, V.h.x + (sx - V.cx) / V.k)), Math.max(0, Math.min(WORLD.h, V.h.y + (sy - V.cy) / V.k)));
       return;
     }
     const member = game.members.filter(m => hitDistance(m) <= reach).sort((a,b) => hitDistance(a)-hitDistance(b))[0];
@@ -18141,9 +18192,13 @@ function boot(saved) {
     cardSelection = null;
     const chestReach = e.pointerType === 'touch' ? 44 : 30;
     const hitChest = game.chests.filter(k => dist({ x: k.x, y: k.y - 4 }, p) <= chestReach * (k.boss ? 1.3 : 1)).sort((a, b) => dist(a, p) - dist(b, p))[0];
-    if (hitChest) { goToChest(game, hitChest.id); return; }
+    if (hitChest) {
+      if (e.pointerType === 'touch') { if (dist(game.members[0], hitChest) <= chestReach) openChest(game, hitChest.id); }
+      else goToChest(game, hitChest.id);
+      return;
+    }
     if (npc && e.pointerType === 'touch') openNpc(npc, true);
-    else { npcPending = null; moveTo(game, p.x, p.y); }
+    else { npcPending = null; if (e.pointerType !== 'touch') moveTo(game, p.x, p.y); }
 
   });
 
