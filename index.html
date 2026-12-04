@@ -799,6 +799,27 @@ html.fs .chat { bottom: 104px; }
 .auth-link { background: none; border: 0; color: #9fd4ff; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 4px; }
 .auth-code { text-align: center; font: 700 30px var(--display); letter-spacing: 6px; color: #ffe08a; background: var(--sink); border: 1px dashed var(--bronze); border-radius: 10px; padding: 10px; }
 .cslots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+/* Karakter seçimi: tam ekran sahne (oyunun açılış meydanı) */
+#auth-chars.auth-card { position: fixed; inset: 0; z-index: 50; width: auto; max-width: none; margin: 0; padding: 0; gap: 0; border: 0; border-radius: 0; background: #000; box-shadow: none; overflow: hidden; display: block; }
+#auth-chars[hidden] { display: none; }
+#cs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; cursor: pointer; }
+#auth-chars .cs-head { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top, 0px)); pointer-events: none; }
+#auth-chars .cs-head h1 { text-align: left; font-size: clamp(18px, 3.2vw, 30px); letter-spacing: .14em; text-transform: uppercase; color: #f4e2b8; text-shadow: 0 2px 6px #000, 0 0 14px #d9933f88; }
+#auth-chars .cs-head h1::after { content: ""; display: block; height: 2px; margin-top: 4px; background: linear-gradient(90deg, #e0b060, transparent); }
+#auth-chars .cs-head .note { text-align: left; color: #e6dccb; text-shadow: 0 1px 3px #000; margin-top: 4px; }
+#auth-chars .cs-info { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(74px + env(safe-area-inset-top, 0px)); min-width: 190px; max-width: 42vw; padding: 10px 12px; color: #f1e6cf; font: 600 13px var(--body); line-height: 1.55;
+  background: linear-gradient(#2a2017ee, #15100ce8); border: 2px solid #9c7a46; border-radius: 6px; box-shadow: 0 0 0 1px #2a1d10, inset 0 0 0 1px #e9c98a44, 0 8px 24px #000a; }
+#auth-chars .cs-info b { display: block; font: 700 17px var(--display); color: #ffe3a3; margin-bottom: 4px; letter-spacing: .03em; }
+#auth-chars .cs-info .k { color: #c9b796; } #auth-chars .cs-info .r { display: flex; justify-content: space-between; gap: 14px; }
+#auth-chars .cs-info .realm { margin-top: 6px; padding: 3px 6px; text-align: center; border: 1px solid #6e5532; border-radius: 4px; background: #0006; color: #e7c98b; }
+#auth-chars .err { position: absolute; left: 0; right: 0; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); text-shadow: 0 1px 3px #000; }
+#auth-chars .cs-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, #000c 40%); }
+#auth-chars .cs-bar button { min-width: 92px; padding: 9px 14px; font: 700 14px var(--body); color: #eef3ff; border-radius: 4px; border: 1px solid #8fb0e0; background: linear-gradient(#3a5f9a, #1c3360); box-shadow: inset 0 1px 0 #ffffff44, 0 2px 8px #000a; letter-spacing: .04em; }
+#auth-chars .cs-bar button:disabled { opacity: .4; }
+#auth-chars .cs-bar #cs-start { background: linear-gradient(#4a78c0, #23427c); border-color: #c4dcff; }
+#auth-chars .cs-bar #cs-del.armed { background: linear-gradient(#b0443a, #6a1d18); border-color: #ffb0a0; }
+@media (max-width: 560px) { #auth-chars .cs-bar { justify-content: center; } #auth-chars .cs-bar button { min-width: 0; flex: 1; padding: 9px 6px; } #auth-chars .cs-info { max-width: 60vw; font-size: 12px; } }
 .cslot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; min-height: 190px; background: var(--sink); border: 1px solid var(--line); border-radius: 10px; text-align: center; }
 .cslot img { width: 72px; height: 72px; border-radius: 12px; border: 2px solid var(--lead); }
 .cslot.empty { justify-content: center; border-style: dashed; color: #9a93a8; }
@@ -1687,11 +1708,17 @@ html.touch #joy i {
     <button type="button" class="auth-link" id="vf-back">Geri dön</button>
   </form>
   <div class="auth-card wide" id="auth-chars" hidden>
-    <h1>Karakter seç</h1>
-    <p class="note" id="ch-hello"></p>
-    <div class="cslots" id="ch-slots"></div>
+    <canvas id="cs-canvas" aria-label="Karakterler"></canvas>
+    <div class="cs-head"><h1>Karakter Seç</h1><p class="note" id="ch-hello"></p></div>
+    <div class="cs-info" id="cs-info" hidden></div>
     <p class="err" id="ch-err" role="alert"></p>
-    <button type="button" class="auth-link" id="ch-logout">Çıkış yap</button>
+    <div class="cs-bar">
+      <button type="button" class="main" id="cs-start">Başla</button>
+      <button type="button" id="cs-create">Oluştur</button>
+      <button type="button" id="cs-del">Sil</button>
+      <button type="button" id="ch-logout">Çıkış</button>
+    </div>
+    <div class="cslots" id="ch-slots" hidden></div>
   </div>
 </div>
 <div class="naming" id="name-screen" role="dialog" aria-modal="true" aria-labelledby="name-title" hidden>
@@ -6461,6 +6488,14 @@ const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list
 const specSkillOf = (m, i) => { const sp = specOf(m); return sp ? SPEC_SKILLS[sp.key]?.[i] || null : null; };
 // Tuş sırası: 0-4 sınıf skilleri, 5-6 uzmanlık skilleri
 const SKILL_SLOTS = SKILL_UNLOCKS.length + 2;
+// Oyuncunun yetenek çubuğu düzeni: yuva -> yetenek sırası (sürükle-bırak ile değişir, kayda girer)
+const validBarOrder = o => Array.isArray(o) && o.length === SKILL_SLOTS && o.every(v => Number.isInteger(v) && v >= 0 && v < SKILL_SLOTS) && new Set(o).size === SKILL_SLOTS;
+const barSlot = (g, s) => validBarOrder(g.barOrder) ? g.barOrder[s] : s;
+function swapBarSlots(g, a, b) {
+  if (a === b || a < 0 || b < 0 || a >= SKILL_SLOTS || b >= SKILL_SLOTS) return false;
+  const o = validBarOrder(g.barOrder) ? [...g.barOrder] : [...Array(SKILL_SLOTS).keys()];
+  [o[a], o[b]] = [o[b], o[a]]; g.barOrder = o; return true;
+}
 function skillAt(g, m, i) {
   if (i < SKILL_UNLOCKS.length) return { skill: CLASS_SKILLS[m.role][i], rank: skillRank(g, m, i) };
   const skill = specSkillOf(m, i - SKILL_UNLOCKS.length);
@@ -7581,7 +7616,7 @@ function serialize(g) {
   const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
     v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
-    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '',
+    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null,
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
@@ -7674,6 +7709,7 @@ function restore(data, random = Math.random) {
   g.alphaReward = int(data.alphaReward, 0, 2, 0);
   g.nextBoss = int(data.nextBoss, 1, 1000, g.level);
   g.lootNote = typeof data.lootNote === 'string' ? data.lootNote.slice(0, 200) : '';
+  g.barOrder = validBarOrder(data.barOrder) ? [...data.barOrder] : null;
   for (const key in ATTRS) for (const grade of [1, 2, 3]) {
     const count = int(data.stones?.[stoneId(key, grade)], 0, STONE_MAX, 0);
     if (count) g.stones[stoneId(key, grade)] = count;
@@ -8173,7 +8209,8 @@ function slotInfo(slot) {
   if (!g || !g.heroName) return null;
   const m = g.members?.[0];
   const look = characterAppearance(g, m);
-  return { name: String(g.heroName).slice(0, 16), level: Number.isFinite(g.level) ? g.level : 1, role: m?.role || 'savasci', look, gender: look.gender, savedAt: 0 };
+  return { name: String(g.heroName).slice(0, 16), level: Number.isFinite(g.level) ? g.level : 1, role: m?.role || 'savasci', look, gender: look.gender, savedAt: 0,
+    weapon: typeof weaponSpec === 'function' && m?.gear ? weaponSpec(m.gear.weapon) : null, gold: Number.isFinite(g.gold) ? g.gold : null, kills: Number.isFinite(g.kills) ? g.kills : null };
 }
 function slotReset(user, i) {
   const u = FB.auth.currentUser; if (!u || !fbAcc?.slots[i]) return false;
@@ -15947,6 +15984,7 @@ function boot(saved) {
     else { c.fillStyle = col; c.beginPath(); c.arc(0, 0, 6, 0, TAU); c.fill(); c.stroke(); }
     c.restore();
   }
+  let skillDrag = null;   // yetenek çubuğunda sürüklenen yuva
   let skillAlpha = 1;   // yetenek çubuğunun saydamlığı (Menü'den oyuncu seçer)
   { const sl = $('skill-alpha'), K = 'bozkir-skill-alpha';
     try { const v = Number(localStorage.getItem(K)); if (localStorage.getItem(K) !== null && v >= 15 && v <= 100) { skillAlpha = v / 100; sl.value = String(v); } } catch {}
@@ -15976,15 +16014,16 @@ function boot(saved) {
       }
     }
     for (let i = 0; i < SKILL_SLOTS; i++) {
-      const { x, y } = T.slots[i], { skill, rank } = skillAt(game, m, i), wait = skillWait(m, i);
+      const si = barSlot(game, i), { x, y } = T.slots[i], { skill, rank } = skillAt(game, m, si), wait = skillWait(m, si);
+      if (skillDrag?.moved && skillDrag.slot === i) { box(ctx, x, y, size, size, 8, 'rgba(14,11,18,.55)', '#ffe08a'); continue; }
       if (!skill) {   // uzmanlık seçilmemiş: boş yuva
         box(ctx, x, y, size, size, 8, `rgba(14,11,18,${(0.7 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${(0.5 * skillAlpha).toFixed(3)})`);
-        label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 11 : 14);
+        label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 11 : 14);
       } else {
         ctx.save(); ctx.globalAlpha = rank ? 1 : 0.58; ctx.translate(x, y); ctx.scale(size / 48, size / 48); drawSkillIcon(ctx, skill); ctx.restore();
         if (!rank) {
           box(ctx, x, y, size, size, 8, 'rgba(14,11,18,.76)');
-          label(String(i < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[i] : SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', 14);
+          label(String(si < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[si] : SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', 14);
         } else if (wait > 0) {
           ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, 8); ctx.clip();
           ctx.beginPath(); ctx.moveTo(x + size / 2, y + size / 2);
@@ -15995,7 +16034,7 @@ function boot(saved) {
           box(ctx, x + 3, y + size - 5, (size - 6) * (1 - left), 3, 1.5, '#eab77d');
           label(String(Math.ceil(wait)), x + size / 2, y + size / 2 + 5, '#fff', 15);
         } else if (m.mp < skill.mp) box(ctx, x, y, size, size, 8, 'rgba(35,70,140,.6)');
-        else if (!m.down) box(ctx, x + 1, y + 1, size - 2, size - 2, 8, null, i >= SKILL_UNLOCKS.length ? '#ffe08a' : '#e2c795');
+        else if (!m.down) box(ctx, x + 1, y + 1, size - 2, size - 2, 8, null, si >= SKILL_UNLOCKS.length ? '#ffe08a' : '#e2c795');
       }
       if (!T.phone) { box(ctx, x + 2, y + 2, 14, 15, 4, 'rgba(10,8,14,.78)'); label(String(i + 1), x + 9, y + 14, '#ffe9a8', 12); }
     }
@@ -16045,7 +16084,7 @@ function boot(saved) {
     const index = mouse && !bigMap && !loading && !naming ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
     if (index < 0) { skillHoverName.hidden = true; return; }
     const name = index === SKILL_SLOTS ? potionName(potionKey(game,'hp')) : index === SKILL_SLOTS + 1 ? potionName(potionKey(game,'mp')) : index === SKILL_SLOTS + 2 ? (spiritEquipped(game) && game.spirit.quick ? SPIRIT_NAME : 'Gölge Uyanışı yuvası')
-      : skillAt(game, selected(), index).skill?.name || 'Uzmanlık yuvası';
+      : skillAt(game, selected(), barSlot(game, index)).skill?.name || 'Uzmanlık yuvası';
     const { slots, size } = skillSlots(w, h), slot = slots[index];
     if (skillHoverName.textContent !== name) skillHoverName.textContent = name;
     skillHoverName.hidden = false;
@@ -16274,6 +16313,7 @@ function boot(saved) {
       line += size + 10;
     }
     drawSkillBar(w, h);
+    if (typeof drawSkillDrag === 'function') drawSkillDrag(w, h);
     updateSkillHover(w, h);
     const hero = game.members[0];
     // Bulunulan bölgenin adı küçük haritanın altında; yeni bölgeye girince bir kez duyurulur
@@ -19144,9 +19184,36 @@ function boot(saved) {
   const drink = kind => { if (drinkPotion(game, selected(), kind)) saver.touch(); };
   const stopAll = () => { game.auto = false; stopAttack(game); };
 
+  // ---- yetenek çubuğunda sürükle-bırak ----
+  function skillDragMove(e) {
+    if (!skillDrag || e.pointerId !== skillDrag.id) return;
+    const r = canvas.getBoundingClientRect(); skillDrag.x = e.clientX - r.left; skillDrag.y = e.clientY - r.top;
+    if (!skillDrag.moved && Math.hypot(skillDrag.x - skillDrag.x0, skillDrag.y - skillDrag.y0) > 12) skillDrag.moved = true;
+  }
+  function skillDragEnd(e, cancel) {
+    if (!skillDrag || e.pointerId !== skillDrag.id) return;
+    const d = skillDrag; skillDrag = null;
+    if (cancel) return;
+    if (!d.moved) { useSkillSlot(d.slot); return; }
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const j = skillSlotAt(canvas.clientWidth, canvas.clientHeight, x, y);
+    if (j >= 0 && j < SKILL_SLOTS && swapBarSlots(game, d.slot, j)) { aimingSkillSlot = -1; saver.touch(); }
+  }
+  canvas.addEventListener('pointermove', skillDragMove);
+  canvas.addEventListener('pointerup', e => skillDragEnd(e, false));
+  canvas.addEventListener('pointercancel', e => skillDragEnd(e, true));
+  function drawSkillDrag(w, h) {
+    if (!skillDrag?.moved) return;
+    const { size } = skillSlots(w, h), { skill } = skillAt(game, selected(), barSlot(game, skillDrag.slot));
+    const j = skillSlotAt(w, h, skillDrag.x, skillDrag.y);
+    if (j >= 0 && j < SKILL_SLOTS && j !== skillDrag.slot) { const t = skillSlots(w, h).slots[j]; box(ctx, t.x - 2, t.y - 2, size + 4, size + 4, 9, null, '#ffe08a'); }
+    ctx.save(); ctx.globalAlpha = 0.9; ctx.translate(skillDrag.x - size * 0.6, skillDrag.y - size * 0.6); ctx.scale(size * 1.2 / 48, size * 1.2 / 48);
+    if (skill) drawSkillIcon(ctx, skill); else box(ctx, 0, 0, 48, 48, 8, '#1b1a20', '#b09873');
+    ctx.restore();
+  }
   let lastMobClick = null, aimingSkillSlot = -1, aimingCursor = null, aimTouchConfirm = false;
-  function useSkillSlot(i) {
-    const m = selected(), { skill, rank } = skillAt(game, m, i);
+  function useSkillSlot(slot) {
+    const i = barSlot(game, slot), m = selected(), { skill, rank } = skillAt(game, m, i);
     const ready = skill && rank && !m.down && m.castGap <= 0 && !isBroken(m.gear.weapon) && skillWait(m, i) <= 0 && m.mp >= skill.mp;
     if (skill?.aimAtCursor && ready) {
       if (aimingSkillSlot === i) { aimingSkillSlot = -1; aimTouchConfirm = false; return true; }
@@ -19238,7 +19305,8 @@ function boot(saved) {
     }
     // Skill çubuğuna dokunmak yürütme komutu sayılmaz
     if (sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h) {
-      if (k >= 0 && k < SKILL_SLOTS) useSkillSlot(k);
+      // yetenek yuvası: bırakınca kullanılır; parmak/fare kayarsa sürükleyip başka yuvaya taşınır
+      if (k >= 0 && k < SKILL_SLOTS) { skillDrag = { slot: k, id: e.pointerId, x0: sx, y0: sy, x: sx, y: sy, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch {} }
       else if (k === SKILL_SLOTS) { aimingSkillSlot = -1; drink('hp'); }
       else if (k === SKILL_SLOTS + 1) { aimingSkillSlot = -1; drink('mp'); }
       else if (k === SKILL_SLOTS + 2 && game.spirit?.quick && awakenSpirit(game)) { aimingSkillSlot = -1; saver.touch(); updatePanel(); }
@@ -21403,30 +21471,208 @@ function boot(saved) {
       const show = id => { views.forEach(v => { $(v).hidden = v !== id; }); A.hidden = false; document.querySelector('main').inert = true; setTimeout(() => $(id).querySelector('input, button')?.focus(), 0); };
       const hasLegacy = () => { try { return !!authStore.getItem(LEGACY_KEY) && !Object.values(accRead().accounts).some(a => a.slots.some(s => s.key === LEGACY_KEY)); } catch { return false; } };
       const sayErr = (id, t) => { $(id).textContent = t || ''; };
+      // Karakter seçimi: karanlıktan açılan meydan sahnesi, karakterler sırayla belirir; seç, başla, oluştur, sil, çık
+      let cs = null;
       function showChars(a) {
         acc = accRead().accounts[a.user.toLowerCase()] || a;
-        $('ch-hello').textContent = `Hoş geldin, ${acc.user}. Oynamak için bir karakter seç.`; sayErr('ch-err', '');
-        const box = $('ch-slots'); box.textContent = '';
-        acc.slots.forEach((slot, i) => {
-          const info = slotInfo(slot), card = document.createElement('div'); card.className = 'cslot' + (info ? '' : ' empty');
-          if (info) {
-            const img = document.createElement('img'); img.alt = ''; img.width = 72; img.height = 72; img.src = portraitURL(info.role, info.look);
-            const b = document.createElement('b'); b.textContent = info.name;
-            const sm = document.createElement('small'); sm.textContent = `${(ROLES[info.role] || ROLES.savasci).name} · Sv ${info.level}`;
-            const row = document.createElement('div'); row.className = 'row';
-            const play = document.createElement('button'); play.type = 'button'; play.className = 'main'; play.textContent = 'Oyna';
-            const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Sil'; let armed = 0;
-            play.addEventListener('click', () => pick(slot));
-            del.addEventListener('click', () => { if (performance.now() - armed > 4000) { armed = performance.now(); del.textContent = 'Kalıcı silinir, onayla'; setTimeout(() => { if (performance.now() - armed >= 3900) del.textContent = 'Sil'; }, 4000); return; } slotReset(acc.user, i); showChars(acc); });
-            row.append(play, del); card.append(img, b, sm, row);
-          } else {
-            const t = document.createElement('div'); t.textContent = `Yuva ${i + 1}: boş`;
-            const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'main'; nb.textContent = '+ Yeni karakter';
-            nb.addEventListener('click', () => pick(slot)); card.append(t, nb);
-          }
-          box.append(card);
-        });
+        $('ch-hello').textContent = `Hoş geldin, ${acc.user}`; sayErr('ch-err', '');
+        const slots = acc.slots.map((slot, i) => ({ slot, i, info: slotInfo(slot) }));
+        const keep = cs && cs.user === acc.user ? cs.sel : -1;
+        const first = slots.findIndex(x => x.info);
+        if (cs) cs.stop();
+        cs = charScene(slots, keep >= 0 && keep < slots.length ? keep : first >= 0 ? first : 0, !!cs);
+        cs.user = acc.user;
         show('auth-chars');
+      }
+      function charScene(slots, sel, quick) {
+        const cv = $('cs-canvas'), c = cv.getContext('2d');
+        const st = { sel, t0: performance.now() - (quick ? 3000 : 0), raf: 0, leaving: 0, bg: null, bgKey: '', w: 0, h: 0, dpr: 1, armed: 0, stop: () => cancelAnimationFrame(st.raf) };
+        const embers = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, r: 0.6 + Math.random() * 1.6, p: Math.random() * 6 }));
+        const fit = () => {
+          const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+          if (w === st.w && h === st.h && dpr === st.dpr) return;
+          st.w = w; st.h = h; st.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); st.bg = null;
+        };
+        const layout = () => {
+          // bilgi kutusu solda: karakterler kalan genişliğe eşit aralıkla dizilir (dikey ekranda kutunun altına)
+          const { w, h } = st, n = slots.length, wide = w > h * 1.05;
+          const box = $('cs-info').getBoundingClientRect(), left = wide ? Math.min(w * 0.5, (box.right || 0) + 10) : 0;
+          const span = (w - left) / n, k = Math.min(h * (wide ? 0.0062 : 0.0042), span * (wide ? 0.022 : 0.016));
+          return slots.map((s, i) => ({ x: left + span * (i + 0.5), y: h * (wide ? 0.8 : 0.82), k }));
+        };
+        // ---- arka plan bir kez çizilir: gün batımında bozkır şehrinin meydanı ----
+        function paintBg() {
+          const { w, h } = st, o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height;
+          const x = o.getContext('2d'); x.scale(st.dpr, st.dpr);
+          const hz = h * 0.5;
+          const sky = x.createLinearGradient(0, 0, 0, hz);
+          sky.addColorStop(0, '#141a33'); sky.addColorStop(0.45, '#3b2c52'); sky.addColorStop(0.8, '#a4565a'); sky.addColorStop(1, '#e5925a');
+          x.fillStyle = sky; x.fillRect(0, 0, w, hz + 2);
+          const sun = x.createRadialGradient(w * 0.62, hz, 0, w * 0.62, hz, h * 0.5);
+          sun.addColorStop(0, '#ffd9a0cc'); sun.addColorStop(0.25, '#ff9a5a55'); sun.addColorStop(1, '#ff9a5a00');
+          x.fillStyle = sun; x.fillRect(0, 0, w, hz);
+          for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.5})`; x.fillRect(Math.random() * w, Math.random() * hz * 0.5, 1.2, 1.2); }
+          // uzak dağlar
+          x.fillStyle = '#4a2f48'; x.beginPath(); x.moveTo(0, hz);
+          for (let i = 0; i <= 12; i++) x.lineTo(w * i / 12, hz - h * (0.05 + 0.05 * Math.abs(Math.sin(i * 1.7))));
+          x.lineTo(w, hz); x.fill();
+          // sur, kuleler ve kapı
+          const wallT = hz - h * 0.11;
+          x.fillStyle = '#2a1c2c'; x.fillRect(0, wallT, w, hz - wallT + 1);
+          for (let px = 0; px < w; px += h * 0.03) x.fillRect(px, wallT - h * 0.014, h * 0.016, h * 0.014);
+          for (const f of [0.08, 0.3, 0.7, 0.92]) {
+            const tx = w * f, tw = h * 0.07, th = h * 0.2;
+            x.fillStyle = '#24182a'; x.fillRect(tx - tw / 2, hz - th, tw, th);
+            x.fillStyle = '#5a2a2e'; x.beginPath(); x.moveTo(tx - tw * 0.65, hz - th); x.lineTo(tx, hz - th - h * 0.07); x.lineTo(tx + tw * 0.65, hz - th); x.fill();
+            x.fillStyle = '#ffb04a'; x.fillRect(tx - 2, hz - th * 0.62, 4, 7);
+          }
+          x.fillStyle = '#140e18'; x.beginPath(); x.arc(w * 0.5, hz, h * 0.06, Math.PI, 0); x.fill();
+          // taş meydan: perspektifli döşeme
+          const fl = x.createLinearGradient(0, hz, 0, h);
+          fl.addColorStop(0, '#5a4a48'); fl.addColorStop(0.35, '#6e5c52'); fl.addColorStop(1, '#2e2622');
+          x.fillStyle = fl; x.fillRect(0, hz, w, h - hz);
+          x.strokeStyle = '#00000038'; x.lineWidth = 1;
+          for (let i = 1; i < 14; i++) { const y = hz + (h - hz) * Math.pow(i / 14, 1.8); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+          for (let i = -16; i <= 16; i++) { x.beginPath(); x.moveTo(w * 0.5 + i * w * 0.02, hz); x.lineTo(w * 0.5 + i * w * 0.16, h); x.stroke(); }
+          const sh = x.createLinearGradient(0, hz, 0, hz + h * 0.08); sh.addColorStop(0, '#ff9a5a40'); sh.addColorStop(1, '#ff9a5a00');
+          x.fillStyle = sh; x.fillRect(0, hz, w, h * 0.08);
+          // sol: pazar çadırı; sağ: tuğ direkleri
+          const tent = (cx, top, wd, col1, col2) => {
+            x.fillStyle = '#3a2618'; x.fillRect(cx - wd / 2, top, 5, h * 0.36); x.fillRect(cx + wd / 2 - 5, top, 5, h * 0.36);
+            for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? col1 : col2; x.beginPath(); x.moveTo(cx - wd / 2 + wd * i / 6, top + 10); x.lineTo(cx - wd / 2 + wd * (i + 1) / 6, top + 10); x.lineTo(cx - wd / 2 + wd * (i + 0.5) / 6, top + h * 0.06); x.fill(); }
+            x.fillStyle = col2; x.beginPath(); x.moveTo(cx - wd / 2 - 10, top + 12); x.lineTo(cx, top - h * 0.06); x.lineTo(cx + wd / 2 + 10, top + 12); x.fill();
+          };
+          tent(w * 0.1, h * 0.42, Math.max(120, w * 0.16), '#c9a46a', '#8a2e2a');
+          const vg = x.createRadialGradient(w / 2, h * 0.55, h * 0.3, w / 2, h * 0.55, Math.max(w, h) * 0.8);
+          vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000000c8'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+          return o;
+        }
+        function torch(x, y, t, s) {
+          c.fillStyle = '#2a1c14'; c.fillRect(x - 3 * s, y, 6 * s, 70 * s);
+          c.fillStyle = '#4a3a30'; c.beginPath(); c.ellipse(x, y, 12 * s, 5 * s, 0, 0, TAU); c.fill();
+          const f = 1 + Math.sin(t * 13 + x) * 0.12 + Math.sin(t * 7.3) * 0.08;
+          const g = c.createRadialGradient(x, y - 10 * s, 0, x, y - 10 * s, 90 * s * f);
+          g.addColorStop(0, '#ffc86acc'); g.addColorStop(0.3, '#ff8a3a55'); g.addColorStop(1, '#ff8a3a00');
+          c.fillStyle = g; c.fillRect(x - 100 * s, y - 100 * s, 200 * s, 200 * s);
+          c.fillStyle = '#ff9a3a'; c.beginPath(); c.moveTo(x - 9 * s, y); c.quadraticCurveTo(x - 6 * s, y - 20 * s * f, x, y - 30 * s * f); c.quadraticCurveTo(x + 6 * s, y - 20 * s * f, x + 9 * s, y); c.fill();
+          c.fillStyle = '#ffe9a0'; c.beginPath(); c.moveTo(x - 4 * s, y); c.quadraticCurveTo(x, y - 18 * s * f, x + 4 * s, y); c.fill();
+        }
+        function banner(x, top, t, s, col) {
+          c.fillStyle = '#2a1c14'; c.fillRect(x - 2 * s, top, 4 * s, st.h * 0.34);
+          c.fillStyle = '#d9b05a'; c.beginPath(); c.arc(x, top, 5 * s, 0, TAU); c.fill();
+          c.fillStyle = col; c.beginPath(); c.moveTo(x + 2 * s, top + 8 * s);
+          for (let i = 0; i <= 8; i++) c.lineTo(x + 2 * s + i * 6 * s, top + 8 * s + Math.sin(t * 3 + i * 0.7) * 4 * s * (i / 8));
+          for (let i = 8; i >= 0; i--) c.lineTo(x + 2 * s + i * 6 * s, top + 60 * s + Math.sin(t * 3 + i * 0.7) * 5 * s * (i / 8) - (i === 8 ? 12 * s : 0));
+          c.fill();
+        }
+        function frame(now) {
+          if ($('auth-chars').hidden || $('auth-screen').hidden) return;
+          st.raf = requestAnimationFrame(frame);
+          fit();
+          const { w, h } = st, t = (now - st.t0) / 1000;
+          c.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+          if (!st.bg) st.bg = paintBg();
+          c.drawImage(st.bg, 0, 0, w, h);
+          const s = h / 600;
+          banner(w * 0.86, h * 0.36, t, s, '#7a1e22'); banner(w * 0.94, h * 0.4, t + 1, s, '#1f3d6a');
+          torch(w * 0.04 + 20 * s, h * 0.66, t, s * 1.2); torch(w * 0.96 - 20 * s, h * 0.66, t + 2, s * 1.2);
+          // uçuşan korlar
+          c.save(); c.globalCompositeOperation = 'lighter';
+          for (const e of embers) { const y = ((e.y - t * e.v) % 1 + 1) % 1; c.fillStyle = `rgba(255,${170 + 60 * Math.sin(e.p + t)},90,${0.35 + 0.35 * Math.sin(t * 2 + e.p)})`; c.beginPath(); c.arc(e.x * w + Math.sin(t + e.p) * 12, h * (0.35 + y * 0.6), e.r * s * 1.6, 0, TAU); c.fill(); }
+          c.restore();
+          // karakterler: soldan sağa, sırayla ışık sütunuyla belirir
+          const L = layout();
+          slots.forEach((sl, i) => {
+            const p = L[i], at = 0.9 + i * 0.45, q = Math.max(0, Math.min(1, (t - at) / 0.6));
+            if (q <= 0) return;
+            const on = i === st.sel, k = p.k * (on ? 1.08 : 1), fy = p.y + (on ? h * 0.015 : 0);
+            c.save(); c.globalAlpha = q;
+            // yer halkası / gölge
+            if (on) {
+              c.save(); c.translate(p.x, fy); c.scale(1, 0.32);
+              const rg = c.createRadialGradient(0, 0, 0, 0, 0, 60 * k); rg.addColorStop(0, '#ffd27a66'); rg.addColorStop(1, '#ffd27a00');
+              c.fillStyle = rg; c.beginPath(); c.arc(0, 0, 60 * k, 0, TAU); c.fill();
+              c.strokeStyle = '#ffe2a0'; c.lineWidth = 2.5 / 0.32 * 0.4; c.setLineDash([14, 8]); c.lineDashOffset = -t * 30;
+              c.beginPath(); c.arc(0, 0, 34 * k, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
+            }
+            c.fillStyle = '#0008'; c.beginPath(); c.ellipse(p.x, fy, 20 * k, 6 * k, 0, 0, TAU); c.fill();
+            if (sl.info) {
+              if (!on) c.globalAlpha = q * 0.78;
+              c.save(); c.translate(p.x, fy - 14.5 * k); c.scale(k, k);
+              try { drawHuman(c, sl.info.role, { ...STILL, t: t + i, look: sl.info.look, weapon: sl.info.weapon || undefined }); } catch (e) { console.warn('karakter çizimi', e); }
+              c.restore(); c.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+              c.globalAlpha = q;
+              const top = fy - 78 * k;
+              c.font = `700 ${Math.max(12, 9 * k)}px ${getComputedStyle(document.body).getPropertyValue('--display') || 'Georgia'}, Georgia, serif`;
+              c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#000c';
+              const nm = sl.info.name; c.strokeText(nm, p.x, top); c.fillStyle = on ? '#ffe3a3' : '#f1e9da'; c.fillText(nm, p.x, top);
+              c.font = `600 ${Math.max(10, 6.5 * k)}px system-ui, sans-serif`;
+              const sub = `${(ROLES[sl.info.role] || ROLES.savasci).name} · Sv ${sl.info.level}`;
+              c.strokeText(sub, p.x, top + 8.5 * k); c.fillStyle = '#d8c9ad'; c.fillText(sub, p.x, top + 8.5 * k);
+            } else {
+              const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + i);
+              c.save(); c.translate(p.x, fy); c.scale(1, 0.3);
+              c.strokeStyle = `rgba(160,200,255,${0.35 + pulse * 0.3})`; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 24 * k, 0, TAU); c.stroke(); c.restore();
+              const g = c.createLinearGradient(0, fy - 70 * k, 0, fy); g.addColorStop(0, '#9ec4ff00'); g.addColorStop(1, `rgba(158,196,255,${0.12 + pulse * 0.1})`);
+              c.fillStyle = g; c.fillRect(p.x - 18 * k, fy - 70 * k, 36 * k, 70 * k);
+              c.textAlign = 'center'; c.font = `700 ${Math.max(22, 18 * k)}px system-ui, sans-serif`; c.fillStyle = on ? '#e6f0ff' : '#b8c8e6'; c.fillText('+', p.x, fy - 30 * k);
+              c.font = `600 ${Math.max(11, 6.5 * k)}px system-ui, sans-serif`; c.fillText(`Boş yuva ${i + 1}`, p.x, fy - 14 * k);
+            }
+            // beliriş ışığı
+            const flash = Math.max(0, 1 - (t - at) / 0.9);
+            if (flash > 0) {
+              c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = flash;
+              const bg = c.createLinearGradient(p.x - 22 * k, 0, p.x + 22 * k, 0); bg.addColorStop(0, '#ffe0a000'); bg.addColorStop(0.5, '#fff0c8'); bg.addColorStop(1, '#ffe0a000');
+              c.fillStyle = bg; c.fillRect(p.x - 22 * k, 0, 44 * k, fy); c.restore();
+            }
+            c.restore();
+          });
+          // karanlıktan açılış ve çıkış kararması
+          const open = Math.max(0, 1 - t / 1.3), out = st.leaving ? Math.min(1, (now - st.leaving) / 450) : 0;
+          const dark = Math.max(open, out);
+          if (dark > 0) { c.fillStyle = `rgba(0,0,0,${dark})`; c.fillRect(0, 0, w, h); }
+        }
+        function info() {
+          const sl = slots[st.sel], box = $('cs-info');
+          $('cs-start').disabled = !sl?.info; $('cs-del').disabled = !sl?.info;
+          $('cs-create').disabled = !slots.some(x => !x.info);
+          $('cs-del').classList.remove('armed'); $('cs-del').textContent = 'Sil'; st.armed = 0;
+          box.hidden = !sl;
+          if (!sl) return;
+          box.textContent = '';
+          const row = (k, v) => { const r = document.createElement('div'); r.className = 'r'; const a = document.createElement('span'); a.className = 'k'; a.textContent = k; const b = document.createElement('span'); b.textContent = v; r.append(a, b); box.append(r); };
+          const b = document.createElement('b');
+          if (sl.info) {
+            b.textContent = sl.info.name; box.append(b);
+            row('Sınıf', (ROLES[sl.info.role] || ROLES.savasci).name); row('Seviye', String(sl.info.level));
+            row('Cinsiyet', sl.info.gender === 'f' ? 'Kadın' : 'Erkek');
+            if (sl.info.gold != null) row('Altın', fmt(sl.info.gold));
+            if (sl.info.kills != null) row('Av', fmt(sl.info.kills));
+          } else { b.textContent = `Yuva ${sl.i + 1}`; box.append(b); row('Durum', 'Boş'); }
+          const realm = document.createElement('div'); realm.className = 'realm'; realm.textContent = 'Bozkır Diyarı'; box.append(realm);
+        }
+        const go = slot => { if (st.leaving) return; st.leaving = performance.now(); setTimeout(() => { st.stop(); pick(slot); }, 460); };
+        const choose = i => { if (i < 0 || i >= slots.length) return; if (st.sel !== i) { st.sel = i; info(); } };
+        cv.onpointerdown = e => {
+          const L = layout(); let best = -1, bd = Infinity;
+          L.forEach((p, i) => { const d = Math.abs(e.clientX - p.x); if (d < st.w * 0.13 && e.clientY > p.y - 110 * p.k && e.clientY < p.y + 30 && d < bd) { bd = d; best = i; } });
+          if (best < 0) return;
+          const again = best === st.sel && performance.now() - (st.lastTap || 0) < 450;
+          st.lastTap = performance.now(); choose(best);
+          if (again) go(slots[best].slot);
+        };
+        $('cs-start').onclick = () => { const sl = slots[st.sel]; if (sl?.info) go(sl.slot); };
+        $('cs-create').onclick = () => { const sl = slots[st.sel]?.info ? slots.find(x => !x.info) : slots[st.sel]; if (sl) go(sl.slot); };
+        $('cs-del').onclick = () => {
+          const sl = slots[st.sel]; if (!sl?.info) return;
+          if (performance.now() - st.armed > 4000) { st.armed = performance.now(); $('cs-del').classList.add('armed'); $('cs-del').textContent = 'Emin misin? Tekrar bas'; sayErr('ch-err', `${sl.info.name} kalıcı olarak silinecek.`); return; }
+          sayErr('ch-err', ''); slotReset(acc.user, sl.i); showChars(acc);
+        };
+        cv.onkeydown = null;
+        st.key = e => { if ($('auth-chars').hidden) return; if (e.key === 'ArrowRight') choose(st.sel + 1); else if (e.key === 'ArrowLeft') choose(st.sel - 1); else if (e.key === 'Enter' && slots[st.sel]?.info && document.activeElement?.tagName !== 'BUTTON') go(slots[st.sel].slot); };
+        removeEventListener('keydown', charScene.key || (() => {})); charScene.key = st.key; addEventListener('keydown', st.key);
+        info(); st.raf = requestAnimationFrame(frame);
+        return st;
       }
       function pick(slot) { useSlot(slot); A.hidden = true; document.querySelector('main').inert = false; done(); }
       const known = sessionOpen() || sessionGet();
