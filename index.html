@@ -1667,7 +1667,7 @@ html.touch #joy i {
 @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 520px) {
   html.touch #set-open { left: max(8px, env(safe-area-inset-left, 0px)); top: calc(50% - 50px); bottom: auto; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
   html.touch #set-open::before { content: '⚙'; font-size: 22px; line-height: 1; color: #efe4ff; }
-  html.touch #chat.chat, html.fs.touch #chat.chat { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; top: calc(50% + 2px); bottom: auto; z-index: 31; }
+  html.touch #chat.chat, html.fs.touch #chat.chat { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; top: calc(50% - 24px); bottom: auto; z-index: 31; }
   html.touch #chat-fab { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
   html.touch #chat-fab::before { content: '💬'; font-size: 20px; line-height: 1; }
   html.touch #chat-fab .chat-badge { position: absolute; top: -5px; right: -7px; margin: 0; font-size: 11px; }
@@ -1698,6 +1698,7 @@ html.touch #joy i {
 #skill-list { display: block; }
 #skill-list .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; padding: 8px; background: #15131a; border: 1px solid #5b5140; border-radius: 8px; }
 #skill-list .sk-tile { position: relative; display: grid; justify-items: center; gap: 3px; padding: 5px 2px; border: 1px solid #3c362c; border-radius: 6px; background: linear-gradient(#24212a, #1a181e); cursor: pointer; }
+#skill-list .sk-tile.yeni::after { content: 'YENİ'; position: absolute; top: -6px; left: -4px; padding: 0 4px; font: 800 9px/14px var(--body); color: #1a1206; background: #ffd24a; border-radius: 4px; box-shadow: 0 0 8px #ffd24a; }
 #skill-list .sk-tile.on { border-color: #ffd98a; box-shadow: 0 0 0 1px #ffd98a55, 0 0 10px #ffc65a44; }
 #skill-list .sk-tile.locked img { filter: grayscale(.85) brightness(.6); }
 #skill-list .sk-tile img { width: 44px; height: 44px; border-radius: 6px; border: 1px solid #8c7a5c; touch-action: none; cursor: grab; }
@@ -1719,6 +1720,9 @@ html.touch #joy i {
 #bar-menu button:hover { border-color: #ffd98a; background: #2c2620; }
 #bar-menu button span { width: 18px; text-align: center; font-size: 15px; }
 #bar-menu button kbd { margin-left: auto; padding: 0 4px; font-size: 10px; color: #cbb99a; background: #0006; border: 1px solid #4a4238; border-radius: 3px; }
+/* Ayarlar artık kısayol çubuğundaki MENÜ'den açılır; köşedeki ayrı düğme gizli */
+#set-open { display: none !important; }
+html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !important; }
 </style>
 
 <div id="yan-cevir" role="dialog" aria-label="Telefonu yan çevir"><div><div class="tel"></div><b>Daha iyi oyun için telefonunu yan çevir</b><br><small>Bozkır Takımı yatay ekranda tam ekran oynanır.</small><br><button type="button" id="yan-gec">Dikey devam et</button></div></div>
@@ -2543,7 +2547,8 @@ const maxMp = (g, m) => Math.round(((ROLES[m.role].mp + 4 * (g.level - 1) + 10 *
 const weaponPower = (g, m) => ROLES[m.role].dmg * power(g) + gear(m, 'atk');
 const attackPower = (g, m) => weaponPower(g, m) * (1 + 0.03 * total(m, 'str') + 0.02 * total(m, 'dex')) * (1 + perk(g, m, 'atkp')) * (1 + spiritPower(g,m)) * (zerkOn(g) ? ZERK_POWER : 1);
 const skillBonus = (g, m) => weaponPower(g, m) * 1.2 * (1 + 0.05 * total(m, 'mag') + 0.03 * total(m, 'int')) * (1 + perk(g, m, 'magp')) * (1 + spiritPower(g,m));
-const healPower = (g, m) => (ROLES[m.role].heal * power(g) + gear(m, 'heal')) * (1 + 0.05 * total(m, 'mag')) * (1 + perk(g, m, 'magp'));
+// şifacı olmayan sınıfların iyileştirmeleri (uzmanlık ve ek skiller) saldırı gücünden hesaplanır
+const healPower = (g, m) => ((ROLES[m.role].heal ?? ROLES[m.role].dmg * 1.2) * power(g) + (gear(m, 'heal') || 0)) * (1 + 0.05 * total(m, 'mag')) * (1 + perk(g, m, 'magp'));
 const mpRegen = (g, m) => (4 + 0.25 * (g.level - 1)) * (1 + 0.08 * total(m, 'int'));
 const spentPoints = m => STATS.reduce((sum, s) => sum + m.stats[s.key], 0);
 // 91'den sonra her seviye bir öncekinden belirgin biçimde pahalı; 110'da deneyim dolmaz
@@ -6544,8 +6549,133 @@ const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list
     return rank => specAct(g, m, d, t, rank);
   } }))]));
 const specSkillOf = (m, i) => { const sp = specOf(m); return sp ? SPEC_SKILLS[sp.key]?.[i] || null : null; };
-// Tuş sırası: 0-4 sınıf skilleri, 5-6 uzmanlık skilleri
-const SKILL_SLOTS = SKILL_UNLOCKS.length + 2;
+// ---- Ek sınıf skilleri: 40, 55 ve 75. seviyede açılır (skill puanı istemez, seviye arttıkça güçlenir) ----
+// Sıra numaraları 7, 8, 9'dur; böylece eski kayıtlardaki 0-6 numaralı skiller ve kısayol çubuğu değişmez.
+const EXTRA_UNLOCKS = [40, 55, 75];
+const extraRank = (g, j) => g.level >= EXTRA_UNLOCKS[j] ? Math.min(5, 1 + Math.floor((g.level - EXTRA_UNLOCKS[j]) / 10)) : 0;
+const EXTRA_DEFS = {
+  savasci: [
+    { icon: 'dash', name: 'Kalkan Hamlesi', color: '#ffd28a', mp: 26, cd: 14, kind: 'dash', ratio: 3.2, stun: 1.5, reach: 260, text: 'Hedefe kalkanla atılır: hasar verir ve 1,5 sn sersemletir.' },
+    { icon: 'shout', name: 'Savaş Sancağı', color: '#ff9f5a', mp: 34, cd: 28, kind: 'buff', team: true, buffs: [['wall', 0.3, 10], ['rally', 0.2, 10]], text: 'Tüm takımın 10 sn %30 daha az hasar alır, %20 daha çok vurur.' },
+    { icon: 'execute', name: 'Hell Blade', color: '#ff5a3a', mp: 55, cd: 24, kind: 'nuke', ratio: 8.2, stun: 0.6, reach: 120, text: 'Cehennem ateşiyle kızaran kılıcını tek hedefe indirir: savaşçının en güçlü tek darbesi. Knight Online’daki Hell Blade gibi.' }],
+  suikastci: [
+    { icon: 'execute', name: 'Gölge Adımı', color: '#c7b3ff', mp: 24, cd: 12, kind: 'dash', behind: true, ratio: 3.6, reach: 300, text: 'Hedefin arkasına ışınlanıp sırtından vurur.' },
+    { icon: 'pierce', name: 'Spike', color: '#ff8fb0', mp: 22, cd: 5, kind: 'nuke', ratio: 3.4, reach: 120, text: 'Hançerini hedefe saplar: kısa beklemeli, yüksek tek hedef hasarı. Knight Online’daki Spike gibi.' },
+    { icon: 'slashes', name: 'Bin Kesik', color: '#ff7ad0', mp: 58, cd: 30, kind: 'nuke', ratio: 7.4, splash: 60, reach: 160, text: 'Göz açıp kapayıncaya kadar yağan kesikler: devasa tek hedef hasarı.' }],
+  okcu: [
+    { icon: 'multi', name: 'Üçlü Ok', color: '#9fe0ff', mp: 18, cd: 6, kind: 'multishot', arrows: 3, ratio: 1.3, reach: 330, text: 'Aynı anda 3 ok atar: hedefe ve yakınındaki düşmanlara; tek düşman varsa üçü de ona saplanır. Knight Online’daki 3’lü ok gibi.' },
+    { icon: 'multi', name: 'Beşli Ok', color: '#ffe27a', mp: 28, cd: 8, kind: 'multishot', arrows: 5, ratio: 1.45, reach: 330, text: 'Aynı anda 5 ok atar: hedefe ve çevresindekilere; düşman azsa oklar hedefe toplanır. Silkroad’daki 5’li ok gibi.' },
+    { icon: 'rain', name: 'Gök Ok Fırtınası', color: '#b8e6ff', mp: 56, cd: 28, kind: 'aoe', atTarget: true, r: 200, ratio: 5, reach: 380, text: 'Gökyüzünü oklarla kaplar: çok geniş alanda büyük hasar.' }],
+  buyucu: [
+    { icon: 'frost', name: 'Buz Kafes', mageArt: 'frost', color: '#9fdcff', mp: 28, cd: 16, kind: 'nuke', ratio: 3.4, stun: 3, reach: MAGE_SKILL_RANGE, text: 'Hedefi buzdan bir kafese hapseder: hasar ve 3 sn donma.' },
+    { icon: 'lightning', name: 'Işınlanma', color: '#c7e0ff', mp: 18, cd: 9, kind: 'blink', dist: 340, text: 'Baktığın yöne anında 340 birim ışınlanır (Knight Online’daki Blink gibi).' },
+    { icon: 'storm', name: 'Yıldırım Fırtınası', color: '#bfe6ff', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 200, ratio: 5.6, stun: 1, reach: MAGE_SKILL_RANGE, text: 'Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.' }],
+  sifaci: [
+    { icon: 'bloom', name: 'Yüce Şifa', color: '#8fffb0', mp: 30, cd: 6, kind: 'heal1', heal: 6, text: 'Takımda canı en çok azalmış kişiyi (ya da seni) tek seferde çok güçlü iyileştirir. Knight Online’daki Superior Healing gibi.' },
+    { icon: 'groupheal', name: 'Kutlu Şifa Dalgası', color: '#b8ffd0', mp: 48, cd: 14, kind: 'cleanse', heal: 3.4, text: 'Kendini ve tüm takımı güçlü iyileştirir; zehir, yavaşlık ve sersemliği de siler.' },
+    { icon: 'revive', name: 'Diriliş Işığı', color: '#ffe08a', mp: 70, cd: 60, kind: 'revive', heal: 4, text: 'Düşen dostları ayağa kaldırır, tüm takımı çok güçlü iyileştirir.' }],
+  mizrakli: [
+    { icon: 'pierce', name: 'Kuyruklu Yıldız Mızrağı', color: '#ffd873', mp: 22, cd: 7, kind: 'execute', ratio: 3.2, reach: 380, text: 'Mızrağını uzağa fırlatır; canı %30’un altındaki düşmana iki kat vurur. (Pantheon Q gibi)' },
+    { icon: 'wall', name: 'Kalkan Sıçrayışı', color: '#b9d4ee', mp: 30, cd: 14, kind: 'dash', ratio: 2.2, stun: 1.5, guard: 0.6, reach: 300, text: 'Hedefe kalkanıyla sıçrar, 1,5 sn sersemletir; sonra 3 sn aldığın hasar %60 azalır. (Pantheon W + E gibi)' },
+    { icon: 'meteor', name: 'Yıldız Düşüşü', color: '#ffb85a', mp: 64, cd: 40, kind: 'starfall', atTarget: true, r: 180, ratio: 5.6, stun: 1.5, reach: 620, text: 'Göğe sıçrar ve seçtiğin uzak noktaya göktaşı gibi iner: geniş alanda büyük hasar ve sersemletme. Hem saldırı hem kaçış. (Pantheon R gibi)' }],
+  kam: [
+    { icon: 'trap', name: 'Ruh Zinciri', color: '#d8a0ff', mp: 26, cd: 18, kind: 'aoe', atTarget: true, r: 140, ratio: 2, stun: 2.4, reach: 300, text: 'Ruh zincirleri alandaki düşmanları bağlar: hasar ve 2,4 sn sersemletme.' },
+    { icon: 'groupheal', name: 'Ata Ruhu', color: '#8fe394', mp: 36, cd: 24, kind: 'heal', heal: 2.2, regen: 0.02, text: 'Ataların ruhu takımı iyileştirir, sende can yenilenmesi başlar.' },
+    { icon: 'storm', name: 'Kurt Ruhu Çağrısı', color: '#c58bff', mp: 60, cd: 30, kind: 'aoe', atTarget: true, r: 180, ratio: 5.2, poison: 0.8, reach: 300, text: 'Kurt ruhları sürü halinde saldırır: geniş alanda büyük hasar ve kanama.' }]
+};
+const MOVE_KINDS = new Set(['dash', 'leap', 'blink', 'pull', 'starfall']);
+const EXTRA_SKILLS = Object.fromEntries(Object.entries(EXTRA_DEFS).map(([role, list]) => [role, list.map((d, j) => ({
+  icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, extra: true, slot: j, kind: d.kind, mageArt: d.mageArt,
+  atTarget: !!d.atTarget, aimAtCursor: !!d.atTarget, aimRadius: d.r || 0, aimRange: d.reach || MAGE_SKILL_RANGE,
+  info: r => `${d.text}${d.reach && d.kind !== 'buff' ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))} (her 10 seviyede güçlenir).`,
+  plan: (g, m) => {
+    if (inTown(m) && d.kind !== 'blink') return null;
+    if (g.mounted) return null;
+    // hareket skilleri (atılma, ışınlanma, çekme) yalnız oyuncu basınca çalışır; otomatik dövüş karakteri savurmasın
+    if (MOVE_KINDS.has(d.kind) && !g.castManual) return null;
+    if (d.kind === 'blink') return rank => extraAct(g, m, d, null, rank);
+    const t = d.atTarget && g.castAimPoint ? g.castAimPoint : d.mageArt && d.reach ? mageTarget(g, m) : focus(g, m, d.reach || 180);
+    if (d.kind === 'heal1' || d.kind === 'cleanse') {
+      const hurt = g.members.some(x => !x.down && x.hp < maxHp(g, x) * (d.kind === 'heal1' ? 0.8 : 0.7));
+      return hurt || (g.castManual && !inTown(m)) || (g.castManual && g.members.some(x => x.hp < maxHp(g, x))) ? rank => extraAct(g, m, d, null, rank) : null;
+    }
+    if (d.kind === 'buff' || d.kind === 'heal' || d.kind === 'revive') {
+      if (d.kind === 'revive' && g.members.some(x => x.down)) return rank => extraAct(g, m, d, null, rank);
+      if (inTown(m) || !skillTargets(g).some(x => dist(m, x) < 420)) return null;
+      return rank => extraAct(g, m, d, null, rank);
+    }
+    if (!t) return null;
+    if (d.kind === 'pull' && t.boss) return null;
+    if (d.kind === 'starfall' && (crossesTownWall(m, t) || inTown(t))) return null;
+    return rank => extraAct(g, m, d, t, rank);
+  } }))]));
+function extraAct(g, m, d, t, rank) {
+  const fxAt = (x, y, r) => g.fx.push({ type: 'specfx', x, y, r, role: m.role, color: d.color, kind: d.kind === 'blink' || d.kind === 'dash' || d.kind === 'leap' ? 'buff' : d.kind === 'pull' ? 'nuke' : d.kind === 'cleanse' || d.kind === 'revive' || d.kind === 'heal1' ? 'heal' : d.kind, t: 0.8 });
+  const will = m.role === 'mizrakli' && (m.mw || 0) >= 5 ? 1.5 : 1;
+  if (will > 1) { m.mw = 0; g.fx.push({ type: 'text', x: m.x, y: m.y - 84, text: 'Ölümsüz İrade!', color: '#ffd873', size: 15, t: 1 }); }
+  const dmg = (x, ratio, color = d.color, size = 18) => damageMob(g, m, x, abilityDamage(g, m, ratio * will, rank), color, size);
+  const moveTo2 = to => {
+    to = { x: Math.max(40, Math.min(WORLD.w - 40, to.x)), y: Math.max(40, Math.min(WORLD.h - 40, to.y)) };
+    if (crossesTownWall(m, to)) return false;
+    fxAt(m.x, m.y, 40); m.x = to.x; m.y = to.y; m.dest = null; m.route = []; m.holdX = m.x; m.holdY = m.y; fxAt(m.x, m.y, 60);
+    return true;
+  };
+  if (d.kind === 'blink') {
+    const a = m.heading ?? -Math.PI / 2;
+    let ok = false;
+    for (let k = 1; k >= 0.25 && !ok; k -= 0.25) ok = moveTo2({ x: m.x + Math.cos(a) * d.dist * k, y: m.y + Math.sin(a) * d.dist * k });
+    if (d.heal) healMember(g, m, healPower(g, m) * d.heal * grow(rank), m);
+  } else if (d.kind === 'dash' || d.kind === 'pull' || d.kind === 'leap') {
+    const a = Math.atan2(t.y - m.y, t.x - m.x);
+    if (d.kind === 'dash') { moveTo2({ x: t.x - Math.cos(a) * (d.behind ? -34 : 34), y: t.y - Math.sin(a) * (d.behind ? -34 : 34) }); if (d.guard) addBuff(m, 'wall', 3, d.guard); }
+    else if (d.kind === 'leap') moveTo2({ x: m.x - Math.cos(a) * d.dist, y: m.y - Math.sin(a) * d.dist });
+    else if (!t.boss && !t.pvp) { t.x = m.x + Math.cos(a) * 40; t.y = m.y + Math.sin(a) * 40; }
+    fxAt(t.x, t.y, 60);
+    if (d.stun) stunMob(t, d.stun);
+    dmg(t, d.ratio, '#fff', 24);
+  } else if (d.kind === 'execute') {
+    arrowFx(g, m, t, d.color); fxAt(t.x, t.y, 50);
+    const low = t.hp / mobMax(t) < 0.3;
+    dmg(t, d.ratio * (low ? 2 : 1), low ? '#ffdf6a' : '#fff', low ? 26 : 22);
+  } else if (d.kind === 'starfall') {
+    const at = { x: t.x, y: t.y };
+    fxAt(m.x, m.y, 70);
+    moveTo2(at);
+    fxAt(at.x, at.y, d.r);
+    skillTargetsNear(g, at, d.r).forEach(x => { if (d.stun) stunMob(x, d.stun); dmg(x, d.ratio); });
+  } else if (d.kind === 'multishot') {
+    // önce hedef, sonra ona en yakın düşmanlar; düşman yetmezse kalan oklar yine hedefe gider
+    const near = skillTargetsNear(g, t, 160).filter(x => x !== t).sort((a, b) => dist(t, a) - dist(t, b));
+    for (let k = 0; k < d.arrows; k++) {
+      const x = k === 0 ? t : near[k - 1] || t;
+      if (x.dead) continue;
+      arrowFx(g, m, x, d.color);
+      dmg(x, d.ratio, k === 0 ? '#fff' : d.color, k === 0 ? 20 : 16);
+    }
+  } else if (d.kind === 'heal1') {
+    const x = g.members.filter(q => !q.down).sort((a, b) => a.hp / maxHp(g, a) - b.hp / maxHp(g, b))[0] || m;
+    fxAt(x.x, x.y, 70);
+    healMember(g, x, healPower(g, m) * d.heal * grow(rank), m);
+  } else if (d.kind === 'cleanse' || d.kind === 'revive') {
+    fxAt(m.x, m.y, 130);
+    g.members.forEach(x => {
+      if (x.down) { if (d.kind === 'revive') revive(g, x, 0.5); else return; }
+      for (const k of ['zehir', 'yavas', 'sersem']) delete x.buffs[k];
+      healMember(g, x, healPower(g, m) * d.heal * grow(rank), m);
+    });
+  } else if (d.kind === 'buff' && d.team) {
+    fxAt(m.x, m.y, 110);
+    const k = 1 + 0.08 * (grow(rank) - 1) * 10;
+    g.members.forEach(x => { if (!x.down) for (const [key, v, secs, extra] of d.buffs) addBuff(x, key, secs * Math.min(1.6, k), v, extra); });
+  } else specAct(g, m, d, t || m, rank);
+}
+
+// Tuş sırası: 0-4 sınıf skilleri, 5-6 uzmanlık skilleri, 7-9 ek sınıf skilleri (40/55/75)
+const SKILL_SLOTS = SKILL_UNLOCKS.length + 2 + EXTRA_UNLOCKS.length;
+const EXTRA_BASE = SKILL_UNLOCKS.length + 2;
+// Bir skill sırasının açıldığı seviye ve türü
+const skillUnlockLevel = i => i < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[i] : i < EXTRA_BASE ? SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length] : EXTRA_UNLOCKS[i - EXTRA_BASE];
+const isSpecSlot = i => i >= SKILL_UNLOCKS.length && i < EXTRA_BASE;
 // Oyuncunun yetenek çubuğu düzeni: yuva -> yetenek sırası (sürükle-bırak ile değişir, kayda girer)
 const validBarOrder = o => Array.isArray(o) && o.length === SKILL_SLOTS && o.every(v => Number.isInteger(v) && v >= 0 && v < SKILL_SLOTS) && new Set(o).size === SKILL_SLOTS;
 const barSlot = (g, s) => validBarOrder(g.barOrder) ? g.barOrder[s] : s;
@@ -6559,7 +6689,7 @@ function swapBarSlots(g, a, b) {
 const BAR_N = 10, BAR_PAGES = 4;
 const validBarEntry = v => v === null || v === 'hp' || v === 'mp' || v === 'sp' || (typeof v === 'string' && /^s\d$/.test(v) && +v.slice(1) < SKILL_SLOTS);
 function barDefault(g) {
-  const p0 = (validBarOrder(g.barOrder) ? g.barOrder : [...Array(SKILL_SLOTS).keys()]).map(i => 's' + i).concat(['hp', 'mp', 'sp']).slice(0, BAR_N);
+  const p0 = (validBarOrder(g.barOrder) ? g.barOrder.filter(i => i < EXTRA_BASE) : [...Array(EXTRA_BASE).keys()]).map(i => 's' + i).concat(['hp', 'mp', 'sp']).slice(0, BAR_N);
   while (p0.length < BAR_N) p0.push(null);
   return { p: 0, pages: [p0, ...Array.from({ length: BAR_PAGES - 1 }, () => Array(BAR_N).fill(null))] };
 }
@@ -6573,11 +6703,12 @@ function barOf(g) {
 }
 function skillAt(g, m, i) {
   if (i < SKILL_UNLOCKS.length) return { skill: CLASS_SKILLS[m.role][i], rank: skillRank(g, m, i) };
+  if (i >= SKILL_UNLOCKS.length + 2) { const j = i - SKILL_UNLOCKS.length - 2, skill = EXTRA_SKILLS[m.role]?.[j] || null; return { skill, rank: skill ? extraRank(g, j) : 0 }; }
   const skill = specSkillOf(m, i - SKILL_UNLOCKS.length);
   return { skill, rank: skill ? specRank(g, i - SKILL_UNLOCKS.length) : 0 };
 }
 const skillWait = (m, i) => i < SKILL_UNLOCKS.length ? m.skillCds[i] : (m.spCd?.[i - SKILL_UNLOCKS.length] || 0);
-const setSkillWait = (m, i, v) => { if (i < SKILL_UNLOCKS.length) m.skillCds[i] = v; else (m.spCd ||= [0, 0])[i - SKILL_UNLOCKS.length] = v; };
+const setSkillWait = (m, i, v) => { if (i < SKILL_UNLOCKS.length) m.skillCds[i] = v; else { m.spCd ||= [0, 0]; while (m.spCd.length <= i - SKILL_UNLOCKS.length) m.spCd.push(0); m.spCd[i - SKILL_UNLOCKS.length] = v; } };
 // Skilli oynatır: eski basit efektler atılır, yerine skilin kendi büyük animasyonu (sig) konur; damageMob vuruş noktalarını toplar
 const LEGACY_SKILL_FX = new Set(['nova', 'slashes', 'dash', 'meteor', 'chain', 'smite', 'beam', 'crescent', 'bash', 'blast', 'bloom', 'storm', 'shout', 'quake', 'groupheal', 'revive', 'burst', 'specfx']);
 const SIG_TIME = { meteor: 1.1, blast: 1, revive: 1, trap: 0.9, rain: 0.9, eagle: 0.9, crescent: 0.6, execute: 0.65, snipe: 0.5, pierce: 0.55, dash: 0.55, lightning: 0.55, smite: 0.75 };
@@ -6657,6 +6788,7 @@ function strike(g, member, mob) {
     g.fx.push({ type: 'burst', x: mob.x, y: mob.y - 6, t: 0.35 });
   }
   member.cd = member.cdMax = r.rate / (1 + (member.buffs.frenzy?.v || 0)) / (1 + perk(g, member, 'haste'));
+  if (member.role === 'mizrakli' && g.level >= EXTRA_UNLOCKS[0] && (member.mw || 0) < 5 && (member.mw = (member.mw || 0) + 1) === 5) g.fx.push({ type: 'text', x: member.x, y: member.y - 70, text: 'İrade hazır', color: '#ffd873', size: 13, t: 0.9 });
   wearWeapon(g, member);
   if (r.range > 100) arrowFx(g, member, mob, r.fx);
   else g.fx.push({ type: 'slash', x: mob.x, y: mob.y - 4, angle: Math.atan2(mob.y - member.y, mob.x - member.x), color: r.fx, t: 0.22 });
@@ -7691,7 +7823,7 @@ function serialize(g) {
   const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
     v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
-    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null, bar: g.bar ? { p: barOf(g).p, pages: barOf(g).pages.map(p => [...p]) } : null,
+    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null, bar: g.bar ? { p: barOf(g).p, pages: barOf(g).pages.map(p => [...p]), seen: Array.isArray(g.bar.seen) ? g.bar.seen.filter(v => typeof v === 'string').slice(0, 20) : [] } : null,
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
@@ -7785,7 +7917,7 @@ function restore(data, random = Math.random) {
   g.nextBoss = int(data.nextBoss, 1, 1000, g.level);
   g.lootNote = typeof data.lootNote === 'string' ? data.lootNote.slice(0, 200) : '';
   g.barOrder = validBarOrder(data.barOrder) ? [...data.barOrder] : null;
-  g.bar = data.bar && typeof data.bar === 'object' ? { p: data.bar.p, pages: Array.isArray(data.bar.pages) ? data.bar.pages.map(p => Array.isArray(p) ? [...p] : p) : null } : null; barOf(g);
+  g.bar = data.bar && typeof data.bar === 'object' ? { p: data.bar.p, pages: Array.isArray(data.bar.pages) ? data.bar.pages.map(p => Array.isArray(p) ? [...p] : p) : null, seen: Array.isArray(data.bar.seen) ? data.bar.seen.filter(v => typeof v === 'string').slice(0, 20) : [] } : null; barOf(g);
   for (const key in ATTRS) for (const grade of [1, 2, 3]) {
     const count = int(data.stones?.[stoneId(key, grade)], 0, STONE_MAX, 0);
     if (count) g.stones[stoneId(key, grade)] = count;
@@ -16124,11 +16256,11 @@ function boot(saved) {
     const si = +e.slice(1), { skill, rank } = skillAt(game, m, si), wait = skillWait(m, si);
     if (!skill) {   // uzmanlık seçilmemiş
       box(ctx, x, y, size, size, 6, `rgba(14,11,18,${(0.7 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${(0.5 * skillAlpha).toFixed(3)})`);
-      label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 10 : 13);
+      label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(skillUnlockLevel(si)), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 10 : 13);
       return;
     }
     ctx.save(); ctx.globalAlpha = rank ? 1 : 0.58; ctx.translate(x, y); ctx.scale(size / 48, size / 48); drawSkillIcon(ctx, skill); ctx.restore();
-    if (!rank) { box(ctx, x, y, size, size, 6, 'rgba(14,11,18,.76)'); label(String(si < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[si] : SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', 13); }
+    if (!rank) { box(ctx, x, y, size, size, 6, 'rgba(14,11,18,.76)'); label(String(skillUnlockLevel(si)), x + size / 2, y + size / 2 + 5, '#a3aec2', 13); }
     else if (wait > 0) {
       ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, 6); ctx.clip();
       ctx.beginPath(); ctx.moveTo(x + size / 2, y + size / 2); ctx.arc(x + size / 2, y + size / 2, size, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, wait / skill.cd));
@@ -16138,7 +16270,21 @@ function boot(saved) {
     else if (!m.down) box(ctx, x + 1, y + 1, size - 2, size - 2, 6, null, si >= SKILL_UNLOCKS.length ? '#ffe08a' : '#e2c795');
     if (rank) { box(ctx, x + size - 13, y + 1, 12, 11, 3, 'rgba(10,8,14,.8)'); label(String(rank), x + size - 7, y + 10, '#ffe9a8', 9); }
   }
+  // Yeni açılan ek skil (40/55/75) bir kez kendiliğinden ilk boş yuvaya konur; oyuncu kaldırırsa geri gelmez
+  function placeNewSkills() {
+    const b = barOf(game), m = selected(); b.seen ||= [];
+    for (let j = 0; j < EXTRA_UNLOCKS.length; j++) {
+      const key = 's' + (EXTRA_BASE + j);
+      if (b.seen.includes(key) || !skillAt(game, m, EXTRA_BASE + j).rank) continue;
+      b.seen.push(key);
+      if (b.pages.some(p => p.includes(key))) continue;
+      for (const page of b.pages) { const k = page.indexOf(null); if (k >= 0) { page[k] = key; break; } }
+      game.fx.push({ type: 'banner', text: `Yeni skil: ${skillAt(game, m, EXTRA_BASE + j).skill.name}`, color: '#ffe08a', size: 22, t: 3.5 });
+      saver.touch();
+    }
+  }
   function drawSkillBar(w, h) {
+    placeNewSkills();
     const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size, b = barOf(game);
     const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
     ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
@@ -17493,19 +17639,21 @@ function boot(saved) {
     const focused = document.activeElement?.dataset?.skill;
     $('skill-note').textContent = 'Simgeyi alttaki kısayol çubuğuna sürükle, EKLE ile güçlendir.';
     const view2 = [];
-    for (let i = 0; i < SKILL_SLOTS; i++) {
+    // sıra: 5 sınıf skili, 3 ek skil (40/55/75), 2 uzmanlık skili
+    for (const i of [...Array(SKILL_UNLOCKS.length).keys(), ...EXTRA_UNLOCKS.map((_, j) => EXTRA_BASE + j), ...[0, 1].map(j => SKILL_UNLOCKS.length + j)]) {
       const { skill, rank } = skillAt(game, m, i), spec = i >= SKILL_UNLOCKS.length;
-      if (!skill) { view2.push(`<div class="sk-tile locked" data-sk-pick="${i}"><span class="sk-ico empty">?</span><small>${game.level >= SPEC_LEVEL ? 'Uzmanlık seç' : SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length] + '. sv'}</small></div>`); continue; }
+      if (!skill) { view2.push(`<div class="sk-tile locked" data-sk-pick="${i}"><span class="sk-ico empty">?</span><small>${game.level >= SPEC_LEVEL ? 'Uzmanlık seç' : skillUnlockLevel(i) + '. sv'}</small></div>`); continue; }
+      const fresh = i >= EXTRA_BASE && rank && !(barOf(game).seenTile || []).includes(i);
       const canUp = !spec && rank && rank < SKILL_MAX_RANK && left > 0, max = !spec && rank >= SKILL_MAX_RANK;
-      view2.push(`<div class="sk-tile${rank ? '' : ' locked'}${skillSel === i ? ' on' : ''}" data-sk-pick="${i}">
+      view2.push(`<div class="sk-tile${rank ? '' : ' locked'}${skillSel === i ? ' on' : ''}${fresh ? ' yeni' : ''}" data-sk-pick="${i}">
         <img src="${skillIconURL(skill)}" alt="${esc(skill.name)}" width="44" height="44" data-bar-skill="${i}" draggable="false">
         ${rank ? `<i class="lv">${rank}</i>` : ''}
-        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (spec ? 'Uzmanlık' : `${rank}/${SKILL_MAX_RANK}`) : (i < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[i] : SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length]) + '. sv'}</small>`}</div>`);
+        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (isSpecSlot(i) ? 'Uzmanlık' : spec ? `Güç ${rank}/5` : `${rank}/${SKILL_MAX_RANK}`) : skillUnlockLevel(i) + '. sv'}</small>`}</div>`);
     }
     const sel = skillAt(game, m, skillSel), sk = sel.skill, r = sel.rank;
     $('skill-list').innerHTML = `<div class="sk-grid">${view2.join('')}</div>` + (sk ? `<div class="sk-detail"><img src="${skillIconURL(sk)}" alt="" width="40" height="40"><div><b>${esc(sk.name)} <span>${r ? `Sv ${r}` : 'Kilitli'}</span></b>
       <small>${sk.info(r || 1)}</small><small>${sk.mp ? `MP ${sk.mp}` : 'MP harcamaz'} · Bekleme ${sk.cd} sn${sk.aimAtCursor ? ' · Alana atılır' : ''}</small>
-      ${r && r < SKILL_MAX_RANK && skillSel < SKILL_UNLOCKS.length ? `<small class="next">Sonraki derece: ${sk.info(r + 1)}</small>` : ''}</div></div>` : '');
+      ${r && r < SKILL_MAX_RANK && skillSel < SKILL_UNLOCKS.length ? `<small class="next">Sonraki derece: ${sk.info(r + 1)}</small>` : ''}${!r ? `<small class="next">${skillUnlockLevel(skillSel)}. seviyede açılır.</small>` : ''}</div></div>` : '');
     if (focused != null) document.querySelector(`[data-skill="${focused}"]`)?.focus({ preventScroll: true });
   }
   const canSpendSkill = m => skillPointsLeft(game, m) > 0 && m.skillUps.some((_, i) => { const r = skillRank(game, m, i); return r && r < SKILL_MAX_RANK; });
@@ -20387,12 +20535,12 @@ function boot(saved) {
     const up = ev => {
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (ghost) { ghost.remove(); if (ev.type === 'pointerup' && window.__barDrop?.(ev.clientX, ev.clientY, 's' + i) >= 0) saver.touch(); }
-      else { skillSel = i; skillView = ''; updatePanel(); }
+      else { skillSel = i; const b = barOf(game); (b.seenTile ||= []).includes(i) || b.seenTile.push(i); skillView = ''; updatePanel(); }
     };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
   $('skill-list').addEventListener('click', e => {
-    const pick = e.target.closest('[data-sk-pick]'); if (pick && !e.target.closest('[data-skill],[data-bar-skill]')) { skillSel = +pick.dataset.skPick; skillView = ''; updatePanel(); }
+    const pick = e.target.closest('[data-sk-pick]'); if (pick && !e.target.closest('[data-skill],[data-bar-skill]')) { skillSel = +pick.dataset.skPick; const b = barOf(game); (b.seenTile ||= []).includes(skillSel) || b.seenTile.push(skillSel); skillView = ''; updatePanel(); }
     const button = e.target.closest('[data-skill]');
     if (button && upgradeSkill(game, selected(), Number(button.dataset.skill))) { saver.touch(); updatePanel(); }
   });
