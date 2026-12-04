@@ -1663,8 +1663,8 @@ html.touch #joy i {
   html.touch #joy i { width:38px; height:38px; margin:-19px 0 0 -19px; }
 }
 
-/* ---- Telefon yatay düzeni: ayarlar ve sohbet solda yuvarlak düğme, sohbet kutusu tam boy açılır ---- */
-@media (orientation: landscape) and (max-height: 520px) {
+/* ---- Telefon: ayarlar ve sohbet solda yuvarlak düğme, sohbet kutusu tam boy açılır ---- */
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 520px) {
   html.touch #set-open { left: max(8px, env(safe-area-inset-left, 0px)); top: calc(50% - 50px); bottom: auto; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
   html.touch #set-open::before { content: '⚙'; font-size: 22px; line-height: 1; color: #efe4ff; }
   html.touch .chat { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; top: calc(50% + 2px); bottom: auto; z-index: 31; }
@@ -1677,7 +1677,10 @@ html.touch #joy i {
   html.touch #chat-box .chat-head .x { font-size: 26px; padding: 2px 14px; min-width: 44px; min-height: 40px; color: #ffe0b0; }
   html.touch #chat-box .chat-head .tab { padding: 8px 9px; font-size: 13px; }
   html.touch #set-panel { left: calc(max(8px, env(safe-area-inset-left, 0px)) + 52px) !important; top: 6px !important; max-height: calc(100dvh - 12px); }
-  html.touch #first-guide { top: auto; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); left: 50%; right: auto; transform: translateX(-50%); width: min(300px, 40vw); }
+}
+@media (orientation: portrait) and (max-width: 520px) { html.touch #chat-box { width: calc(100vw - 72px); bottom: 120px; } html.touch #set-panel { width: calc(100vw - 72px) !important; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  html.touch #first-guide { top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: min(300px, 40vw); }
   html.touch #first-guide-title { font-size: 12.5px; } html.touch #first-guide-detail { font-size: 10.5px; }
   html.fs #hud { width: 230px; bottom: auto; max-height: calc(50% - 60px); overflow: hidden; }
   html.fs #hud > p, html.fs #hud .dev-row, html.fs #hud #effects { font-size: 11.5px; padding: 4px 7px; line-height: 1.25; }
@@ -1690,6 +1693,23 @@ html.touch #joy i {
 #yan-cevir button { margin-top: 18px; padding: 8px 14px; background: transparent; color: #cbb98f; border: 1px solid #6e5a3c; border-radius: 8px; }
 @keyframes yanCevir { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (max-width: 520px) { html.touch.oyunda:not(.dikey-ok):has(#name-screen[hidden]):has(#auth-screen[hidden]) #yan-cevir { display: grid; } }
+
+/* Beceriler penceresi: Silkroad tarzı ızgara */
+#skill-list { display: block; }
+#skill-list .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; padding: 8px; background: #15131a; border: 1px solid #5b5140; border-radius: 8px; }
+#skill-list .sk-tile { position: relative; display: grid; justify-items: center; gap: 3px; padding: 5px 2px; border: 1px solid #3c362c; border-radius: 6px; background: linear-gradient(#24212a, #1a181e); cursor: pointer; }
+#skill-list .sk-tile.on { border-color: #ffd98a; box-shadow: 0 0 0 1px #ffd98a55, 0 0 10px #ffc65a44; }
+#skill-list .sk-tile.locked img { filter: grayscale(.85) brightness(.6); }
+#skill-list .sk-tile img { width: 44px; height: 44px; border-radius: 6px; border: 1px solid #8c7a5c; touch-action: none; cursor: grab; }
+#skill-list .sk-ico.empty { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; border: 1px dashed #6e6050; color: #8c7a5c; font-weight: 800; }
+#skill-list .sk-tile .lv { position: absolute; top: 3px; right: 5px; min-width: 15px; padding: 0 3px; font: 800 10px/15px var(--body); font-style: normal; text-align: center; color: #ffe9a8; background: #0d0b10dd; border-radius: 4px; }
+#skill-list .sk-tile button { padding: 1px 6px; min-height: 0; font: 800 10px var(--body); color: #dff1ff; background: linear-gradient(#3a5f9a, #1c3360); border: 1px solid #8fb0e0; border-radius: 3px; }
+#skill-list .sk-tile .max { padding: 1px 6px; font: 800 10px var(--body); color: #ffe9a8; background: #3a2e18; border: 1px solid #b09060; border-radius: 3px; }
+#skill-list .sk-tile small { font-size: 10px; color: #a89c86; }
+#skill-list .sk-detail { display: flex; gap: 10px; margin-top: 8px; padding: 8px 10px; background: #1a171f; border: 1px solid #5b5140; border-radius: 8px; }
+#skill-list .sk-detail b { display: block; color: #ffe2a3; } #skill-list .sk-detail b span { color: #cbb99a; font-weight: 600; font-size: 12px; margin-left: 6px; }
+#skill-list .sk-detail small { display: block; color: #d8d0c4; margin-top: 3px; } #skill-list .sk-detail small.next { color: #9ee6a8; }
+.sk-ghost { position: fixed; z-index: 99999; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; border-radius: 6px; border: 2px solid #ffd98a; box-shadow: 0 6px 18px #000a; opacity: .92; }
 </style>
 
 <div id="yan-cevir" role="dialog" aria-label="Telefonu yan çevir"><div><div class="tel"></div><b>Daha iyi oyun için telefonunu yan çevir</b><br><small>Bozkır Takımı yatay ekranda tam ekran oynanır.</small><br><button type="button" id="yan-gec">Dikey devam et</button></div></div>
@@ -6525,6 +6545,23 @@ function swapBarSlots(g, a, b) {
   const o = validBarOrder(g.barOrder) ? [...g.barOrder] : [...Array(SKILL_SLOTS).keys()];
   [o[a], o[b]] = [o[b], o[a]]; g.barOrder = o; return true;
 }
+// Kısayol çubuğu: 4 sayfa (F1–F4) × 10 yuva. Yuvada skill ('s0'…'s6'), can iksiri ('hp'), MP iksiri ('mp')
+// ya da Gölge Uyanışı ('sp') durur; boş yuva null'dır. Her şey sürükle-bırakla yer değiştirir.
+const BAR_N = 10, BAR_PAGES = 4;
+const validBarEntry = v => v === null || v === 'hp' || v === 'mp' || v === 'sp' || (typeof v === 'string' && /^s\d$/.test(v) && +v.slice(1) < SKILL_SLOTS);
+function barDefault(g) {
+  const p0 = (validBarOrder(g.barOrder) ? g.barOrder : [...Array(SKILL_SLOTS).keys()]).map(i => 's' + i).concat(['hp', 'mp', 'sp']).slice(0, BAR_N);
+  while (p0.length < BAR_N) p0.push(null);
+  return { p: 0, pages: [p0, ...Array.from({ length: BAR_PAGES - 1 }, () => Array(BAR_N).fill(null))] };
+}
+function barOf(g) {
+  const b = g.bar;
+  if (b && Array.isArray(b.pages) && b.pages.length === BAR_PAGES && b.pages.every(p => Array.isArray(p) && p.length === BAR_N && p.every(validBarEntry))) {
+    if (!(Number.isInteger(b.p) && b.p >= 0 && b.p < BAR_PAGES)) b.p = 0;
+    return b;
+  }
+  return g.bar = barDefault(g);
+}
 function skillAt(g, m, i) {
   if (i < SKILL_UNLOCKS.length) return { skill: CLASS_SKILLS[m.role][i], rank: skillRank(g, m, i) };
   const skill = specSkillOf(m, i - SKILL_UNLOCKS.length);
@@ -7645,7 +7682,7 @@ function serialize(g) {
   const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
     v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
-    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null,
+    autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null, bar: g.bar ? { p: barOf(g).p, pages: barOf(g).pages.map(p => [...p]) } : null,
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
@@ -7739,6 +7776,7 @@ function restore(data, random = Math.random) {
   g.nextBoss = int(data.nextBoss, 1, 1000, g.level);
   g.lootNote = typeof data.lootNote === 'string' ? data.lootNote.slice(0, 200) : '';
   g.barOrder = validBarOrder(data.barOrder) ? [...data.barOrder] : null;
+  g.bar = data.bar && typeof data.bar === 'object' ? { p: data.bar.p, pages: Array.isArray(data.bar.pages) ? data.bar.pages.map(p => Array.isArray(p) ? [...p] : p) : null } : null; barOf(g);
   for (const key in ATTRS) for (const grade of [1, 2, 3]) {
     const count = int(data.stones?.[stoneId(key, grade)], 0, STONE_MAX, 0);
     if (count) g.stones[stoneId(key, grade)] = count;
@@ -15960,23 +15998,6 @@ function boot(saved) {
     const ratio = complete ? 1 : destan ? g.parXp / parNeed(g.par) : g.xp / xpNeed(g);
     return { ratio: Math.max(0, Math.min(1, ratio)), name: destan ? 'Destan' : 'XP', level: destan ? g.par : g.level };
   };
-  const skillSlots = (w, h) => {
-    const n = SKILL_SLOTS + 3;   // 5 sınıf skilli + 2 uzmanlık skilli + Can ve MP iksiri
-    if (touchUI(w, h)) {
-      const land = h < 520, size = land ? 30 : Math.max(27, Math.min(32, Math.floor(w * .083)));
-      const gap = 4, bottom = land ? 44 : 87, cols = 5, rows = 2;
-      const cells = [[4,0],[3,0],[2,0],[1,0],[0,0],[4,1],[3,1],[2,1],[1,1],[0,1]];
-      const x0 = w - 10 - cols * size - (cols - 1) * gap, yb = h - bottom - size;
-      return { size, phone: true, slots: cells.map(([c, r]) => ({ x: x0 + c * (size + gap), y: yb - r * (size + gap) })), rect: { x: x0 - 4, y: yb - (rows - 1) * (size + gap) - 29, w: cols * size + (cols - 1) * gap + 8, h: rows * size + (rows - 1) * gap + 33 } };
-    }
-    const size = w >= 1500 ? 46 : 40, gap = 4, progressWidth = 142;
-    const width = progressWidth + n * size + (n - 1) * gap + 19;
-    const x = Math.round((w - width) / 2), y = h - size - 19;
-    return { size, phone: false, slots: Array.from({ length: n }, (_, i) => ({ x: x + progressWidth + 13 + i * (size + gap), y: y + 5 })),
-      rect: { x, y, w: width, h: size + 10 } };
-  };
-  const skillBarRect = (w, h) => { const t = skillSlots(w, h); return { size: t.size, ...t.rect }; };
-  const skillSlotAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.slots.findIndex(s => sx >= s.x && sx <= s.x + t.size && sy >= s.y && sy <= s.y + t.size); };
   const playerFrameLayout = w => {
     const map = mapRect(w), big = w >= 600, left = w > 760, r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6 - (big ? 0 : 44), fw = left ? 204 : map.w + (big ? 12 : 56), petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
     const bx = x0 + 2 * r + 10, bw = x0 + fw - 7 - bx, yName = y0 + (left ? 11 : big ? 13 : 11), yHp = y0 + (left ? 15 : big ? 18 : 15), yMp = yHp + rh + 3, yZ = yMp + rh + 3, fh = yMp + rh + 9 - y0;
@@ -16018,77 +16039,128 @@ function boot(saved) {
   { const sl = $('skill-alpha'), K = 'bozkir-skill-alpha';
     try { const v = Number(localStorage.getItem(K)); if (localStorage.getItem(K) !== null && v >= 15 && v <= 100) { skillAlpha = v / 100; sl.value = String(v); } } catch {}
     sl.addEventListener('input', () => { skillAlpha = Number(sl.value) / 100; try { localStorage.setItem(K, sl.value); } catch {} }); }
+  // ---- Kısayol çubuğu (Silkroad tarzı): solda seviye, 10 yuva, F1–F4 sayfası, sağda pencere simgeleri, altta tecrübe çubuğu ----
+  const BAR_ICONS = [['sheet', 'Karakter (C)'], ['inv', 'Envanter (F)'], ['skills', 'Beceriler (K)'], ['store', 'Mağaza (M)'], ['menu', 'Menü']];
+  const skillSlots = (w, h) => {
+    const phone = touchUI(w, h), land = phone && h < 520, gap = 3;
+    let size = phone ? (land ? 34 : Math.max(26, Math.min(34, Math.floor((w - 16 - 9 * gap) / 10)))) : (w >= 1500 ? 42 : 38);
+    const iconS = phone ? 30 : 30, pagerW = phone ? 30 : 28, infoW = phone ? 0 : 74;
+    const fixed = () => 8 + (infoW ? infoW + 6 : 0) + BAR_N * (size + gap) + 4 + pagerW + 6 + BAR_ICONS.length * (iconS + 3) + 4;
+    let width = fixed(), x, y, exp;
+    if (land) {
+      const minX = 116;   // joystick solda kalır
+      while (size > 24 && w - fixed() - 8 < minX) size--;
+      width = fixed(); x = Math.max(minX, w - width - 8); y = h - size - 22;
+      exp = { x, y: h - 12, w: Math.min(width, w - x - 8), h: 8 };
+    } else if (phone) {
+      // dikey telefon: yuvalar en altta tek sıra, simgeler ve sayfa bir üst sırada sağda
+      width = BAR_N * (size + gap) + 8; x = Math.round((w - width) / 2); y = h - size - 22;
+      exp = { x: 6, y: h - 12, w: w - 12, h: 8 };
+      const slots = Array.from({ length: BAR_N }, (_, i) => ({ x: x + 4 + i * (size + gap), y: y + 4 }));
+      const rowY = y - iconS - 8, rowW = pagerW + 6 + BAR_ICONS.length * (iconS + 3);
+      const rx = w - rowW - 8;
+      return { size, phone, land, slots, rect: { x, y, w: width, h: size + 8 }, rect2: { x: rx - 4, y: rowY - 4, w: rowW + 8, h: iconS + 8 },
+        pager: { x: rx, y: rowY, w: pagerW, h: iconS }, icons: BAR_ICONS.map((_, i) => ({ x: rx + pagerW + 6 + i * (iconS + 3), y: rowY, s: iconS })), info: null, exp };
+    } else {
+      x = Math.round((w - width) / 2); y = h - size - 26;
+      exp = { x: 8, y: h - 13, w: w - 16, h: 9 };
+    }
+    const info = infoW ? { x: x + 6, y: y + 4, w: infoW, h: size } : null;
+    const sx = x + 8 + (infoW ? infoW + 6 : 0) - 4;
+    const slots = Array.from({ length: BAR_N }, (_, i) => ({ x: sx + i * (size + gap), y: y + 4 }));
+    const px = sx + BAR_N * (size + gap) + 4, ix = px + pagerW + 6;
+    const iy = y + 4 + (size - iconS) / 2;
+    return { size, phone, land, slots, rect: { x, y, w: width, h: size + 8 }, rect2: null,
+      pager: { x: px, y: y + 4, w: pagerW, h: size }, icons: BAR_ICONS.map((_, i) => ({ x: ix + i * (iconS + 3), y: iy, s: iconS })), info, exp };
+  };
+  const inR = (r, sx, sy) => r && sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h;
+  const skillBarRect = (w, h) => { const t = skillSlots(w, h); return { size: t.size, ...t.rect }; };
+  const onBar = (w, h, sx, sy) => { const t = skillSlots(w, h); return inR(t.rect, sx, sy) || inR(t.rect2, sx, sy); };
+  const skillSlotAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.slots.findIndex(s => sx >= s.x && sx <= s.x + t.size && sy >= s.y && sy <= s.y + t.size); };
+  const barIconAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.icons.findIndex(r => sx >= r.x && sx <= r.x + r.s && sy >= r.y && sy <= r.y + r.s); };
+  const barPagerAt = (w, h, sx, sy) => inR(skillSlots(w, h).pager, sx, sy);
+  const barEntry = slot => { const b = barOf(game); return b.pages[b.p][slot] ?? null; };
+  const setBarEntry = (slot, v) => { const b = barOf(game); b.pages[b.p][slot] = v; saver.touch(); };
+  function drawBarIcon(c, kind, x, y, s, hot) {
+    box(c, x, y, s, s, 6, hot ? '#3a3326' : '#1f1d24', hot ? '#ffd98a' : '#8c7a5c');
+    c.save(); c.translate(x + s / 2, y + s / 2); const k = s / 30; c.scale(k, k);
+    c.lineWidth = 1.6; c.strokeStyle = '#2a1d10'; c.fillStyle = '#e8cf9a';
+    if (kind === 'sheet') { c.beginPath(); c.arc(0, -5, 4.5, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-8, 9); c.quadraticCurveTo(0, -4, 8, 9); c.closePath(); c.fill(); c.stroke(); }
+    else if (kind === 'inv') { c.fillStyle = '#b98352'; c.beginPath(); c.moveTo(-5, -6); c.lineTo(5, -6); c.quadraticCurveTo(10, 2, 8, 9); c.lineTo(-8, 9); c.quadraticCurveTo(-10, 2, -5, -6); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#e8cf9a'; c.beginPath(); c.ellipse(0, -7, 6, 2.2, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#ffd86a'; c.beginPath(); c.arc(0, 2, 2.2, 0, TAU); c.fill(); }
+    else if (kind === 'skills') { c.fillStyle = '#9fc3ff'; c.beginPath(); c.moveTo(2, -10); c.lineTo(-6, 1); c.lineTo(0, 1); c.lineTo(-3, 10); c.lineTo(7, -3); c.lineTo(1, -3); c.closePath(); c.fill(); c.stroke(); }
+    else if (kind === 'store') { c.fillStyle = '#7ee0ff'; c.beginPath(); c.moveTo(0, -9); c.lineTo(8, -2); c.lineTo(0, 9); c.lineTo(-8, -2); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#ffffffaa'; c.beginPath(); c.moveTo(-8, -2); c.lineTo(8, -2); c.stroke(); }
+    else { c.fillStyle = '#e8cf9a'; for (const yy of [-6, 0, 6]) { c.beginPath(); c.roundRect(-8, yy - 1.5, 16, 3, 1.5); c.fill(); } }
+    c.restore();
+  }
+  function drawBarEntry(e, x, y, size, m) {
+    if (!e) { box(ctx, x, y, size, size, 6, `rgba(14,11,18,${(0.55 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${(0.45 * skillAlpha).toFixed(3)})`); return; }
+    if (e === 'hp' || e === 'mp') {
+      const variant = potionKey(game, e), n = potionCount(game, variant), icon = hudImage(potionIconURL(variant));
+      box(ctx, x, y, size, size, 6, '#1c1a22', '#6e6050');
+      ctx.save(); ctx.globalAlpha = n ? 1 : 0.45; if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, x + 1, y + 1, size - 2, size - 2); ctx.restore();
+      label(potionCountLabel(n), x + size - (n >= 1000 ? 13 : 7), y + size - 4, '#fff', 10);
+      return;
+    }
+    if (e === 'sp') {
+      const bound = spiritEquipped(game) && game.spirit.quick;
+      box(ctx, x, y, size, size, 6, bound ? '#392556' : '#1b2336', '#b39bde');
+      if (bound) {
+        const now = Date.now(), active = spiritActive(game, now);
+        drawGlyph(ctx, 'bolt', x + size / 2, y + size / 2 - 2, size * .65, active ? '#e8d8ff' : '#b395f9');
+        const until = active ? game.spirit.activeUntil : game.spirit.readyAt;
+        if (until > now) { box(ctx, x + 2, y + size - 13, size - 4, 11, 3, '#121122ee'); label(mmss(Math.ceil((until - now) / 1000)), x + size / 2, y + size - 4, '#f1dcff', 9); }
+      } else label('✧', x + size / 2, y + size * .65, '#8575a5', 18);
+      return;
+    }
+    const si = +e.slice(1), { skill, rank } = skillAt(game, m, si), wait = skillWait(m, si);
+    if (!skill) {   // uzmanlık seçilmemiş
+      box(ctx, x, y, size, size, 6, `rgba(14,11,18,${(0.7 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${(0.5 * skillAlpha).toFixed(3)})`);
+      label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 10 : 13);
+      return;
+    }
+    ctx.save(); ctx.globalAlpha = rank ? 1 : 0.58; ctx.translate(x, y); ctx.scale(size / 48, size / 48); drawSkillIcon(ctx, skill); ctx.restore();
+    if (!rank) { box(ctx, x, y, size, size, 6, 'rgba(14,11,18,.76)'); label(String(si < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[si] : SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', 13); }
+    else if (wait > 0) {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, 6); ctx.clip();
+      ctx.beginPath(); ctx.moveTo(x + size / 2, y + size / 2); ctx.arc(x + size / 2, y + size / 2, size, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, wait / skill.cd));
+      ctx.closePath(); ctx.fillStyle = 'rgba(10,8,14,.72)'; ctx.fill(); ctx.restore();
+      label(String(Math.ceil(wait)), x + size / 2, y + size / 2 + 5, '#fff', 14);
+    } else if (m.mp < skill.mp) box(ctx, x, y, size, size, 6, 'rgba(35,70,140,.6)');
+    else if (!m.down) box(ctx, x + 1, y + 1, size - 2, size - 2, 6, null, si >= SKILL_UNLOCKS.length ? '#ffe08a' : '#e2c795');
+    if (rank) { box(ctx, x + size - 13, y + 1, 12, 11, 3, 'rgba(10,8,14,.8)'); label(String(rank), x + size - 7, y + 10, '#ffe9a8', 9); }
+  }
   function drawSkillBar(w, h) {
-    const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size;
-    const { ratio, name, level } = combatProgress(game);
-    const pct = Math.floor(ratio * 100);
-    ctx.save();
-    ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
-    box(ctx, area.x, area.y, area.w, area.h, 6, '#1b1a20', '#b09873');
-    box(ctx, area.x + 2, area.y + 2, area.w - 4, area.h - 4, 5, null, '#51483e');
+    const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size, b = barOf(game);
+    const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
+    ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
+    for (const r of [area, T.rect2]) if (r) { box(ctx, r.x, r.y, r.w, r.h, 6, '#17161c', '#b09873'); box(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 5, null, '#4a4238'); }
     ctx.restore();
-    const px = area.x + 7, pw = T.phone ? area.w - 14 : 132, py = area.y + (T.phone ? 12 : 16);
-    label(name + ' · ' + (name === 'Destan' ? level : 'Sv ' + level), px + pw * 0.29, py, '#e9d7b6', 10);
-    label('%' + pct, px + pw - 17, py, '#edfae3', 11);
-    const meterY = py + 4, meterH = T.phone ? 7 : 15;
-    box(ctx, px, meterY, pw, meterH, 2, '#111919', '#5b6550');
-    const segments = 10, span = (pw - 4) / segments;
-    const meter = ctx.createLinearGradient(0, meterY, 0, meterY + meterH);
-    meter.addColorStop(0, '#a6cb80'); meter.addColorStop(1, '#466b47');
-    for (let i = 0; i < segments; i++) {
-      const progress = Math.min(1, Math.max(0, ratio * segments - i));
-      if (progress) {
-        ctx.fillStyle = meter;
-        ctx.fillRect(px + 2 + i * span, meterY + 2, (span - 1) * progress, meterH - 4);
-      }
+    if (T.info) {
+      const I = T.info; box(ctx, I.x, I.y, I.w, I.h, 4, '#100f14', '#5b5140');
+      label(`Sv ${game.level}`, I.x + I.w / 2, I.y + I.h * 0.42, '#ffe2a0', 13);
+      label(`Beceri puanı ${skillPointsLeft(game, m)}`, I.x + I.w / 2, I.y + I.h * 0.8, '#cbb99a', 9);
     }
-    for (let i = 0; i < SKILL_SLOTS; i++) {
-      const si = barSlot(game, i), { x, y } = T.slots[i], { skill, rank } = skillAt(game, m, si), wait = skillWait(m, si);
-      if (skillDrag?.moved && skillDrag.slot === i) { box(ctx, x, y, size, size, 8, 'rgba(14,11,18,.55)', '#ffe08a'); continue; }
-      if (!skill) {   // uzmanlık seçilmemiş: boş yuva
-        box(ctx, x, y, size, size, 8, `rgba(14,11,18,${(0.7 * skillAlpha).toFixed(3)})`, `rgba(163,129,74,${(0.5 * skillAlpha).toFixed(3)})`);
-        label(game.level >= SPEC_LEVEL ? 'Uzm.' : String(SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', game.level >= SPEC_LEVEL ? 11 : 14);
-      } else {
-        ctx.save(); ctx.globalAlpha = rank ? 1 : 0.58; ctx.translate(x, y); ctx.scale(size / 48, size / 48); drawSkillIcon(ctx, skill); ctx.restore();
-        if (!rank) {
-          box(ctx, x, y, size, size, 8, 'rgba(14,11,18,.76)');
-          label(String(si < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[si] : SPEC_SKILL_LEVELS[si - SKILL_UNLOCKS.length]), x + size / 2, y + size / 2 + 5, '#a3aec2', 14);
-        } else if (wait > 0) {
-          ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, size - 2, size - 2, 8); ctx.clip();
-          ctx.beginPath(); ctx.moveTo(x + size / 2, y + size / 2);
-          ctx.arc(x + size / 2, y + size / 2, size, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, wait / skill.cd));
-          ctx.closePath(); ctx.fillStyle = 'rgba(10,8,14,.72)'; ctx.fill(); ctx.restore();
-          const left = Math.max(0, Math.min(1, wait / skill.cd));
-          box(ctx, x + 3, y + size - 5, size - 6, 3, 1.5, '#171523');
-          box(ctx, x + 3, y + size - 5, (size - 6) * (1 - left), 3, 1.5, '#eab77d');
-          label(String(Math.ceil(wait)), x + size / 2, y + size / 2 + 5, '#fff', 15);
-        } else if (m.mp < skill.mp) box(ctx, x, y, size, size, 8, 'rgba(35,70,140,.6)');
-        else if (!m.down) box(ctx, x + 1, y + 1, size - 2, size - 2, 8, null, si >= SKILL_UNLOCKS.length ? '#ffe08a' : '#e2c795');
-      }
-      if (!T.phone) { box(ctx, x + 2, y + 2, 14, 15, 4, 'rgba(10,8,14,.78)'); label(String(i + 1), x + 9, y + 14, '#ffe9a8', 12); }
-    }
-    // HP ve MP iksirleri en sonda: tıkla ya da 8 / 9 (Q / E de çalışır)
-    [['hp', '8'], ['mp', '9']].forEach(([kind, key], j) => {
-      const {x,y} = T.slots[SKILL_SLOTS + j], variant = potionKey(game,kind), n = potionCount(game,variant);
-      const icon = hudImage(potionIconURL(variant));
-      ctx.save(); ctx.globalAlpha = n ? 1 : 0.45;
-      if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, x, y, size, size);
-      ctx.restore();
-      if (!T.phone) label(key, x + 8, y + 12, '#e8dcc0', 11);
-      label(potionCountLabel(n), x + size - (n >= 1000 ? 14 : 8), y + size - 5, '#fff', 10);
+    T.slots.forEach((s, i) => {
+      if (skillDrag?.moved && skillDrag.slot === i) { box(ctx, s.x, s.y, size, size, 6, 'rgba(14,11,18,.55)', '#ffe08a'); return; }
+      drawBarEntry(b.pages[b.p][i], s.x, s.y, size, m);
+      if (!T.phone) { box(ctx, s.x + 1, s.y + 1, 12, 12, 3, 'rgba(10,8,14,.78)'); label(String((i + 1) % 10), s.x + 7, s.y + 11, '#ffe9a8', 10); }
     });
-    const {x,y} = T.slots[SKILL_SLOTS + 2];
-    const bound = spiritEquipped(game) && game.spirit.quick;
-    box(ctx,x,y,size,size,7,bound ? '#392556' : '#1b2336','#b39bde');
-    if (bound) {
-      const now = Date.now(), active = spiritActive(game,now);
-      drawGlyph(ctx,'bolt',x+size/2,y+size/2-2,size*.65,active ? '#e8d8ff' : '#b395f9');
-      const until = active ? game.spirit.activeUntil : game.spirit.readyAt;
-      if (until > now) {
-        box(ctx,x+2,y+size-13,size-4,11,3,'#121122ee');
-        label(mmss(Math.ceil((until-now)/1000)),x+size/2,y+size-4,'#f1dcff',9);
-      }
-    } else label('✧',x+size/2,y+size*.65,'#8575a5',18);
+    // sayfa seçici: F1–F4 (dokununca sıradaki sayfa)
+    const P = T.pager; box(ctx, P.x, P.y, P.w, P.h, 5, '#221d18', '#b09873');
+    label('▲', P.x + P.w / 2, P.y + 9, '#8c7a5c', 8); label('F' + (b.p + 1), P.x + P.w / 2, P.y + P.h / 2 + 5, '#ffe2a0', 12); label('▼', P.x + P.w / 2, P.y + P.h - 2, '#8c7a5c', 8);
+    T.icons.forEach((r, i) => drawBarIcon(ctx, BAR_ICONS[i][0], r.x, r.y, r.s, barIconHot(i)));
+    // tecrübe çubuğu
+    const E = T.exp; box(ctx, E.x, E.y, E.w, E.h, 3, '#0c0b0f', '#5b5140');
+    const g2 = ctx.createLinearGradient(0, E.y, 0, E.y + E.h); g2.addColorStop(0, '#ffe08a'); g2.addColorStop(1, '#b8812e');
+    ctx.fillStyle = g2; ctx.fillRect(E.x + 1.5, E.y + 1.5, Math.max(0, (E.w - 3) * ratio), E.h - 3);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 1; i < 10; i++) ctx.fillRect(E.x + E.w * i / 10, E.y + 1, 1, E.h - 2);
+    label(`${name === 'Destan' ? 'Destan ' + level : 'Sv ' + level} · %${pct}`, E.x + E.w / 2, E.y + E.h - 0.5, '#fff6dc', T.phone ? 9 : 10);
+  }
+  const barIconHot = i => { const id = ['sheet-open', 'inv-open', null, 'store-open', 'menu-open'][i]; return id ? $(id)?.getAttribute('aria-pressed') === 'true' : (!$('sheet').hidden && !$('view-skills').hidden); };
+  function barIconOpen(i) {
+    const kind = BAR_ICONS[i][0];
+    if (kind === 'skills') { const open = !$('sheet').hidden && !$('view-skills').hidden; if (open) { $('sheet-open').click(); return; } if ($('sheet').hidden || $('sheet-open').getAttribute('aria-pressed') !== 'true') $('sheet-open').click(); $('tab-skills').click(); return; }
+    $({ sheet: 'sheet-open', inv: 'inv-open', store: 'store-open', menu: 'menu-open' }[kind])?.click();
   }
 
   let buffLast = [], buffGhost = {}, hudTopPx = -1, medalRects = [], medalMouse = null, medalTap = null, buffRects = [], buffTap = null;
@@ -16112,8 +16184,9 @@ function boot(saved) {
     const mouse = medalMouse;
     const index = mouse && !bigMap && !loading && !naming ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
     if (index < 0) { skillHoverName.hidden = true; return; }
-    const name = index === SKILL_SLOTS ? potionName(potionKey(game,'hp')) : index === SKILL_SLOTS + 1 ? potionName(potionKey(game,'mp')) : index === SKILL_SLOTS + 2 ? (spiritEquipped(game) && game.spirit.quick ? SPIRIT_NAME : 'Gölge Uyanışı yuvası')
-      : skillAt(game, selected(), barSlot(game, index)).skill?.name || 'Uzmanlık yuvası';
+    const en = barEntry(index);
+    const name = !en ? 'Boş yuva · sürükleyip bırak' : en === 'hp' || en === 'mp' ? potionName(potionKey(game, en)) : en === 'sp' ? 'Gölge Uyanışı'
+      : skillAt(game, selected(), +en.slice(1)).skill?.name || 'Uzmanlık yuvası';
     const { slots, size } = skillSlots(w, h), slot = slots[index];
     if (skillHoverName.textContent !== name) skillHoverName.textContent = name;
     skillHoverName.hidden = false;
@@ -17368,28 +17441,31 @@ function boot(saved) {
     else return;
     petView = ''; storeView = ''; bagView = ''; saver.touch();
   });
+  let skillSel = 0;
   function updateSkills() {
     const m = selected(), left = skillPointsLeft(game, m);
     $('skill-one').disabled = !canSpendSkill(m);
     $('skill-all').disabled = !game.members.some(canSpendSkill);
     $('skill-refund').disabled = m.skillUps.every(n => !n);
-    const view = JSON.stringify([m.id, m.role, game.level, m.skillUps]);
+    const view = JSON.stringify([m.id, m.role, game.level, m.skillUps, skillSel, m.spec]);
     if (view === skillView) return;
     skillView = view;
     const focused = document.activeElement?.dataset?.skill;
-    $('skill-note').textContent = game.level < SKILL_UNLOCKS[0]
-      ? `İlk skill ${SKILL_UNLOCKS[0]}. seviyede açılır.`
-      : 'Skiller şartı oluşunca kendiliğinden kullanılır. Güçlendirmek için + butonuna bas.';
-    $('skill-list').innerHTML = CLASS_SKILLS[m.role].map((skill, i) => {
-      const rank = skillRank(game, m, i);
-      const pips = Array.from({ length: SKILL_MAX_RANK }, (_, n) => `<i${n < rank ? ' class="full"' : ''}></i>`).join('');
-      const status = !rank ? `${SKILL_UNLOCKS[i]}. seviyede açılır` : rank === SKILL_MAX_RANK ? 'En yüksek derece' : `Derece ${rank} / ${SKILL_MAX_RANK}`;
-      return `<div class="skill${rank ? '' : ' locked'}"><img src="${skillIconURL(skill)}" alt="" width="48" height="48">
-        <div><b>${skill.name}</b><span class="rank">${status}</span><span class="pips" aria-hidden="true">${pips}</span>
-        <small>${skill.info(rank || 1)}</small><small>${skill.mp ? `MP ${skill.mp}` : 'MP harcamaz'} · Bekleme ${skill.cd} sn</small>
-        ${rank && rank < SKILL_MAX_RANK && left > 0 ? `<small class="next">Sonraki derece: ${skill.info(rank + 1)}</small>` : ''}</div>
-        <button type="button" data-skill="${i}" aria-label="${skill.name} güçlendir"${rank && rank < SKILL_MAX_RANK && left > 0 ? '' : ' disabled'}>+</button></div>`;
-    }).join('');
+    $('skill-note').textContent = `Beceri puanı: ${left} · Simgeyi alttaki kısayol çubuğuna sürükle, EKLE ile güçlendir.`;
+    const view2 = [];
+    for (let i = 0; i < SKILL_SLOTS; i++) {
+      const { skill, rank } = skillAt(game, m, i), spec = i >= SKILL_UNLOCKS.length;
+      if (!skill) { view2.push(`<div class="sk-tile locked" data-sk-pick="${i}"><span class="sk-ico empty">?</span><small>${game.level >= SPEC_LEVEL ? 'Uzmanlık seç' : SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length] + '. sv'}</small></div>`); continue; }
+      const canUp = !spec && rank && rank < SKILL_MAX_RANK && left > 0, max = !spec && rank >= SKILL_MAX_RANK;
+      view2.push(`<div class="sk-tile${rank ? '' : ' locked'}${skillSel === i ? ' on' : ''}" data-sk-pick="${i}">
+        <img src="${skillIconURL(skill)}" alt="${esc(skill.name)}" width="44" height="44" data-bar-skill="${i}" draggable="false">
+        ${rank ? `<i class="lv">${rank}</i>` : ''}
+        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (spec ? 'Uzmanlık' : `${rank}/${SKILL_MAX_RANK}`) : (i < SKILL_UNLOCKS.length ? SKILL_UNLOCKS[i] : SPEC_SKILL_LEVELS[i - SKILL_UNLOCKS.length]) + '. sv'}</small>`}</div>`);
+    }
+    const sel = skillAt(game, m, skillSel), sk = sel.skill, r = sel.rank;
+    $('skill-list').innerHTML = `<div class="sk-grid">${view2.join('')}</div>` + (sk ? `<div class="sk-detail"><img src="${skillIconURL(sk)}" alt="" width="40" height="40"><div><b>${esc(sk.name)} <span>${r ? `Sv ${r}` : 'Kilitli'}</span></b>
+      <small>${sk.info(r || 1)}</small><small>${sk.mp ? `MP ${sk.mp}` : 'MP harcamaz'} · Bekleme ${sk.cd} sn${sk.aimAtCursor ? ' · Alana atılır' : ''}</small>
+      ${r && r < SKILL_MAX_RANK && skillSel < SKILL_UNLOCKS.length ? `<small class="next">Sonraki derece: ${sk.info(r + 1)}</small>` : ''}</div></div>` : '');
     if (focused != null) document.querySelector(`[data-skill="${focused}"]`)?.focus({ preventScroll: true });
   }
   const canSpendSkill = m => skillPointsLeft(game, m) > 0 && m.skillUps.some((_, i) => { const r = skillRank(game, m, i); return r && r < SKILL_MAX_RANK; });
@@ -17549,16 +17625,16 @@ function boot(saved) {
   function potionDropKind(e) {
     const rect = canvas.getBoundingClientRect();
     const i = skillSlotAt(canvas.clientWidth, canvas.clientHeight, e.clientX - rect.left - canvas.clientLeft, e.clientY - rect.top - canvas.clientTop);
-    return i === SKILL_SLOTS ? 'hp' : i === SKILL_SLOTS + 1 ? 'mp' : null;
+    return i >= 0 ? i : null;
   }
   canvas.addEventListener('dragover', e => {
-    if (!draggedPotion || POTION_VARIANTS[draggedPotion].kind !== potionDropKind(e)) return;
+    if (!draggedPotion || potionDropKind(e) == null) return;
     e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
   });
   canvas.addEventListener('drop', e => {
     const kind = potionDropKind(e);
-    if (!draggedPotion || !kind) return;
-    e.preventDefault(); equipPotion(draggedPotion, kind); draggedPotion = null;
+    if (!draggedPotion || kind == null) return;
+    e.preventDefault(); const pk = POTION_VARIANTS[draggedPotion].kind; equipPotion(draggedPotion, pk); setBarEntry(kind, pk); draggedPotion = null;
   });
   function updatePotionBag() {
     const keys = Object.keys(POTION_VARIANTS).filter(key => potionCount(game,key));
@@ -19222,6 +19298,8 @@ function boot(saved) {
   const stopAll = () => { game.auto = false; stopAttack(game); };
 
   // ---- yetenek çubuğunda sürükle-bırak ----
+  // Çubuktaki her şey sürüklenir: başka yuvaya bırakılırsa yer değiştirir, çubuğun dışına bırakılırsa yuvadan kalkar.
+  // Beceriler penceresinden ve envanterdeki iksir / Gölge Uyanışı'ndan da çubuğa sürüklenir (barDropFromOutside).
   function skillDragMove(e) {
     if (!skillDrag || e.pointerId !== skillDrag.id) return;
     const r = canvas.getBoundingClientRect(); skillDrag.x = e.clientX - r.left; skillDrag.y = e.clientY - r.top;
@@ -19231,26 +19309,41 @@ function boot(saved) {
     if (!skillDrag || e.pointerId !== skillDrag.id) return;
     const d = skillDrag; skillDrag = null;
     if (cancel) return;
-    if (!d.moved) { useSkillSlot(d.slot); return; }
-    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    const j = skillSlotAt(canvas.clientWidth, canvas.clientHeight, x, y);
-    if (j >= 0 && j < SKILL_SLOTS && swapBarSlots(game, d.slot, j)) { aimingSkillSlot = -1; saver.touch(); }
+    if (!d.moved) { activateBarSlot(d.slot); return; }
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, W = canvas.clientWidth, H = canvas.clientHeight;
+    const j = skillSlotAt(W, H, x, y), b = barOf(game), page = b.pages[b.p];
+    if (j >= 0) { if (j !== d.slot) { [page[d.slot], page[j]] = [page[j], page[d.slot]]; saver.touch(); } }
+    else if (!onBar(W, H, x, y)) { page[d.slot] = null; saver.touch(); }
+    aimingSkillSlot = -1;
   }
   canvas.addEventListener('pointermove', skillDragMove);
   canvas.addEventListener('pointerup', e => skillDragEnd(e, false));
   canvas.addEventListener('pointercancel', e => skillDragEnd(e, true));
+  function activateBarSlot(slot) {
+    const e = barEntry(slot);
+    if (!e) return false;
+    if (e === 'hp' || e === 'mp') { aimingSkillSlot = -1; drink(e); updatePanel(); return true; }
+    if (e === 'sp') { if (game.spirit?.quick && awakenSpirit(game)) { aimingSkillSlot = -1; saver.touch(); updatePanel(); return true; } return false; }
+    return useSkillSlot(+e.slice(1));
+  }
+  // Dışarıdan (pencere ya da envanter) çubuğa bırakma: ekran koordinatıyla yuvayı bulur
+  function barDropFromOutside(clientX, clientY, entry) {
+    const r = canvas.getBoundingClientRect(), j = skillSlotAt(canvas.clientWidth, canvas.clientHeight, clientX - r.left, clientY - r.top);
+    if (j < 0 || !validBarEntry(entry)) return -1;
+    setBarEntry(j, entry); return j;
+  }
+  window.__barDrop = barDropFromOutside;
   function drawSkillDrag(w, h) {
     if (!skillDrag?.moved) return;
-    const { size } = skillSlots(w, h), { skill } = skillAt(game, selected(), barSlot(game, skillDrag.slot));
+    const T = skillSlots(w, h), size = T.size, e = skillDrag.entry;
     const j = skillSlotAt(w, h, skillDrag.x, skillDrag.y);
-    if (j >= 0 && j < SKILL_SLOTS && j !== skillDrag.slot) { const t = skillSlots(w, h).slots[j]; box(ctx, t.x - 2, t.y - 2, size + 4, size + 4, 9, null, '#ffe08a'); }
-    ctx.save(); ctx.globalAlpha = 0.9; ctx.translate(skillDrag.x - size * 0.6, skillDrag.y - size * 0.6); ctx.scale(size * 1.2 / 48, size * 1.2 / 48);
-    if (skill) drawSkillIcon(ctx, skill); else box(ctx, 0, 0, 48, 48, 8, '#1b1a20', '#b09873');
-    ctx.restore();
+    if (j >= 0 && j !== skillDrag.slot) { const t = T.slots[j]; box(ctx, t.x - 2, t.y - 2, size + 4, size + 4, 8, null, '#ffe08a'); }
+    else if (j < 0 && !onBar(w, h, skillDrag.x, skillDrag.y)) label('Bırakırsan yuvadan kalkar', skillDrag.x, skillDrag.y - size * 0.8, '#ffb4a8', 11);
+    ctx.save(); ctx.globalAlpha = 0.9; drawBarEntry(e, skillDrag.x - size * 0.6, skillDrag.y - size * 0.6, size * 1.2, selected()); ctx.restore();
   }
   let lastMobClick = null, aimingSkillSlot = -1, aimingCursor = null, aimTouchConfirm = false;
-  function useSkillSlot(slot) {
-    const i = barSlot(game, slot), m = selected(), { skill, rank } = skillAt(game, m, i);
+  function useSkillSlot(i) {
+    const m = selected(), { skill, rank } = skillAt(game, m, i);
     const ready = skill && rank && !m.down && m.castGap <= 0 && !isBroken(m.gear.weapon) && skillWait(m, i) <= 0 && m.mp >= skill.mp;
     if (skill?.aimAtCursor && ready) {
       if (aimingSkillSlot === i) { aimingSkillSlot = -1; aimTouchConfirm = false; return true; }
@@ -19333,20 +19426,19 @@ function boot(saved) {
     // Nişanlı alan yeteneği telefonda tek dokunuşla kullanılır. Çubuk dışındaki dokunuş,
     // mob seçimi veya hareket komutu olarak yorumlanmadan önce hedef noktasıdır.
     const bar = skillBarRect(canvas.clientWidth, canvas.clientHeight);
-    const k = sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h
-      ? skillSlotAt(canvas.clientWidth, canvas.clientHeight, sx, sy) : -1;
+    const onTheBar = onBar(canvas.clientWidth, canvas.clientHeight, sx, sy);
+    const k = onTheBar ? skillSlotAt(canvas.clientWidth, canvas.clientHeight, sx, sy) : -1;
     if (aimingSkillSlot >= 0 && k < 0) {
       aimTouchConfirm = false;
       finishSkillAim(p);
       return;
     }
     // Skill çubuğuna dokunmak yürütme komutu sayılmaz
-    if (sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h) {
+    if (onTheBar) {
       // yetenek yuvası: bırakınca kullanılır; parmak/fare kayarsa sürükleyip başka yuvaya taşınır
-      if (k >= 0 && k < SKILL_SLOTS) { skillDrag = { slot: k, id: e.pointerId, x0: sx, y0: sy, x: sx, y: sy, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch {} }
-      else if (k === SKILL_SLOTS) { aimingSkillSlot = -1; drink('hp'); }
-      else if (k === SKILL_SLOTS + 1) { aimingSkillSlot = -1; drink('mp'); }
-      else if (k === SKILL_SLOTS + 2 && game.spirit?.quick && awakenSpirit(game)) { aimingSkillSlot = -1; saver.touch(); updatePanel(); }
+      if (k >= 0) { const en = barEntry(k); if (en) { skillDrag = { slot: k, entry: en, id: e.pointerId, x0: sx, y0: sy, x: sx, y: sy, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch {} } }
+      else if (barPagerAt(canvas.clientWidth, canvas.clientHeight, sx, sy)) { const b = barOf(game); b.p = (b.p + 1) % BAR_PAGES; aimingSkillSlot = -1; saver.touch(); }
+      else { const ic = barIconAt(canvas.clientWidth, canvas.clientHeight, sx, sy); if (ic >= 0) barIconOpen(ic); }
       return;
     }
     if (apetActive(game)) {
@@ -19834,8 +19926,8 @@ function boot(saved) {
     else if (e.code === 'KeyV' && !e.repeat && e.target.tagName !== 'INPUT') { drinkZerkPotion(game); updatePanel(); }
     else if (e.code === 'KeyB' && !e.repeat && e.target.tagName !== 'INPUT') { toggleMount(game); updatePanel(); }
     else if ((e.code === 'KeyM' && !e.repeat) || (e.code === 'Escape' && storeOpen)) { storeOpen = !storeOpen; updatePanel(); }
-    else if (/^Digit[1-7]$/.test(e.code) && !e.repeat && e.target.tagName !== 'INPUT') { useSkillSlot(+e.code.slice(5) - 1); }
-    else if ((e.code === 'Digit8' || e.code === 'Digit9') && !e.repeat && e.target.tagName !== 'INPUT') { drink(e.code === 'Digit8' ? 'hp' : 'mp'); updatePanel(); }
+    else if (/^Digit[0-9]$/.test(e.code) && !e.repeat && e.target.tagName !== 'INPUT') { const d = +e.code.slice(5); activateBarSlot(d === 0 ? 9 : d - 1); }
+    else if (/^F[1-4]$/.test(e.key) && e.target.tagName !== 'INPUT') { e.preventDefault(); barOf(game).p = +e.key.slice(1) - 1; aimingSkillSlot = -1; saver.touch(); }
     else if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) { drink(e.code === 'KeyQ' ? 'hp' : 'mp'); updatePanel(); }
   });
   window.addEventListener('keyup', e => keys.delete(e.code));
@@ -19913,7 +20005,7 @@ function boot(saved) {
   function spiritSlotAt(e) {
     const rect = canvas.getBoundingClientRect();
     return skillSlotAt(canvas.clientWidth, canvas.clientHeight, e.clientX - rect.left - canvas.clientLeft,
-      e.clientY - rect.top - canvas.clientTop) === SKILL_SLOTS + 2;
+      e.clientY - rect.top - canvas.clientTop) >= 0;
   }
   let spiritDragging = false, spiritTouch = null;
   spiritButton.addEventListener('click', saveSpiritBinding);
@@ -19933,7 +20025,7 @@ function boot(saved) {
     if (!spiritDragging || !spiritSlotAt(e)) return;
     e.preventDefault();
     spiritDragging = false;
-    saveSpiritBinding();
+    barDropFromOutside(e.clientX, e.clientY, 'sp'); saveSpiritBinding();
   });
   spiritButton.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch') return;
@@ -19943,7 +20035,7 @@ function boot(saved) {
   spiritButton.addEventListener('pointerup', e => {
     if (spiritTouch !== e.pointerId) return;
     spiritTouch = null;
-    if (spiritSlotAt(e)) saveSpiritBinding();
+    if (spiritSlotAt(e)) { barDropFromOutside(e.clientX, e.clientY, 'sp'); saveSpiritBinding(); }
   });
   spiritButton.addEventListener('pointercancel', () => { spiritTouch = null; });
   on($('mount'), () => { toggleMount(game); updatePanel(); });
@@ -20234,7 +20326,24 @@ function boot(saved) {
     else return;
     roster = ''; saver.touch(); updatePanel();
   });
+  // Beceriler penceresi: simgeye dokununca ayrıntı, sürükleyince kısayol çubuğuna bırakılır
+  $('skill-list').addEventListener('pointerdown', e => {
+    const img = e.target.closest('[data-bar-skill]'); if (!img) return;
+    const i = +img.dataset.barSkill; e.preventDefault();
+    let ghost = null; const x0 = e.clientX, y0 = e.clientY;
+    const move = ev => {
+      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) { ghost = img.cloneNode(); ghost.className = 'sk-ghost'; document.body.append(ghost); }
+      if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+    };
+    const up = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (ghost) { ghost.remove(); if (ev.type === 'pointerup' && window.__barDrop?.(ev.clientX, ev.clientY, 's' + i) >= 0) saver.touch(); }
+      else { skillSel = i; skillView = ''; updatePanel(); }
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
   $('skill-list').addEventListener('click', e => {
+    const pick = e.target.closest('[data-sk-pick]'); if (pick && !e.target.closest('[data-skill],[data-bar-skill]')) { skillSel = +pick.dataset.skPick; skillView = ''; updatePanel(); }
     const button = e.target.closest('[data-skill]');
     if (button && upgradeSkill(game, selected(), Number(button.dataset.skill))) { saver.touch(); updatePanel(); }
   });
