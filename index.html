@@ -4081,8 +4081,8 @@ function tickChests(g, dt) {
     if (!chest) return;
     const side = owner.heading == null || Math.cos(owner.heading) >= 0 ? -1 : 1;
     const x = owner.x + side * 33, y = owner.y + 12;
-    run = g.lootPet = {owner:owner.id,kind:owner.look.pet,chest:chest.id,
-      x,y,sx:x,sy:y,tx:chest.x,ty:chest.y,elapsed:0,duration:Math.max(.28,Math.min(1.15,dist({x,y},chest)/240)),returning:false};
+    run = g.lootPet = {owner:owner.id,kind:owner.look.pet,chest:chest.id,visited:[],
+      x,y,sx:x,sy:y,tx:chest.x,ty:chest.y,elapsed:0,duration:Math.max(.28,Math.min(1.15,dist({x,y},chest)/300)),returning:false};
   }
   const side = owner.heading == null || Math.cos(owner.heading) >= 0 ? -1 : 1;
   const target = run.returning ? {x:owner.x + side * 33,y:owner.y + 12} : g.chests.find(c => c.id === run.chest);
@@ -4094,12 +4094,18 @@ function tickChests(g, dt) {
   }
   if (run.returning) { if (p===1) g.lootPet=null; return; }
   if (!target || p===1) {
-    if (target && (room || !target.items.length)) {
+    if (target && (g.members.some(m => m.bag.length < BAG_SIZE) || !target.items.length)) {
       if (g.openId===target.id) { g.openId=null; if (h.dest && dist(h.dest,target)<2) h.dest=null; }
       openChest(g,target.id,true);
       g.fx.push({type:'pet-loot',x:run.x,y:run.y,t:.55});
+      (run.visited ||= []).push(target.id);
     }
-    Object.assign(run,{returning:true,sx:run.x,sy:run.y,elapsed:0,duration:.45});
+    const next = g.chests.filter(c => c.age >= FAIRY_DELAY && !run.visited?.includes(c.id)
+        && (g.members.some(m => m.bag.length < BAG_SIZE) || !c.items.length))
+      .sort((a,b) => dist({x:run.x,y:run.y},a)-dist({x:run.x,y:run.y},b))[0];
+    if (next) Object.assign(run,{chest:next.id,sx:run.x,sy:run.y,elapsed:0,
+      duration:Math.max(.22,Math.min(.8,dist(run,next)/320)),returning:false});
+    else Object.assign(run,{returning:true,sx:run.x,sy:run.y,elapsed:0,duration:.45});
   }
 }
 
@@ -5884,6 +5890,7 @@ const engaged = (g, m) => !inTown(m) && skillTargets(g).some(x => x.pvp ? dist(m
 const MAGE_SKILL_RANGE = 320;
 function mageTarget(g, m) {
   if (inTown(m) || g.mounted) return null;
+  if (g.castAimPoint) return g.castAimPoint;
   const h = g.members[0], foe = liveMob(g, DUEL_FOE);
   const target = foe || liveMob(g, h.targetId ?? h.engagedId);
   return target && skillTargetAllowed(g, target) && dist(m, target) <= MAGE_SKILL_RANGE ? target : null;
@@ -5922,16 +5929,19 @@ const CLASS_SKILLS = {
         g.fx.push({ type: 'storm', x: m.x, y: m.y, r: 100, t: 0.55 });
         skillTargetsNear(g, m, 100).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2, rank), '#ffd873', 18));
       }) },
-    { icon: 'quake', name: 'Titan Darbesi', color: '#d9a066', mp: 48, cd: 26,
+    { icon: 'quake', name: 'Titan Darbesi', color: '#d9a066', mp: 48, cd: 26, aimAtCursor: true, aimRadius: 90, aimRange: ROLES.savasci.range + 44,
       info: r => `Hedefe yıkıcı bir darbe: hasar ${pct(4.5 * grow(r))}, ${secs(2 + 0.12 * (r - 1))} sersemletir. Yanındakiler de sarsılır (hasar ${pct(1 * grow(r))}).`,
       plan: (g, m) => {
-        const t = focus(g, m, ROLES.savasci.range + 44);
+        const aim = g.castAimPoint, t = aim || focus(g, m, ROLES.savasci.range + 44);
         return t && (rank => {
+          const targets = skillTargetsNear(g, t, 90);
+          const main = aim ? targets.slice().sort((a, b) => dist(a, t) - dist(b, t))[0] : t;
+          if (!main) return;
           g.fx.push({ type: 'quake', x: t.x, y: t.y, r: 90, t: 0.6 });
           g.fx.push({ type: 'bash', x: t.x, y: t.y, ang: Math.atan2(t.y - m.y, t.x - m.x), t: 0.45 });
-          skillTargetsNear(g, t, 90).filter(x => x !== t).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1, rank), '#e8b778', 16));
-          stunMob(t, 2 + 0.12 * (rank - 1));
-          damageMob(g, m, t, abilityDamage(g, m, 4.5, rank), '#ffd9a8', 24);
+          targets.filter(x => x !== main).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1, rank), '#e8b778', 16));
+          stunMob(main, 2 + 0.12 * (rank - 1));
+          damageMob(g, m, main, abilityDamage(g, m, 4.5, rank), '#ffd9a8', 24);
         });
       } }
   ],
@@ -6000,10 +6010,10 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => { for (let k = 0; k < 5; k++) { arrowFx(g, m, { x: t.x + (k - 2) * 7, y: t.y + (k % 2) * 6 }, '#9fe0ff'); damageMob(g, m, t, abilityDamage(g, m, 0.75, rank), '#9fe0ff', 15); } });
       } },
-    { icon: 'trap', name: 'Tuzak', color: '#ffb36b', mp: 22, cd: 16,
+    { icon: 'trap', name: 'Tuzak', color: '#ffb36b', mp: 22, cd: 16, aimAtCursor: true, aimRadius: 95, aimRange: ROLES.okcu.range + 10,
       info: r => `Hedefin altına tuzak kurar: çevresindekiler ${secs(2.2 + 0.15 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
       plan: (g, m) => {
-        const t = focus(g, m, ROLES.okcu.range + 10);
+        const t = g.castAimPoint || focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => {
           g.fx.push({ type: 'nova', x: t.x, y: t.y, r: 95, color: '#ffb36b', rgb: '255,179,107', t: 0.7 });
           skillTargetsNear(g, t, 95).forEach(x => { stunMob(x, 2.2 + 0.15 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#ffb36b', 16); });
@@ -6028,18 +6038,20 @@ const CLASS_SKILLS = {
       } }
   ],
   buyucu: [
-    { icon: 'blast', name: 'Ateş Topu', mageArt: 'fireball', color: '#ffa14a', mp: 20, cd: 6,
+    { icon: 'blast', name: 'Ateş Topu', mageArt: 'fireball', color: '#ffa14a', mp: 20, cd: 6, aimAtCursor: true, aimRadius: 75, aimRange: MAGE_SKILL_RANGE,
       info: r => `Hedefe ateş topu atar: hasar ${pct(2 * grow(r))}. Çevresindekiler ${pct(1 * grow(r))} alır.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
-          const at = { x: t.x, y: t.y };
-          arrowFx(g, m, t, '#ffa14a');
+          const at = { x: t.x, y: t.y }, hits = skillTargetsNear(g, t, 75);
+          if (!hits.length) return;
+          const main = hits.slice().sort((a, b) => dist(a, t) - dist(b, t))[0];
+          arrowFx(g, m, at, '#ffa14a');
           g.fx.push({ type: 'blast', x: at.x, y: at.y, r: 75, t: 0.55 });
-          skillTargetsNear(g, t, 75).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 2 : 1, rank), '#ffa14a', x === t ? 19 : 15));
+          hits.forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === main ? 2 : 1, rank), '#ffa14a', x === main ? 19 : 15));
         });
       } },
-    { icon: 'frost', name: 'Buz Halkası', mageArt: 'frost', color: '#9fdcff', mp: 26, cd: 14,
+    { icon: 'frost', name: 'Buz Halkası', mageArt: 'frost', color: '#9fdcff', mp: 26, cd: 14, aimAtCursor: true, aimRadius: 130, aimRange: MAGE_SKILL_RANGE,
       info: r => `Hedefin çevresine buz dalgası yayar: canavarlar ${secs(1.6 + 0.12 * (r - 1))} donar (bossta yarısı) ve ${pct(1.3 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
@@ -6048,7 +6060,7 @@ const CLASS_SKILLS = {
           skillTargetsNear(g, t, 130).forEach(x => { stunMob(x, 1.6 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.3, rank), '#9fdcff', 16); });
         });
       } },
-    { icon: 'blast', name: 'Mana Patlaması', mageArt: 'manaBurst', color: '#ab8bff', mp: 30, cd: 14,
+    { icon: 'blast', name: 'Mana Patlaması', mageArt: 'manaBurst', color: '#ab8bff', mp: 30, cd: 14, aimAtCursor: true, aimRadius: 105, aimRange: MAGE_SKILL_RANGE,
       info: r => `Hedefin çevresindeki 105 birimlik alana ${pct(2.2 * grow(r))} büyü hasarı verir.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
@@ -6068,14 +6080,15 @@ const CLASS_SKILLS = {
           hit.forEach(x => damageMob(g, m, x, abilityDamage(g, m, 1.8, rank), '#8fd0ff', 18));
         });
       } },
-    { icon: 'meteor', name: 'Meteor', mageArt: 'meteor', color: '#de596f', mp: 60, cd: 26,
+    { icon: 'meteor', name: 'Meteor', mageArt: 'meteor', color: '#de596f', mp: 60, cd: 26, aimAtCursor: true, aimRadius: 130, aimRange: MAGE_SKILL_RANGE,
       info: r => `Gökten dev bir meteor düşürür: merkezde hasar ${pct(4.5 * grow(r))}, çevresinde ${pct(3 * grow(r))}.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
           const at = { x: t.x, y: t.y };
           g.fx.push({ type: 'meteor', x: at.x, y: at.y, r: 130, t: 0.9 });
-          skillTargetsNear(g, t, 130).forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === t ? 4.5 : 3, rank), '#ffb36b', x === t ? 24 : 19));
+          const hits = skillTargetsNear(g, t, 130), main = hits.slice().sort((a, b) => dist(a, t) - dist(b, t))[0];
+          hits.forEach(x => damageMob(g, m, x, abilityDamage(g, m, x === main ? 4.5 : 3, rank), '#ffb36b', x === main ? 24 : 19));
         });
       } }
   ],
@@ -6303,9 +6316,10 @@ for (const skill of CLASS_SKILLS.buyucu) {
 }
 const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list]) => [key, list.map((d, i) => ({
   icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, spec: true, slot: i, kind: d.kind, mageArt: d.mageArt,
+  atTarget: !!d.atTarget, aimAtCursor: !!d.atTarget, aimRadius: d.r || 0, aimRange: d.reach || MAGE_SKILL_RANGE,
   info: r => `${d.text}${d.mageArt && d.reach ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))}${i === 0 ? ' (90. ve 110. seviyede güçlenir)' : ' (110. seviyede güçlenir)'}.`,
   plan: (g, m) => {
-    const t = d.mageArt && d.reach ? mageTarget(g, m) : focus(g, m, d.reach || 180);
+    const t = d.atTarget && g.castAimPoint ? g.castAimPoint : d.mageArt && d.reach ? mageTarget(g, m) : focus(g, m, d.reach || 180);
     if (d.kind === 'buff' || d.kind === 'heal') { if (inTown(m) || !skillTargets(g).some(x => dist(m, x) < 420)) return null; }
     else if (!t) return null;
     return rank => specAct(g, m, d, t, rank);
@@ -6350,15 +6364,23 @@ function runSkill(g, m, skill, act, rank) {
 }
 
 // Skilleri oyuncu kendisi basar (castSkillNow, tuşlar 1-7); elle modu kapalıyken kahraman skilleri kendiliğinden kullanır
-function castSkillNow(g, m, i) {
+function castSkillNow(g, m, i, targetPoint = null) {
   if (m.down || m.castGap > 0 || isBroken(m.gear.weapon)) return false;
   const { skill, rank } = skillAt(g, m, i);
   const why = text => { if (!g.fx.some(f => f.type === 'text' && f.skillNote)) g.fx.push({ type: 'text', x: m.x, y: m.y - 66, text, color: '#ffb4a8', size: 14, t: 0.9, skillNote: true }); return false; };
   if (!skill || !rank) return why('Skill kilitli');
   if (skillWait(m, i) > 0) return why('Bekliyor');
   if (m.mp < skill.mp) return why('MP yetmiyor');
+  if (skill.aimAtCursor) {
+    if (!targetPoint || !Number.isFinite(targetPoint.x) || !Number.isFinite(targetPoint.y)) return why('Hedef alanını seç');
+    const reach = skill.aimRange || skill.reach || MAGE_SKILL_RANGE;
+    if (dist(m, targetPoint) > reach) return why(`Menzil dışı (${reach})`);
+    if (skill.aimRadius > 0 && !skillTargetsNear(g, targetPoint, skill.aimRadius).length) return why('Seçtiğin alanda hedef yok');
+  }
+  const previousAim = g.castAimPoint;
+  g.castAimPoint = skill.aimAtCursor ? targetPoint : null;
   g.castManual = true;
-  let act; try { act = skill.plan(g, m); } finally { g.castManual = false; }
+  let act; try { act = skill.plan(g, m); } finally { g.castManual = false; g.castAimPoint = previousAim; }
   if (!act) return why(skill.mageArt && skill.mageArt !== 'time'
     ? `Menzilde bir hedef seç (${MAGE_SKILL_RANGE})` : 'Hedef yok ya da uygun değil');
   m.mp -= skill.mp; setSkillWait(m, i, skill.cd); m.castGap = CAST_GAP;
@@ -8658,26 +8680,60 @@ function paintAttackPet(c, kind, t, step, attack = 0) {
     oval(c,head[0],head[1],.85,.65,color);
     stroke(c,[[head[0]-5,head[1]-4],[head[0]-2,head[1]-5]],color,1);
   }
+  if (attack > .08) {
+    if (kind === 'kaplan') for (let i=0;i<3;i++) stroke(c,[[13+i*2,-5],[19+i*2,-10+i*5]],'#fff0c0',1.3*attack);
+    else if (kind === 'ayi') { c.beginPath(); c.ellipse(1,10,10+attack*8,2+attack*2,0,0,TAU); paint(c,null,'#f2d6ae',1.4*attack); }
+    else if (kind === 'akrep') { const q=7+attack*5; stroke(c,[[q,-18],[q+7,-23],[q+11,-17]],'#f4e38b',2*attack); for(let i=0;i<3;i++) oval(c,q+8+i*2,-14+i*3,1.2*attack,1.7*attack,'#b7f879'); }
+    else if (kind === 'yilan') { stroke(c,[[17,-18],[23,-17],[26,-20]],'#ef6588',1.5*attack); glow(c,8,-16,8,'95,245,147',.22*attack); }
+    else if (kind === 'golem') { glow(c,18,-3,8,'100,205,255',.4*attack); stroke(c,[[16,-5],[25,-5]],'#e4faff',1.4*attack); }
+    else if (kind === 'kristalgolem') for(let i=0;i<3;i++){const a=t*3+i*TAU/3;star(c,15+Math.cos(a)*5,-8+Math.sin(a)*5,2+attack,1,4,'#e7ffff');}
+    else if (kind === 'anka') for(let i=0;i<3;i++) star(c,17+i*4,-8-i*3,2+attack,1,4,i%2?'#ff9a42':'#fff0a5');
+  }
 }
 function drawAPet(c, ap, t) {
   const flying = APET_FLY.includes(ap.kind), hit = ap.strike;
-  const phase = hit ? Math.max(0,Math.min(1,(.65-hit.left)/.65)) : 0;
-  const leap = hit ? Math.sin(phase*Math.PI) : 0, range = hit ? Math.hypot(hit.x-ap.x,hit.y-ap.y) : 0;
-  const reach = Math.min(170,Math.max(0,range-25)) / Math.max(1,range) * leap;
-  const x = ap.x + (hit ? (hit.x-ap.x)*reach : 0), y = ap.y + (hit ? (hit.y-ap.y)*reach : 0);
-  const lift = flying ? -11+Math.sin(t*3.1)*3 : 8+Math.sin(t*2.8)*.9;
-  const attack = hit ? Math.sin(phase*Math.PI) : 0;
-  const step = hit ? Math.sin(phase*TAU)*.75 : ap.moving>0 ? Math.sin(ap.walk) : Math.sin(t*3)*.08;
-  oval(c,x,y+19,12,3.8,'rgba(0,0,0,.29)');
-  c.save(); c.translate(x,y+lift-leap*(flying ? 17 : 11)); c.scale(ap.face*1.27,1.27);
-  const aim = hit ? Math.atan2(hit.y-ap.y,Math.max(1,Math.abs(hit.x-ap.x))) : 0;
-  c.rotate(hit ? aim*.32-.2*attack : .025*Math.sin(t*3.6));
-  c.scale(1+.13*attack,1-.1*attack);
-  if (hit && phase < .6) {
-    glow(c,-5,-1,21,ap.kind==='anka'?'255,120,35':ap.kind==='yilan'?'100,235,125':ap.kind==='akrep'?'125,244,112':'130,220,255',.26*attack);
-    stroke(c,[[-15,4],[-25-attack*7,1]],APET_ACCENTS[ap.kind]||'#d5f7ff',1.2*attack);
+  const phase = hit ? Math.max(0, Math.min(1, (0.65 - hit.left) / 0.65)) : 0;
+  const attack = hit ? Math.sin(phase * Math.PI) : 0;
+  const leap = hit ? Math.sin(phase * Math.PI) : 0;
+  const profiles = {
+    kaplan: { rush: .92, pounce: 13, lift: 3, lean: .30, scale: 1.28 },
+    ayi: { rush: .42, pounce: 0, lift: 1, lean: .08, scale: 1.38 },
+    akrep: { rush: .24, pounce: 0, lift: 0, lean: .03, scale: 1.28 },
+    yilan: { rush: .57, pounce: 5, lift: -2, lean: .36, scale: 1.3 },
+    golem: { rush: .36, pounce: 0, lift: 1, lean: .1, scale: 1.4 },
+    kristalgolem: { rush: .28, pounce: -4, lift: -12, lean: .15, scale: 1.34 },
+    anka: { rush: .86, pounce: 18, lift: -17, lean: .44, scale: 1.3 }
+  }[ap.kind] || { rush: .55, pounce: 5, lift: 0, lean: .2, scale: 1.28 };
+  const range = hit ? Math.hypot(hit.x - ap.x, hit.y - ap.y) : 0;
+  const stride = hit ? Math.min(170, Math.max(0, range - 25)) * profiles.rush * leap / Math.max(1, range) : 0;
+  const x = ap.x + (hit ? (hit.x - ap.x) * stride : 0), y = ap.y + (hit ? (hit.y - ap.y) * stride : 0);
+  const hover = ap.kind === 'anka' || ap.kind === 'kristalgolem';
+  const lift = hover ? profiles.lift + Math.sin(t * (ap.kind === 'anka' ? 5.2 : 3.2)) * (ap.kind === 'anka' ? 3.5 : 2.2) : profiles.lift + Math.sin(t * 2.8) * .65;
+  const step = hit ? Math.sin(phase * TAU) * 1.15 : ap.moving > 0 ? Math.sin(ap.walk) : Math.sin(t * 3) * .08;
+  oval(c, x, y + 19, 12 + attack * 4, 3.8, 'rgba(0,0,0,.29)');
+  c.save(); c.translate(x, y + lift - leap * profiles.pounce);
+  const aim = hit ? Math.atan2(hit.y - ap.y, Math.max(1, Math.abs(hit.x - ap.x))) : 0;
+  c.rotate(hit ? aim * profiles.lean + (ap.kind === 'ayi' ? -.08 : 0) : .025 * Math.sin(t * 3.6));
+  c.scale(ap.face * profiles.scale * (1 + attack * (ap.kind === 'ayi' ? .04 : .1)), profiles.scale * (1 - attack * .08));
+  if (hit && phase < .58) {
+    if (ap.kind === 'kaplan') { glow(c, -5, -1, 18, '255,160,67', .28); stroke(c, [[-10,4],[-18,2]], '#ffe2a1', 1.1); }
+    else if (ap.kind === 'ayi') { glow(c, -3, 1, 24, '255,199,122', .22); }
+    else if (ap.kind === 'akrep') { glow(c, 2,-12, 15, '177,65,55', .35); }
+    else if (ap.kind === 'yilan') { c.rotate(-.08 * attack); glow(c, 7,-15, 16, '88,221,142', .27); }
+    else if (ap.kind === 'golem') { glow(c, 9,-5, 19, '92,194,255', .32); }
+    else if (ap.kind === 'kristalgolem') { for (let i=0;i<3;i++) star(c,-12+i*11,-18-Math.sin(t*8+i)*3,2.2,1,4,'#d8fbff'); }
+    else if (ap.kind === 'anka') { stroke(c,[[-10,-8],[-20,-15],[-25,-13]],'#ffd477',1.5); }
   }
-  paintAttackPet(c,ap.kind,t+ap.walk,step,attack);
+  paintAttackPet(c, ap.kind, t + ap.walk, step, attack);
+  if (hit && attack > .12) {
+    if (ap.kind === 'kaplan') for (let i=0;i<3;i++) stroke(c,[[12+i*2,-5],[20+i*2,-9+i*4]],'#fff0c0',1.25*attack);
+    else if (ap.kind === 'ayi') { c.beginPath(); c.arc(12,-5,10,Math.PI*1.05,Math.PI*1.85); paint(c,null,'#f6d5a6',1.4*attack); }
+    else if (ap.kind === 'akrep') { const q=15+attack*8; shape(c,[[q,-22],[q+6,-26],[q+3,-18]],'#ffe282','#6e3940',.8); }
+    else if (ap.kind === 'yilan') { stroke(c,[[17,-18],[23,-17]],'#ef6588',1.5*attack); stroke(c,[[23,-17],[26,-20]],'#ef6588',.8*attack); }
+    else if (ap.kind === 'golem') { glow(c,22,-4,8,'91,205,255',.5*attack); stroke(c,[[17,-5],[26,-5]],'#e4faff',1.4*attack); }
+    else if (ap.kind === 'kristalgolem') for (let i=0;i<3;i++) { const a=t*3+i*TAU/3; shape(c,[[16+Math.cos(a)*3,-8+Math.sin(a)*3],[21+Math.cos(a)*3,-8+Math.sin(a)*3],[19+Math.cos(a)*3,-3+Math.sin(a)*3]],'#e2fcff','#83dfff',.7); }
+    else if (ap.kind === 'anka') { for (let i=0;i<3;i++) star(c,18+i*4,-8-i*3,2+attack,1,4,i%2?'#ff9a42':'#fff0a5'); }
+  }
   c.restore();
 }
 function drawLootCompanion(c, run, t) {
@@ -14759,21 +14815,43 @@ function boot(saved) {
           for(let i=-1;i<=1;i++) { bend(ctx,-16+i*5,10,-2+i*5,-5,14+i*5,-14,color,3); bend(ctx,-16+i*5,10,-2+i*5,-5,14+i*5,-14,'#fff1c6',.8); }
           for(let i=0;i<3;i++) star(ctx,5+i*8,-15-i*2,2.8,1.2,4,'#fff0bb');
         } else {
+          // Ayı pençesi: ağır darbe izi ve zemine yayılan kalın şok halkası.
           bend(ctx,-18,10,-4,-13,17,-16,color,5); bend(ctx,-18,10,-4,-13,17,-16,'#fff0ce',1.2);
           for(let i=0;i<4;i++) shape(ctx,[[10+i*3,-4-i*2],[15+i*3,-10-i*2],[17+i*3,-2-i*2]],'#b9c8ce','#354052',.7);
+          oval(ctx,0,18,10+p*34,3+p*5,`rgba(236,202,151,${.35*fade})`);
+          ring(0,18,12+p*32,4+p*6,`rgba(255,225,175,${.8*fade})`,3*fade);
+          for(let i=0;i<5;i++) shape(ctx,[[-24+i*12,13+p*5],[-20+i*12,6+p*3],[-16+i*12,14+p*5]],'#bba58b','#423a3b',.7);
         }
       } else if(f.kind==='akrep' || f.kind==='yilan') {
         stroke(ctx,[[f.x0,f.y0-10],[f.x,f.y-15]],color,f.kind==='akrep'?3.2:2.4);
         glow(ctx,f.x,f.y-15,19,f.kind==='yilan'?'96,240,128':'128,235,94',.62*fade);
         for(let i=0;i<5;i++) { const a=i*TAU/5+p*1.2, r=5+p*16; oval(ctx,f.x+Math.cos(a)*r,f.y-15+Math.sin(a)*r*.7,2.2*(1-p)+.6,2.8*(1-p)+.5,color); }
-        if(f.kind==='yilan') { stroke(ctx,[[f.x-4,f.y-17],[f.x+4,f.y-13]],'#ed5574',1.3); stroke(ctx,[[f.x+4,f.y-13],[f.x+8,f.y-17]],'#ed5574',.8); }
-        else shape(ctx,[[f.x+7,f.y-20],[f.x+15,f.y-16],[f.x+7,f.y-12]],'#e5d86a','#543943',.8);
+        if(f.kind==='yilan') {
+          // Kobra ısırığı: diş izi, yayılan zehir sisi ve yükselen toksin damlaları.
+          stroke(ctx,[[f.x-4,f.y-17],[f.x+4,f.y-13]],'#ed5574',1.5);
+          stroke(ctx,[[f.x-2,f.y-19],[f.x-5,f.y-23]],'#f7f0bd',1.4*fade); stroke(ctx,[[f.x+3,f.y-18],[f.x+5,f.y-22]],'#f7f0bd',1.4*fade);
+          glow(ctx,f.x+4,f.y-12,10+p*15,'78,226,134',.38*fade);
+          for(let i=0;i<3;i++) oval(ctx,f.x-8+i*7,f.y-24-p*13-i%2*4,1.8,2.6,'rgba(142,255,170,.8)');
+        } else {
+          // Akrep iğnesi: tek noktadan yayılan zehirli, keskin ışınlar.
+          shape(ctx,[[f.x+7,f.y-20],[f.x+15,f.y-16],[f.x+7,f.y-12]],'#e5d86a','#543943',.8);
+          for(let i=-1;i<=1;i++) stroke(ctx,[[f.x+7,f.y-15],[f.x+19+p*12,f.y-15+i*7]],i?'#b4ff72':'#f5e783',1.5*fade);
+        }
       } else if(f.kind==='golem' || f.kind==='kristalgolem') {
         const crystal=f.kind==='kristalgolem';
         stroke(ctx,[[f.x0,f.y0-9],[f.x-4,f.y-16]],color,crystal?4:7);
         glow(ctx,f.x,f.y-15,28,crystal?'105,222,255':'102,194,255',.58*fade);
-        for(let i=0;i<5;i++) { const a=-Math.PI*.9+i*Math.PI*.45, r=8+p*18, sx=f.x+Math.cos(a)*r, sy=f.y-15+Math.sin(a)*r*.75; shape(ctx,[[sx,sy-4],[sx+3,sy],[sx,sy+4],[sx-3,sy]],crystal?'#d9fbff':'#b8eaff',color,.7); }
-        stroke(ctx,[[f.x-15,f.y-13],[f.x-5,f.y-18],[f.x+3,f.y-12],[f.x+13,f.y-20]],'#f1ffff',1.5*fade);
+        if (crystal) {
+          // Kristal golem: havada yön değiştiren üç büyük parça, ışıklı izleriyle ayrışır.
+          for(let i=0;i<3;i++) { const a=-1.8+i*1.1, r=12+p*31, sx=f.x+Math.cos(a)*r, sy=f.y-15+Math.sin(a)*r*.75;
+            ctx.save(); ctx.translate(sx,sy); ctx.rotate(a+p*2); shape(ctx,[[0,-6],[4,0],[0,7],[-3,0]],'#efffff','#75dfff',1.2); stroke(ctx,[[-1,4],[0,-4]],'#fff',.8*fade); ctx.restore(); }
+          for(let i=0;i<4;i++) star(ctx,f.x-13+i*9,f.y-25-Math.sin(p*Math.PI+i)*6,2.2,1,4,'#e4ffff');
+        } else {
+          // Taş golem: yumruk çarpmasıyla dışarı savrulan kaya parçaları.
+          for(let i=0;i<6;i++) { const a=-Math.PI+i*Math.PI/5, r=12+p*30, sx=f.x+Math.cos(a)*r, sy=f.y-12+Math.sin(a)*r*.65; shape(ctx,[[sx,sy-4],[sx+4,sy-1],[sx+2,sy+4],[sx-3,sy+2]],'#aaa18d','#5b5551',1); }
+          stroke(ctx,[[f.x-18,f.y-14],[f.x-5,f.y-18],[f.x+4,f.y-13],[f.x+18,f.y-20]],'#e5e0d2',2*fade);
+          ring(f.x,f.y+8,12+p*28,5+p*8,'rgba(205,193,162,.85)',2.6*fade);
+        }
       } else if(f.kind==='anka') {
         ctx.translate(f.x,f.y-16); ctx.rotate(angle*.18);
         const size=9+p*18; glow(ctx,0,0,size*1.8,'255,112,34',.7*fade);
@@ -15092,7 +15170,10 @@ function boot(saved) {
 
   let buffLast = [], buffGhost = {}, hudTopPx = -1, medalRects = [], medalMouse = null, medalTap = null, buffRects = [], buffTap = null;
   canvas.addEventListener('pointermove', e => {
-    const r = canvas.getBoundingClientRect(); medalMouse = e.pointerType === 'mouse' || e.pointerType === 'pen' ? { x: e.clientX - r.left - canvas.clientLeft, y: e.clientY - r.top - canvas.clientTop } : null;
+    const r = canvas.getBoundingClientRect();
+    const px = e.clientX - r.left - canvas.clientLeft, py = e.clientY - r.top - canvas.clientTop;
+    medalMouse = e.pointerType === 'mouse' || e.pointerType === 'pen' ? { x: px, y: py } : null;
+    if (e.pointerType !== 'touch' || aimingSkillSlot >= 0) aimingCursor = { x: px, y: py };
     // imleç: canavarın üstünde kılıç, sandık/simge üstünde parıltılı ok
     let cur = '';
     if (medalMouse && !bigMap) {
@@ -15120,7 +15201,7 @@ function boot(saved) {
     if (skillHoverName.style.left !== left) skillHoverName.style.left = left;
     if (skillHoverName.style.top !== top) skillHoverName.style.top = top;
   }
-  canvas.addEventListener('pointerleave', () => { medalMouse = null; skillHoverName.hidden = true; });
+  canvas.addEventListener('pointerleave', () => { medalMouse = null; aimingCursor = null; skillHoverName.hidden = true; });
   let cardSelection = null, cardSignature = '';
   const targetCard = $('target-card');
   $('target-card-close').addEventListener('click', () => { cardSelection = null; targetCard.hidden = true; });
@@ -15914,6 +15995,7 @@ function boot(saved) {
     for (const f of game.fx) if (f.type === 'text') drawEffect(f);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSkillAimPreview(w, height);
     if (!game.rift) drawNightRain(w, height);
     drawHud(w, height);
   }
@@ -18140,11 +18222,6 @@ function boot(saved) {
       c.translate(56, 65 - (APET_FLY.includes(pet) ? Math.sin(t*3)*3 : 0));
       c.scale(1.55, 1.55); c.rotate(Math.sin(t*1.3)*.025);
       paintAttackPet(c, pet, t, Math.sin(t*7)*.16, demoAttack);
-      if(demoAttack>.32) {
-        const accent=APET_ACCENTS[pet]||'#d5f7ff';
-        stroke(c,[[12,-2],[24,-8],[34,-4]],accent,2.1*demoAttack);
-        star(c,35,-5,3+demoAttack*3,1.2,4,'#fff1c2');
-      }
     } else {
       drawCharacterPreview(c, m.role, look, weapon, t, true);
       if (banner) drawWavingBanner(c, 35, 91, banner, t, -1);
@@ -18205,7 +18282,42 @@ function boot(saved) {
   const drink = kind => { if (drinkPotion(game, selected(), kind)) saver.touch(); };
   const stopAll = () => { game.auto = false; stopAttack(game); };
 
-  let lastMobClick = null;
+  let lastMobClick = null, aimingSkillSlot = -1, aimingCursor = null, aimTouchConfirm = false;
+  function useSkillSlot(i) {
+    const m = selected(), { skill, rank } = skillAt(game, m, i);
+    const ready = skill && rank && !m.down && m.castGap <= 0 && !isBroken(m.gear.weapon) && skillWait(m, i) <= 0 && m.mp >= skill.mp;
+    if (skill?.aimAtCursor && ready) { aimingSkillSlot = i; aimTouchConfirm = false; return true; }
+    aimingSkillSlot = -1; aimTouchConfirm = false;
+    const ok = castSkillNow(game, m, i);
+    if (ok) { saver.touch(); updatePanel(); }
+    return ok;
+  }
+  function finishSkillAim(point) {
+    const i = aimingSkillSlot;
+    if (i < 0) return false;
+    const ok = castSkillNow(game, selected(), i, point);
+    if (ok) { aimingSkillSlot = -1; aimTouchConfirm = false; saver.touch(); updatePanel(); }
+    return ok;
+  }
+  function drawSkillAimPreview(w, h) {
+    if (aimingSkillSlot < 0 || !aimingCursor || loading || naming) return;
+    const skill = skillAt(game, selected(), aimingSkillSlot).skill;
+    if (!skill?.aimAtCursor) { aimingSkillSlot = -1; return; }
+    const hero = game.members[0], wx = aimingCursor.x / zoom + cam.x, wy = aimingCursor.y / zoom + cam.y;
+    const inRange = dist(hero, { x: wx, y: wy }) <= (skill.aimRange || skill.reach || MAGE_SKILL_RANGE);
+    const hasTarget = skillTargetsNear(game, { x: wx, y: wy }, skill.aimRadius || 0).length > 0;
+    const good = inRange && hasTarget, color = good ? skill.color : '#ff6f70';
+    const x = aimingCursor.x, y = aimingCursor.y, radius = Math.max(8, (skill.aimRadius || 24) * zoom);
+    ctx.save(); ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fillStyle = good ? `${color}20` : 'rgba(255,75,75,.12)'; ctx.fill();
+    ctx.setLineDash([8, 5]); ctx.lineDashOffset = -clock * 18; ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]);
+    const hx = (hero.x - cam.x) * zoom, hy = (hero.y - cam.y) * zoom;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x, y); ctx.lineWidth = 1.5; ctx.strokeStyle = good ? `${color}a8` : 'rgba(255,110,110,.8)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = good ? '#fff1d1' : '#ffd0d0';
+    ctx.fillText(`${skill.name} · ${good ? (aimTouchConfirm ? 'Tekrar dokun: kullan' : 'Sol tıkla: kullan') : inRange ? 'Alan içinde hedef yok' : 'Menzil dışında'}`, x, Math.max(16, y - radius - 8));
+    ctx.restore();
+  }
   // Telefonda iki parmakla yakınlaştırma / uzaklaştırma (bilgisayarda Ctrl + tekerlek)
   const pinch = new Map(); let pinchD = 0;
   const setUserZoom = z => { userZoom = Math.max(0.5, Math.min(2.2, z)); try { localStorage.setItem('bozkir-zoom', String(userZoom)); } catch {} resize(); };
@@ -18228,11 +18340,13 @@ function boot(saved) {
     if (e.pointerType === 'touch') game.members[0].dest = null;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left - canvas.clientLeft, sy = e.clientY - rect.top - canvas.clientTop;
+    aimingCursor = { x: sx, y: sy };
     const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
     const reach = e.pointerType === 'touch' ? 36 : 26;
     const hitDistance = (o, height = 25) => Math.hypot(o.x - p.x, p.y - Math.max(o.y - height, Math.min(o.y, p.y)));
     const npc = !game.rift && NPC_SERVICES.find(key => hitDistance(npcLocation(key), 34) <= reach + 4);
     if (e.pointerType !== 'touch' && e.button !== 0) {
+      if (e.button === 2 && aimingSkillSlot >= 0) { aimingSkillSlot = -1; aimTouchConfirm = false; return; }
       if (e.button === 2 && !bigMap && npc) openNpc(npc, false);
       return;
     }
@@ -18253,11 +18367,15 @@ function boot(saved) {
     const bar = skillBarRect(canvas.clientWidth, canvas.clientHeight);
     if (sx >= bar.x && sx <= bar.x + bar.w && sy >= bar.y && sy <= bar.y + bar.h) {
       const k = skillSlotAt(canvas.clientWidth, canvas.clientHeight, sx, sy);
-      if (k >= 0 && k < SKILL_SLOTS) castSkillNow(game, selected(), k);
-      else if (k === SKILL_SLOTS) drink('hp');
-      else if (k === SKILL_SLOTS + 1) drink('mp');
-      else if (k === SKILL_SLOTS + 2 && game.spirit?.quick && awakenSpirit(game)) { saver.touch(); updatePanel(); }
+      if (k >= 0 && k < SKILL_SLOTS) useSkillSlot(k);
+      else if (k === SKILL_SLOTS) { aimingSkillSlot = -1; drink('hp'); }
+      else if (k === SKILL_SLOTS + 1) { aimingSkillSlot = -1; drink('mp'); }
+      else if (k === SKILL_SLOTS + 2 && game.spirit?.quick && awakenSpirit(game)) { aimingSkillSlot = -1; saver.touch(); updatePanel(); }
       return;
+    }
+    if (aimingSkillSlot >= 0) {
+      if (e.pointerType === 'touch' && !aimTouchConfirm) { aimTouchConfirm = true; return; }
+      aimTouchConfirm = false; finishSkillAim(p); return;
     }
     if (apetActive(game)) {
       const F = playerFrameLayout(canvas.clientWidth);
@@ -18610,12 +18728,11 @@ function boot(saved) {
         else SFX[name](t + 0.005);
       } catch {}
     }
-    const FXMAP = { arrow: 'arrow', slash: 'hit', mobhit: 'hit', bolt: 'magic', nova: 'magic', storm: 'magic', smite: 'magic', meteor: 'magic', quake: 'magic', blast: 'magic', contact: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', debuff: 'debuff', heal: 'heal', groupheal: 'heal', revive: 'heal' };
+    const FXMAP = { mobhit: 'hit', bolt: 'magic', nova: 'magic', storm: 'magic', smite: 'magic', meteor: 'magic', quake: 'magic', blast: 'magic', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', debuff: 'debuff', heal: 'heal', groupheal: 'heal', revive: 'heal' };
     function scan(list) {
       if (!ctx || ctx.state !== 'running' || document.hidden) { lastWalk = null; return; }
       const hero = game.members[0];
-      if (!loading && !naming && SET.sfx) footsteps(hero);
-      else lastWalk = null;
+      lastWalk = null;
       for (const f of list) {
         if (seen.has(f)) continue; seen.add(f);
         if (f.type === 'debuff' && f.x === game.members[0].x) { if (SET.vib) try { navigator.vibrate?.(70); } catch {} }
@@ -18727,6 +18844,7 @@ function boot(saved) {
     if (naming) return;
     if (e.code === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); chatOpen(true); chatInput.focus(); return; }
     if (e.code === 'KeyH' && !e.repeat && e.target.tagName !== 'INPUT') { setBigMap(!bigMap); return; }
+    if (e.code === 'Escape' && aimingSkillSlot >= 0) { aimingSkillSlot = -1; aimTouchConfirm = false; return; }
     if (e.code === 'Escape' && bigMap) { setBigMap(false); return; }
     if (e.code === 'Escape' && vendorOpen) { e.preventDefault(); setVendorOpen(false); return; }
     if (e.code === 'KeyG' && !e.repeat) { toggleBrowserFs(); return; }
@@ -18744,7 +18862,7 @@ function boot(saved) {
     else if (e.code === 'KeyV' && !e.repeat && e.target.tagName !== 'INPUT') { drinkZerkPotion(game); updatePanel(); }
     else if (e.code === 'KeyB' && !e.repeat && e.target.tagName !== 'INPUT') { toggleMount(game); updatePanel(); }
     else if ((e.code === 'KeyM' && !e.repeat) || (e.code === 'Escape' && storeOpen)) { storeOpen = !storeOpen; updatePanel(); }
-    else if (/^Digit[1-7]$/.test(e.code) && !e.repeat && e.target.tagName !== 'INPUT') { castSkillNow(game, selected(), +e.code.slice(5) - 1); }
+    else if (/^Digit[1-7]$/.test(e.code) && !e.repeat && e.target.tagName !== 'INPUT') { useSkillSlot(+e.code.slice(5) - 1); }
     else if ((e.code === 'Digit8' || e.code === 'Digit9') && !e.repeat && e.target.tagName !== 'INPUT') { drink(e.code === 'Digit8' ? 'hp' : 'mp'); updatePanel(); }
     else if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) { drink(e.code === 'KeyQ' ? 'hp' : 'mp'); updatePanel(); }
   });
