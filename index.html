@@ -6374,7 +6374,7 @@ function runSkill(g, m, skill, act, rank) {
   g.fx.push(...added.filter(f => !LEGACY_SKILL_FX.has(f.type) && !(skill.mageArt === 'fireball' && (f.type === 'arrow' || f.type === 'bolt'))));
   const motion = skillMotion(skill);
   const duration = SIG_TIME[skill.icon] || 0.72;
-  g.fx.push({ type: 'sig', memberId: m.id, motion, spec: !!skill.spec, life: duration, mageArt: skill.mageArt, icon: skill.icon, role: m.role, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: duration });
+  g.fx.push({ type: 'sig', name: skill.name, memberId: m.id, motion, spec: !!skill.spec, life: duration, mageArt: skill.mageArt, icon: skill.icon, role: m.role, color: skill.color, cx: m.x, cy: m.y, x: lg ? lg.x : at[0], y: lg ? lg.y : at[1], tx: at[0], ty: at[1], x2: lg?.x2, y2: lg?.y2, r: lg?.r, ang: lg?.ang, pts: lg?.pts, hits: ctx.hits.slice(0, 6), t: duration });
 }
 
 // Skilleri oyuncu kendisi basar (castSkillNow, tuşlar 1-7); elle modu kapalıyken kahraman skilleri kendiliğinden kullanır
@@ -15044,6 +15044,347 @@ function boot(saved) {
     });
   }
 
+  // ---- Büyük skill efektleri (VFX) --------------------------------------------------------------
+  // Her skill kullanıldığında (sim 'sig' kaydı) skile özel katmanlı bir efekt kurulur: ışık sütunu,
+  // kristal dikenler, şok dalgası, kıvılcım ve kor parçacıkları, yıldırım, yer çatlağı, ekran sarsıntısı.
+  const { vfxScan, vfxStep, vfxDraw, vfxFlash, VFX } = (() => {
+  // Parçacık sayısı grafik ayarına göre azalır (düşük grafikte ~%35); "Sakin hareket" açıksa sarsıntı/parlama olmaz.
+  const VFX = { parts: [], items: [], shake: 0, flash: null };
+  const vfxQ = () => (calmMotion ? 0.5 : 1) * (gfxLevel() >= 2 ? 1 : gfxLevel() >= 1.5 ? 0.6 : 0.35);
+  const vfxSprites = {};
+  // Renkli yumuşak ışık lekesi: her renk için bir kez çizilip saklanır (her karede gradyan kurmaktan çok ucuz)
+  function vfxGlow(color) {
+    if (vfxSprites[color]) return vfxSprites[color];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.18, color); g.addColorStop(0.55, color + '55'); g.addColorStop(1, color + '00');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    return vfxSprites[color] = cv;
+  }
+  const R = (a, b) => a + Math.random() * (b - a);
+  const vfxN = n => Math.max(1, Math.round(n * vfxQ()));
+  const PART_CAP = 900;
+  function part(o) { if (VFX.parts.length < PART_CAP * vfxQ()) VFX.parts.push({ t: 0, drag: 0.9, grav: 0, size: 3, spin: 0, rot: 0, ...o }); }
+  function item(kind, o) { VFX.items.push({ kind, t: 0, delay: 0, ...o }); }
+  const later = (delay, fn) => item('delay', { life: delay, fn });
+
+  // --- yayıcılar (emitters) ---
+  function sparks(x, y, n, color, speed = 260, opt = {}) {
+    for (let i = vfxN(n); i--;) {
+      const a = opt.ang != null ? opt.ang + R(-(opt.spread ?? 0.6), opt.spread ?? 0.6) : R(0, TAU), v = R(speed * 0.4, speed);
+      part({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.75 - (opt.up ?? 0), life: R(0.25, 0.55), color, size: R(1.6, 3), drag: 0.86, grav: opt.grav ?? 260 });
+    }
+  }
+  function embers(x, y, n, color, r = 30, opt = {}) {
+    for (let i = vfxN(n); i--;) {
+      const a = R(0, TAU), d = R(0, r);
+      part({ k: 'ember', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: R(-30, 30), vy: R(-opt.rise ?? -90, -(opt.rise ?? 90) * 0.3) , life: R(0.6, 1.3) * (opt.long ?? 1), color, size: R(5, 11) * (opt.big ?? 1), drag: 0.96, grav: -20 });
+    }
+  }
+  function shards(x, y, n, colors, speed = 220, opt = {}) {
+    for (let i = vfxN(n); i--;) {
+      const a = R(0, TAU), v = R(speed * 0.35, speed);
+      part({ k: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - R(60, 200), life: R(0.5, 0.9), color: colors[i % colors.length], size: R(3, 7) * (opt.big ?? 1), drag: 0.94, grav: 520, spin: R(-12, 12), rot: R(0, TAU) });
+    }
+  }
+  function puffs(x, y, n, color, r = 40, opt = {}) {
+    for (let i = vfxN(n); i--;) {
+      const a = R(0, TAU), d = R(0, r);
+      part({ k: 'puff', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: Math.cos(a) * R(10, 50), vy: Math.sin(a) * R(5, 25) - R(5, 25), life: R(0.7, 1.3) * (opt.long ?? 1), color, size: R(14, 26) * (opt.big ?? 1), drag: 0.93, alpha: opt.alpha ?? 0.5 });
+    }
+  }
+  function wisps(x, y, n, color, r = 50, opt = {}) {
+    for (let i = vfxN(n); i--;) {
+      const a = R(0, TAU);
+      part({ k: 'wisp', x: x + Math.cos(a) * r * R(0.3, 1), y: y + Math.sin(a) * r * R(0.2, 0.6), vx: 0, vy: -R(40, 110), life: R(0.8, 1.5), color, size: R(8, 15), drag: 0.97, swirl: R(2, 5) * (Math.random() < 0.5 ? -1 : 1), ph: R(0, TAU), cx: x });
+    }
+  }
+  function leaves(x, y, n, colors, r = 60) {
+    for (let i = vfxN(n); i--;) {
+      const a = R(0, TAU), d = R(0, r);
+      part({ k: 'leaf', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: R(-40, 40), vy: -R(30, 90), life: R(0.9, 1.6), color: colors[i % colors.length], size: R(4, 7), drag: 0.97, grav: 30, spin: R(-6, 6), rot: R(0, TAU) });
+    }
+  }
+  // --- şekiller (items) ---
+  const ring = (x, y, r0, r1, color, life = 0.5, w = 8, o = {}) => item('ring', { x, y, r0, r1, color, life, w, ...o });
+  const flare = (x, y, r, color, life = 0.45, o = {}) => item('flare', { x, y, r, color, life, ...o });
+  const pillar = (x, y, w, h, color, life = 0.8, o = {}) => item('pillar', { x, y, w, h, color, life, ...o });
+  const rays = (x, y, n, len, color, life = 0.6, o = {}) => item('rays', { x, y, n: Math.max(5, vfxN(n)), len, color, life, a0: R(0, TAU), ...o });
+  const arc = (x, y, r, a0, a1, color, life = 0.35, w = 14, o = {}) => item('arc', { x, y, r, a0, a1, color, life, w, ...o });
+  const bolt = (x1, y1, x2, y2, color, life = 0.35, w = 3) => item('bolt', { x1, y1, x2, y2, color, life, w, seed: 0 });
+  const streak = (x1, y1, x2, y2, color, life = 0.35, w = 16) => item('streak', { x1, y1, x2, y2, color, life, w });
+  const crack = (x, y, n, len, color = '#ff9a4a', life = 1.2) => item('crack', { x, y, life, color, lines: Array.from({ length: n }, () => {
+    const pts = [[0, 0]]; let a = R(0, TAU), px = 0, py = 0; const segs = 4 + (Math.random() * 3 | 0);
+    for (let i = 0; i < segs; i++) { a += R(-0.6, 0.6); const l = len / segs * R(0.7, 1.2); px += Math.cos(a) * l; py += Math.sin(a) * l * 0.6; pts.push([px, py]); }
+    return pts;
+  }) });
+  // Yerden fırlayan kristal / kaya / mızrak dikenleri
+  function spikes(x, y, n, r, style, life = 1.1, o = {}) {
+    const list = [];
+    for (let i = 0; i < n; i++) {
+      const a = o.ring ? i / n * TAU + R(-0.15, 0.15) : R(0, TAU), d = o.ring ? r * R(0.85, 1.05) : Math.sqrt(Math.random()) * r;
+      list.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.6, h: R(0.6, 1) * (o.h ?? 70) * (o.ring ? 1 : 1 - d / r * 0.45), w: R(0.7, 1.1) * (o.w ?? 16), lean: R(-0.35, 0.35) + (o.out ? Math.cos(a) * 0.35 : 0), d: R(0, 0.12) });
+    }
+    if (o.center) list.push({ dx: 0, dy: 0, h: (o.h ?? 70) * 1.6, w: (o.w ?? 16) * 1.5, lean: 0, d: 0 });
+    list.sort((p, q) => p.dy - q.dy);
+    item('spikes', { x, y, list, style, life, ...o });
+  }
+  function faller(x, y, opt) { item('faller', { x, y, life: opt.fall ?? 0.45, ...opt }); }
+  const shakeIt = s => { if (!calmMotion) VFX.shake = Math.max(VFX.shake, s); };
+  const flash = (color, a = 0.35, life = 0.25) => { if (!calmMotion) VFX.flash = { color, a, life, t: 0 }; };
+
+  // --- skile özel efekt tarifleri ---
+  // f: sim'in 'sig' kaydı. cx,cy: kullanan; x,y / tx,ty: hedef; hits: vurulanların konumları
+  const hitsOf = f => (f.hits || []).filter(h => Array.isArray(h) && Number.isFinite(h[0])).map(h => ({ x: h[0], y: h[1] }));
+  const angOf = f => Number.isFinite(f.ang) ? f.ang : Math.atan2((f.ty ?? f.y) - f.cy, (f.tx ?? f.x) - f.cx) || 0;
+  const ICE = ['#e8fbff', '#9fe3ff', '#5fb8f0'], ROCK = ['#8a6a4a', '#b08a5e', '#5e4632'], GOLD = '#ffd36b';
+  const RECIPES = {
+    // ---- Savaşçı ----
+    'Yarma Darbesi': f => { const a = angOf(f);
+      arc(f.cx, f.cy - 14, 95, a - 1.2, a + 1.2, GOLD, 0.32, 26); later(0.07, () => arc(f.cx, f.cy - 14, 130, a - 1.0, a + 1.0, '#fff1b8', 0.28, 14));
+      sparks(f.cx + Math.cos(a) * 90, f.cy + Math.sin(a) * 60, 26, '#ffd36b', 340, { ang: a, spread: 0.9 }); flare(f.cx + Math.cos(a) * 70, f.cy - 10, 70, '#ffb347', 0.3); shakeIt(0.12); },
+    'Çelik Deri': f => { item('hexShield', { x: f.cx, y: f.cy - 26, r: 46, color: '#bfe0ff', life: 1.1 }); rays(f.cx, f.cy - 26, 10, 70, '#cfe6ff', 0.6); sparks(f.cx, f.cy - 26, 18, '#e6f3ff', 160); },
+    'Savaş Narası': f => { ring(f.cx, f.cy, 10, 170, '#ff7a4f', 0.55, 12); later(0.1, () => ring(f.cx, f.cy, 10, 130, '#ffc08a', 0.5, 7)); rays(f.cx, f.cy - 20, 14, 150, '#ff9a5c', 0.6, { w: 10 }); flare(f.cx, f.cy - 24, 110, '#ff6a3a', 0.5); embers(f.cx, f.cy, 22, '#ff8a4a', 60); shakeIt(0.22); flash('#ff5a2a', 0.18); },
+    'Kılıç Girdabı': f => { for (let i = 0; i < 3; i++) later(i * 0.08, () => item('spin', { x: f.cx, y: f.cy - 16, r: 70 + i * 22, color: i ? '#fff0b0' : GOLD, life: 0.5, w: 16 - i * 4, dir: 1 }));
+      sparks(f.cx, f.cy - 10, 34, '#ffe08a', 360); ring(f.cx, f.cy, 20, 120, '#ffdc80', 0.45, 6); shakeIt(0.14); },
+    'Titan Darbesi': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      flare(x, y - 10, 150, '#ffb055', 0.35); ring(x, y, 10, 150, '#ffcf8a', 0.5, 14); crack(x, y, 7, 120, '#ffa04a', 1.6);
+      spikes(x, y, 9, 95, 'rock', 1.3, { ring: true, h: 52, w: 20, out: true }); shards(x, y, 30, ROCK, 300); puffs(x, y, 14, '#9a8060', 70, { big: 1.3 });
+      sparks(x, y - 10, 30, '#ffd08a', 380, { up: 120 }); shakeIt(0.38); flash('#ffd9a0', 0.22); },
+    // ---- Suikastçı ----
+    'Gölge Adımı': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      for (let i = 1; i <= 5; i++) { const k = i / 6; item('ghost', { x: f.cx + (x - f.cx) * k, y: f.cy + (y - f.cy) * k, color: '#9b7cff', life: 0.25 + k * 0.25 }); }
+      later(0.05, () => { arc(x, y - 20, 34, -2.4, 0.2, '#c7b3ff', 0.25, 10); arc(x, y - 20, 34, 0.8, 3.4, '#e6dcff', 0.25, 10); });
+      wisps(f.cx, f.cy, 14, '#7a5cff', 30); sparks(x, y - 16, 20, '#d8c8ff', 260); },
+    'Zehirli Bıçak': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      arc(x, y - 20, 36, -2.6, -0.2, '#9be86a', 0.25, 12); later(0.08, () => arc(x, y - 20, 36, 0.6, 3.0, '#d6ff9a', 0.25, 9));
+      for (let i = vfxN(16); i--;) part({ k: 'ember', x: x + R(-14, 14), y: y - 20, vx: R(-80, 80), vy: R(-140, -40), life: R(0.6, 1), color: '#7de04a', size: R(5, 9), drag: 0.95, grav: 300 });
+      puffs(x, y - 10, 6, '#6fbf3e', 24, { alpha: 0.35 }); },
+    'Duman Bombası': f => { flare(f.cx, f.cy - 10, 80, '#d6d0ea', 0.2); puffs(f.cx, f.cy, 34, '#8e889e', 110, { big: 1.6, long: 1.6, alpha: 0.6 }); sparks(f.cx, f.cy - 6, 16, '#ffffff', 220); ring(f.cx, f.cy, 10, 120, '#c9c2dc', 0.45, 6); },
+    'Bıçak Yağmuru': f => { const hs = hitsOf(f).length ? hitsOf(f) : [{ x: f.tx ?? f.x, y: f.ty ?? f.y }];
+      hs.forEach((h, i) => faller(h.x, h.y, { delay: i * 0.05, fall: 0.22, h: 170, art: 'dagger', color: '#e0d6ff', onHit: (x, y) => { sparks(x, y - 8, 12, '#e6dcff', 220); flare(x, y - 8, 46, '#b49cff', 0.25); } })); },
+    'İnfaz': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      streak(x - 60, y - 70, x + 60, y + 30, '#ff4a6e', 0.4, 22); later(0.09, () => streak(x + 60, y - 70, x - 60, y + 30, '#ff9fb4', 0.4, 22));
+      later(0.16, () => { flare(x, y - 20, 120, '#ff3355', 0.4); sparks(x, y - 20, 36, '#ff6b8f', 380); rays(x, y - 20, 12, 110, '#ff5577', 0.45); shakeIt(0.25); flash('#ff1a40', 0.2); }); },
+    // ---- Okçu ----
+    'Keskin Atış': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      streak(f.cx, f.cy - 24, x, y - 18, '#beebff', 0.25, 8); flare(x, y - 18, 70, '#7fd4ff', 0.3); rays(x, y - 18, 10, 70, '#dff6ff', 0.35); sparks(x, y - 18, 22, '#e8f8ff', 300, { ang: Math.atan2(y - f.cy, x - f.cx), spread: 1 }); },
+    'Ok Fırtınası': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      for (let i = vfxN(18); i--;) faller(x + R(-90, 90), y + R(-50, 50), { delay: R(0, 0.45), fall: 0.2, h: 220, art: 'arrow', color: '#beebff', onHit: (ax, ay) => { sparks(ax, ay, 5, '#dff6ff', 140); if (Math.random() < 0.3) puffs(ax, ay, 1, '#b8a888', 6, { alpha: 0.3 }); } });
+      later(0.2, () => ring(x, y, 20, 110, '#9edcff', 0.5, 5)); },
+    'Tuzak': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y; spikes(x, y, 10, 50, 'iron', 1.2, { ring: true, h: 30, w: 8 }); ring(x, y, 50, 70, '#ffd38a', 0.6, 4); sparks(x, y, 18, '#ffe2a8', 220); },
+    'Rüzgâr Ruhu': f => { for (let i = 0; i < 3; i++) later(i * 0.12, () => item('spin', { x: f.cx, y: f.cy - 20, r: 40 + i * 14, color: '#9af0c8', life: 0.7, w: 6, dir: -1, tall: 1 }));
+      leaves(f.cx, f.cy, 22, ['#8fe07a', '#c8f59a', '#5fbf6a'], 50); wisps(f.cx, f.cy, 10, '#bfffe4', 40); ring(f.cx, f.cy, 10, 110, '#a8f5d0', 0.5, 6); },
+    'Delici Işın': f => { const x2 = f.x2 ?? f.tx ?? f.x, y2 = f.y2 ?? f.ty ?? f.y;
+      streak(f.cx, f.cy - 22, x2, y2 - 22, '#9fe0ff', 0.45, 30); later(0.04, () => streak(f.cx, f.cy - 22, x2, y2 - 22, '#ffffff', 0.35, 10));
+      flare(f.cx, f.cy - 22, 80, '#6fc8ff', 0.4); hitsOf(f).forEach(h => sparks(h.x, h.y - 18, 10, '#dff6ff', 240)); shakeIt(0.12); },
+    // ---- Büyücü ----
+    'Ateş Topu': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y; fireBoom(x, y, 1); },
+    'Buz Halkası': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      spikes(x, y, 14, 120, 'ice', 1.25, { ring: true, h: 64, w: 20, out: true, center: true }); ring(x, y, 20, 135, '#bff0ff', 0.6, 10);
+      flare(x, y - 30, 140, '#7fd8ff', 0.4); later(0.06, () => shards(x, y - 20, 34, ICE, 300)); puffs(x, y, 10, '#e6f8ff', 100, { alpha: 0.35 });
+       shakeIt(0.18); flash('#bfeaff', 0.14); },
+    'Mana Patlaması': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      item('runes', { x, y, r: 95, color: '#b49cff', life: 0.9 }); later(0.15, () => { ring(x, y, 10, 125, '#c9b4ff', 0.55, 14); flare(x, y - 20, 130, '#8a6cff', 0.45); sparks(x, y - 20, 40, '#d9ccff', 340); rays(x, y - 20, 14, 120, '#c7b3ff', 0.5); shakeIt(0.18); }); },
+    'Zincirleme Yıldırım': f => { const hs = hitsOf(f); let from = { x: f.cx, y: f.cy - 30 };
+      (hs.length ? hs : [{ x: f.tx ?? f.x, y: f.ty ?? f.y }]).forEach((h, i) => { const a = from; later(i * 0.07, () => { bolt(a.x, a.y, h.x, h.y - 24, '#9fd4ff', 0.4, 4.5); flare(h.x, h.y - 24, 60, '#7fc8ff', 0.3); sparks(h.x, h.y - 24, 12, '#e8f6ff', 260); }); from = { x: h.x, y: h.y - 24 }; });
+      later(0, () => bolt(f.cx, f.cy - 300, f.cx, f.cy - 34, '#e8f6ff', 0.2, 4)); flash('#cfe8ff', 0.16, 0.18); shakeIt(0.12); },
+    'Meteor': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      ring(x, y, 30, 130, '#ff7a55', 0.5, 3, { dash: true }); faller(x, y, { fall: 0.5, h: 420, dx: -180, art: 'meteor', color: '#ff7a3a', onHit: (mx, my) => fireBoom(mx, my, 1.8) }); },
+    // ---- Şifacı ----
+    'Şifa Dalgası': f => { ring(f.cx, f.cy, 10, 150, '#b8ff9a', 0.6, 10); pillar(f.cx, f.cy, 46, 160, '#c8ffb0', 0.8); hitsOf(f).concat([{ x: f.cx, y: f.cy }]).forEach(h => { embers(h.x, h.y, 10, '#c8ffa0', 22, { rise: 120 }); item('cross', { x: h.x, y: h.y - 60, color: '#9cff8a', life: 0.9 }); }); },
+    'Kutsal Işık': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y; holyPillar(x, y, 1); },
+    'Doğa Nefesi': f => { leaves(f.cx, f.cy, 30, ['#7fd36a', '#b9f08a', '#ffd6e8'], 70); ring(f.cx, f.cy, 10, 100, '#9fe88a', 0.7, 6); embers(f.cx, f.cy, 16, '#d8ffb0', 50); flare(f.cx, f.cy - 20, 80, '#9fe88a', 0.6); },
+    'Işık Zırhı': f => { item('hexShield', { x: f.cx, y: f.cy - 26, r: 48, color: '#fff2b0', life: 1.2 }); pillar(f.cx, f.cy, 40, 140, '#fff0a0', 0.6); sparks(f.cx, f.cy - 30, 20, '#fff6cc', 180); },
+    'Son Umut': f => { holyPillar(f.cx, f.cy, 1.5); item('wings', { x: f.cx, y: f.cy - 40, color: '#fff4c8', life: 1.4 }); flash('#fff6d0', 0.35, 0.4); },
+    // ---- Mızraklı ----
+    'Delici Hamle': f => { const x2 = f.x2 ?? f.tx ?? f.x, y2 = f.y2 ?? f.ty ?? f.y;
+      streak(f.cx, f.cy - 18, x2, y2 - 18, '#ffcf7a', 0.3, 22); later(0.03, () => streak(f.cx, f.cy - 18, x2, y2 - 18, '#fff6d8', 0.25, 7));
+      sparks(x2, y2 - 18, 24, '#ffe2a8', 320, { ang: Math.atan2(y2 - f.cy, x2 - f.cx), spread: 0.5 }); flare(x2, y2 - 18, 70, '#ffb347', 0.3); shakeIt(0.12); },
+    'Atılış': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      puffs(f.cx, f.cy, 10, '#b49a78', 20, { alpha: 0.45 }); streak(f.cx, f.cy - 16, x, y - 16, '#ffd38a', 0.3, 18);
+      later(0.12, () => { ring(x, y, 10, 90, '#ffd38a', 0.4, 10); puffs(x, y, 12, '#b49a78', 40); sparks(x, y - 10, 22, '#ffe2a8', 300); shakeIt(0.2); }); },
+    'Mızrak Duvarı': f => { spikes(f.cx, f.cy, 12, 80, 'spear', 1.4, { ring: true, h: 60, w: 6 }); ring(f.cx, f.cy, 70, 95, '#ffd38a', 0.6, 5); sparks(f.cx, f.cy, 20, '#ffe8b8', 200); shakeIt(0.12); },
+    'Sancak Narası': f => { pillar(f.cx, f.cy, 30, 170, '#ffd36b', 0.7); rays(f.cx, f.cy - 40, 16, 160, '#ffe08a', 0.7, { w: 8 }); ring(f.cx, f.cy, 10, 170, '#ffc84a', 0.6, 10); embers(f.cx, f.cy, 24, '#ffd36b', 70); shakeIt(0.16); },
+    'Fırtına Mızrağı': f => { const x2 = f.x2 ?? f.tx ?? f.x, y2 = f.y2 ?? f.ty ?? f.y;
+      streak(f.cx, f.cy - 20, x2, y2 - 20, '#8fd0ff', 0.5, 26); for (let i = 0; i < 3; i++) later(i * 0.08, () => bolt(f.cx, f.cy - 20, x2, y2 - 20, '#e0f4ff', 0.25, 2.5));
+      flare(x2, y2 - 20, 100, '#6fb8ff', 0.45); sparks(x2, y2 - 20, 30, '#cfeaff', 340); hitsOf(f).forEach(h => bolt(h.x, h.y - 120, h.x, h.y - 20, '#cfeaff', 0.25, 3)); flash('#bfe2ff', 0.15); shakeIt(0.2); },
+    // ---- Kam ----
+    'Zehirli Ruh': f => { const x = f.tx ?? f.x, y = f.ty ?? f.y;
+      faller(x, y, { fall: 0.3, h: 0, dx: f.cx - x, dy0: f.cy - 30 - y, art: 'spirit', color: '#7dff9a', onHit: (sx, sy) => { flare(sx, sy - 20, 70, '#5fe07a', 0.4); wisps(sx, sy, 12, '#7dff9a', 20); puffs(sx, sy - 10, 8, '#4f9f4a', 24, { alpha: 0.4 }); } }); },
+    'Kutlu Davul': f => { for (let i = 0; i < 4; i++) later(i * 0.14, () => ring(f.cx, f.cy, 16, 150, i % 2 ? '#ffb070' : '#ff8a3a', 0.5, 9)); embers(f.cx, f.cy, 18, '#ffb070', 60); shakeIt(0.1); },
+    'Toprak Totemi': f => { spikes(f.cx, f.cy, 8, 70, 'rock', 1.3, { ring: true, h: 40, w: 16, out: true }); crack(f.cx, f.cy, 5, 80, '#d8a060', 1.3); puffs(f.cx, f.cy, 12, '#9a8060', 60); shakeIt(0.15); },
+    'Ata Ruhları': f => { pillar(f.cx, f.cy, 50, 170, '#9fd8ff', 0.9); wisps(f.cx, f.cy, 26, '#bfe6ff', 70); hitsOf(f).forEach(h => wisps(h.x, h.y, 6, '#d8f0ff', 16)); ring(f.cx, f.cy, 10, 130, '#a8dcff', 0.7, 6); },
+    'Ruh Fırtınası': f => { for (let i = 0; i < 4; i++) later(i * 0.1, () => item('spin', { x: f.cx, y: f.cy - 22, r: 50 + i * 20, color: i % 2 ? '#7dffb0' : '#bfffe0', life: 0.7, w: 8, dir: 1, tall: 1 }));
+      wisps(f.cx, f.cy, 30, '#8fffc0', 100); flare(f.cx, f.cy - 20, 120, '#4fe08a', 0.5); shakeIt(0.16); }
+  };
+  function fireBoom(x, y, s) {
+    flare(x, y - 16, 150 * s, '#ff8a2a', 0.45); flare(x, y - 16, 70 * s, '#fff0b0', 0.2);
+    ring(x, y, 10, 120 * s, '#ffb35a', 0.45, 14 * s); rays(x, y - 16, 14, 130 * s, '#ffc46a', 0.45, { w: 10 * s });
+    pillar(x, y, 60 * s, 170 * s, '#ff9a3a', 0.45); embers(x, y, 40 * s, '#ff8a2a', 50 * s, { big: s, rise: 160 }); sparks(x, y - 10, 40 * s, '#ffd27a', 420 * Math.min(s, 1.4), { up: 140 });
+    puffs(x, y - 10, 14 * s, '#5a4a48', 50 * s, { long: 1.4, alpha: 0.45, big: s }); crack(x, y, Math.round(5 * s), 70 * s, '#ff7a2a', 1.4);
+    shakeIt(0.2 * s); flash('#ffb060', 0.16 * s, 0.25);
+  }
+  function holyPillar(x, y, s) {
+    pillar(x, y, 48 * s, 240 * s, '#ffe58a', 0.9); later(0.05, () => pillar(x, y, 14 * s, 240 * s, '#fff6d8', 0.6));
+    rays(x, y - 30, 16, 150 * s, '#fff0a0', 0.8, { w: 8 }); ring(x, y, 10, 110 * s, '#ffe9a0', 0.6, 10); flare(x, y - 40, 100 * s, '#ffcf5a', 0.5);
+    embers(x, y, 30 * s, '#fff2b8', 40 * s, { rise: 200, long: 1.2 }); sparks(x, y - 30, 24 * s, '#ffffff', 260); flash('#fff4c0', 0.18 * s, 0.3);
+  }
+  // Uzmanlık / diğer skiller: simgeye göre en yakın tarif
+  const BY_ICON = { blast: 'Ateş Topu', meteor: 'Meteor', lightning: 'Zincirleme Yıldırım', frost: 'Buz Halkası', storm: 'Kılıç Girdabı', quake: 'Titan Darbesi', crescent: 'Yarma Darbesi',
+    shout: 'Savaş Narası', wall: 'Çelik Deri', dash: 'Gölge Adımı', poison: 'Zehirli Bıçak', smoke: 'Duman Bombası', rain: 'Ok Fırtınası', execute: 'İnfaz', snipe: 'Keskin Atış', pierce: 'Delici Işın',
+    trap: 'Tuzak', heal: 'Şifa Dalgası', smite: 'Kutsal Işık', bloom: 'Doğa Nefesi', revive: 'Son Umut', mana: 'Mana Patlaması', spear: 'Delici Hamle', drum: 'Kutlu Davul', totem: 'Toprak Totemi', spirit: 'Ata Ruhları' };
+  function vfxScan() {
+    for (const f of game.fx) {
+      if (f.type !== 'sig' || f.vfx) continue;
+      f.vfx = true;
+      const fn = RECIPES[f.name] || RECIPES[BY_ICON[f.icon]];
+      if (fn && Number.isFinite(f.cx)) try { fn(f); } catch (e) { console.warn('vfx', e); }
+    }
+  }
+  function vfxStep(dt) {
+    if (!dt) return;
+    VFX.shake = Math.max(0, VFX.shake - dt);
+    for (const it of VFX.items) { it.t += dt; if (it.kind === 'delay' && it.t >= it.life && !it.done) { it.done = true; it.fn(); } }
+    VFX.items = VFX.items.filter(it => it.t < it.life + (it.delay || 0) && !it.done);
+    for (const p of VFX.parts) {
+      p.t += dt; const d = Math.pow(p.drag, dt * 60);
+      p.vx *= d; p.vy = p.vy * d + p.grav * dt;
+      if (p.swirl) { p.ph += p.swirl * dt; p.x = p.cx + Math.sin(p.ph) * 24 * (p.t / p.life + 0.3); } else p.x += p.vx * dt;
+      p.y += p.vy * dt; p.rot += p.spin * dt;
+    }
+    VFX.parts = VFX.parts.filter(p => p.t < p.life);
+    if (VFX.flash) { VFX.flash.t += dt; if (VFX.flash.t > VFX.flash.life) VFX.flash = null; }
+  }
+  const glowAt = (c, x, y, r, color, a) => { if (r <= 0 || a <= 0) return; c.globalAlpha = Math.min(1, a); c.drawImage(vfxGlow(color), x - r, y - r, r * 2, r * 2); };
+  function drawSpike(c, sp, style, k, x, y) {
+    const h = sp.h * k, w = sp.w, tip = [x + sp.lean * h, y - h];
+    if (h < 2) return;
+    const pal = style === 'ice' ? ['#dff8ff', '#8fd8ff', '#4f9ad8', '#ffffff'] : style === 'rock' ? ['#a8865e', '#7a5c40', '#4e3a28', '#d6b48a'] : style === 'spear' ? ['#e8e2d4', '#b8ae9a', '#6e6658', '#ffffff'] : ['#c9ccd4', '#8a8e98', '#55585f', '#ffffff'];
+    if (style === 'spear') { c.lineCap = 'round'; c.strokeStyle = '#6b4a2e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(tip[0], tip[1] + 10); c.stroke();
+      c.fillStyle = pal[0]; c.beginPath(); c.moveTo(tip[0], tip[1]); c.lineTo(tip[0] - 4, tip[1] + 12); c.lineTo(tip[0] + 4, tip[1] + 12); c.closePath(); c.fill(); return; }
+    c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(tip[0], tip[1]); c.lineTo(x, y + 3); c.closePath(); c.fillStyle = pal[0]; c.fill();
+    c.beginPath(); c.moveTo(x + w / 2, y); c.lineTo(tip[0], tip[1]); c.lineTo(x, y + 3); c.closePath(); c.fillStyle = pal[1]; c.fill();
+    c.strokeStyle = pal[2]; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(tip[0], tip[1]); c.lineTo(x + w / 2, y); c.stroke();
+    c.strokeStyle = pal[3]; c.globalAlpha *= 0.7; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - w * 0.1, y - 2); c.lineTo(tip[0], tip[1] + 3); c.stroke();
+  }
+  function vfxDraw() {
+    const c = ctx;
+    c.save();
+    // yerdeki şekiller (çatlak, gölge) önce
+    for (const it of VFX.items) {
+      const t = it.t - (it.delay || 0); if (t < 0) continue; const p = t / it.life, fade = 1 - p;
+      if (it.kind === 'crack') {
+        const grow = Math.min(1, t / 0.15); c.lineCap = 'round';
+        for (const pts of it.lines) { const n = Math.max(2, Math.ceil(pts.length * grow));
+          c.globalAlpha = Math.min(1, fade * 1.6); c.strokeStyle = '#2a1a12'; c.lineWidth = 4; c.beginPath(); pts.slice(0, n).forEach(([px, py], i) => i ? c.lineTo(it.x + px, it.y + py) : c.moveTo(it.x + px, it.y + py)); c.stroke();
+          c.globalAlpha = fade * 0.9; c.strokeStyle = it.color; c.lineWidth = 1.6; c.stroke(); }
+      } else if (it.kind === 'spikes') {
+        for (const sp of it.list) { const st = t - sp.d; if (st < 0) continue;
+          const k = st < 0.12 ? st / 0.12 : st > it.life - 0.25 ? Math.max(0, (it.life - st) / 0.25) : 1;
+          c.globalAlpha = it.style === 'ice' ? 0.92 : 1; drawSpike(c, sp, it.style, k * (st < 0.12 ? 1.08 : 1), it.x + sp.dx, it.y + sp.dy);
+          if (st < 0.14 && it.style !== 'spear') { c.save(); c.globalCompositeOperation = 'lighter'; glowAt(c, it.x + sp.dx, it.y + sp.dy - sp.h * 0.5, sp.h * 0.6, it.style === 'ice' ? '#8fdcff' : '#ffb060', 0.5 * (1 - st / 0.14)); c.restore(); }
+        }
+        if (it.style === 'ice' && t > it.life - 0.26 && !it.burst) { it.burst = true; shards(it.x, it.y - 30, 20, ICE, 260); }
+      } else if (it.kind === 'runes') {
+        c.globalAlpha = Math.sin(Math.min(1, p) * Math.PI); c.strokeStyle = it.color; c.lineWidth = 2.5;
+        c.beginPath(); c.ellipse(it.x, it.y, it.r, it.r * 0.55, 0, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(it.x, it.y, it.r * 0.7, it.r * 0.38, 0, 0, TAU); c.stroke();
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + clock * 1.5; c.beginPath(); c.moveTo(it.x + Math.cos(a) * it.r, it.y + Math.sin(a) * it.r * 0.55); c.lineTo(it.x + Math.cos(a + 2.1) * it.r, it.y + Math.sin(a + 2.1) * it.r * 0.55); c.stroke(); }
+      }
+    }
+    c.globalAlpha = 1;
+    // normal karışımlı parçacıklar: duman, kırık parçalar, yapraklar
+    for (const q of VFX.parts) {
+      if (q.k !== 'puff' && q.k !== 'shard' && q.k !== 'leaf') continue;
+      const p = q.t / q.life, fade = 1 - p;
+      if (q.k === 'puff') { c.globalAlpha = (q.alpha ?? 0.5) * fade * Math.min(1, q.t * 8); c.fillStyle = q.color; c.beginPath(); c.arc(q.x, q.y, q.size * (0.6 + p * 0.9), 0, TAU); c.fill(); }
+      else { c.globalAlpha = Math.min(1, fade * 2); c.save(); c.translate(q.x, q.y); c.rotate(q.rot); c.fillStyle = q.color;
+        if (q.k === 'leaf') { c.beginPath(); c.ellipse(0, 0, q.size, q.size * 0.45, 0, 0, TAU); c.fill(); }
+        else { c.beginPath(); c.moveTo(0, -q.size); c.lineTo(q.size * 0.55, 0); c.lineTo(0, q.size * 0.8); c.lineTo(-q.size * 0.5, 0); c.closePath(); c.fill(); c.strokeStyle = '#ffffff88'; c.lineWidth = 0.8; c.stroke(); }
+        c.restore(); }
+    }
+    // ışık katmanı: toplanarak parlayan her şey
+    c.globalCompositeOperation = 'lighter';
+    for (const it of VFX.items) {
+      const t = it.t - (it.delay || 0); if (t < 0) continue; const p = Math.min(1, t / it.life), fade = 1 - p;
+      if (it.kind === 'ring') {
+        const r = it.r0 + (it.r1 - it.r0) * (1 - Math.pow(1 - p, 3));
+        c.globalAlpha = fade; c.strokeStyle = it.color; c.lineWidth = Math.max(1, it.w * fade);
+        if (it.dash) { c.setLineDash([10, 8]); c.lineDashOffset = -clock * 40; }
+        c.beginPath(); c.ellipse(it.x, it.y, r, r * 0.55, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+        c.globalAlpha = fade * 0.5; c.lineWidth = Math.max(1, it.w * fade * 0.35); c.strokeStyle = '#ffffff'; c.stroke();
+      } else if (it.kind === 'flare') {
+        glowAt(c, it.x, it.y, it.r * (0.7 + p * 0.5), it.color, fade * 1.1);
+      } else if (it.kind === 'pillar') {
+        const a = p < 0.15 ? p / 0.15 : fade / 0.85, w = it.w * (p < 0.15 ? 0.4 + p / 0.15 * 0.6 : 1);
+        const g = c.createLinearGradient(it.x - w / 2, 0, it.x + w / 2, 0);
+        g.addColorStop(0, it.color + '00'); g.addColorStop(0.35, it.color + 'aa'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(0.65, it.color + 'aa'); g.addColorStop(1, it.color + '00');
+        c.globalAlpha = a * 0.9; c.fillStyle = g; c.fillRect(it.x - w / 2, it.y - it.h, w, it.h);
+        glowAt(c, it.x, it.y, w * 1.4, it.color, a);
+      } else if (it.kind === 'rays') {
+        c.globalAlpha = fade * 0.85; c.fillStyle = it.color;
+        for (let i = 0; i < it.n; i++) { const a = it.a0 + i / it.n * TAU, l = it.len * (0.5 + 0.5 * ((i * 7919) % 5) / 4) * (0.4 + p * 0.8), w = (it.w ?? 6) * fade;
+          c.beginPath(); c.moveTo(it.x + Math.cos(a + 1.57) * w, it.y + Math.sin(a + 1.57) * w * 0.6); c.lineTo(it.x + Math.cos(a) * l, it.y + Math.sin(a) * l * 0.6); c.lineTo(it.x - Math.cos(a + 1.57) * w, it.y - Math.sin(a + 1.57) * w * 0.6); c.closePath(); c.fill(); }
+      } else if (it.kind === 'arc' || it.kind === 'spin') {
+        const sweep = it.kind === 'spin' ? TAU * 1.2 : 1;
+        const a0 = it.kind === 'spin' ? clock * 0 + p * sweep * (it.dir || 1) : it.a0, a1 = it.kind === 'spin' ? a0 + 2.4 * (it.dir || 1) : it.a0 + (it.a1 - it.a0) * Math.min(1, p * 2.2);
+        const sy = it.tall ? 0.45 : 0.6;
+        for (const [wk, col, al] of [[1, it.color, 0.9], [0.35, '#ffffff', 1]]) {
+          c.globalAlpha = fade * al; c.strokeStyle = col; c.lineWidth = Math.max(1, it.w * wk * (0.4 + fade * 0.6)); c.lineCap = 'round';
+          c.beginPath(); c.ellipse(it.x, it.y, it.r, it.r * sy, 0, Math.min(a0, a1), Math.max(a0, a1)); c.stroke();
+        }
+      } else if (it.kind === 'streak') {
+        const a = Math.atan2(it.y2 - it.y1, it.x2 - it.x1), L = Math.hypot(it.x2 - it.x1, it.y2 - it.y1), grow = Math.min(1, p * 4);
+        c.save(); c.translate(it.x1, it.y1); c.rotate(a);
+        const g = c.createLinearGradient(0, 0, L, 0); g.addColorStop(0, it.color + '00'); g.addColorStop(0.6, it.color); g.addColorStop(1, '#ffffff');
+        c.globalAlpha = fade; c.fillStyle = g; const w = it.w * fade;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(L * grow, -w / 2); c.lineTo(L * grow + w, 0); c.lineTo(L * grow, w / 2); c.closePath(); c.fill(); c.restore();
+        glowAt(c, it.x1 + (it.x2 - it.x1) * grow, it.y1 + (it.y2 - it.y1) * grow, it.w * 2, it.color, fade);
+      } else if (it.kind === 'bolt') {
+        if (!it.pts || (it.seed++ % 3 === 0)) { const n = 9; it.pts = []; for (let i = 0; i <= n; i++) { const k = i / n, j = i && i < n ? 18 : 0; it.pts.push([it.x1 + (it.x2 - it.x1) * k + R(-j, j), it.y1 + (it.y2 - it.y1) * k + R(-j, j)]); } }
+        for (const [wk, col] of [[it.w * 3.5, it.color], [it.w, '#ffffff']]) { c.globalAlpha = fade; c.strokeStyle = col; c.lineWidth = wk; c.lineJoin = 'round';
+          c.beginPath(); it.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
+      } else if (it.kind === 'hexShield') {
+        const a = Math.sin(Math.min(1, p) * Math.PI); c.globalAlpha = a * 0.8; c.strokeStyle = it.color; c.lineWidth = 2;
+        for (let i = 0; i < 6; i++) { const ang = i / 6 * TAU + clock; const hx = it.x + Math.cos(ang) * it.r * 0.62, hy = it.y + Math.sin(ang) * it.r * 0.5;
+          c.beginPath(); for (let k = 0; k < 6; k++) { const q = k / 6 * TAU; c[k ? 'lineTo' : 'moveTo'](hx + Math.cos(q) * 13, hy + Math.sin(q) * 13); } c.closePath(); c.stroke(); }
+        glowAt(c, it.x, it.y, it.r * 1.5, it.color, a * 0.6);
+      } else if (it.kind === 'cross') {
+        const a = Math.sin(Math.min(1, p) * Math.PI), y = it.y - p * 30; c.globalAlpha = a; c.fillStyle = it.color;
+        c.fillRect(it.x - 3, y - 10, 6, 20); c.fillRect(it.x - 10, y - 3, 20, 6); glowAt(c, it.x, y, 22, it.color, a * 0.7);
+      } else if (it.kind === 'wings') {
+        const a = Math.sin(Math.min(1, p) * Math.PI), s = 0.8 + p * 0.4; c.globalAlpha = a * 0.8; c.fillStyle = it.color;
+        for (const side of [-1, 1]) for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(it.x + side * (24 + i * 13) * s, it.y - 8 + i * 6, 22 * s, 7 * s, side * (0.5 + i * 0.18), 0, TAU); c.fill(); }
+        glowAt(c, it.x, it.y, 80 * s, it.color, a * 0.6);
+      } else if (it.kind === 'ghost') {
+        glowAt(c, it.x, it.y - 22, 26, it.color, fade * 0.8);
+      } else if (it.kind === 'faller') {
+        const pf = Math.min(1, t / it.life);
+        const sx = it.x + (it.dx || 0) * (1 - pf), sy = it.y + (it.dy0 != null ? it.dy0 * (1 - pf) : -it.h * (1 - pf));
+        if (pf < 1) {
+          if (it.art === 'meteor') { glowAt(c, sx, sy, 60, '#ff7a2a', 1); glowAt(c, sx, sy, 26, '#fff0b0', 1); if (Math.random() < vfxQ()) embers(sx, sy, 2, '#ff8a3a', 10, { rise: 20 }); }
+          else if (it.art === 'spirit') { glowAt(c, sx, sy - 20, 30, it.color, 1); if (Math.random() < vfxQ() * 0.6) wisps(sx, sy - 10, 1, it.color, 6); }
+          else { const L = it.art === 'arrow' ? 26 : 18; c.globalAlpha = 1; c.strokeStyle = it.color; c.lineWidth = it.art === 'arrow' ? 2 : 4; c.beginPath(); c.moveTo(sx, sy - L); c.lineTo(sx, sy); c.stroke(); glowAt(c, sx, sy, 10, it.color, 0.9); }
+        } else if (!it.hit) { it.hit = true; it.onHit?.(it.x, it.y); it.done = true; }
+      }
+    }
+    for (const q of VFX.parts) {
+      if (q.k === 'puff' || q.k === 'shard' || q.k === 'leaf') continue;
+      const p = q.t / q.life, fade = 1 - p;
+      if (q.k === 'spark') { const sp = Math.hypot(q.vx, q.vy), L = Math.min(22, sp * 0.05 + 3);
+        c.globalAlpha = fade; c.strokeStyle = q.color; c.lineWidth = q.size; c.lineCap = 'round'; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x - q.vx / (sp || 1) * L, q.y - q.vy / (sp || 1) * L); c.stroke(); }
+      else glowAt(c, q.x, q.y, q.size * (q.k === 'wisp' ? 1.6 : 1) * (0.6 + 0.4 * Math.sin(q.t * 20 + q.size)), q.color, fade * (q.k === 'wisp' ? 0.8 : 1));
+    }
+    c.restore();
+  }
+  function vfxFlash(w, h) {
+    const f = VFX.flash; if (!f) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.a * (1 - f.t / f.life); ctx.fillStyle = f.color; ctx.fillRect(0, 0, w, h); ctx.restore();
+  }
+
+  return { vfxScan, vfxStep, vfxDraw, vfxFlash, VFX };
+  })();
+
   function drawEffect(f) {
     f.life ??= f.t;
     const p = Math.max(0, Math.min(1, 1 - f.t / f.life)), fade = 1 - p;
@@ -16157,6 +16498,7 @@ function boot(saved) {
       (den ? f.type === 'ring' && f.heavy : ['ring', 'quake', 'lightning', 'bash', 'blast'].includes(f.type)) &&
       (f.shaken = true))) shake = den ? 0.09 : 0.17;
     shake = Math.max(0, shake - dt);
+    vfxScan(); vfxStep(dt); shake = Math.max(shake, VFX.shake);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#1b2230'; ctx.fillRect(0, 0, w, height);
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
@@ -16300,9 +16642,11 @@ function boot(saved) {
     }
     if (game.recall > 0) drawRecall(h);
     for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner' && f.type !== 'recall-portal') drawEffect(f);
+    vfxDraw();
     for (const f of game.fx) if (f.type === 'text') drawEffect(f);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vfxFlash(w, height);
     drawSkillAimPreview(w, height);
     if (!game.rift) drawNightRain(w, height);
     drawHud(w, height);
