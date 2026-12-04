@@ -20465,19 +20465,19 @@ function boot(saved) {
   startNet().catch(() => {});
   updatePanel();
   requestAnimationFrame(frame);
-  if (hot) { saver.attach(hot.saveId, hot.orphan); nameCheck(); }
-  else {
-    setLoading(true, false);   // hesap ekranındayken hiçbir şey kayda yazılmaz
-    authGate().then(() => { setLoading(true);
-    return saver.load(); }).then(({ game: next, restored }) => {
-      swapGame(next);
-      greet(restored && { type: 'banner', text: 'Kaldığın yerden devam ediyorsun', color: '#ffe08a', size: 22, t: 3 });
-      setLoading(false); last = performance.now(); updatePanel(); updateSaveStatus(); nameCheck();
-    }).catch(error => {
-      console.error(error);
-      saveFailed = true; setLoading(false); last = performance.now(); updatePanel(); updateSaveStatus(); nameCheck();
-    });
-  }
+  // Her açılışta giriş/karakter seçimi gösterilir. Sıcak yenileme kaydı bu akışı atlamaz.
+  setLoading(true, false);   // hesap ekranındayken hiçbir şey kayda yazılmaz
+  authGate().then(() => {
+    setLoading(true);
+    return saver.load();
+  }).then(({ game: next, restored }) => {
+    swapGame(next);
+    greet(restored && { type: 'banner', text: 'Kaldığın yerden devam ediyorsun', color: '#ffe08a', size: 22, t: 3 });
+    setLoading(false); last = performance.now(); updatePanel(); updateSaveStatus(); nameCheck();
+  }).catch(error => {
+    console.error(error);
+    saveFailed = true; setLoading(false); last = performance.now(); updatePanel(); updateSaveStatus(); nameCheck();
+  });
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
 else FB_READY.then(() => boot({}));
