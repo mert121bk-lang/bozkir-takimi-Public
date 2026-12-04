@@ -9877,7 +9877,7 @@ const ART_OF = { savasci: 'savasci', suikastci: 'okcu', okcu: 'okcu', buyucu: 's
 // Arka tarafı gövdenin üstüne yeniden çizilir, omuzda renkli pelerin yakası durur, lider pelerininde parıltı ve ışık çizgisi en üstte kalır.
 // Ak Hakan gibi krallık pelerini: omuzlardan ayak bileğine inen, iki yandan görünen geniş manto; altın kenarlı
 function drawRoyalMantle(c, C, o, bob) {
-  const wave = Math.sin(o.t * 4) * 1.6, wind = o.moving ? 3.5 + 4 * Math.min(1, Math.abs(o.glideX || 0) + Math.abs(o.glideY || 0)) : 0, hem = 20 + bob;
+  const wave = Math.sin(o.t * 4) * 1.6, wind = o.moving ? 4 : 0, hem = 20 + bob;
   const L = [-10, -9.5 + bob], R = [10, -9.5 + bob];
   const lx = -21 - wind - wave * .5, rx = 20 - wind * .4 + wave * .4;
   const body = blend(c, lx, 0, rx, 0, tone(C.color, -.28), tone(C.color, -.05), C.color, tone(C.color, -.08), tone(C.color, -.3));
@@ -10214,17 +10214,24 @@ function drawHuman(c, variant, o) {
   if (worn.hair != null && HAIR_TONES[worn.hair]) L = { ...L, hair: HAIR_TONES[worn.hair] };
   const { step, bob } = gait(o), sw = o.swing, hy = -15 + bob;
   const alive = !o.fallen, glowKey = alive ? worn.glow : null, wp = o.weapon || WDEFAULT;
+  // 8 yön: f3 = önden çapraz (eski çizim), side = yan, front = tam ön, back = arka, b3 = arkadan çapraz. Sol/sağ ayna ile çözülür.
+  const V = alive && !o.portrait ? (o.view || 'f3') : 'f3', back = V === 'back' || V === 'b3';
+  if (V === 'side') c.scale(0.92, 1);
+  else if (V === 'front' || V === 'back') c.scale(1.04, 1);
 
   const dyed = alive && worn.dye && DYES[worn.dye] && (worn.aura || worn.wings);
+  const wingsNow = () => { if (dyed && !ART_LITE) { c.save(); c.filter = `hue-rotate(${DYES[worn.dye].deg}deg)`; } if (alive && worn.wings) drawWings(c, worn.wings, o.t, o.moving, bob); if (dyed && !ART_LITE) c.restore(); };
   if (dyed && !ART_LITE) { c.save(); c.filter = `hue-rotate(${DYES[worn.dye].deg}deg)`; }
   if (alive && worn.aura) drawAura(c, worn.aura, o.t, false);
-  if (alive && worn.wings) drawWings(c, worn.wings, o.t, o.moving, bob);
   if (dyed && !ART_LITE) c.restore();
+  wingsNow();
 
-  if (!outfit && !worn.lead && !isCape(worn.cape)) drawFieldCloth(c, variant, bob, o);
+  if (!outfit && !worn.lead && !isCape(worn.cape) && !back) drawFieldCloth(c, variant, bob, o);
   const royal = alive && !worn.lead && isCape(worn.cape) && CAPES[worn.cape].royal;
-  if (royal) drawRoyalMantle(c, CAPES[worn.cape], o, bob);
-  if (!royal && (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive))) {
+  // Arkadan bakınca pelerin gövdenin önünde, sırtı kaplayan geniş bir parça olarak çizilir
+  const backCape = !back || !alive ? null : worn.lead ? { color: '#ffd23f', trim: '#fff1a8', emblem: 'star' } : isCape(worn.cape) ? CAPES[worn.cape] : outfit ? { color: L.cape, trim: tone(L.cape, 0.35) } : role === 'hero' ? { color: '#b3332f', trim: '#f2c14e' } : null;
+  if (royal && !back) drawRoyalMantle(c, CAPES[worn.cape], o, bob);
+  if (!back && !royal && (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive))) {
     const wave = Math.sin(o.t * 5) * 1.5 + (o.moving ? 5 : 0), cape = worn.lead ? '#ffd23f' : isCape(worn.cape) ? CAPES[worn.cape].color : outfit ? L.cape : '#b3332f';
     const big = worn.lead || isCape(worn.cape);
     if (big) { if (worn.lead) { const pu = 0.5 + 0.5 * Math.sin(o.t * 3); glow(c, -10, 5 + bob, 40, '255,200,70', 0.75 + pu * 0.2); glow(c, -12, 8 + bob, 26, '255,240,150', 0.6); } c.save(); c.translate(-5, -7 + bob); c.scale(worn.lead ? 1.9 : 1.35, worn.lead ? 1.5 : 1.2); c.translate(5, 7 - bob); }
@@ -10235,13 +10242,14 @@ function drawHuman(c, variant, o) {
     if (worn.lead) { stroke(c, [[-5, -7 + bob], [-13 - wave / 2, 1 + bob], [-17 - wave, 14 + bob], [-13 - wave / 2, 10 + bob]], '#fff1a8', 1.4); oval(c, -10 - wave / 2, 4 + bob, 1.6, 1.6, '#fff8d6'); { const sp = [[-14 - wave * 0.7, 8 + bob]]; const pts = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? 2.2 : 5, a = -Math.PI / 2 + k * Math.PI / 5; pts.push([sp[0][0] + Math.cos(a) * r, sp[0][1] + Math.sin(a) * r]); } shape(c, pts, '#fff6c0', '#8a5a08', 0.9); }
     }
   }
-  if (variant === 'okcu') {
-    c.save(); c.translate(-9, -3 + bob); c.rotate(-0.55);
+  const quiver = () => {
+    c.save(); c.translate(back ? -2 : -9, -3 + bob); c.rotate(back ? -0.35 : -0.55);
     for (const dx of [-2.6, 0, 2.6]) { stroke(c, [[dx, -8], [dx, -16]], '#e9dcc0', 1.3); shape(c, [[dx - 2.2, -14.5], [dx + 2.2, -14.5], [dx, -20]], '#e8695a', OUT, 0.8); }
     box(c, -4.4, -9, 8.8, 19, 3.4, blend(c, -4, 0, 4, 0, '#8e5c34', '#5d3a20'), OUT);
     stroke(c, [[-4, -4], [4, -4]], '#d9a93f', 1.6);
     c.restore();
-  }
+  };
+  if (variant === 'okcu' && !back) quiver();
   // Başın arkasında kalan saçlar
   if (role === 'sifaci') {
     const sway = Math.sin(o.t * 2.2) * 1.2 - (o.moving ? 2.5 : 0);
@@ -10271,6 +10279,7 @@ function drawHuman(c, variant, o) {
       c.restore();
     }
   }
+  if (back) { if (role === 'savasci') shieldArm(); nearArm(); }
 
   if (role !== 'sifaci') {
     for (const [x, s, dim] of [[-4, step, -0.22], [4, -step, 0]]) {
@@ -10295,8 +10304,8 @@ function drawHuman(c, variant, o) {
       }
     }
     box(c, -8.2, 2.8 + bob, 16.4, 3.8, 1.4, '#4a2f1c', OUT);
-    box(c, -1.4, 2 + bob, 5, 5.4, 1.4, blend(c, 0, 2 + bob, 0, 7 + bob, '#ffe27a', '#c98f1f'), OUT);
-    if (!outfit) {
+    if (!back) box(c, -1.4, 2 + bob, 5, 5.4, 1.4, blend(c, 0, 2 + bob, 0, 7 + bob, '#ffe27a', '#c98f1f'), OUT);
+    if (!outfit && !back) {
       if (role === 'hero') {
         curve(c, [-5.4, -7.2 + bob], [[6.4, -7.2 + bob], [6.2, -1 + bob, 1, 2 + bob], [-4.6, -1 + bob, -5.4, -7.2 + bob]], blend(c, 0, -7 + bob, 0, 2 + bob, '#fff6c8', '#e2a62c'), OUT, 1);
         star(c, 0.6, -3.4 + bob, 2.8, 1.2, 5, '#d8392f');
@@ -10326,11 +10335,11 @@ function drawHuman(c, variant, o) {
     if (!outfit) { glow(c, 1, 3.2 + bob, 5, '130,255,190', 0.7); oval(c, 1, 3.2 + bob, 2.2, 2.2, '#c9ffe0'); }
   }
 
-  if (outfit) drawOutfitTrim(c, outfit, bob, L, step, female);
+  if (outfit) { if (!back) drawOutfitTrim(c, outfit, bob, L, step, female); }
   else {
     classBody(c, role, o, bob, L, variant, female);
     if (armorArt) drawEquippedArmor(c, variant, bob, armorArt);
-    else drawClassInsignia(c, variant, bob);
+    else if (!back) drawClassInsignia(c, variant, bob);
   }
   // Omuzluklar
   if (!armorArt && (role === 'hero' || role === 'savasci' || outfit === 'altin' || outfit === 'ejder' || outfit === 'gumusnobet' || outfit === 'iblis' || (!female && (outfit || role === 'suikastci' || role === 'okcu')))) {
@@ -10357,6 +10366,7 @@ function drawHuman(c, variant, o) {
     stroke(c, [[-5.1, 5.4 + bob], [-2.1, 6.8 + bob]], tone(L.body, -0.3), 0.75);
   }
 
+  if (back) { if (backCape) drawRoyalMantle(c, backCape, o, bob); if (variant === 'okcu') quiver(); }
   // Head proportion and expression share the same transform as helmets and hair.
   const headScale = variant === 'savasci' || variant === 'mizrakli' ? 0.89 : 0.86;
   c.save();
@@ -10368,7 +10378,19 @@ function drawHuman(c, variant, o) {
   skin.addColorStop(0.57, skinTone[0]);
   skin.addColorStop(1, tone(skinTone[1], -0.07));
   oval(c, 0, hy, HEAD, HEAD, skin);
-  if (role !== 'sifaci') { oval(c, -5.6, hy + 2, 2.2, 2.7, OUT); oval(c, -5.4, hy + 2, 1.4, 1.9, '#e9b389'); }
+  if (back) {
+    // Arkadan: yüz görünmez, ensede saç; çaprazda bir kulak görünür
+    const sh = V === 'b3' ? 1.6 : 0, longHair = female || role === 'okcu' || role === 'sifaci';
+    if (V === 'b3') { oval(c, 8.2, hy + 2, 2.2, 2.7, OUT); oval(c, 8, hy + 2, 1.4, 1.9, '#e9b389'); }
+    curve(c, [-HEAD - 0.6 + sh, hy + 3], [[-HEAD - 1.4 + sh, hy - HEAD - 2, sh, hy - HEAD - 1.2], [HEAD + 1.4 + sh, hy - HEAD - 2, HEAD + 0.4 + sh, hy + 3], [HEAD * 0.6 + sh, hy + (longHair ? 6 : 7.5), sh, hy + (longHair ? 6.5 : 8)], [-HEAD * 0.6 + sh, hy + (longHair ? 6 : 7.5), -HEAD - 0.6 + sh, hy + 3]], blend(c, 0, hy - HEAD, 0, hy + 8, tone(base.hair, 0.18), tone(base.hair, -0.3)), OUT, 1.2);
+    bend(c, -4 + sh, hy - 7, 0 + sh, hy - 9.5, 4 + sh, hy - 7, tone(base.hair, 0.4), 1.1);
+    for (const x of [-4, 0, 4]) stroke(c, [[x + sh, hy - 4], [x * 1.1 + sh, hy + 4]], tone(base.hair, -0.42), 0.8);
+    if (longHair) curve(c, [-6 + sh, hy + 4], [[-8 + sh, hy + 14, -3 + sh, hy + 19], [sh, hy + 21, 3 + sh, hy + 19], [8 + sh, hy + 14, 6 + sh, hy + 4]], blend(c, 0, hy + 4, 0, hy + 20, base.hair, tone(base.hair, -0.32)), OUT, 1.1);
+  } else {
+  const fx = V === 'front' ? -4.4 : V === 'side' ? 1.8 : 0;
+  c.save(); c.translate(fx, 0);
+  if (V === 'front') { for (const ex of [-9.4 - fx, 9.4 - fx]) { oval(c, ex, hy + 2, 2, 2.6, OUT); oval(c, ex, hy + 2, 1.3, 1.8, '#e9b389'); } }
+  else if (role !== 'sifaci') { oval(c, -5.6 - fx * 0.8, hy + 2, 2.2, 2.7, OUT); oval(c, -5.4 - fx * 0.8, hy + 2, 1.4, 1.9, '#e9b389'); }
   bend(c, -4.3, hy + 5, -1.8, hy + 7.7, 1.6, hy + 8.2, '#592e2a39', 0.85);
   oval(c, 0.3, hy + 4.4, 1.65, 0.85, 'rgba(209,106,94,.21)');
   const blink = !o.fallen && o.t > 0 && (o.t + Object.keys(ROLES).indexOf(variant)*0.39)%4.7 > 4.52;
@@ -10381,16 +10403,24 @@ function drawHuman(c, variant, o) {
   else bend(c, 3.2, hy + 5.6, 5, hy + 7, 6.8, hy + 5.4, female ? '#d4506a' : '#9a4a3a', female ? 1.5 : 1.1);
   if (female) { stroke(c, [[0.2, hy - 1.2], [-0.8, hy - 2.6]], OUT, 1.1); stroke(c, [[4.6, hy - 1.8], [5.2, hy - 3.2]], OUT, 1); stroke(c, [[5.4, hy - 1.2], [4.8, hy - 2.6]], OUT, 1.1); stroke(c, [[9.8, hy - 1.8], [10.6, hy - 3.2]], OUT, 1); }
 
+  c.restore();
   // Sakal ve ön saçlar
   if (role === 'savasci' && !female) {
+    c.save(); c.translate(fx, 0);
     curve(c, [-5, hy + 3], [[-1, hy + 6, 3, hy + 4.4], [5, hy + 5.4, 6, hy + 4.6], [7.6, hy + 3.8, 10, hy + 3.4], [11.4, hy + 9, 7, hy + 11], [6, hy + 15, 3.4, hy + 13], [1, hy + 14.6, -0.4, hy + 11.4], [-5.4, hy + 10.4, -5, hy + 3]], blend(c, 0, hy + 3, 0, hy + 15, base.hair, tone(base.hair, -0.35)), OUT, 1.2);
     bend(c, 2.6, hy + 5.6, 5, hy + 4.4, 7.8, hy + 5.4, tone(base.hair, 0.25), 1.6);
     for (const x of [1, 4.4, 7.4]) stroke(c, [[x, hy + 8], [x - 0.8, hy + 11.4]], 'rgba(90,30,10,.45)', 0.9);
+    c.restore();
   } else if (role === 'sifaci') {
     curve(c, [-9.6, hy + 1], [[-11, hy - 11, 1, hy - 11], [12, hy - 10.4, 10.4, hy - 1], [8, hy - 5, 5.4, hy - 4], [4.4, hy - 7, 1, hy - 4], [-1, hy - 7, -4, hy - 3.4], [-6, hy - 1, -6.4, hy + 7], [-10, hy + 6, -9.6, hy + 1]], blend(c, 0, hy - 11, 0, hy + 6, tone(base.hair, 0.3), tone(base.hair, -0.12)), OUT, 1.2);
+  } else if (V === 'front') {
+    // Tam önden: ortadan ikiye ayrılan simetrik perçem
+    curve(c, [-10.4, hy + 3], [[-11.4, hy - 11.6, 0, hy - 11.6], [11.4, hy - 11.6, 10.4, hy + 3], [8.6, hy - 3, 6.4, hy - 4.6], [4, hy - 3, 2, hy - 6.4], [0, hy - 4], [-2, hy - 6.4], [-4, hy - 3, -6.4, hy - 4.6], [-8.6, hy - 3, -10.4, hy + 3]], blend(c, 0, hy - 11, 0, hy + 3, tone(base.hair, 0.2), tone(base.hair, -0.2)), OUT, 1.2);
+    bend(c, -5, hy - 8, 0, hy - 10.4, 5, hy - 8, tone(base.hair, 0.42), 1.2);
   } else {
     curve(c, [-10, hy + 2], [[-11, hy - 11, 1, hy - 11], [12, hy - 10, 10.2, hy - 2], [8.4, hy - 4.6], [7, hy - 2.6], [4.6, hy - 6], [2.4, hy - 3.2], [-0.4, hy - 6.4], [-3.4, hy - 2], [-5, hy - 4], [-6.6, hy + 4]], blend(c, 0, hy - 11, 0, hy + 3, tone(base.hair, 0.2), tone(base.hair, -0.2)), OUT, 1.2);
     bend(c, -6, hy - 6, -1, hy - 10, 5, hy - 8, tone(base.hair, 0.42), 1.2);
+  }
   }
 
   if (!outfit && !helmetArt) classHead(c, role, o, hy, variant, female);
@@ -10408,7 +10438,7 @@ function drawHuman(c, variant, o) {
   } else if (role === 'savasci') {
     for (const side of [-1, 1]) curve(c, [side * 8, hy - 7.6], [[side * 18, hy - 8, side * 16.6, hy - 20], [side * 13, hy - 13, side * 5.6, hy - 11.6]], blend(c, 0, hy - 20, 0, hy - 7, '#fff8e4', '#c2a876'), OUT, 1.2);
     curve(c, [-10.2, hy - 2], [[-10.6, hy - 14, 0, hy - 13.8], [10.8, hy - 14, 10.6, hy - 3.4], [4, hy - 5.6, -1, hy - 5], [-5.4, hy - 4.4, -10.2, hy - 2]], blend(c, -9, hy - 13, 9, hy - 3, '#eef2f9', '#9aa4b8', '#5f687d'), OUT, 1.4);
-    stroke(c, [[0.4, hy - 13], [0.4, hy - 5.2]], '#707a90', 2.4); shape(c, [[3.4, hy - 5.4], [5.8, hy - 5.6], [4.8, hy + 2]], '#8b94a8', OUT, 1);
+    stroke(c, [[0.4, hy - 13], [0.4, hy - 5.2]], '#707a90', 2.4); if (!back) shape(c, [[3.4, hy - 5.4], [5.8, hy - 5.6], [4.8, hy + 2]], '#8b94a8', OUT, 1);
     for (const x of [-6.6, -2.8, 3.8, 7.4]) oval(c, x, hy - 6.4, 0.9, 0.9, '#f2c14e');
   } else if (role === 'okcu') {
     curve(c, [-10.8, hy + 5], [[-16.4, hy - 13.4, 0.6, hy - 13.4], [8, hy - 13, 12.4, hy - 3.6], [6, hy - 7.4, 1, hy - 5.8], [-4.4, hy - 4, -3.4, hy + 1], [-4.2, hy + 6]], blend(c, -12, hy - 12, 6, hy + 4, tone(L.body, 0.28), tone(L.body, -0.25)), OUT, 1.4);
@@ -10440,7 +10470,17 @@ function drawHuman(c, variant, o) {
     return;
   }
 
+  if (!back) nearArm();
+  if (role === 'savasci' && !back) shieldArm();
+  if (alive && (worn.lead || isCape(worn.cape)) && !back) capeFront(c, o, worn, bob);
+  if (outfit && alive) drawOutfitAura(c, outfit, o.t);
+  if (alive && worn.aura) { const df = dyed && !ART_LITE; if (df) { c.save(); c.filter = `hue-rotate(${DYES[worn.dye].deg}deg)`; } drawAura(c, worn.aura, o.t, true); if (df) c.restore(); }
+  if (alive && worn.pet) drawPet(c, worn.pet, o.t, o.moving);
+  c.restore();
+  return;
+
   // Yakındaki kol ve silah
+  function nearArm() {
   const sleeve = role === 'savasci' && !outfit ? '#8b93a6' : tone(L.body, 0.08);
   const hand = (x, y) => { oval(c, x, y, 3.5, 3.5, OUT); oval(c, x, y, 2.6, 2.6, role === 'hero' || role === 'savasci' ? '#a9744a' : SKIN); if (alive && worn.gloves) gloveFx(c, x, y, o.t, worn.gloves); };
   c.save();
@@ -10481,8 +10521,8 @@ function drawHuman(c, variant, o) {
     hand(0, 0);
   }
   c.restore();
-
-  if (role === 'savasci') {
+  }
+  function shieldArm() {
     oval(c, -7.4, 3.4 + bob, 9.2, 10.6, OUT);
     oval(c, -7.4, 3.4 + bob, 7.9, 9.3, blend(c, -15, -5 + bob, 0, 12 + bob, '#f4f7ff', '#7d879b'));
     oval(c, -7.4, 3.4 + bob, 6, 7.3, blend(c, -12, -3 + bob, -3, 10 + bob, tone(outfit ? L.body : '#b5493a', 0.2), tone(outfit ? L.body : '#8f3b2c', -0.2)));
@@ -10490,11 +10530,6 @@ function drawHuman(c, variant, o) {
     star(c, -7.4, 3.4 + bob, 5, 2, 4, '#f2c14e', OUT);
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.5; oval(c, -7.4 + Math.cos(a) * 6.9, 3.4 + bob + Math.sin(a) * 8.3, 0.8, 0.8, '#525a70'); }
   }
-  if (alive && (worn.lead || isCape(worn.cape))) capeFront(c, o, worn, bob);
-  if (outfit && alive) drawOutfitAura(c, outfit, o.t);
-  if (alive && worn.aura) { const df = dyed && !ART_LITE; if (df) { c.save(); c.filter = `hue-rotate(${DYES[worn.dye].deg}deg)`; } drawAura(c, worn.aura, o.t, true); if (df) c.restore(); }
-  if (alive && worn.pet) drawPet(c, worn.pet, o.t, o.moving);
-  c.restore();
 }
 
 
@@ -14488,13 +14523,7 @@ function drawCharacterPreview(c, role, look, weapon, t, live = false) {
     c.scale(.99,.99);
   } else { c.translate(57,74); c.scale(look.wings ? 1.04 : 1.18,look.wings ? 1.04 : 1.18); }
   if (live && !look.spirit && look.pet && !look.wings) c.scale(0.91, 0.91);
-  if (live) {
-    // Vitrin ve envanterdeki canlı önizleme yavaşça sekiz yönü gösterir; pelerin ve giyili görünüm de aynı pozla döner.
-    const heading = (Math.floor(t * .34) % 8) * (Math.PI / 4);
-    const face = Math.cos(heading) < -.24 ? -1 : 1;
-    c.rotate(heading - (face < 0 ? Math.PI : 0)); c.scale(face, 1);
-  }
-  drawHuman(c, role, { ...STILL, t, moving:live, walk:live ? t * 7.5 : 0, glideX:live ? .7 : 0, glideY:0, look, weapon });
+  drawHuman(c, role, { ...STILL, t, look, weapon });
   c.restore();
 }
 
@@ -15283,21 +15312,6 @@ function boot(saved) {
     if (ratio > 0) box(ctx, x, y, w * Math.min(1, ratio), h, 2, fill);
   }
 
-  // Karakter yönü sekiz yöne oturtulur; kullanılan çizim sağa bakan temel pozdur.
-  const FACE_STEP = Math.PI / 4;
-  const snapFacing = angle => Math.round(angle / FACE_STEP) * FACE_STEP;
-  function faceToward(a, dx, dy) {
-    if (Math.hypot(dx, dy) < 0.2) return;
-    a.heading = snapFacing(Math.atan2(dy, dx));
-    const facingX = Math.cos(a.heading);
-    if (Math.abs(facingX) > 0.24) a.face = facingX < 0 ? -1 : 1;
-    else if (!a.face) a.face = 1;
-  }
-  function bodyTurn(a) {
-    const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
-    return heading - ((a.face || 1) < 0 ? Math.PI : 0);
-  }
-
   // Yürüme ve yön bilgisi konum değişiminden çıkarılır
   function motion(e, dt, mob = false) {
     let a = motions.get(e.id);
@@ -15305,8 +15319,8 @@ function boot(saved) {
     const dx = e.x - a.x, d = Math.hypot(dx, e.y - a.y);
     if (d > (mob ? 0.015 : 0.15) && d < 60) {
       a.moving = 0.14;
-      if (!mob) faceToward(a, dx, e.y - a.y);
-      else if (Math.abs(dx) > 0.12) a.face = Math.sign(dx);
+      if (Math.abs(dx) > 0.12) a.face = Math.sign(dx);
+      if (!mob) a.heading = Math.atan2(e.y - a.y, dx);
     }
     else a.moving -= dt;
     // Advance the gait by time, not by the size/frequency of coordinate packets.
@@ -15317,11 +15331,15 @@ function boot(saved) {
   }
   // Vuruştan sonraki 0,3 saniye saldırı animasyonudur
   const swingOf = (cd, full) => (cd > 0 && full - cd >= 0 && full - cd < 0.3) ? (full - cd) / 0.3 : null;
+  // 8 yönlü bakış: yön açısı 45°'lik dilimlere bölünür (ekranda y aşağı)
+  const viewOf = h => h == null || !Number.isFinite(h) ? 'f3' : ['side', 'f3', 'front', 'f3', 'side', 'b3', 'back', 'b3'][((Math.round(h / (Math.PI / 4)) % 8) + 8) % 8];
   const pose = (a, swing) => {
     const flow = Math.max(0, Math.min(1, a.moving / .08));
-    return { t:calmMotion ? 0 : clock, walk:a.walk, moving:a.moving > 0, swing, calmMotion,
-      // Sprite yönü ayrıca sekiz yöne döner; bu yüzden hareket eğimi artık yerel ileri eksendedir.
-      glideX:flow, glideY:0 };
+    const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
+    return { t:calmMotion ? 0 : clock, walk:a.walk, moving:a.moving > 0, swing, calmMotion, view: viewOf(a.look ?? a.heading),
+      // drawHuman mirrors local X according to facing, so convert world movement
+      // into the character's local space before leaning and posing the limbs.
+      glideX:Math.cos(heading) * flow * (a.face || 1), glideY:Math.sin(heading) * flow };
   };
 
   const HERO_SCALE = 1.42, MOB_SCALE = 1.27;
@@ -15334,6 +15352,9 @@ function boot(saved) {
     ring(x, y + 18, 24, 9.5, '#ffb04a', 2, [3, 4], -clock * 26);
     if (!calmMotion) for (let k = 0; k < 5; k++) { const q = (clock * 1.5 + k / 5) % 1; oval(ctx, x - 14 + k * 7 + Math.sin(clock * 6 + k * 2) * 3, y + 12 - q * 46, 2.8 * (1 - q) + 0.7, 4 * (1 - q) + 1, `rgba(255,${90 + k * 28},40,${1 - q})`); }
   }
+  let aimPointer = null;   // masaüstünde imlecin ekran konumu: karakter dururken o yöne bakar
+  canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') { aimPointer = null; return; } const r = canvas.getBoundingClientRect(); aimPointer = { sx: e.clientX - r.left, sy: e.clientY - r.top }; });
+  canvas.addEventListener('pointerleave', () => { aimPointer = null; });
   function drawMember(m, a, i) {
     const cast = !calmMotion && !m.down ? game.fx.findLast(f => f.type === 'sig' && f.memberId === m.id) : null;
     const progress = cast ? 1 - cast.t / cast.life : 0;
@@ -15342,10 +15363,19 @@ function boot(saved) {
     const swing = m.down ? null : active && !braced ? Math.max(0, progress / 0.68) : swingOf(m.cd, m.cdMax);
     if (swing != null && m.role !== 'sifaci') {
       const target = liveMob(game, game.members[0].engagedId);
-      if (target) faceToward(a, target.x - m.x, target.y - m.y);
+      if (target) {
+        a.face = target.x >= m.x ? 1 : -1;
+        a.heading = Math.atan2(target.y - m.y, target.x - m.x);
+      }
     }
     if (active && !braced && Math.hypot(cast.tx - cast.cx, cast.ty - cast.cy) > 2) {
-      faceToward(a, cast.tx - cast.cx, cast.ty - cast.cy);
+      if (Math.abs(cast.tx - cast.cx) > 2) a.face = cast.tx >= cast.cx ? 1 : -1;
+      a.heading = Math.atan2(cast.ty - cast.cy, cast.tx - cast.cx);
+    }
+    a.look = null;
+    if (i === 0 && aimPointer && !m.down && a.moving <= 0 && swing == null && !active) {
+      const wx = aimPointer.sx / zoom + cam.x, wy = aimPointer.sy / zoom + cam.y, dx = wx - m.x, dy = wy - (m.y - 10);
+      if (Math.hypot(dx, dy) > 18) { a.look = Math.atan2(dy, dx); if (Math.abs(dx) > 6) a.face = dx >= 0 ? 1 : -1; }
     }
     groundShadow(ctx, m.x + 4, m.y + 20, 27, 8.7, 0.54);
     if (!m.down) {
@@ -15387,15 +15417,13 @@ function boot(saved) {
     if (active) {
       const pulse = Math.sin(Math.PI * progress / 0.68);
       const step = m.role === 'suikastci' ? 11 : m.role === 'mizrakli' ? 9 : 5;
-      const heading = a.heading ?? (a.face > 0 ? 0 : Math.PI);
-      ctx.translate(braced ? 0 : Math.cos(heading) * step * pulse, braced ? -4 * pulse : Math.sin(heading) * step * pulse - 2 * pulse);
+      ctx.translate(braced ? 0 : a.face * step * pulse, braced ? -4 * pulse : -2 * pulse);
       ctx.rotate(a.face * pulse * (braced ? -0.06 : 0.1));
       if (braced) {
         const lift = cast.motion === 'support' ? 24 : 14;
         hoop(ctx, 0, -lift, 15 + 5 * pulse, 19 + 4 * pulse, cast.color, 1.6, -2.5, 0.8);
       }
     }
-    if (!m.down) ctx.rotate(bodyTurn(a));
     ctx.scale(a.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     const appearance = characterAppearance(game, m);
     if (ride || game.lootPet?.owner === m.id) appearance.pet = null;
@@ -16523,15 +16551,6 @@ function boot(saved) {
     const px = e.clientX - r.left - canvas.clientLeft, py = e.clientY - r.top - canvas.clientTop;
     medalMouse = e.pointerType === 'mouse' || e.pointerType === 'pen' ? { x: px, y: py } : null;
     if (e.pointerType !== 'touch' || aimingSkillSlot >= 0) aimingCursor = { x: px, y: py };
-    // Masaüstünde boş alana bakarken karakter imlece döner; hareket varsa hareket yönü korunur.
-    if (!bigMap && !loading && !naming && (e.pointerType !== 'touch' || aimingSkillSlot >= 0)) {
-      const hero = game.members[0], state = motions.get(hero.id);
-      if (hero && !hero.down && state && (state.moving <= .035 || aimingSkillSlot >= 0)) {
-        const bar = skillBarRect(canvas.clientWidth, canvas.clientHeight);
-        const onSkillBar = px >= bar.x && px <= bar.x + bar.w && py >= bar.y && py <= bar.y + bar.h;
-        if (!onSkillBar) faceToward(state, px / zoom + cam.x - hero.x, py / zoom + cam.y - hero.y);
-      }
-    }
     // imleç: canavarın üstünde kılıç, sandık/simge üstünde parıltılı ok
     let cur = '';
     if (medalMouse && !bigMap) {
@@ -21973,7 +21992,7 @@ function boot(saved) {
     // Hızlı giden (binekli, hız buffı) oyuncu geride kalmasın: uzaklık arttıkça yakalama hızı da artar (en çok ~0,1 sn gecikme)
     const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy), stepLen = Math.min(d, Math.max(320 * dt, d * Math.min(1, dt * 10)));
     if (d > 500) { s.x = p.x; s.y = p.y; }
-    else if (d > 0.5) { s.x += dx / d * stepLen; s.y += dy / d * stepLen; s.walk += stepLen * 0.17; s.moving = 0.15; faceToward(s,dx,dy); }
+    else if (d > 0.5) { s.x += dx / d * stepLen; s.y += dy / d * stepLen; s.walk += stepLen * 0.17; s.moving = 0.15; s.heading = Math.atan2(dy,dx); if (Math.abs(dx) > 1) s.face = Math.sign(dx); }
     else s.moving -= dt;
     return s;
   }
@@ -22003,7 +22022,6 @@ function boot(saved) {
     if (transformed) spiritRings(ctx,s.x,s.y+22,hoverTime);
     ctx.save(); ctx.translate(s.x,s.y-HERO_GROUND_OFFSET-(transformed ? 16+Math.sin(hoverTime*3)*3.5 : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
-    else ctx.rotate(bodyTurn(s));
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
     ctx.restore();
