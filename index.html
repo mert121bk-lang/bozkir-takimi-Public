@@ -1667,7 +1667,7 @@ html.touch #joy i {
 @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 520px) {
   html.touch #set-open { left: max(8px, env(safe-area-inset-left, 0px)); top: calc(50% - 50px); bottom: auto; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
   html.touch #set-open::before { content: '⚙'; font-size: 22px; line-height: 1; color: #efe4ff; }
-  html.touch .chat { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; top: calc(50% + 2px); bottom: auto; z-index: 31; }
+  html.touch #chat.chat, html.fs.touch #chat.chat { left: max(8px, env(safe-area-inset-left, 0px)); right: auto; top: calc(50% + 2px); bottom: auto; z-index: 31; }
   html.touch #chat-fab { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
   html.touch #chat-fab::before { content: '💬'; font-size: 20px; line-height: 1; }
   html.touch #chat-fab .chat-badge { position: absolute; top: -5px; right: -7px; margin: 0; font-size: 11px; }
@@ -1710,6 +1710,15 @@ html.touch #joy i {
 #skill-list .sk-detail b { display: block; color: #ffe2a3; } #skill-list .sk-detail b span { color: #cbb99a; font-weight: 600; font-size: 12px; margin-left: 6px; }
 #skill-list .sk-detail small { display: block; color: #d8d0c4; margin-top: 3px; } #skill-list .sk-detail small.next { color: #9ee6a8; }
 .sk-ghost { position: fixed; z-index: 99999; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; border-radius: 6px; border: 2px solid #ffd98a; box-shadow: 0 6px 18px #000a; opacity: .92; }
+
+/* Kısayol çubuğunun MENÜ listesi */
+#bar-menu { position: fixed; z-index: 40; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: min(330px, calc(100vw - 12px)); overflow: auto; padding: 8px; background: linear-gradient(#231f2a, #16141b); border: 1px solid #b09873; border-radius: 8px; box-shadow: 0 0 0 1px #2a1d10, 0 10px 30px #000c; }
+#bar-menu[hidden] { display: none; }
+#bar-menu b { grid-column: 1 / -1; padding: 0 2px 5px; color: #ffe2a0; font: 700 13px var(--display); letter-spacing: .14em; border-bottom: 1px solid #4a4238; margin-bottom: 3px; }
+#bar-menu button { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 4px 8px; text-align: left; font: 600 12.5px var(--body); color: #efe4cc; background: #1e1b22; border: 1px solid #3c362c; border-radius: 5px; }
+#bar-menu button:hover { border-color: #ffd98a; background: #2c2620; }
+#bar-menu button span { width: 18px; text-align: center; font-size: 15px; }
+#bar-menu button kbd { margin-left: auto; padding: 0 4px; font-size: 10px; color: #cbb99a; background: #0006; border: 1px solid #4a4238; border-radius: 3px; }
 </style>
 
 <div id="yan-cevir" role="dialog" aria-label="Telefonu yan çevir"><div><div class="tel"></div><b>Daha iyi oyun için telefonunu yan çevir</b><br><small>Bozkır Takımı yatay ekranda tam ekran oynanır.</small><br><button type="button" id="yan-gec">Dikey devam et</button></div></div>
@@ -9314,7 +9323,7 @@ function drawWithLook(c, sp, t, kind, draw) {
   oval(c, ax, ay, 2, 2, OUT); oval(c, ax, ay, 1.4, 1.4, col);
   c.restore();
 }
-// Yarık silahları: sıradan silahlardan ~%35 büyük, kristal gövdeli; yörüngede süzülen camgöbeği kristaller
+// Yarık silahları: sıradan silahlardan ~%10 büyük, kristal gövdeli; yörüngede süzülen camgöbeği kristaller
 const RV = { dark: '#25104f', mid: '#6a3fc2', light: '#b58cff', cy: '#6df3ff', white: '#eefcff' };
 function riftShards(c, t, cx, cy, rx, ry, n, size) {
   for (let i = 0; i < n; i++) {
@@ -9324,7 +9333,7 @@ function riftShards(c, t, cx, cy, rx, ry, n, size) {
   }
 }
 function drawRiftSword(c, sp, t) {
-  c.save(); c.scale(1.35, 1.35);
+  c.save(); c.scale(1.12, 1.12);
   glow(c, 0, -22, 26, '150,100,255', 0.4 + 0.1 * Math.sin(t * 4));
   box(c, -1.7, -3, 3.4, 11, 1.3, '#24123f', OUT);
   shape(c, [[-9, -4], [-5, -7], [0, -5.5], [5, -7], [9, -4], [6, 0], [0, -1.5], [-6, 0]], blend(c, -9, -6, 9, 0, RV.light, RV.mid, RV.dark), OUT, 1.2);   // kanatlı siper
@@ -9338,7 +9347,7 @@ function drawRiftSword(c, sp, t) {
   c.restore();
 }
 function drawRiftBow(c, sp, t, sw, pull) {
-  c.save(); c.scale(1.35, 1.35);
+  c.save(); c.scale(1.12, 1.12);
   glow(c, 2, 0, 24, '150,100,255', 0.35 + 0.1 * Math.sin(t * 4));
   const arc = () => { c.beginPath(); c.moveTo(-1, -23); c.bezierCurveTo(8, -17, 10, -6, 6, 0); c.bezierCurveTo(10, 6, 8, 17, -1, 23); };
   arc(); paint(c, null, OUT, 6.4); arc(); paint(c, null, RV.mid, 3.8); arc(); paint(c, null, RV.light, 1.2);
@@ -9355,7 +9364,7 @@ function drawRiftBow(c, sp, t, sw, pull) {
 }
 function drawRiftStaff(c, sp, t, sw) {
   const cast = sw == null ? 0 : Math.sin(sw * Math.PI);
-  c.save(); c.scale(1.3, 1.3);
+  c.save(); c.scale(1.1, 1.1);
   limb(c, [[0, 16], [0, -22]], '#2a1458', 3.2); limb(c, [[0, 16], [0, -22]], RV.mid, 1.6);
   for (const y of [8, -2, -12]) shape(c, [[-2.8, y], [0, y - 2], [2.8, y], [0, y + 2]], RV.cy, OUT, 0.6);
   glow(c, 0, -32, cast ? 30 : 20, '150,100,255', cast ? 0.9 : 0.55);
@@ -16156,12 +16165,36 @@ function boot(saved) {
     ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 1; i < 10; i++) ctx.fillRect(E.x + E.w * i / 10, E.y + 1, 1, E.h - 2);
     label(`${name === 'Destan' ? 'Destan ' + level : 'Sv ' + level} · %${pct}`, E.x + E.w / 2, E.y + E.h - 0.5, '#fff6dc', T.phone ? 9 : 10);
   }
-  const barIconHot = i => { const id = ['sheet-open', 'inv-open', null, 'store-open', 'menu-open'][i]; return id ? $(id)?.getAttribute('aria-pressed') === 'true' : (!$('sheet').hidden && !$('view-skills').hidden); };
+  const barIconHot = i => { if (i === 4) return !barMenu.hidden; const id = ['sheet-open', 'inv-open', null, 'store-open', null][i]; return id ? $(id)?.getAttribute('aria-pressed') === 'true' : (!$('sheet').hidden && !$('view-skills').hidden); };
   function barIconOpen(i) {
     const kind = BAR_ICONS[i][0];
     if (kind === 'skills') { const open = !$('sheet').hidden && !$('view-skills').hidden; if (open) { $('sheet-open').click(); return; } if ($('sheet').hidden || $('sheet-open').getAttribute('aria-pressed') !== 'true') $('sheet-open').click(); $('tab-skills').click(); return; }
-    $({ sheet: 'sheet-open', inv: 'inv-open', store: 'store-open', menu: 'menu-open' }[kind])?.click();
+    if (kind === 'menu') { toggleBarMenu(i); return; }
+    $({ sheet: 'sheet-open', inv: 'inv-open', store: 'store-open' }[kind])?.click();
   }
+  // Silkroad tarzı MENÜ: çubuğun sağ ucunun üstünde açılan simgeli liste; her satır oyundaki ilgili düğmeye basar
+  const BAR_MENU = [['👤', 'Karakter', 'sheet-open', 'C'], ['🎒', 'Envanter', 'inv-open', 'F'], ['⚡', 'Beceriler', '#skills', 'K'], ['💎', 'Mağaza', 'store-open', 'M'],
+    ['🔥', 'Ocak', 'forge-open'], ['🌀', 'Yarık', 'rift-open'], ['🛡', 'Lonca', 'guild-open'], ['📜', 'Görev', 'quest-open'], ['🧭', 'Macera', 'adv-open'],
+    ['🏅', 'Onur', 'honor-open'], ['📖', 'Defter', 'book-open'], ['🏆', 'Başarım', 'ach-open'], ['🗺', 'Büyük harita', 'map-open', 'H'], ['🏰', 'Şehre dön', 'recall', 'T'],
+    ['🐎', 'Bin / in', 'mount', 'B'], ['⚙', 'Ayarlar', 'set-open'], ['❔', 'Rehber', 'tour-open'], ['🚪', 'Karakter seçimi · Çıkış', 'menu-open']];
+  const barMenu = document.createElement('div'); barMenu.id = 'bar-menu'; barMenu.hidden = true; barMenu.setAttribute('role', 'menu'); document.body.append(barMenu);
+  function toggleBarMenu(i) {
+    if (!barMenu.hidden) { barMenu.hidden = true; return; }
+    barMenu.innerHTML = '<b>MENÜ</b>' + BAR_MENU.filter(([, , id]) => id === '#skills' || ($(id) && !$(id).hidden)).map(([ic, name, id, key]) =>
+      `<button type="button" role="menuitem" data-bm="${id}"><span>${ic}</span>${name}${key ? `<kbd>${key}</kbd>` : ''}</button>`).join('');
+    barMenu.hidden = false;
+    const T = skillSlots(canvas.clientWidth, canvas.clientHeight), r = canvas.getBoundingClientRect(), ic = T.icons[i];
+    const right = Math.max(6, innerWidth - (r.left + ic.x + ic.s + 4)), bottom = Math.max(6, innerHeight - (r.top + T.rect.y) + 6);
+    barMenu.style.right = right + 'px'; barMenu.style.bottom = bottom + 'px';
+    barMenu.style.maxHeight = Math.max(160, innerHeight - bottom - 10) + 'px';
+  }
+  barMenu.addEventListener('click', e => {
+    const b = e.target.closest('[data-bm]'); if (!b) return;
+    barMenu.hidden = true;
+    if (b.dataset.bm === '#skills') barIconOpen(2); else $(b.dataset.bm)?.click();
+  });
+  addEventListener('pointerdown', e => { if (!barMenu.hidden && !barMenu.contains(e.target) && e.target !== canvas) barMenu.hidden = true; }, true);
+  canvas.addEventListener('pointerdown', e => { if (barMenu.hidden) return; const r = canvas.getBoundingClientRect(); if (barIconAt(canvas.clientWidth, canvas.clientHeight, e.clientX - r.left, e.clientY - r.top) !== 4) barMenu.hidden = true; }, true);
 
   let buffLast = [], buffGhost = {}, hudTopPx = -1, medalRects = [], medalMouse = null, medalTap = null, buffRects = [], buffTap = null;
   canvas.addEventListener('pointermove', e => {
@@ -16181,18 +16214,25 @@ function boot(saved) {
   });
   const skillHoverName = $('skill-hover-name');
   function updateSkillHover(w, h) {
-    const mouse = medalMouse;
-    const index = mouse && !bigMap && !loading && !naming ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
-    if (index < 0) { skillHoverName.hidden = true; return; }
-    const en = barEntry(index);
-    const name = !en ? 'Boş yuva · sürükleyip bırak' : en === 'hp' || en === 'mp' ? potionName(potionKey(game, en)) : en === 'sp' ? 'Gölge Uyanışı'
-      : skillAt(game, selected(), +en.slice(1)).skill?.name || 'Uzmanlık yuvası';
-    const { slots, size } = skillSlots(w, h), slot = slots[index];
+    const mouse = medalMouse, live = mouse && !bigMap && !loading && !naming && !skillDrag?.moved;
+    const T = skillSlots(w, h), index = live ? skillSlotAt(w, h, mouse.x, mouse.y) : -1;
+    let name = '', ax = 0, ay = 0;
+    if (index >= 0) {
+      const en = barEntry(index), s = T.slots[index];
+      name = !en ? 'Boş yuva · buraya sürükleyip bırak' : en === 'hp' || en === 'mp' ? potionName(potionKey(game, en)) : en === 'sp' ? 'Gölge Uyanışı'
+        : skillAt(game, selected(), +en.slice(1)).skill?.name || 'Uzmanlık yuvası';
+      ax = s.x + T.size / 2; ay = s.y;
+    } else if (live) {
+      const ic = barIconAt(w, h, mouse.x, mouse.y);
+      if (ic >= 0) { name = BAR_ICONS[ic][1]; ax = T.icons[ic].x + T.icons[ic].s / 2; ay = T.icons[ic].y; }
+      else if (barPagerAt(w, h, mouse.x, mouse.y)) { name = `Sayfa F${barOf(game).p + 1} · tıkla ya da F1–F4 / Shift+1–4`; ax = T.pager.x + T.pager.w / 2; ay = T.pager.y; }
+    }
+    if (!name) { skillHoverName.hidden = true; return; }
     if (skillHoverName.textContent !== name) skillHoverName.textContent = name;
     skillHoverName.hidden = false;
     const rect = canvas.getBoundingClientRect(), half = skillHoverName.offsetWidth / 2;
-    const x = Math.max(half + 4, Math.min(window.innerWidth - half - 4, rect.left + canvas.clientLeft + slot.x + size / 2));
-    const y = rect.top + canvas.clientTop + slot.y - 6;
+    const x = Math.max(half + 4, Math.min(window.innerWidth - half - 4, rect.left + canvas.clientLeft + ax));
+    const y = rect.top + canvas.clientTop + ay - 6;
     const left = Math.round(x) + 'px', top = Math.round(y) + 'px';
     if (skillHoverName.style.left !== left) skillHoverName.style.left = left;
     if (skillHoverName.style.top !== top) skillHoverName.style.top = top;
