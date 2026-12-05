@@ -107,6 +107,16 @@ html.fs #npc-depot { top:8px; }
 #book-panel::before{content:"◈  MACERA DEFTERİ"}
 #adv-panel::before{content:"⚔  MACERA GÜNLÜĞÜ"}
 #guild-panel::before{content:"⇄  TAKAS"}
+#mq-dlg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:150;width:min(620px,calc(100vw - 32px));background:linear-gradient(#2a2418f5,#17130df5);border:1px solid #c9a35a;border-radius:10px;padding:16px 18px 14px;color:#f3e7cf;box-shadow:0 10px 40px #000a}
+#mq-dlg .act{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a35a}
+#mq-dlg h3{margin:2px 0 6px;font:700 20px var(--display,serif);color:#ffe08a}
+#mq-dlg .who{font-weight:700;color:#ffd0a0}
+#mq-dlg p{margin:6px 0 10px;line-height:1.5;font-size:14.5px}
+#mq-dlg .goal{font-size:13px;color:#b9e8a8}
+#mq-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#mq-dlg button{background:#3a2f1c;color:#ffe9b8;border:1px solid #c9a35a;border-radius:7px;padding:7px 14px;font-weight:700;cursor:pointer}
+#mq-dlg button:hover{background:#4c3d22}
+#boss.mq{cursor:pointer;pointer-events:auto}
 #nation-pick{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,6,12,.72);padding:16px}
 #nation-pick .np-card{max-width:620px;width:100%;background:linear-gradient(#22202c,#14121a);border:1px solid #8a7a5a;border-radius:10px;padding:20px;color:#efe6d2;box-shadow:0 20px 60px #000c}
 #nation-pick h2{margin:0 0 8px;font:700 24px var(--display,serif);color:#ffe08a;text-align:center;letter-spacing:.08em}
@@ -5592,6 +5602,112 @@ function claimStory(g) {
   g.fx.push({ type: 'banner', text: `Hikâye: ${ch.name} tamamlandı`, color: '#ffe9a8', size: 24, t: 4 });
   return true;
 }
+
+// ---- Ana Görev: "Bölünmüş Mühür" — Ötüken ile Kaşgar neden savaşıyor ----
+// Yirmi yıl önce Bilge Kağan Tonga öldüğünde Kut Mührü ikiye bölündü; iki şehir yarıyı ötekinin çaldığını sanıyor.
+// Oysa iki yarıyı da Tutulma Tarikatı çaldı: iki ulusu birbirine kırdırıp göğü yarmak (Tutulma'yı çağırmak) istiyor.
+// Adım türleri: talk (NPC'ye git), reach (bir yere git), kill (bölgede canavar kes), boss, level, rift (Göğün Son Muhafızı).
+const mqLv = m => Number.isFinite(m.lv) ? m.lv : Number.isFinite(m.boss) ? m.boss : 1;
+const mqSide = m => { const x = m.homeX ?? m.x, y = m.homeY ?? m.y; return inWar(x, y) ? 'war' : x > MID_X ? 'east' : 'west'; };
+const MQ_ACTS = ['I · Ötüken’in Yarası', 'II · Kara Oklar', 'III · Kaşgar’ın Yüzü', 'IV · Savaş Diyarı', 'V · Tutulma'];
+const MAIN_QUEST = [
+  { act: 0, lv: 1, name: 'Hancının Hikâyesi', type: 'talk', npc: 'inn', town: 'otuken', who: 'Yol Bekçisi',
+    say: 'Hoş geldin yolcu. Ötüken’de herkes gergin; kervanlar yağmalanıyor ve millet Kaşgar’ı suçluyor. Hancı Ayaz olanları en iyi bilen kişidir, önce onunla konuş.', info: 'Ötüken Hanı’ndaki Hancı Ayaz ile konuş', rew: { gold: 150 } },
+  { act: 0, lv: 1, name: 'Kervan Yolu', type: 'kill', side: 'east', max: 20, need: 10, who: 'Hancı Ayaz',
+    say: 'Yirmi yıl önce Bilge Kağan Tonga öldü. Ölürken Kut Mührü ikiye bölündü; yarısı Ötüken’de, yarısı Kaşgar’da saklanacaktı. Bir gece iki yarı da kayboldu… O günden beri iki şehir birbirini hırsızlıkla suçluyor. Şimdi de kervan yolunu canavarlar sardı. Önce yolu temizle, sonra konuşuruz.', info: 'Ötüken çevresinde 10 canavar kes', rew: { gold: 300 } },
+  { act: 0, lv: 5, name: 'Kara Ok Ucu', type: 'talk', npc: 'smith', town: 'otuken', who: 'Hancı Ayaz',
+    say: 'Yolda kara tüylü oklar bulmuşsun. Bunlar Kaşgar okçularının oku değil. Demirci Bökeli her demiri tanır, ona götür.', info: 'Ötüken Demircisi Bökeli’ye oku götür', rew: { gold: 400, gems: 1 } },
+  { act: 0, lv: 5, name: 'Güç Topla', type: 'level', need: 15, who: 'Demirci Bökeli',
+    say: 'Bu ok ucunun üstünde güneşi yutan bir ay kazınmış: Tutulma işareti. Bunu taşıyanlar ne Ötüklü ne Kaşgarlı; eski bir tarikat… Bu işe burnunu sokacaksan önce güçlen, evlat.', info: '15. seviyeye ulaş', rew: { gold: 600, ores: 2 } },
+  { act: 0, lv: 15, name: 'Çetenin İzi', type: 'kill', side: 'east', min: 10, max: 35, need: 20, who: 'Demirci Bökeli',
+    say: 'Kara oklu çete bozkırın derinlerine kaçmış. Canavarları kışkırtıp kervanlara saldırtıyorlar. İzlerini sür, önüne çıkanı kes.', info: 'Ötüken tarafında 20 canavar kes (Sv 10-35)', rew: { gold: 800, gems: 1 } },
+  { act: 0, lv: 20, name: 'Çetenin Bekçisi', type: 'boss', need: 1, who: 'Demirci Bökeli',
+    say: 'Çetenin bir bekçisi var; canavarların başına geçmiş dev bir yaratık. Onu yere sermeden tarikat izini kaybettirir.', info: 'Bir boss kes (seviyene uygun bosslar bölgende belirir)', rew: { gold: 1000, gems: 2, tal: 1 } },
+  { act: 1, lv: 25, name: 'Ayaz’a Haber', type: 'talk', npc: 'inn', town: 'otuken', who: 'Demirci Bökeli',
+    say: 'Bekçinin üstünden bir mühürlü mektup çıktı. Ben okuyamam; Hancı Ayaz eski yazıyı bilir. Hana dön.', info: 'Mektubu Ötüken Hanı’na götür', rew: { gold: 900 } },
+  { act: 1, lv: 25, name: 'Mektubun Sırrı', type: 'level', need: 35, who: 'Hancı Ayaz',
+    say: '“Ay güneşi yuttuğunda iki yarı birleşecek, gök yarılacak.” Mektup bunu söylüyor… Tarikat mührün iki yarısını da elinde tutuyor ve iki şehri birbirine kırdırarak Tutulma’yı çağırmak istiyor. Bu sırrı ispat etmeliyiz; yoksa kimse inanmaz.', info: '35. seviyeye ulaş', rew: { gold: 1200, gems: 1 } },
+  { act: 1, lv: 35, name: 'Kara Kamların Avı', type: 'kill', side: 'east', min: 30, max: 60, need: 40, who: 'Hancı Ayaz',
+    say: 'Tarikatın kara kamları Ötüken’in doğusunda canavarları büyüyle güçlendiriyor. Ne kadar çok canavar düşerse büyüleri o kadar zayıflar.', info: 'Ötüken tarafında 40 canavar kes (Sv 30-60)', rew: { gold: 1500, ores: 4 } },
+  { act: 1, lv: 45, name: 'Kara Kamın Sonu', type: 'boss', minLv: 40, need: 1, who: 'Hancı Ayaz',
+    say: 'Büyünün kaynağı güçlü bir canavarın içine saklanmış bir kara kam. Onu yen; belki üstünden mührün izine dair bir şey çıkar.', info: 'Sv 40+ bir boss kes', rew: { gold: 2000, gems: 2, tal: 1 } },
+  { act: 1, lv: 50, name: 'Kaşgar Yolu', type: 'level', need: 60, who: 'Hancı Ayaz',
+    say: 'Kara kamın üstünden bir harita çıktı: tarikatın asıl yuvası Kaşgar’ın batısında. Ama Kaşgar toprakları 60. seviyeden aşağısını yutar. Hazırlan.', info: '60. seviyeye ulaş', rew: { gold: 2500, gems: 2 } },
+  { act: 2, lv: 60, name: 'Işınlayıcıya', type: 'talk', npc: 'tele', town: 'otuken', who: 'Hancı Ayaz',
+    say: 'Artık hazırsın. Işınlayıcı seni Kaşgar’a geçirir. Oradaki Hancı Saruhan eski dostumdur; ona benim adımı söyle.', info: 'Ötüken Işınlayıcısı ile konuş', rew: { gold: 1500 } },
+  { act: 2, lv: 60, name: 'Kaşgar’ın Hancısı', type: 'talk', npc: 'inn', town: 'kasgar', who: 'Işınlayıcı',
+    say: 'Kaşgar’a geçince sırtını kollamayı unutma; orada Ötüklüye “mühür hırsızı” derler. Hancı Saruhan’ı şehrin hanında bulursun.', info: 'Kaşgar Hanı’ndaki Hancı Saruhan ile konuş', rew: { gold: 2000, gems: 1 } },
+  { act: 2, lv: 60, name: 'Kaşgar’ın Gözü', type: 'kill', side: 'west', min: 60, max: 85, need: 50, who: 'Hancı Saruhan',
+    say: 'Ayaz’ın dostu mu? O halde dinle: burada herkes mührü Ötüken çaldı sanıyor. Ben inanmadım; çünkü o gece Kaşgar surlarında da kara oklar bulundu. Tarikatın gözcüleri batıdaki canavar yuvalarında. Gözlerini oy.', info: 'Kaşgar tarafında 50 canavar kes (Sv 60-85)', rew: { gold: 3000, ores: 5 } },
+  { act: 2, lv: 70, name: 'Sahte Mühür', type: 'talk', npc: 'smith', town: 'kasgar', who: 'Hancı Saruhan',
+    say: 'Gözcülerden birinin üstünden mühür kalıbı çıktı. Kaşgar Demircisi bunun gerçek mi sahte mi olduğunu söyler.', info: 'Kalıbı Kaşgar Demircisi’ne göster', rew: { gold: 3000, gems: 2 } },
+  { act: 2, lv: 70, name: 'Tarikat Komutanı', type: 'boss', minLv: 75, need: 1, who: 'Kaşgar Demircisi',
+    say: 'Sahte! Tarikat sahte mühürlerle iki şehrin elçilerini kandırıyor; her savaş ilanının altında bu kalıbın izi var. Kalıbı taşıyan komutan batının derinlerinde, güçlü bir canavarın sırtında dolaşıyor. Onu durdur.', info: 'Sv 75+ bir boss kes', rew: { gold: 4000, gems: 3, tal: 1 } },
+  { act: 2, lv: 80, name: 'Diyarın Eşiği', type: 'level', need: 91, who: 'Hancı Saruhan',
+    say: 'Komutan düşerken bağırdı: “Kale düştüğünde Tutulma başlayacak!” Bozkır Kalesi, Savaş Diyarı’nın kuzeyinde… Diyara 91. seviyeden önce kimse sağ girmez.', info: '91. seviyeye ulaş', rew: { gold: 4000, gems: 3 } },
+  { act: 3, lv: 91, name: 'Savaş Merkezi', type: 'reach', at: 'hub', who: 'Hancı Saruhan',
+    say: 'Savaş Merkezi iki şehrin tam ortasında. Oradan Diyar’a açılırsın. Unutma: orada Kök Börü ile Kızıl Kartal her gün birbirini kırıyor; tarikat da tam bunu istiyor.', info: 'Savaş Merkezi’ne git', rew: { gold: 3000, key: 1 } },
+  { act: 3, lv: 91, name: 'Kanlı Toprak', type: 'kill', side: 'war', need: 60, who: 'Merkez Işınlayıcısı',
+    say: 'Diyar’daki canavarlar her gün daha azgın. Akan kan Tutulma’yı besliyor. Ne kadarını temizlersen tarikatın büyüsü o kadar zayıflar.', info: 'Savaş Diyarı’nda 60 canavar kes', rew: { gold: 5000, gems: 4 } },
+  { act: 3, lv: 95, name: 'Kalenin Dibi', type: 'reach', at: 'castle', who: 'Merkez Işınlayıcısı',
+    say: 'Kalenin altında eski bir sunak varmış. Tarikat mührün iki yarısını orada birleştirmeye çalışıyor. Bozkır Kalesi’ne git ve kendi gözünle gör.', info: 'Bozkır Kalesi’ne git', rew: { gold: 5000, gems: 3 } },
+  { act: 3, lv: 100, name: 'Diyarın Muhafızı', type: 'boss', side: 'war', need: 1, who: 'Kale Kristali',
+    say: 'Kristal titriyor… İçinde mührün iki yarısının gölgesi görünüyor. Sunağı koruyan Diyar muhafızlarından birini devir; mührün iki yarısını onlar taşıyor.', info: 'Savaş Diyarı’nda bir boss kes', rew: { gold: 6000, gems: 5, tal: 2 } },
+  { act: 4, lv: 100, name: 'Göğe Hazırlık', type: 'level', need: 110, who: 'Hancı Saruhan',
+    say: 'Mührün iki yarısını geri aldın; ama çok geç. Tarikat Tutulma’yı başlattı, gökte bir yarık açıldı. Göğe ancak 110. seviyeye ulaşan çıkabilir.', info: '110. seviyeye ulaş', rew: { gems: 8, key: 1 } },
+  { act: 4, lv: 110, name: 'Tutulma', type: 'rift', need: 1, who: 'Hancı Ayaz',
+    say: 'Tarikatın efendisi Gök Yarığı’nın en tepesinde, Tutulma Tahtı’nda bekliyor. Kırık Geçit’i aş ve Göğün Son Muhafızı’nı yen. Ötüken ve Kaşgar’ın kaderi senin kılıcında.', info: 'Göğün Son Muhafızı’nı yen (Gök Yarığı)', rew: { gems: 12, tal: 2, key: 2 } },
+  { act: 4, lv: 110, name: 'Birleşen Mühür', type: 'talk', npc: 'inn', town: 'otuken', who: 'Hancı Saruhan',
+    say: 'Gök kapandı! Kut Mührü yeniden bir. Bunu Ayaz’a sen götürmelisin; iki şehir artık gerçeği öğrenecek.', info: 'Mührü Ötüken Hanı’na götür', rew: { gems: 20, tal: 3, key: 2 } }
+];
+const MQ_END = { who: 'Hancı Ayaz', say: 'Mühür bir, gök sakin. Ötüken ile Kaşgar’ın elçileri yirmi yıl sonra ilk kez aynı sofraya oturdu. Savaş Diyarı’nda kılıçlar yine çarpışacak; ama artık herkes kimin için savaştığını biliyor. Bozkır seni unutmayacak, Mühür Taşıyıcısı.' };
+function mqTarget(st) {
+  if (!st) return null;
+  if (st.type === 'talk') { const n = NPC_SPOTS.find(q => q.key === st.npc && q.town === st.town) || (st.npc === 'inn' ? (st.town === 'otuken' ? INN_NPCS[1] : INN_NPC) : null); return n ? { x: n.x, y: n.y, r: 120 } : null; }
+  if (st.type === 'reach') return st.at === 'hub' ? { x: WAR_HUB.x, y: WAR_HUB.y, r: WAR_HUB.r * 0.8 } : { x: CASTLE.x, y: CASTLE.y + CASTLE.r * 0.6, r: CASTLE.r };
+  return null;
+}
+function mqEnsure(g) {
+  if (g.mq && Number.isInteger(g.mq.i)) return g.mq;
+  // ilk kez: eski oyuncu seviyesine uygun perdeden başlar
+  let i = 0; while (i < MAIN_QUEST.length - 1 && MAIN_QUEST[i + 1].lv <= g.level - 4) i++;
+  if (g.level < 5) i = 0;
+  return g.mq = { i, n: 0, seen: -1 };
+}
+const mqStep = g => MAIN_QUEST[mqEnsure(g).i] || null;
+function mqVal(g) {
+  const q = mqEnsure(g), st = MAIN_QUEST[q.i];
+  if (!st) return 0;
+  if (st.type === 'level') return g.level;
+  if (st.type === 'rift') return g.stat.rift || 0;
+  if (st.type === 'kill' || st.type === 'boss') return q.n;
+  return 0;
+}
+function mqAdvance(g) {
+  const q = mqEnsure(g), st = MAIN_QUEST[q.i];
+  if (!st) return;
+  seasonGive(g, st.rew);
+  q.i++; q.n = 0;
+  g.fx.push({ type: 'banner', text: `Ana Görev · ${st.name} tamamlandı`, color: '#ffd98a', size: 22, t: 3.2 }, { type: 'notice', t: 0.1 });
+}
+function mqKill(g, mob) {
+  if (mob.rift || mob.pvp || mob.siege) return;
+  const q = mqEnsure(g), st = MAIN_QUEST[q.i];
+  if (!st || (st.type !== 'kill' && st.type !== 'boss')) return;
+  if (st.type === 'boss' && !mob.boss) return;
+  if (st.side && mqSide(mob) !== st.side) return;
+  const lv = mqLv(mob);
+  if ((st.min && lv < st.min) || (st.max && lv > st.max) || (st.minLv && lv < st.minLv)) return;
+  q.n++;
+}
+function mqTick(g) {
+  const q = mqEnsure(g), st = MAIN_QUEST[q.i];
+  if (!st) return;
+  if (st.type === 'talk' || st.type === 'reach') {
+    const t = mqTarget(st), h = g.members[0];
+    if (t && !h.down && Math.hypot(h.x - t.x, h.y - t.y) <= t.r && g.level >= st.lv) mqAdvance(g);
+  } else if (mqVal(g) >= (st.need || 1)) mqAdvance(g);
+}
 // ---- Hancı: Bozkır Hanı'nın görev defteri. Önce 110. seviyeye kadar işler, sonra Destan işleri ----
 const INN_NPC = { name: 'Hancı', x: TOWN.x - 158 * TK, y: TOWN.y - 452 * TK + 46 };
 const INN_NPCS = [INN_NPC, { ...INN_NPC, x: INN_NPC.x + TDX }];
@@ -7223,7 +7339,7 @@ function kill(g, mob) {
     if (mob.boss && g.rift?.den) g.rift.stage = 'victory';
     return;
   }
-  if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
+  if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); mqKill(g, mob); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
   mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : mob.warGuard ? WAR_GUARD_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
   mob.fall = FALL_T; mob.stag = 0; mob.tl = null; mob.fallDir = Math.cos(mob.hitAng || 0) >= 0 ? 1 : -1;
   g.fx.push({ type: 'shatter', x: mob.x, y: mob.y, ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: mob.boss ? 1.1 : 0.7 });
@@ -7233,7 +7349,7 @@ function kill(g, mob) {
   g.kills++; if (mob.rift && g.rift && !mob.boss) { g.rift.kills++; if (!g.rift.tower) { leagueScore(g, 1); riftDrop(g, 0.004 * g.rift.tier); } }
   if (!mob.boss && mob.kind) g.book[mob.kind] = Math.min(1e6, (g.book[mob.kind] || 0) + 1);
   else if (mob.boss && mob.stats?.name && Object.keys(g.bossBook).length < 400) g.bossBook[mob.stats.name] = true;
-  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
+  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); mqKill(g, mob); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
   for (const k of new Set(g.members.map(m => m.look?.pet).filter(Boolean))) g.petKills[k] = Math.min(1e6, (g.petKills[k] || 0) + 1);
   const gold = Math.round(goldDrop(g, mob) * siegeBonus(g) * fortune(g, 'servet') * eventMult('gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
   if (mob.rare) { g.gems += 1; g.stat.rare = (g.stat.rare || 0) + 1; g.fx.push({ type: 'banner', text: kindOf(mob).name + ' yenildi: +1 elmas', color: '#ffe08a', size: 22, t: 2.6 }); }
@@ -7675,6 +7791,7 @@ function stepMob(g, dt, mob) {
 
 function step(g, dt, input = { dx: 0, dy: 0 }) {
   const h = g.members[0];
+  if (!g.rift && (g.mqT = (g.mqT || 0) - dt) <= 0) { g.mqT = 0.25; mqTick(g); }
   if (g.summonCast) {
     const sc = g.summonCast;
     if (h.down || g.rift || Math.hypot(h.x - sc.x, h.y - sc.y) > 30) { g.summonCast = null; g.fx.push({ type: 'text', x: h.x, y: h.y - 70, text: 'Çağrı bozuldu', color: '#ffb4a8', size: 14, t: 1 }); }
@@ -8176,6 +8293,7 @@ function serialize(g) {
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
     pvp: { w: g.pvp.w, l: g.pvp.l, honor: g.pvp.honor, spent: Math.min(g.pvp.honor, g.pvp.spent || 0), wk: { ...g.pvp.wk }, mo: { ...g.pvp.mo } }, wkClaim: g.wkClaim,
+    mq: g.mq ? { i: g.mq.i, n: g.mq.n, seen: g.mq.seen } : null,
     han: [...g.han], ach: { ...g.ach }, stat: { ...g.stat }, par: g.par, parGiven: g.parGiven || 0, parXp: g.parXp, petKills: { ...g.petKills }, riftKeys: g.riftKeys, towerTry: { ...g.towerTry }, guild: g.guild && { ...g.guild }, dailyDay: g.dailyDay, parena: { ...g.parena }, sn: { ...g.sn }, story: g.story, storyV: 2, streak: { ...g.streak }, seenAt: g.seenAt, book: { ...g.book }, bossBook: { ...g.bossBook }, title: g.title, lg: { ...g.lg }, lgClaim: g.lgClaim,
     quest: g.quest ? { day: g.quest.day, prog: [...g.quest.prog], claimed: [...g.quest.claimed], bonus: !!g.quest.bonus } : null, dungeonQ: [...g.dungeonQ],
     depot: g.depot, vault: g.vault, capes: [...g.capes], capeExp: { ...g.capeExp }, itemExp: { ...g.itemExp }, capeKey: g.capeKey, apets: Object.fromEntries(Object.entries(g.apets).map(([k, p]) => [k, { lv: p.lv, xp: p.xp, forge: p.forge, evo: p.evo || 0, exp: p.exp || 0 }])), apet: g.apet, friends: g.friends.map(f => ({ pid: f.pid, name: f.name })), hide: { ...g.hide }, dbags: [...g.dbags], sTitles: [...g.sTitles], sTitle: g.sTitle, clk: round1(g.clk || 0), hid: { day: g.hid.day, got: [...g.hid.got] }, mats: { ...g.mats },
@@ -8306,6 +8424,8 @@ function restore(data, random = Math.random) {
   { const q = data.parena || {}; g.parena = { day: typeof q.day === 'string' ? q.day.slice(0, 10) : '', stage: int(q.stage, 0, PARENA_STAGES, 0), tries: int(q.tries, 0, PARENA_TRIES, 0) }; }
   g.sn = { id: int(data.sn?.id, -1, 9999, -1), pts: num(data.sn?.pts, 0, 1e7, 0), claimed: int(data.sn?.claimed, 0, SEASON_STEPS.length, 0) };
   g.story = int((Number(data.story) || 0) + (data.storyV === 2 ? 0 : STORY_PRE), 0, STORY.length, 0);
+  g.mq = null;
+  if (data.mq && typeof data.mq === 'object') g.mq = { i: int(data.mq.i, 0, MAIN_QUEST.length, 0), n: int(data.mq.n, 0, 1e6, 0), seen: int(data.mq.seen, -1, MAIN_QUEST.length, -1) };
   g.han = Array.isArray(data.han) ? [...new Set(data.han.filter(i => Number.isInteger(i) && i >= 0 && i < HAN_QUESTS.length))].sort((a, b) => a - b) : Array.from({ length: int(data.han, 0, HAN_QUESTS.length, 0) }, (_, i) => i);
   g.towerTry = { day: typeof data.towerTry?.day === 'string' ? data.towerTry.day.slice(0, 10) : '', n: int(data.towerTry?.n, 0, 99, 0) };
   g.stat.forgeClears = int(data.stat?.forgeClears, 0, 1e6, 0); g.stat.frostClears = int(data.stat?.frostClears, 0, 1e6, 0);
@@ -16060,6 +16180,22 @@ function boot(saved) {
     if (mob.dead) { ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.pow(1 - mob.fall / FALL_T, 2)); }
     try { drawMobBody(mob, a, hurt, dx, dy, die, reel); } finally { if (mob.dead) ctx.restore(); }
   }
+  // Ana görev işareti: hedef NPC'nin başında sallanan altın ünlem; hedef ekranda değilse karakterin çevresinde yön oku
+  function drawMqMark(x, y) {
+    const b = calmMotion ? 0 : Math.sin(clock * 3) * 4;
+    ctx.save(); ctx.translate(x, y + b);
+    glow(ctx, 0, 0, 26, '255,210,90', 0.55);
+    ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fillStyle = '#2a1e0c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd25a'; ctx.stroke();
+    ctx.fillStyle = '#ffe08a'; ctx.font = '900 19px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 1);
+    ctx.restore();
+  }
+  function drawMqArrow(h, t) {
+    const a = Math.atan2(t.y - h.y, t.x - h.x), r = 78, p = calmMotion ? 0 : (Math.sin(clock * 4) + 1) * 3;
+    ctx.save(); ctx.translate(h.x + Math.cos(a) * (r + p), h.y - 20 + Math.sin(a) * (r + p) * 0.8); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3, 0); ctx.lineTo(-8, 10); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,214,110,.9)'; ctx.strokeStyle = '#3a2808'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
   // Boss alan saldırısı uyarısı: dış çizgi gerçek hasar sınırıdır, içi süre dolarken dolar (dolduğu an vurur)
   function drawTele(c, f, p, hit) {
     const shapePath = (k) => {
@@ -17967,6 +18103,9 @@ function boot(saved) {
       HIDDEN_SPOTS.forEach((sp, i) => { if (!game.hid.got.includes(i) && dist(h, sp) < 420) layers.push([sp.y, () => drawHidden(sp, calmMotion ? 0 : clock)]); });
       NODE_SPOTS.forEach((sp, i) => { if (seen(sp)) layers.push([sp.y, () => drawNode(sp, game.nodeT[i] > 0, calmMotion ? 0 : clock)]); });
     }
+    { const mst = mqStep(game), mt = mst && mqTarget(mst);
+      if (mt && seen(mt)) layers.push([mt.y + 2, () => drawMqMark(mt.x, mt.y - (mst.type === 'talk' ? 68 : 30))]);
+      else if (mt) { const hh = game.members[0]; layers.push([hh.y + 3, () => drawMqArrow(hh, mt)]); } }
     for (const mob of game.mobs) {
       if (mob.dead) {
         if (mob.fall > 0 && !mob.siege && seen(mob)) { const a = motion(mob, 0, true); layers.push([mob.y, () => drawMob(mob, a)]); }
@@ -19913,7 +20052,7 @@ function boot(saved) {
     const denWhy = denBlock(g);
     const { raidText, flagText } = eventStatus();
     const canFlag = !!g.party && pvpWar(g.members[0].x, g.members[0].y) && !g.rift;
-    const sig = [raidText, flagText, canFlag, denWhy, g.stat.denClears, g.stat.denMaster, g.stat.denHelmClaimed, g.dailyDay, g.level, !!g.rift, g.recall > 0, sn.id, Math.floor(sn.pts), sn.claimed, g.story, ch && Math.min(ch.val(g), ch.need), MAT_KEYS.map(k => g.mats[k]).join(','), g.hid.got.length].join('|');
+    const sig = [g.mq?.i, g.mq?.n, raidText, flagText, canFlag, denWhy, g.stat.denClears, g.stat.denMaster, g.stat.denHelmClaimed, g.dailyDay, g.level, !!g.rift, g.recall > 0, sn.id, Math.floor(sn.pts), sn.claimed, g.story, ch && Math.min(ch.val(g), ch.need), MAT_KEYS.map(k => g.mats[k]).join(','), g.hid.got.length].join('|');
     if (!force && sig === advSig) return; advSig = sig;
     const next = SEASON_STEPS[sn.claimed], stepText = st => [st.gold && `${st.gold * Math.max(1, g.level / 10 | 0)} altın`, st.gems && `${st.gems} elmas`, st.tal && `${st.tal} tılsım`, st.ores && `${st.ores} maden`, st.key && `${st.key} anahtar`, st.champ && 'Şampiyon Pelerini + unvanı (30 gün)'].filter(Boolean).join(', ');
     const craftHTML = `<b style="color:#a8f0b0">Toplayıcılık ve zanaat</b>
@@ -19934,10 +20073,14 @@ function boot(saved) {
       ${SEASON_STEPS.map((st, i) => `<small style="display:block;${i < sn.claimed ? 'opacity:.5' : sn.pts >= st.need ? 'color:#8dffc8' : ''}">${i < sn.claimed ? '✓' : (i + 1)}. ${st.need} puan: ${stepText(st)}</small>`).join('')}
       ${next ? `<button type="button" data-season-claim${sn.pts >= next.need ? '' : ' disabled'}>${sn.pts >= next.need ? 'Ödülü al' : `Sonraki ödül ${Math.ceil(next.need - sn.pts)} puan sonra`}</button>` : '<small style="display:block;color:#8dffc8">Bu sezonun bütün ödüllerini aldın.</small>'}
       ${(() => { const pa = parenaState(g), ap = apetActive(g); return `<div class="deal"><span><b>Pet Arenası${ap ? ' · ' + esc(APETS[g.apet].name) : ''}</b><small>${ap ? `Rakip ${Math.min(pa.stage + 1, PARENA_STAGES)}/${PARENA_STAGES} · kazanma şansı %${Math.round(parenaChance(ap, Math.min(pa.stage, PARENA_STAGES - 1)) * 100)} · kalan hak ${PARENA_TRIES - pa.tries}` : 'Aktif yoldaşın yok; Mağaza’dan yoldaş al ve çağır'}. Pet seviyesi ve ocak ne kadar yüksekse şans o kadar artar; her galibiyet altın ve pet tecrübesi verir.</small></span><button type="button" data-parena${ap && pa.stage < PARENA_STAGES && pa.tries < PARENA_TRIES ? '' : ' disabled'}>Döğüştür</button></div>`; })()}
+      ${(() => { const q = mqEnsure(g), st = MAIN_QUEST[q.i]; return `<b style="color:#ffd98a">Ana Görev · Bölünmüş Mühür · ${Math.min(q.i, MAIN_QUEST.length)}/${MAIN_QUEST.length}</b>
+        ${MAIN_QUEST.slice(Math.max(0, q.i - 3), q.i).map(c => `<small style="display:block;opacity:.6">✓ ${esc(c.name)}</small>`).join('')}
+        ${st ? `<div class="deal"><span><b>Perde ${esc(MQ_ACTS[st.act])} · ${esc(st.name)}</b><small>${esc(st.who)}: ${esc(st.say)}</small><small>Hedef: ${esc(st.info)}</small></span>${mqTarget(st) ? '<button type="button" data-mq-walk>Yürü</button>' : ''}</div>` : `<small style="display:block;color:#8dffc8">${esc(MQ_END.say)}</small>`}`; })()}
       <b style="color:#ffe9a8">Hikâye · ${g.story}/${STORY.length}</b>
       ${STORY.slice(Math.max(0, g.story - 2), g.story).map(c => `<small style="display:block;opacity:.6">✓ ${esc(c.name)}: ${esc(c.text)}</small>`).join('')}
       ${ch ? `<div class="deal"><span><b>${esc(ch.name)}</b><small>${esc(ch.text)}</small><small>Hedef: ${ch.info} (${Math.min(Math.floor(ch.val(g)), ch.need)}/${ch.need}) · ödül: ${stepText(ch.rew)}</small></span><button type="button" data-story-claim${ch.val(g) >= ch.need ? '' : ' disabled'}>Tamamla</button></div>` : '<small style="display:block;color:#8dffc8">Hikâyenin sonuna geldin. Yeni bölümler yakında.</small>'}`;
   }
+  $('boss').addEventListener('click', () => { const st = mqStep(game), t = st && mqTarget(st); if (t) moveTo(game, t.x, t.y); else if (st) { const q = mqEnsure(game); if (q.seen >= q.i) q.seen = q.i - 1; } });
   $('adv-open').addEventListener('click', () => { const p = $('adv-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'guild-panel']) $(id).hidden = true; updateAdv(true); });
   for (const id of ['quest-open', 'honor-open', 'backup-open', 'ach-open', 'book-open', 'rift-open']) $(id).addEventListener('click', () => { $('adv-panel').hidden = true; });
   $('den-choice').addEventListener('click', e => {
@@ -19945,6 +20088,7 @@ function boot(saved) {
     if (button && chooseDenPath(game, button.dataset.denPath)) updateRift();
   });
   $('adv-panel').addEventListener('click', e => {
+    if (e.target.closest('[data-mq-walk]')) { const t = mqTarget(mqStep(game)); if (t) { moveTo(game, t.x, t.y); $('adv-panel').hidden = true; } return; }
     if (e.target.closest('[data-raid-go]')) {
       if (!game.rift && !inDuel(game)) { moveTo(game, RAID_GATE.x, RAID_GATE.y + 75); $('adv-panel').hidden = true; }
       return;
@@ -20382,9 +20526,10 @@ function boot(saved) {
       friendWatch();
       $('online').textContent = net.room ? `Şu an oyunda: sen${net.peers.length ? ' ve ' + net.peers.length + ' oyuncu' : ''}.` : '';
     }
-    const ch = game.level < 30 ? STORY[game.story] : null;
-    $('boss').hidden = !ch;
-    if (ch) $('boss').textContent = `Hedef · ${ch.info} (${Math.min(Math.floor(ch.val(game)), ch.need)}/${ch.need}) · Ödül Macera’da`;
+    const mst = mqStep(game), ch = !mst && game.level < 30 ? STORY[game.story] : null;
+    $('boss').hidden = !mst && !ch; $('boss').classList.toggle('mq', !!mst);
+    if (mst) $('boss').textContent = `📜 Ana Görev · ${mst.name}: ${mst.info}${['kill', 'boss', 'level', 'rift'].includes(mst.type) ? ` (${Math.min(Math.floor(mqVal(game)), mst.need)}/${mst.need})` : ''}${mqTarget(mst) ? ' · tıkla, yürü' : ''}`;
+    else if (ch) $('boss').textContent = `Hedef · ${ch.info} (${Math.min(Math.floor(ch.val(game)), ch.need)}/${ch.need}) · Ödül Macera’da`;
     { const { ratio, name, level } = combatProgress(game), xp = $('xp'), percent = Math.floor(ratio * 100);
       xp.setAttribute('aria-label', name === 'XP' ? 'Tecrübe' : 'Destan');
       xp.setAttribute('aria-valuenow', String(percent));
@@ -22290,6 +22435,25 @@ function boot(saved) {
     if (!siegeOpen() && d.day === today && !d.done && siegeMinute() >= SIEGE_HOUR * 60 + SIEGE_MIN && now - (siegeNet.resolveAt || 0) > 10000) { siegeNet.resolveAt = now; siegeResolve(); }
   }
   // Ulus seçimi: ulusu olmayan karakter oyuna girince bir kez sorulur
+  // Ana görev konuşması: yeni adım başlayınca bir kez görünür
+  function mqDialog() {
+    if (loading || naming || $('nation-pick') || $('mq-dlg') || game.rift) return;
+    const q = mqEnsure(game);
+    if (q.seen >= q.i) return;
+    const st = MAIN_QUEST[q.i], done = !st, d = st || MQ_END;
+    const box = document.createElement('div'); box.id = 'mq-dlg';
+    const t = st && mqTarget(st);
+    box.innerHTML = `<div class="act">Ana Görev · ${done ? 'Son' : 'Perde ' + esc(MQ_ACTS[st.act])}</div><h3>${done ? 'Bölünmüş Mühür · Son' : esc(st.name)}</h3>
+      <p><span class="who">${esc(d.who)}:</span> ${esc(d.say)}</p>${st ? `<div class="goal">Hedef: ${esc(st.info)}</div>` : ''}
+      <div class="row">${t ? '<button type="button" data-mq-go>Oraya yürü</button>' : ''}<button type="button" data-mq-ok>${done ? 'Destan bitti' : 'Tamam'}</button></div>`;
+    document.body.appendChild(box);
+    box.addEventListener('click', e => {
+      const go = e.target.closest('[data-mq-go]'), ok = e.target.closest('[data-mq-ok]');
+      if (!go && !ok) return;
+      q.seen = q.i; box.remove(); saver.touch();
+      if (go && t) moveTo(game, t.x, t.y);
+    });
+  }
   function nationPrompt() {
     if (game.nation || loading || naming || $('nation-pick')) return;
     const box = document.createElement('div'); box.id = 'nation-pick';
@@ -22405,7 +22569,7 @@ function boot(saved) {
     }
     if (!loading && !naming) {
       syncWorldBoss(game, now, net.wbOthers);
-      syncCastle(game); siegePump(now); nationPrompt();
+      syncCastle(game); siegePump(now); nationPrompt(); mqDialog();
       const ud = syncUniq(game, now);
       if (game.uqNew) { game.uqNew = false; if (!game.uq.done) game.fx.push({ type: 'banner', text: `Eşsiz Boss doğdu: ${ud.name} · ${ud.region}`, color: '#ff9ad8', size: 22, t: 4 }); }
       if (isGM(game) && (game.medal?.n || 0) < MEDALS.length) { game.medal = { day: medalDay(), n: MEDALS.length, rank: 1 }; game.fx.push({ type: 'banner', text: 'Tüm Şeref madalyaları verildi', color: '#ffe08a', size: 22, t: 3 }); }
