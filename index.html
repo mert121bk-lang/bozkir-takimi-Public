@@ -107,6 +107,16 @@ html.fs #npc-depot { top:8px; }
 #book-panel::before{content:"◈  MACERA DEFTERİ"}
 #adv-panel::before{content:"⚔  MACERA GÜNLÜĞÜ"}
 #guild-panel::before{content:"⇄  TAKAS"}
+#nation-pick{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,6,12,.72);padding:16px}
+#nation-pick .np-card{max-width:620px;width:100%;background:linear-gradient(#22202c,#14121a);border:1px solid #8a7a5a;border-radius:10px;padding:20px;color:#efe6d2;box-shadow:0 20px 60px #000c}
+#nation-pick h2{margin:0 0 8px;font:700 24px var(--display,serif);color:#ffe08a;text-align:center;letter-spacing:.08em}
+#nation-pick p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#d8cfbd}
+#nation-pick .np-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#nation-pick button{display:grid;gap:6px;padding:18px 14px;border-radius:8px;border:2px solid var(--nc);background:linear-gradient(160deg,var(--nd),#14121a);color:#fff;cursor:pointer;text-align:center}
+#nation-pick button b{font:700 20px var(--display,serif);color:var(--nc)}
+#nation-pick button small{font-size:13px;color:#e6dccb}
+#nation-pick button:hover{transform:translateY(-2px);box-shadow:0 0 18px var(--nc)}
+@media (max-width:520px){#nation-pick .np-row{grid-template-columns:1fr}}
 /* Lonca penceresi: Silkroad tarzı, kendi başına açılır ve başlığından sürüklenir */
 #lonca-win{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:72;box-sizing:border-box;width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 80px);display:flex;flex-direction:column;background:linear-gradient(#1c212d,#11141b);border:1px solid #66789a;border-radius:5px;box-shadow:0 0 0 1px #07090d,0 16px 44px #000d;color:#dfe6f2;font:13px/1.35 var(--body,system-ui,sans-serif)}
 #lonca-win[hidden]{display:none}
@@ -2027,6 +2037,14 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     
     <div class="npc-body" id="npc-inn-body"></div>
   </section>
+  <section class="sheet win win-left npc-window" id="npc-tele" data-npc-window="tele" aria-labelledby="npc-tele-title" hidden>
+    <div class="npc-head"><img id="npc-tele-face" alt="" width="47" height="47"><div><h2 id="npc-tele-title">Işınlayıcı</h2><strong id="npc-tele-gold"></strong></div></div>
+    <div class="npc-body" id="npc-tele-body"></div>
+  </section>
+  <section class="sheet win win-left npc-window" id="npc-repair" data-npc-window="repair" aria-labelledby="npc-repair-title" hidden>
+    <div class="npc-head"><img id="npc-repair-face" alt="" width="47" height="47"><div><h2 id="npc-repair-title">Tamirci</h2><strong id="npc-repair-gold"></strong></div></div>
+    <div class="npc-body" id="npc-repair-body"></div>
+  </section>
   <section id="vendor-tray" role="region" aria-label="Eşya satış penceresi" hidden></section>
 
   <section class="sheet win win-left" id="market" aria-labelledby="market-name" hidden>
@@ -2207,6 +2225,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
       <li>Canavarlar altın bırakır. Her karakterin 40 slotluk çantası vardır. Acemiden efsaneye her eşya Tüccara satılabilir: tek tek çantadan, ya da toplu halde. Toplu satışta hangi grupların gideceğini sen seçersin. “İyi eşyaları sakla” açıkken birine daha iyi gelen ve Parlak ya da Kusursuz özellikli eşyalar korunur. Epik ya da efsane eşya satarken ikinci tıklama istenir.</li>
       <li>Seviye bölgeleri: Eski harita şehirden dışa doğru yuvarlak halkalarla 9 bölgeye ayrılır (1-10, 11-20 … 81-90); canavarlar durdukları yerin seviyesindedir, uzaklaştıkça güçlenir ve daha çok deneyim verir. Savaş Diyarı’nın tamamı 91-110 bölgesidir ve 91. seviyeden önce girilemez. Orada 8 farklı canavar yaşar, deneyim %30 fazladır; 92’den 110’a ikişer seviye arayla 10 boss sahada durur (ölünce 5 dakikada yeniden doğar) ve üç dünya bossu çıkar: Kül Hakanı, Gece Mütevellisi ve çok güçlü Cehennem Efendisi.</li>
       <li>Harita 11 bölgeden oluşur. 1. seviyede 800 canavar vardır; her seviyede 18 tane eklenir (en fazla 1200). Eski harita ilk sürümün 2,25 katı genişliğindedir; doğusuna ve güneyine eklenen Savaş Diyarı haritanın yüzölçümünü 2 katına çıkardı; Büyük harita (H) ve “Şehre dön” (T) uzun yolları kısaltır. On altı tür vardır: şehrin çevresinde Bozkır Kurdu ve Yaban Domuzu, batıdaki Kara Orman’da Zehirli Örümcek, güneydeki Batık Harabeler’de İskelet Savaşçı, doğudaki çölde Çöl Akrebi, dört Golem Kayalığında Taş Golem, kuzeyde Buz Devi; daha uzakta Haydut Bozkırı (batı), Mantar Vadisi (kuzeybatı), Lav Toprakları (kuzeydoğu), Lanetli Topraklar (güneybatı) ve Ejder Kanyonu (güneydoğu). Haritanın boşluklarına dört yeni tür yerleşti: çöl kıyılarında Dikenli Kaktüs, ormanlık ve karlı yamaçlarda Kara Ayı, yüksek kıyılarda Kaya Harpisi, uzak uçlarda Kristal Nöbetçi. Uzaktakiler çok daha güçlüdür, daha çok deneyim, altın ve Güç Cevheri verir. Deneyim çubuğu yarıya gelince boss çıkar; kırmızı ok yönünü gösterir.</li>
+      <li>İki şehir var: doğuda başkent Ötüken (çevresi 1-60. seviye canavarlar, yeni karakterler burada başlar), batıda çöl kalesi Kaşgar (çevresi 60-110; yanındaki Savaş Diyarı da 91-110 ama orada canavarlar %60 daha fazla deneyim verir). Aralarında, kuzeyden güneye uzanan Savaş Diyarı vardır; tam ortasında Savaş Merkezi bulunur. Her şehrin meydanındaki Boyut Kapısı’nın yanındaki Işınlayıcı seni öbür şehre ya da (91. seviyeden sonra) Savaş Merkezi’ne bir anda geçirir. Savaş Merkezi güvenlidir: depocu, tüccar, iksirci ve tamirci vardır ama ocak açılmaz, + basılmaz. 60. seviyenin altında ölünce ya da şehre dönünce Ötüken’e gelirsin; eşsiz bosslar da senin seviyene göre kendi diyarında çıkar.</li>
+      <li>İki ulus vardır: Kök Börü ve Kızıl Kartal. Oyuna girince ulusunu seçersin (kalıcı). Savaş Diyarı’nda yalnız öbür ulusun oyuncusuna saldırılır. Savaş Merkezi’nin kuzeyindeki Bozkır Kalesi için her gün 21.00-21.30 (Türkiye saati) kuşatma olur: kaleyi tutmayan ulus ortadaki Kale Kristali’ne vurur. Kale sahipsizse en çok vuran ulus alır; sahibi varsa saldıran ulus 2,5 milyon hasara ulaşırsa kale el değiştirir. Kaleyi tutan ulusun oyuncuları +%10 deneyim ve altın kazanır; kuşatmada kaleyi tutan ulusun muhafızları saldıranlara vurur.</li>
       <li>Savaş Diyarı’na girer girmez PvP açıktır. Yakındaki parti dışı oyuncuya tıklayarak veya dokunarak saldırabilirsin. Parti arkadaşlarına hasar veremezsin. Şehir ve Gök Yarığı güvenli bölgelerdir.</li>
       <li>Sohbet: sağ alttaki “Sohbet” düğmesi ya da Enter tuşu açar. “Genel” sekmesi o an oyunda olan herkesle konuşur, “Özel” sekmesi seçtiğin oyuncuya yazar (genel sohbette bir adın üstüne tıklayınca ona özel yazarsın). Mesajlar kaydedilmez, yalnızca o an çevrimiçi olanlar görür; rahatsız edeni “Sustur” ile kapatabilirsin.</li>
       <li>Görev düğmesi her gün yenilenen 3 görev verir; üçünü de alırsan ek ödül gelir. Onur düğmesi düello onuruyla buf satar. Müzik düğmesi müziği ve ses efektlerini Açık, Kısık, Kapalı arasında değiştirir. Yedek düğmesi kaydını metin olarak verir, o metni başka tarayıcıda “Yedekten yükle” ile geri açabilirsin. En yüksek seviye 110’dur; 91’den sonra her seviye çok daha fazla deneyim ister.</li>
@@ -2243,17 +2263,57 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
 <script id="sim">
 // ---- Oyun mantığı (ekrandan bağımsız) ----
 // Eski harita ilk haritanın 2,25 katı genişlikte ve yüksekliktedir (OLD_W x OLD_H). Bölgeler, av alanları ve simgeler bu çarpanla uzaklaşır.
-// Savaş Diyarı: eski haritanın doğusuna ve güneyine eklenen L biçimli yeni bölge (yüzölçümü toplam 2 kat). Eski koordinatlar değişmez.
+// Harita: batıda Kaşgar diyarı (eski harita), ortada kuzeyden güneye uzanan Savaş Diyarı şeridi, doğuda Ötüken diyarı (batının aynası).
+// Savaş Diyarı güneyde haritanın bütün genişliğince de uzanır. İki şehir Savaş Diyarı'nın tam ortasındaki Savaş Merkezi'ne eşit uzaklıktadır.
 const MAPK = 2.25, AREAK = 4.5;
 const OLD_W = 11200 * MAPK, OLD_H = 8000 * MAPK;
-const WORLD = { w: Math.round(OLD_W * Math.SQRT2), h: Math.round(OLD_H * Math.SQRT2) };
+const WEST_W = Math.round(OLD_W * Math.SQRT2);       // Savaş şeridinin doğu kenarı (eski haritanın sağ kenarı)
+const WORLD = { w: WEST_W + OLD_W, h: Math.round(OLD_H * Math.SQRT2) };
+const MID_X = WORLD.w / 2;
+const mirrorX = x => WORLD.w - x;                    // batı diyarındaki bir noktanın doğudaki eşi
 const WORLDK = AREAK * WORLD.w * WORLD.h / (OLD_W * OLD_H);   // bütün haritaya serpilen süslerin sayısı alanla büyür
-const inWar = (x, y) => x > OLD_W || y > OLD_H;
+const inWarStrip = x => x > OLD_W && x < WEST_W;
+const inWar = (x, y) => inWarStrip(x) || y > OLD_H;
+// Savaş Diyarı'nın dışına (barışçıl topraklara) en kısa uzaklık
+const warEdge = (x, y) => { const sx = inWarStrip(x) ? Math.min(x - OLD_W, WEST_W - x) : 0, sy = y > OLD_H ? y - OLD_H : 0; return sx && sy ? Math.hypot(sx, sy) : sx || sy; };
 // Şehir merkezi güvenli bölgedir: canavar giremez, içeride savaş olmaz
 const TK = 1.35;                      // şehir büyüklüğü çarpanı
-const TOWN = { x: 5600 * MAPK, y: 4000 * MAPK, r: Math.round(640 * TK) };
+// Şehirler kare surludur (r: surun merkeze uzaklığı). Kaşgar batıda, Ötüken doğuda.
+const TOWN = { x: 5600 * MAPK, y: 4000 * MAPK, r: Math.round(640 * TK), key: 'kasgar', name: 'Kaşgar' };
+const TOWN2 = { x: mirrorX(TOWN.x), y: TOWN.y, r: TOWN.r, key: 'otuken', name: 'Ötüken', east: true };
+const TOWNS = [TOWN, TOWN2];
+const TDX = TOWN2.x - TOWN.x;                        // Ötüken'in iç düzeni Kaşgar'ınkinin kaydırılmışıdır
+const townOf = e => (e.x > MID_X ? TOWN2 : TOWN);    // en yakın şehir
+const townBox = (x, y, T) => Math.max(Math.abs(x - T.x), Math.abs(y - T.y));   // kare sura göre "yarıçap"
+const inTownXY = (x, y, k = 0) => TOWNS.some(T => townBox(x, y, T) < T.r + k);
 const TOWN_GATE_HALF = 105, TOWN_WALL_HALF = 17, TOWN_WALL_HEIGHT = 49;
 const SPAWN = { x: TOWN.x, y: TOWN.y + 70 };
+const spawnOf = e => { const T = townOf(e); return { x: T.x, y: T.y + 70 }; };
+// Dirilme ve şehre dönüş: 60. seviyenin altındakiler Ötüken'e (1-60 diyarı), üstündekiler en yakın şehre döner
+const homeSpawn = (g, e) => g.level < 60 ? spawnOf(TOWN2) : spawnOf(e);
+// Savaş Merkezi: Savaş Diyarı'nın tam ortasında, iki şehre eşit uzaklıkta güvenli ordugâh. Depocu, tüccar, iksirci, tamirci ve ışınlayıcı vardır;
+// ocak açılmaz, + basılmaz, düello olmaz, canavar giremez.
+const WAR_HUB = { x: MID_X, y: TOWN.y, r: 470, name: 'Savaş Merkezi' };
+const inHub = (e, k = 0) => Math.hypot(e.x - WAR_HUB.x, (e.y - WAR_HUB.y) / 0.86) < WAR_HUB.r + k;
+// ---- İki ulus ve Bozkır Kalesi kuşatması ----
+// Uluslar şehirlere bağlı değildir: iki şehir de herkese açıktır. Savaş Diyarı'nda yalnız öbür ulusun oyuncusuna saldırılır.
+const NATIONS = {
+  bori:   { name: 'Kök Börü',     color: '#6fb0ff', dark: '#1d3a6c', emb: 'kurt',   text: 'Gök Tanrı’nın kurdu; sabırlı, sadık, sürüyle avlanır' },
+  kartal: { name: 'Kızıl Kartal', color: '#ff7f5c', dark: '#6c1f1d', emb: 'kartal', text: 'Göğün kızıl kanadı; hızlı, gururlu, yukarıdan vurur' }
+};
+const isNation = n => Object.hasOwn(NATIONS, n);
+// Kale Savaş Diyarı'nın kuzeyinde, Savaş Merkezi'nin tam kuzeyindedir. Kuşatma her gün 21.00-21.30 (Türkiye saati) arası açıktır.
+const CASTLE = { x: MID_X, y: 3100, r: 430, name: 'Bozkır Kalesi' };
+const SIEGE_HOUR = 21, SIEGE_MIN = 30, SIEGE_CAP = 2500000, SIEGE_BONUS = 0.1;
+const siegeDay = (now = Date.now()) => { const d = new Date(now + 3 * 3600e3); return d.toISOString().slice(0, 10); };
+const siegeMinute = (now = Date.now()) => { const d = new Date(now + 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const siegeOpen = (now = Date.now()) => { const m = siegeMinute(now); return m >= SIEGE_HOUR * 60 && m < SIEGE_HOUR * 60 + SIEGE_MIN; };
+const siegeLeftMs = (now = Date.now()) => { const m = siegeMinute(now) + (new Date(now).getUTCSeconds()) / 60, start = SIEGE_HOUR * 60, end = start + SIEGE_MIN; return ((m < start ? start - m : m < end ? end - m : 1440 - m + start) * 60e3); };
+const inCastle = (e, k = 0) => Math.hypot(e.x - CASTLE.x, (e.y - CASTLE.y) / 0.86) < CASTLE.r + k;
+// Kaleyi elinde tutan ulusun oyuncularına deneyim ve altın +%10
+const siegeBonus = g => g.nation && g.siege?.owner === g.nation ? 1 + SIEGE_BONUS : 1;
+// Kuşatmada kim kristale vurabilir: ulusu olan ve kaleyi elinde tutmayan
+const siegeBlock = g => !g.nation ? 'Önce bir ulusa katıl' : !siegeOpen() ? `Kuşatma her gün ${SIEGE_HOUR}.00-${SIEGE_HOUR}.${SIEGE_MIN} arası açılır` : g.siege?.owner === g.nation ? 'Kale zaten ulusunun; savun!' : '';
 const WAR_PLAZA = { x: OLD_W + 3000, y: TOWN.y, r: 560 };
 const RAID_GATE = { x: TOWN.x + 30, y: TOWN.y + TOWN.r + 235, r: 255 };
 const WAR_BANNER = { x: WAR_PLAZA.x + 315, y: WAR_PLAZA.y - 45, r: 126 };       // Savaş Meydanı: düello yapacak oyuncular burada toplanır
@@ -2261,16 +2321,33 @@ const WAR_BANNER = { x: WAR_PLAZA.x + 315, y: WAR_PLAZA.y - 45, r: 126 };       
 const RIFT = { x0: 30000, y0: 20400, x1: 35580, y1: 25400 };
 const RIFT_IN = { x: 30500, y: 22900 };
 const inRift = (x, y, m = 0) => x > RIFT.x0 - m && x < RIFT.x1 + m && y > RIFT.y0 - m && y < RIFT.y1 + m;
-const pvpWar = (x, y) => inWar(x, y) && !inRift(x, y);   // düello yalnız Yarık dışındaki Savaş Diyarı'nda olur
+const pvpWar = (x, y) => inWar(x, y) && !inRift(x, y) && !inHub({ x, y }, 60);   // düello yalnız Yarık dışındaki Savaş Diyarı'nda olur
 const SHOPS = {
   potion:   { name: 'İksirci', x: TOWN.x - 300 * TK, y: TOWN.y - 170 * TK },
   smith:    { name: 'Demirci', x: TOWN.x + 300 * TK, y: TOWN.y - 170 * TK },
   merchant: { name: 'Tüccar', x: TOWN.x - 300 * TK, y: TOWN.y + 230 * TK },
   depot:    { name: 'Depocu', x: TOWN.x, y: TOWN.y - 330 * TK }
 };
-const NPC_SERVICES = ['smith', 'merchant', 'depot', 'potion', 'inn'];
+const NPC_SERVICES = ['smith', 'merchant', 'depot', 'potion', 'inn', 'tele', 'repair'];
+// Bütün NPC durakları: Kaşgar (SHOPS), Ötüken (aynı düzen, kaydırılmış), Savaş Merkezi (tamirci yalnız tamir eder) ve üç ışınlayıcı
+const TELE_OFF = { x: 0, y: -168 * TK };            // şehir meydanında Boyut Kapısı'nın yeri (merkeze göre)
+const NPC_SPOTS = [];
+{
+  const addCity = (T, town) => {
+    for (const [key, s] of Object.entries(SHOPS)) NPC_SPOTS.push({ key, x: s.x - TOWN.x + T.x, y: s.y - TOWN.y + T.y, town, name: s.name });
+    NPC_SPOTS.push({ key: 'tele', x: T.x + TELE_OFF.x + 62, y: T.y + TELE_OFF.y + 30, town, name: 'Işınlayıcı' });
+  };
+  addCity(TOWN, 'kasgar'); addCity(TOWN2, 'otuken');
+  const H = WAR_HUB;
+  for (const [key, name, dx, dy] of [['depot', 'Depocu', 0, -250], ['merchant', 'Tüccar', -250, -70], ['potion', 'İksirci', 250, -70], ['repair', 'Tamirci', -190, 150], ['tele', 'Işınlayıcı', 190, 150]])
+    NPC_SPOTS.push({ key, x: H.x + dx, y: H.y + dy, town: 'hub', name });
+}
+const nearestNpc = (key, p) => { let best = null, bd = Infinity; for (const n of NPC_SPOTS) if (n.key === key) { const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = n; } } return best; };
+const npcAt = p => NPC_SPOTS.find(n => Math.hypot(n.x - p.x, n.y - p.y) <= SHOP_REACH) || null;
 const SHOP_REACH = 90;                // dükkanı kullanmak için en fazla uzaklık
 const MARKET = { x: TOWN.x + 295 * TK, y: TOWN.y + 225 * TK, r: Math.round(185 * TK) }; // oyuncuların tezgah kurduğu meydan
+const PALACE2 = { x: TOWN2.x + 330 * TK, y: TOWN2.y - 400 * TK, w: 330, h: 230 };   // Ötüken sarayının avlusu
+const POND2 = { x: MARKET.x + TDX, y: MARKET.y, r: MARKET.r };                      // Ötüken'in bahçe havuzu (Kaşgar'da pazar)
 const ARENA = { x: TOWN.x + 1080 * MAPK, y: TOWN.y - 1080 * MAPK, r: 330 }; // bütün oyuncuların ortak bossu burada durur
 // Dünya bossları sırayla, her biri kendi meydanında çıkar (bkz. WBOSSES). Meydanlar şehre göre uzaklaşır.
 const ARENAS = [ARENA,
@@ -2296,7 +2373,24 @@ const MOB_LIMIT = TOWN.r + 60;        // canavarlar şehre bundan fazla yaklaşa
 const TOWN_REGEN = 0.12;              // şehirde saniyede dolan can ve MP oranı
 const RECALL_TIME = 6;                // Şehre dönüş süresi
 const TRAVEL_TIME = 3;                // Savaş Diyarı ve zindan giriş süresi
-const recallDuration = destination => destination ? TRAVEL_TIME : RECALL_TIME;
+const TELE_TIME = 1.2;                // Işınlayıcı ile şehirler ve Savaş Merkezi arası geçiş
+const recallDuration = destination => destination?.startsWith?.('tp:') ? TELE_TIME : destination ? TRAVEL_TIME : RECALL_TIME;
+// Işınlayıcı durakları: şehirlerde Boyut Kapısı'nın önü, Savaş Merkezi'nde ordugâhın ortası
+const TELE_DESTS = {
+  kasgar: { name: 'Kaşgar', x: TOWN.x + TELE_OFF.x, y: TOWN.y + TELE_OFF.y + 78 },
+  otuken: { name: 'Ötüken', x: TOWN2.x + TELE_OFF.x, y: TOWN2.y + TELE_OFF.y + 78 },
+  hub:    { name: 'Savaş Merkezi', x: WAR_HUB.x, y: WAR_HUB.y + 40, war: true }
+};
+const hereTele = g => { const n = npcAt(g.members[0]); return n?.key === 'tele' ? n.town : null; };
+function teleBlock(g, dest) {
+  const d = TELE_DESTS[dest], h = g.members[0];
+  if (!d) return 'Bilinmeyen durak';
+  if (!hereTele(g)) return 'Işınlayıcının yanında olmalısın';
+  if (hereTele(g) === dest) return 'Zaten buradasın';
+  if (h.down || g.recall > 0 || inDuel(g) || g.rift) return 'Şu an ışınlanılamaz';
+  if (d.war && warBlocked(g)) return `Savaş Merkezi ${WAR_LEVEL}. seviyeden sonra açılır`;
+  return '';
+}
 // Av bölgeleri, şehre uzaklığına göre güçlenir. Yakında kurt ve yaban domuzu; batıda orman ve haydut ovası,
 // doğuda çöl, güneyde bataklık harabeleri, kuzeyde karlar; dört uçta Mantar Vadisi, Lanetli Topraklar,
 // Lav Toprakları ve Ejder Vadisi vardır. Koordinatlar şehir merkezine göredir.
@@ -2342,7 +2436,7 @@ const WAR_KINDS = ['drake', 'kristal', 'ifrit', 'hayalet', 'harpi', 'mantar', 'h
   const kinds = WAR_KINDS;
   let n = 0;
   for (let y = 1700; y < WORLD.h - 900; y += 3300) for (let x = 1700; x < WORLD.w - 900; x += 3300) {
-    if (!inWar(x, y) || inRift(x, y, 700) || Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 1100) continue;
+    if (!inWar(x, y) || inRift(x, y, 700) || Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 1100 || Math.hypot(x - WAR_HUB.x, y - WAR_HUB.y) < WAR_HUB.r + 1300) continue;
     const gx = x + ((x / 3300) % 2 ? 380 : -380), gy = y + ((y / 3300) % 2 ? 260 : -260);
     if (ARENAS.some(a => Math.hypot(a.x - gx, a.y - gy) < a.r + 700)) continue;
     GROUNDS[kinds[n++ % kinds.length]].push([x + ((x / 3300) % 2 ? 380 : -380), y + ((y / 3300) % 2 ? 260 : -260)]);
@@ -2367,10 +2461,19 @@ const ZONE_NEAR = 1500, ZONE_FAR = 15500;           // eski haritada şehre bu u
 const WAR_NEAR = 9000, WAR_FAR = 27500;             // Savaş Diyarı'nda 91 ile 110 arası
 const ZONE_NAMES = ['Çayır Eteği', 'Bozkır İçi', 'Kervan Yolu', 'Kızıl Ovalar', 'Vahşi Topraklar', 'Yıkık Diyar', 'Kara Çorak', 'Kül Ovası', 'Kadim Vadiler', 'Dünyanın Ucu'];
 const zoneLevel = (x, y) => {
-  const d = Math.hypot(x - TOWN.x, y - TOWN.y);
+  const T = townOf({ x }), d = Math.hypot(x - T.x, y - T.y);
   if (inWar(x, y)) return Math.min(LEVEL_CAP, WAR_LEVEL + Math.max(0, Math.floor((LEVEL_CAP - WAR_LEVEL + 1) * (d - WAR_NEAR) / (WAR_FAR - WAR_NEAR))));
-  return Math.max(1, Math.min(WAR_LEVEL - 1, 1 + Math.floor(89 * (d - ZONE_NEAR) / (ZONE_FAR - ZONE_NEAR))));
+  // Ötüken diyarı 1-60, Kaşgar diyarı 60-110 (Savaş Diyarı da 91-110 ama orada deneyim daha fazladır): şehirden uzaklaştıkça güçlenir
+  const t = Math.max(0, Math.min(1, (d - ZONE_NEAR) / (ZONE_FAR - ZONE_NEAR)));
+  return T === TOWN2 ? Math.min(EAST_TOP, 1 + Math.floor((EAST_TOP - 1) * t)) : Math.min(LEVEL_CAP, EAST_TOP + Math.floor((LEVEL_CAP - EAST_TOP) * t));
 };
+const EAST_TOP = 60;                                 // Ötüken diyarının en yüksek canavar seviyesi; Kaşgar diyarı buradan başlar
+// Haritayı kurarken kullanılan eski ölçü (tek şehirli eski haritada 1-90): av alanlarının yerleşimi değişmesin diye
+const zoneLevelGen = (x, y) => Math.max(1, Math.min(WAR_LEVEL - 1, 1 + Math.floor(89 * (Math.hypot(x - TOWN.x, y - TOWN.y) - ZONE_NEAR) / (ZONE_FAR - ZONE_NEAR))));
+// Bir şehrin diyarındaki seviye sınırlarının şehre uzaklığı (dünya haritasındaki halkalar için)
+const realmRings = T => T === TOWN2
+  ? { cuts: [11, 21, 31, 41, 51].map(L => ZONE_NEAR + (ZONE_FAR - ZONE_NEAR) * (L - 1) / (EAST_TOP - 1)), ranges: [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 60]] }
+  : { cuts: [70, 80, 90, 100].map(L => ZONE_NEAR + (ZONE_FAR - ZONE_NEAR) * (L - EAST_TOP) / (LEVEL_CAP - EAST_TOP)), ranges: [[60, 69], [70, 79], [80, 89], [90, 99], [100, 110]] };
 const zoneOf = level => Math.max(0, Math.min(ZONE_COUNT - 1, Math.floor((level - 1) / ZONE_SIZE)));
 const zoneRange = z => z === ZONE_COUNT - 1 ? [WAR_LEVEL, LEVEL_CAP] : [z * ZONE_SIZE + 1, (z + 1) * ZONE_SIZE];
 const zoneEdge = z => ZONE_NEAR + (ZONE_FAR - ZONE_NEAR) * (z * ZONE_SIZE) / (WAR_LEVEL - 2);   // bölgenin başladığı uzaklık
@@ -2383,8 +2486,8 @@ const KIND_RANK = ['kurt', 'orumcek', 'domuz', 'iskelet', 'akrep', 'kaktus', 'go
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const all = () => Object.values(GROUNDS).flat();
   for (let z = 1; z < ZONE_COUNT; z++) {
-    const war = z === ZONE_COUNT - 1, lo = zoneEdge(z) + 250, hi = z + 1 < ZONE_COUNT - 1 ? zoneEdge(z + 1) - 250 : ZONE_FAR - 100, want = war ? 3 * ZONE_SPOTS : ZONE_SPOTS;
-    const have = () => all().filter(([x, y]) => zoneOf(zoneLevel(x, y)) === z).length;
+    const war = z === ZONE_COUNT - 1, lo = zoneEdge(z) + 250, hi = z + 1 < ZONE_COUNT - 1 ? zoneEdge(z + 1) - 250 : ZONE_FAR - 100, want = war ? 5 * ZONE_SPOTS : ZONE_SPOTS;
+    const have = () => all().filter(([x, y]) => war ? inWar(x, y) && zoneOf(zoneLevel(x, y)) === z : !inWar(x, y) && zoneOf(zoneLevelGen(x, y)) === z).length;
     const centre = Math.round(z * (KIND_RANK.length - 1) / (ZONE_COUNT - 1));
     for (let tries = 0; tries < 9000 && have() < want; tries++) {
       const a = rnd() * Math.PI * 2, d = lo + rnd() * (hi - lo);
@@ -2392,31 +2495,49 @@ const KIND_RANK = ['kurt', 'orumcek', 'domuz', 'iskelet', 'akrep', 'kaktus', 'go
       if (inWar(x, y) !== war) continue;
       if (x < 300 || y < 300 || x > WORLD.w - 300 || y > WORLD.h - 300) continue;
       if (inRift(x, y, 700) || ARENAS.some(r => Math.hypot(r.x - x, r.y - y) < r.r + 700) || Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 1100) continue;
-      if (all().some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 700)) continue;
+      if (all().some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 700) || Math.hypot(x - WAR_HUB.x, y - WAR_HUB.y) < WAR_HUB.r + 1300) continue;
       const kind = war ? WAR_KINDS[Math.floor(rnd() * WAR_KINDS.length)] : KIND_RANK[Math.max(0, Math.min(KIND_RANK.length - 1, centre + Math.round((rnd() - 0.5) * 6)))];
       GROUNDS[kind].push([x, y]);
     }
   }
 }
+// Ötüken diyarı batının aynasıdır: barışçıl av alanları doğuya da kopyalanır
+for (const list of Object.values(GROUNDS)) list.push(...list.filter(([x, y]) => !inWar(x, y)).map(([x, y]) => [mirrorX(x), y]));
+// Kaşgar diyarı 60-90 olduğundan oradaki zayıf türler (kurt, örümcek, domuz…) daha güçlü türlerle değişir; Ötüken'de kalır
+{
+  const moves = [];
+  for (const [kind, list] of Object.entries(GROUNDS)) {
+    const r = KIND_RANK.indexOf(kind); if (r < 0 || r >= 8) continue;
+    const to = KIND_RANK[r + 8];
+    for (let i = list.length - 1; i >= 0; i--) { const [x, y] = list[i]; if (x < MID_X && !inWar(x, y)) { moves.push([to, list[i]]); list.splice(i, 1); } }
+  }
+  for (const [to, pt] of moves) GROUNDS[to].push(pt);
+}
 const CALM_SPEED = 1.25;              // kimse savaşmıyorken takım bu kadar hızlı yürür
 const MAX_PARTY = 1;
 // Canavar sayısı: 1. seviyede 2000, her seviyede 40 fazlası, en fazla 3600
-const MOB_BASE = 2000, MOB_PER_LEVEL = 40, MOB_MAX = 3600;
+const MOB_BASE = 4600, MOB_PER_LEVEL = 50, MOB_MAX = 7000;   // iki diyar dolu olsun diye canavar yoğunluğu artırıldı   // harita iki diyar olunca sayılar 1,5 katına çıktı
 const MOB_WANDER = 130, MOB_TOUCH = 62;   // gezinti yarıçapı; yanından geçene vurma menzili
 // Haritaya canavar eklenirken izlenen sıra: her turda her bölgeden birer av alanı, böylece 10 bölge de dengeli dolar
 const SPOT_SEQ = (() => {
-  const zones = Array.from({ length: ZONE_COUNT }, () => []);
-  for (const [kind, list] of Object.entries(GROUNDS)) for (const [x, y] of list) zones[zoneOf(zoneLevel(x, y))].push({ kind, x, y });
-  const rounds = Math.max(...zones.map(l => l.length));
-  return Array.from({ length: rounds }, (_, r) => zones.filter(l => l.length).map(l => l[r % l.length])).flat();
+  // Kovalar: Ötüken'in 6 bölgesi (1-60), Kaşgar'ın 6 bölgesi (60-110), Savaş Diyarı. Her turda her kovadan bir av alanı:
+  // iki diyar alan başına aynı yoğunlukta dolar
+  const buckets = new Map();
+  for (const [kind, list] of Object.entries(GROUNDS)) for (const [x, y] of list) {
+    const lv = zoneLevel(x, y), key = inWar(x, y) ? 'war' : x > MID_X ? 'e' + zoneOf(lv) : 'w' + Math.min(5, Math.floor((lv - EAST_TOP) / 10));
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push({ kind, x, y });
+  }
+  const lists = [...buckets.values()], rounds = Math.max(...lists.map(l => l.length));
+  return Array.from({ length: rounds }, (_, r) => lists.map(l => l[r % l.length])).flat();
 })();
 const MOB_CYCLE = SPOT_SEQ.map(spot => spot.kind);   // yalnızca testler için
 // Savaş Diyarı'nın 10 bossu: 91. seviyeden 100'e her seviyenin kendi bossu sahada durur, ölünce bir süre sonra yeniden doğar
-const WAR_BOSS_RESPAWN = 300, WAR_XP = 1.3;      // Savaş Diyarı'nda deneyim %30 fazla
+const WAR_BOSS_RESPAWN = 300, WAR_XP = 1.6;      // Savaş Diyarı'nda deneyim %60 fazla: Kaşgar'daki aynı seviye canavardan belirgin çok verir
 const WAR_BOSS_SPOTS = (() => {
   const grounds = Object.values(GROUNDS).flat(), picks = [];
-  const edge = (x, y) => x > OLD_W && y > OLD_H ? Math.hypot(x - OLD_W, y - OLD_H) : x > OLD_W ? x - OLD_W : y - OLD_H;   // eski haritanın sınırına uzaklık
-  const ok = (x, y) => inWar(x, y) && !inRift(x, y, 700) && edge(x, y) > 900 && x > 300 && y > 300 && x < WORLD.w - 300 && y < WORLD.h - 300 && Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) > WAR_PLAZA.r + 1300
+  const edge = warEdge;   // barışçıl toprakların sınırına uzaklık
+  const ok = (x, y) => inWar(x, y) && !inRift(x, y, 700) && edge(x, y) > 900 && x > 300 && y > 300 && x < WORLD.w - 300 && y < WORLD.h - 300 && Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) > WAR_PLAZA.r + 1300 && Math.hypot(x - WAR_HUB.x, y - WAR_HUB.y) > WAR_HUB.r + 1500
     && ARENAS.every(a => Math.hypot(a.x - x, a.y - y) > a.r + 900) && grounds.every(([gx, gy]) => Math.hypot(gx - x, gy - y) > 650);
   const cand = [];
   for (let y = 600; y < WORLD.h - 500; y += 450) for (let x = OLD_W - 300; x < WORLD.w - 500; x += 450) if (ok(x, y)) cand.push([x, y]);
@@ -2470,7 +2591,7 @@ const PLAN = {
 };
 // color: vuruşta saçılan parçaların ve küçük haritadaki noktanın rengi
 const KINDS = {
-  kurt:    { name: 'Bozkır Kurdu',   hp: 150, dmg: 7,  speed: 105, xp: 25, size: 15, color: '#b3a9bb' },
+  kurt:    { name: 'Bozkır Kurdu',   hp: 150, dmg: 4,  speed: 105, xp: 25, size: 15, color: '#b3a9bb' },   // ilk av: daha az acıtır
   orumcek: { name: 'Zehirli Örümcek', hp: 170, dmg: 7,  speed: 115, xp: 28, size: 16, color: '#b6f05a', rate: 1.1 },
   iskelet: { name: 'İskelet Savaşçı', hp: 240, dmg: 10, speed: 85,  xp: 40, size: 17, color: '#ece4cb' },
   akrep:   { name: 'Çöl Akrebi',     hp: 260, dmg: 11, speed: 95,  xp: 44, size: 19, color: '#ffa94d' },
@@ -2730,7 +2851,8 @@ function claimQuest(g, i) {
 const GAP_FREE = 4, GAP_STEP = 0.12, GAP_MIN = 0.03;
 const gapXp = (heroLv, mobLv) => { const gap = heroLv - mobLv; return gap <= GAP_FREE ? 1 : Math.max(GAP_MIN, 1 - GAP_STEP * (gap - GAP_FREE)); };
 // Gereken deneyim: temel eğri x seviye çarpanı (ilk 30 seviyede 1'den 5'e çıkar), 91'den sonra seviye başına %130 daha fazla
-const xpNeedAt = L => { const l = Math.min(L, WAR_LEVEL - 1), v = (100 + 60 * (L - 1)) * (1 + 0.012 * (l - 1)) * (1 + 4 * Math.min(1, (l - 1) / 30)); return Math.round(L >= WAR_LEVEL ? v * (1 + 2 * (L - (WAR_LEVEL - 1))) : v); };
+const EASY_LEVELS = 30;   // ilk seviyeler hızlı geçer: 1. seviyede gereken deneyim %40, 30. seviyeye doğru normale döner
+const xpNeedAt = L => { const l = Math.min(L, WAR_LEVEL - 1), v = (100 + 60 * (L - 1)) * (1 + 0.012 * (l - 1)) * (1 + 4 * Math.min(1, (l - 1) / 30)) * (L < EASY_LEVELS ? 0.4 + 0.6 * (L - 1) / (EASY_LEVELS - 1) : 1); return Math.round(L >= WAR_LEVEL ? v * (1 + 2 * (L - (WAR_LEVEL - 1))) : v); };
 const xpNeed = g => g.level >= LEVEL_CAP ? 1e12 : xpNeedAt(g.level);
 
 // ---- Alev eldivenleri: ellerde yanar, 5 renk; her renk bir özelliği +%3 artırır (tüm sınıflar giyer) ----
@@ -3606,10 +3728,12 @@ const ARMOR_WEAR = 0.05;               // alınan her vuruşta rastgele bir zır
 const hasDur = it => !!it && (it.slot === 'weapon' || ARMOR_SLOTS.includes(it.slot));
 const WEAR = 0.06;                      // her vuruşta (şifacıda her iyileştirmede) azalan miktar
 
-const inTown = e => dist(e, TOWN) < TOWN.r;
+const inTown = e => inTownXY(e.x, e.y);
 const serviceAt = g => {
   const h = g.members[0];
-  return h.down ? null : dist(h, INN_NPC) <= SHOP_REACH ? 'inn' : Object.keys(SHOPS).find(key => dist(h, SHOPS[key]) <= SHOP_REACH) || null;
+  if (h.down) return null;
+  if (INN_NPCS.some(n => dist(h, n) <= SHOP_REACH)) return 'inn';
+  return npcAt(h)?.key || null;
 };
 const isWeapon = it => it.slot === 'weapon';
 const isBroken = it => !!it && hasDur(it) && !it.starter && it.dur <= 0; // acemi silah hiç kırılmaz
@@ -3689,7 +3813,7 @@ function repairList(g) {
 
 function repairItem(g, it) {
   const cost = repairCost(it);
-  if (serviceAt(g) !== 'smith' || !cost || g.gold < cost) return false;
+  if (!['smith', 'repair'].includes(serviceAt(g)) || !cost || g.gold < cost) return false;
   g.gold -= cost; it.dur = it.maxDur;
   return true;
 }
@@ -4465,18 +4589,19 @@ function moveToward(e, to, step) {
 }
 
 // The four roads meet gaps in the same ring used to draw the walls.
+// Sur karedir: "yarıçap" yerine merkeze Chebyshev uzaklığı (max |dx|,|dy|) kullanılır; kapılar dört kenarın ortasındadır.
 function stopAtTownWall(member, from) {
-  const dx = member.x - from.x, dy = member.y - from.y;
-  const length = Math.hypot(dx, dy), radius = Math.hypot(from.x - TOWN.x, from.y - TOWN.y);
+  const T = townOf(from), dx = member.x - from.x, dy = member.y - from.y;
+  const length = Math.hypot(dx, dy), radius = townBox(from.x, from.y, T);
   const clearance = TOWN_WALL_HALF + 7;
-  if (!length || Math.abs(radius - TOWN.r) > length + clearance) return false;
+  if (!length || Math.abs(radius - T.r) > length + clearance) return false;
   const steps = Math.ceil(length / 4);
   for (let i = 1; i <= steps; i++) {
-    const x = from.x + dx * i / steps - TOWN.x, y = from.y + dy * i / steps - TOWN.y;
-    const r = Math.hypot(x, y);
-    if (Math.abs(r - TOWN.r) >= clearance || Math.min(Math.abs(x), Math.abs(y)) < TOWN_GATE_HALF - 5) continue;
+    const x = from.x + dx * i / steps - T.x, y = from.y + dy * i / steps - T.y;
+    const r = Math.max(Math.abs(x), Math.abs(y));
+    if (Math.abs(r - T.r) >= clearance || Math.min(Math.abs(x), Math.abs(y)) < TOWN_GATE_HALF - 5) continue;
     // Older saves may already be within the wall. Allow them to move out on their own side.
-    if (Math.abs(radius - TOWN.r) < clearance && (r - radius) * (radius - TOWN.r || 1) > 0) continue;
+    if (Math.abs(radius - T.r) < clearance && (r - radius) * (radius - T.r || 1) > 0) continue;
     member.x = from.x + dx * (i - 1) / steps;
     member.y = from.y + dy * (i - 1) / steps;
     return true;
@@ -4531,7 +4656,7 @@ const heroState = () => ({ targetId: null, engagedId: null, dest: null, heading:
 
 function createGame(random = Math.random, role = 'savasci', gender = 'm') {
   const g = emptyGame();
-  const hero = makeMember(g, Object.hasOwn(ROLES, role) ? role : 'savasci', SPAWN.x, SPAWN.y, gender === 'f' ? 'f' : 'm');
+  const hero = makeMember(g, Object.hasOwn(ROLES, role) ? role : 'savasci', TOWN2.x, TOWN2.y + 70, gender === 'f' ? 'f' : 'm');   // yeni karakter Ötüken'de (1-60 diyarı) başlar
   Object.assign(hero, heroState());
   g.members.push(hero);
   fillMobs(g, random);
@@ -4566,12 +4691,12 @@ function guideHunt(g) {
 }
 function guideGate(h, target) {
   if (!inTown(h) || inTown(target)) return null;
-  const dx = target.x - TOWN.x, dy = target.y - TOWN.y;
+  const T = townOf(h), dx = target.x - T.x, dy = target.y - T.y;
   const x = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
   const y = x ? 0 : Math.sign(dy);
-  const inside = { x:TOWN.x + x * (TOWN.r - 58), y:TOWN.y + y * (TOWN.r - 58) };
+  const inside = { x:T.x + x * (T.r - 58), y:T.y + y * (T.r - 58) };
   return dist(h,inside) > 14 ? inside :
-    { x:TOWN.x + x * (TOWN.r + 56), y:TOWN.y + y * (TOWN.r + 56) };
+    { x:T.x + x * (T.r + 56), y:T.y + y * (T.r + 56) };
 }
 
 function firstAdventure(g) {
@@ -4682,6 +4807,21 @@ function spawnWarArenaResidents(g) {
   }
 }
 
+// Kalenin kristali oyuncu yaklaşınca belirir; kuşatma sırasında kaleyi tutan ulusun dışındakilere muhafızlar saldırır
+function syncCastle(g) {
+  const h = g.members[0], near = Math.hypot(h.x - CASTLE.x, h.y - CASTLE.y) < 2200 && !g.rift;
+  let cr = g.mobs.find(m => m.siege);
+  if (near && !cr) g.mobs.push({ id: g.nextId++, siege: true, boss: 0, kind: 'kristal', lv: WAR_LEVEL, stats: { name: 'Kale Kristali', hp: 1e9, dmg: 0, speed: 0, xp: 0, size: 40, color: '#9fd0ff' }, k: { name: 'Kale Kristali', hp: 1e9, dmg: 0, speed: 0, xp: 0, size: 40 }, x: CASTLE.x, y: CASTLE.y + 10, homeX: CASTLE.x, homeY: CASTLE.y + 10, hp: 1e9, cd: 0, dead: 0, aggro: null });
+  else if (!near && cr) g.mobs = g.mobs.filter(m => m !== cr);
+  const want = near && siegeOpen() && g.nation && g.siege?.owner && g.siege.owner !== g.nation;
+  const guards = g.mobs.filter(m => m.castleGuard);
+  if (want && !guards.length) {
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU, x = CASTLE.x + Math.cos(a) * 170, y = CASTLE.y + Math.sin(a) * 140, kind = ['haydut', 'yeti', 'hayalet'][i % 3], k = scaledKind(kind, Math.max(WAR_LEVEL, g.level));
+      g.mobs.push({ id: g.nextId++, castleGuard: true, war: false, kind, lv: k.lv, k: { ...k, name: NATIONS[g.siege.owner].name + ' Muhafızı', hp: k.hp * 3, dmg: Math.round(k.dmg * 1.4) }, x, y, homeX: x, homeY: y, hp: k.hp * 3, cd: 0, dead: 0, aggro: null });
+    }
+  } else if (!want && guards.length) g.mobs = g.mobs.filter(m => !m.castleGuard);
+}
 function fillMobs(g, random = Math.random) {
   fixMobs(g);
   spawnWarBosses(g);
@@ -4700,22 +4840,23 @@ const liveMob = (g, id) => id === DUEL_FOE ? (g.duel?.phase === 'fight' ? g.duel
 
 // Şehir suru: hedefe giden düz çizgi suru kapı dışından kesiyorsa en uygun kapıdan dolaşan ara noktalar
 const TOWN_GATES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-function crossesTownWall(a, b) {
+function crossesTownWall(a, b, T = townOf(a)) {
   const L = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.ceil(L / 8), clear = TOWN_WALL_HALF + 10;
   for (let i = 1; i < steps; i++) {
-    const x = a.x + (b.x - a.x) * i / steps - TOWN.x, y = a.y + (b.y - a.y) * i / steps - TOWN.y;
-    if (Math.abs(Math.hypot(x, y) - TOWN.r) < clear && Math.min(Math.abs(x), Math.abs(y)) >= TOWN_GATE_HALF - 12) return true;
+    const x = a.x + (b.x - a.x) * i / steps - T.x, y = a.y + (b.y - a.y) * i / steps - T.y;
+    if (Math.abs(Math.max(Math.abs(x), Math.abs(y)) - T.r) < clear && Math.min(Math.abs(x), Math.abs(y)) >= TOWN_GATE_HALF - 12) return true;
   }
   return false;
 }
 function townRoute(from, to) {
-  if (!crossesTownWall(from, to)) return [];
-  const inside = Math.hypot(from.x - TOWN.x, from.y - TOWN.y) < TOWN.r;
+  const T = townOf(townBox(from.x, from.y, townOf(from)) < townBox(to.x, to.y, townOf(to)) ? from : to);
+  if (!crossesTownWall(from, to, T)) return [];
+  const inside = townBox(from.x, from.y, T) < T.r;
   let best = null;
   for (const [dx, dy] of TOWN_GATES) {
-    const pin = { x: TOWN.x + dx * (TOWN.r - 70), y: TOWN.y + dy * (TOWN.r - 70) }, pout = { x: TOWN.x + dx * (TOWN.r + 70), y: TOWN.y + dy * (TOWN.r + 70) };
+    const pin = { x: T.x + dx * (T.r - 70), y: T.y + dy * (T.r - 70) }, pout = { x: T.x + dx * (T.r + 70), y: T.y + dy * (T.r + 70) };
     const path = inside ? [pin, pout] : [pout, pin];
-    const cost = Math.hypot(path[0].x - from.x, path[0].y - from.y) + Math.hypot(to.x - path[1].x, to.y - path[1].y) + (crossesTownWall(from, path[0]) ? 1e6 : 0);
+    const cost = Math.hypot(path[0].x - from.x, path[0].y - from.y) + Math.hypot(to.x - path[1].x, to.y - path[1].y) + (crossesTownWall(from, path[0], T) ? 1e6 : 0);
     if (!best || cost < best.cost) best = { cost, path };
   }
   return best.path;
@@ -4773,7 +4914,9 @@ const warBlocked = g => g.level < WAR_LEVEL && !g.gmGod;
 function warGate(g) {
   if (!warBlocked(g)) return;
   const h = g.members[0];
-  const x = Math.min(h.x, OLD_W - 40), y = Math.min(h.y, OLD_H - 40), dx = x - h.x, dy = y - h.y;
+  let x = h.x, y = Math.min(h.y, OLD_H - 40);
+  if (inWarStrip(x)) x = x - OLD_W < WEST_W - x ? OLD_W - 40 : WEST_W + 40;
+  const dx = x - h.x, dy = y - h.y;
   g.members.forEach(m => { m.x += dx; m.y += dy; m.holdX = m.x; m.holdY = m.y; });
   h.dest = null; h.targetId = h.engagedId = null;
   if (!g.fx.some(f => f.type === 'banner' && f.war)) g.fx.push({ type: 'banner', war: true, text: `Savaş Diyarı'na ${WAR_LEVEL}. seviyeden sonra girilir`, color: '#ffb4a8', size: 22, t: 2.4 });
@@ -4783,10 +4926,11 @@ function startRecall(g, to = null) {
   const h = g.members[0];
   if (h.down || g.recall > 0 || inDuel(g)) return false;
   if (to === 'war' && warBlocked(g)) { g.fx.push({ type: 'banner', war: true, text: `Savaş Diyarı'na ${WAR_LEVEL}. seviyeden sonra girilir`, color: '#ffb4a8', size: 22, t: 2.4 }); return false; }
-  if (to === 'rift') { if (g.rift || riftBlockAny(g, g.riftPick)) return false; }
+  if (to?.startsWith?.('tp:')) { if (teleBlock(g, to.slice(3))) return false; }
+  else if (to === 'rift') { if (g.rift || riftBlockAny(g, g.riftPick)) return false; }
   else if (to === 'war' ? Math.hypot(h.x - WAR_PLAZA.x, h.y - WAR_PLAZA.y) < WAR_PLAZA.r + 200 : inTown(h) && !g.rift) return false;
   stopAttack(g);
-  g.recallTo = to === 'war' || to === 'rift' ? to : null;
+  g.recallTo = to === 'war' || to === 'rift' || to?.startsWith?.('tp:') ? to : null;
   g.recall = recallDuration(g.recallTo);
   return true;
 }
@@ -4810,7 +4954,7 @@ function interruptRecallOnDamage(g, member) {
 
 function arriveTown(g) {
   const city = !g.recallTo;
-  const h = g.members[0], from = { x: h.x, y: h.y }, rgb = g.recallTo === 'war' ? '255,150,110' : g.recallTo === 'rift' ? '200,150,255' : '150,205,255', rift = g.recallTo === 'rift' && !riftBlockAny(g, g.riftPick), war = g.recallTo === 'war', at = rift ? RIFT_IN : war ? { x: WAR_PLAZA.x - WAR_PLAZA.r + 112, y: WAR_PLAZA.y } : SPAWN;
+  const h = g.members[0], from = { x: h.x, y: h.y }, rgb = g.recallTo === 'war' ? '255,150,110' : g.recallTo === 'rift' ? '200,150,255' : '150,205,255', rift = g.recallTo === 'rift' && !riftBlockAny(g, g.riftPick), war = g.recallTo === 'war', tp = g.recallTo?.startsWith?.('tp:') ? TELE_DESTS[g.recallTo.slice(3)] : null, at = rift ? RIFT_IN : war ? { x: WAR_PLAZA.x - WAR_PLAZA.r + 112, y: WAR_PLAZA.y } : tp ? tp : homeSpawn(g, h);
   if (!rift && g.rift) endRift(g, '', false);
   g.recall = 0; g.recallTo = null; g.waiting = false;
   stopAttack(g);
@@ -5450,6 +5594,7 @@ function claimStory(g) {
 }
 // ---- Hancı: Bozkır Hanı'nın görev defteri. Önce 110. seviyeye kadar işler, sonra Destan işleri ----
 const INN_NPC = { name: 'Hancı', x: TOWN.x - 158 * TK, y: TOWN.y - 452 * TK + 46 };
+const INN_NPCS = [INN_NPC, { ...INN_NPC, x: INN_NPC.x + TDX }];
 // Günlük görevlerden (kes, boss, takımla av) farklıdır: nadir ve eşsiz av, eşya, + basma, düello, başarım, zindan, kule ve Destan işleri
 const gearCount = (g, rar) => g.members.reduce((n, m) => n + Object.values(m.gear).filter(it => it && it.rarity >= rar).length, 0);
 const maxPlusOf = g => g.members.reduce((best, m) => Math.max(best, ...Object.values(m.gear).filter(Boolean).map(it => it.plus || 0), ...m.bag.map(it => it.plus || 0)), 0);
@@ -5812,7 +5957,8 @@ function endRift(g, text = '', teleport = true) {
   const h = g.members[0];
   if (teleport || inRift(h.x, h.y)) {
     g.recall = 0; g.recallTo = null; stopAttack(g);
-    Object.assign(h, { x: SPAWN.x, y: SPAWN.y, heading: -Math.PI / 2 });
+    const sp = homeSpawn(g, h);
+    Object.assign(h, { x: sp.x, y: sp.y, heading: -Math.PI / 2 });
     g.members.slice(1).forEach((m, i) => { Object.assign(m, formationSlot(h, i)); m.holdX = m.x; m.holdY = m.y; });
     for (const m of g.members) if (m.down) revive(g, m, 0.5);
     g.fx.push({ type: 'revive', x: h.x, y: h.y, t: 0.9 });
@@ -6148,6 +6294,15 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   if (member && isBroken(member.gear?.weapon)) return; // kırık silahla hiç hasar verilmez
   if (mob.pvp) return pvpHit(g, member, mob, raw, color, size);
   if (mob.dead) return;
+  if (mob.siege) {   // Kale Kristali: ölmez, vuruşlar ulusun ortak hanesine yazılır
+    const why = siegeBlock(g);
+    if (why) { if (!g.fx.some(f => f.siegeNote)) g.fx.push({ type: 'text', siegeNote: true, x: mob.x, y: mob.y - 110, text: why, color: '#ffd0a8', size: 15, t: 1.6 }); return; }
+    const crit = rollCrit(g, member), dmg = Math.max(1, Math.round(raw * damageBoost(member) * (crit ? critMultiplier(g, member) : 1)));
+    g.siegeOut = (g.siegeOut || 0) + dmg; mob.flash = HIT_FLASH;
+    g.fx.push({ type: 'impact', crystal: true, x: mob.x, y: mob.y - 40, ang: Math.atan2(mob.y - member.y, mob.x - member.x), crit, big: true, seed: nextSeed(g), t: 0.4 });
+    g.fx.push({ type: 'text', x: mob.x + (Math.random() - 0.5) * 40, y: mob.y - 90, text: String(dmg), color: crit ? '#ffd23f' : NATIONS[g.nation].color, size: crit ? 20 : 15, t: 0.9 });
+    return;
+  }
   const crit = rollCrit(g, member);
   let dmg = Math.max(1, Math.round(raw * damageBoost(member) * (hasSkill(mob, 'zirh') ? 0.75 : 1) * (crit ? critMultiplier(g, member) : 1)));
   if (g.gmOne && isGM(g) && g.members.includes(member)) dmg = Math.max(dmg, 1e9);
@@ -7053,9 +7208,9 @@ function kill(g, mob) {
   g.kills++; if (mob.rift && g.rift && !mob.boss) { g.rift.kills++; if (!g.rift.tower) { leagueScore(g, 1); riftDrop(g, 0.004 * g.rift.tier); } }
   if (!mob.boss && mob.kind) g.book[mob.kind] = Math.min(1e6, (g.book[mob.kind] || 0) + 1);
   else if (mob.boss && mob.stats?.name && Object.keys(g.bossBook).length < 400) g.bossBook[mob.stats.name] = true;
-  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
+  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
   for (const k of new Set(g.members.map(m => m.look?.pet).filter(Boolean))) g.petKills[k] = Math.min(1e6, (g.petKills[k] || 0) + 1);
-  const gold = Math.round(goldDrop(g, mob) * fortune(g, 'servet') * eventMult('gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
+  const gold = Math.round(goldDrop(g, mob) * siegeBonus(g) * fortune(g, 'servet') * eventMult('gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
   if (mob.rare) { g.gems += 1; g.stat.rare = (g.stat.rare || 0) + 1; g.fx.push({ type: 'banner', text: kindOf(mob).name + ' yenildi: +1 elmas', color: '#ffe08a', size: 22, t: 2.6 }); }
   const drops = { gold, items: [], stones: [], ores: 0 };
   dropLoot(g, mob, Math.random, drops);
@@ -7287,8 +7442,16 @@ function keepOutside(e, center, limit) {
   e.y = center.y + (e.y - center.y) * limit / d;
 }
 // Sıradan canavarlar şehre de ortak boss meydanına da giremez
+// Kare şehirden uzak tut: en yakın kenara itilir
+function keepOutsideBox(e, T, half) {
+  const dx = e.x - T.x, dy = e.y - T.y;
+  if (Math.abs(dx) >= half || Math.abs(dy) >= half) return;
+  if (half - Math.abs(dx) < half - Math.abs(dy)) e.x = T.x + Math.sign(dx || 1) * half; else e.y = T.y + Math.sign(dy || 1) * half;
+}
 function keepOutOfTown(e) {
-  keepOutside(e, TOWN, MOB_LIMIT);
+  for (const T of TOWNS) keepOutsideBox(e, T, MOB_LIMIT);
+  keepOutside(e, WAR_HUB, WAR_HUB.r + 90);
+  if (!e.castleGuard && !e.siege) keepOutside(e, CASTLE, CASTLE.r + 60);
   for (const [i, a] of ARENAS.entries()) if (i !== e.warSite) keepOutside(e, a, a.r);
   keepOutside(e, WAR_PLAZA, WAR_PLAZA.r);
 }
@@ -7314,6 +7477,7 @@ const insideWarnedArea = (member, strike) =>
 function stepMob(g, dt, mob) {
   const k = kindOf(mob);
   if (mob.flash > 0) mob.flash -= dt;
+  if (mob.siege) return;   // kristal yerinden kıpırdamaz, saldırmaz
   const home = { x: mob.homeX, y: mob.homeY };
   if (mob.dead) {
     mob.dead = Math.max(0, mob.dead - dt);
@@ -7477,7 +7641,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
     if (m.down) {
       m.down = Math.max(0, m.down - dt);
       if (!m.down) {
-        const at = i === 0 ? SPAWN : h;
+        const at = i === 0 ? homeSpawn(g, h) : h;
         m.x = at.x; m.y = at.y;
         m.hp = Math.round(maxHp(g, m) * (i === 0 ? 1 : 0.6));
         m.mp = Math.round(maxMp(g, m) * (i === 0 ? 1 : 0.6));
@@ -7557,6 +7721,7 @@ function attackPeer(g, peer) {
   if (inDuel(g) || h.down || !pvpWar(h.x, h.y)) return 'Saldırmak için Savaş Diyarı’nda ayakta ve boşta olmalısın.';
   if (g.pvpPending) return 'Çatışma bağlantısı kuruluyor…';
   if (!peer || peer.pid === g.pid || !pvpWar(peer.x, peer.y) || peer.down) return 'Bu oyuncuya şu an saldırılamıyor.';
+  if (g.nation && peer.na && peer.na === g.nation) return 'Kendi ulusundan birine saldıramazsın.';
   if (samePvpParty(g, peer)) return 'Parti arkadaşına saldıramazsın.';
   if (peer.du) return 'Bu oyuncu şu an savaşıyor.';
   if (dist(peer, h) > DUEL_RANGE) return 'Biraz yaklaş, bu oyuncu çok uzakta.';
@@ -7737,8 +7902,10 @@ function uqStats(g, def) {
 }
 const uniqMob = g => g.mobs.find(m => m.uniq) || null;
 // Her karede çağrılır; döngü değişince önceki eşsiz boss kaybolur, yenisi oyuncu yaklaşınca doğar (döngü başına bir kez kesilebilir).
+// Eşsiz bosslar oyuncunun seviyesine göre kendi diyarında çıkar: 60 altı Ötüken'de (aynalı yerde), üstü Kaşgar'da
+const uqAt = (g, def) => g.level < EAST_TOP ? { ...def, x: mirrorX(def.x) } : def;
 function syncUniq(g, now) {
-  const cycle = uqCycle(now), def = uqDef(cycle);
+  const cycle = uqCycle(now), def = uqAt(g, uqDef(cycle));
   if (!g.uq || g.uq.cycle !== cycle) { g.uq = { cycle, done: false }; g.uqNew = true; }
   let mob = uniqMob(g);
   if (mob && mob.uniq !== cycle) { g.mobs = g.mobs.filter(m => m !== mob); mob = null; }
@@ -7931,7 +8098,7 @@ const round1 = v => Math.round(v * 10) / 10;
 function serialize(g) {
   const boss = g.mobs.find(m => m.boss && !m.world && !m.war && !m.uniq && !m.raid && !m.rift);
   return {
-    v: SAVE_VERSION, riftProgressV: 1, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
+    v: SAVE_VERSION, riftProgressV: 1, nation: g.nation || null, heroName: g.heroName, ores: g.ores, fineOres: g.fineOres, talismans: g.talismans, level: g.level, xp: g.xp, kills: g.kills, gold: g.gold, gems: g.gems, potions: { ...g.potions }, apetAttack: !!g.apetAttack, potionSlots: { ...g.potionSlots }, zerk: Math.round(g.zerk), zerkPots: g.zerkPots,
     autoPotion: g.autoPotion, autoPoints: g.autoPoints, alphaReward: g.alphaReward, nextBoss: g.nextBoss, nextId: g.nextId, lootNote: g.lootNote || '', barOrder: validBarOrder(g.barOrder) ? [...g.barOrder] : null, bar: g.bar ? { p: barOf(g).p, pages: barOf(g).pages.map(p => [...p]), seen: Array.isArray(g.bar.seen) ? g.bar.seen.filter(v => typeof v === 'string').slice(0, 20) : [] } : null,
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
@@ -8008,6 +8175,7 @@ function restore(data, random = Math.random) {
   g.talismans = int(data.talismans, 0, TALISMAN_MAX, 0);
   g.fineOres = int(data.fineOres, 0, ORE_MAX, 0);
   g.level = int(data.level, 1, LEVEL_CAP, 1);
+  g.nation = isNation(data.nation) ? data.nation : null;
   g.xp = int(data.xp, 0, xpNeed(g) - 1, 0);
   g.kills = int(data.kills, 0, 1e9, 0);
   g.gold = int(data.gold, 0, 1e12, 0);
@@ -8148,6 +8316,8 @@ function restore(data, random = Math.random) {
     const fallen = d.down || !(d.hp > 0);
     if (oldMap) { if (!isHero) Object.assign(m, formationSlot(g.members[0], g.members.length - 1)); }
     else if (!fallen) { m.x = num(d.x * mv, 20, WORLD.w - 20, SPAWN.x); m.y = num(d.y * mv, 20, WORLD.h - 20, SPAWN.y); }
+    // 60 altındaki karakter Kaşgar diyarında (60-90) kalmışsa Ötüken'de uyanır
+    if (isHero && g.level < EAST_TOP && m.x < MID_X && !inWar(m.x, m.y)) { m.x = TOWN2.x; m.y = TOWN2.y + 70; }
     else if (!isHero) { m.x = g.members[0].x; m.y = g.members[0].y; }
     m.hp = fallen ? maxHp(g, m) : num(d.hp, 1, maxHp(g, m), maxHp(g, m));
     m.mp = num(d.mp, 0, maxMp(g, m), maxMp(g, m));
@@ -12794,7 +12964,7 @@ const SKILL_FX = {
 function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
 const near = (list, x, y, r) => list.some(([gx, gy]) => Math.hypot(x - gx, y - gy) < r);
-const onRoad = (x, y, w = 70) => Math.abs(x - TOWN.x) < w || Math.abs(y - TOWN.y) < w;
+const onRoad = (x, y, w = 70) => Math.abs(x - TOWN.x) < w || Math.abs(x - TOWN2.x) < w || Math.abs(y - TOWN.y) < w;
 
 // Coğrafya: [x, y, yarıçap x, yarıçap y]. Üst üste binen yerde listede önce gelen bölge kazanır.
 const BIOMES = {
@@ -12810,7 +12980,7 @@ const BIOMES = {
   swamp:    { name: 'Batık Harabeler', areas: [[5600, 6900, 2200, 1400], [5600, 5850, 1000, 520], [6950, 5500, 600, 420]], rgb: '70,76,62', mini: '#4c5442' },
   war:      { name: 'Savaş Diyarı', areas: [], rgb: '77,44,47', mini: '#743b42' }   // alanı elipsle değil inWar ile belirlenir
 };
-for (const b of Object.values(BIOMES)) b.areas = b.areas.map(a => a.map(v => v * MAPK));
+for (const b of Object.values(BIOMES)) { b.areas = b.areas.map(a => a.map(v => v * MAPK)); b.areas.push(...b.areas.map(([x, y, rx, ry]) => [mirrorX(x), y, rx, ry])); }   // doğu diyarı batının aynası
 const inArea = ([cx, cy, rx, ry], x, y, k) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < k * k;
 function biomeAt(x, y, k = 0.86) {
   if (inWar(x, y)) return 'war';
@@ -12833,7 +13003,9 @@ ARENA_THEMES.push(
   { ...ARENA_THEMES[2], haze:'89,58,48', rim:'#3d2b2e', floor:'#82684e', inner:'#543c36', glow:'237,170,90', ring:'#e0ac71', disc:'#71523e' },
   { ...ARENA_THEMES[3], haze:'41,71,63', rim:'#253a3a', floor:'#5a7b6d', inner:'#354f4a', glow:'119,217,175', ring:'#8aceaf', disc:'#36534b', torch:'rgba(140,231,190,1)' });
 function regionAt(x, y) {
-  if (Math.hypot(x - TOWN.x, y - TOWN.y) < TOWN.r) return 'Şehir Merkezi';
+  for (const T of TOWNS) if (townBox(x, y, T) < T.r) return T.name;
+  if (inHub({ x, y }, 40)) return WAR_HUB.name;
+  if (inCastle({ x, y }, 60)) return CASTLE.name;
   if (inRift(x, y)) return 'Yarık Bölgesi';
   if (Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + 40) return 'Savaş Meydanı';
   for (const [key, theme] of Object.entries(WAR_ARENA_GUARDS)) {
@@ -12872,7 +13044,7 @@ const PLAZA = Math.round(214 * TK), STREET = 60;
 function pavedAt(dx, dy) {
   const d = Math.hypot(dx, dy);
   if (d < PLAZA) return true;
-  if ((Math.abs(dx) < STREET || Math.abs(dy) < STREET) && d < TOWN.r - 4) return true;
+  if ((Math.abs(dx) < STREET || Math.abs(dy) < STREET) && Math.max(Math.abs(dx), Math.abs(dy)) < TOWN.r - 4) return true;
   return Object.values(SHOPS).some(s => Math.abs(dx - (s.x - TOWN.x)) < 96 && dy - (s.y - TOWN.y) > -46 && dy - (s.y - TOWN.y) < 50);
 }
 
@@ -12881,16 +13053,20 @@ let groundItems = null, groundGrid = null;
 function buildGroundItems() {
   const rnd = seeded(77), list = [];
   const add = (x, y, r, draw) => list.push({ x, y, r, draw });
-  const inCity = (x, y) => Math.hypot(x - TOWN.x, y - TOWN.y) < TOWN.r + 14;
+  const inCity = (x, y) => inTownXY(x, y, 14) || inHub({ x, y }, 30);
   const inArena = (x, y, k = 20) => ARENAS.some(a => Math.hypot(x - a.x, y - a.y) < a.r + k) || Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) < WAR_PLAZA.r + k;
   const spotsOf = (...kinds) => kinds.flatMap(k => GROUNDS[k]);
   const grounds = Object.values(GROUNDS).flat();
   const within = (name, k, count, make) => {
-    const b = BIOMES[name];
-    const x0 = Math.max(0, Math.min(...b.areas.map(a => a[0] - a[2]))), x1 = Math.min(WORLD.w, Math.max(...b.areas.map(a => a[0] + a[2])));
-    const y0 = Math.max(0, Math.min(...b.areas.map(a => a[1] - a[3]))), y1 = Math.min(WORLD.h, Math.max(...b.areas.map(a => a[1] + a[3])));
-    for (let i = 0; i < count; i++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (biomeAt(x, y, k) === name) make(x, y); }
+    for (const east of [false, true]) {   // batı ve doğu diyarı ayrı ayrı dolar, yoğunluk iki yanda aynı kalır
+      const as = BIOMES[name].areas.filter(a => (a[0] > MID_X) === east); if (!as.length) continue;
+      const x0 = Math.max(0, Math.min(...as.map(a => a[0] - a[2]))), x1 = Math.min(WORLD.w, Math.max(...as.map(a => a[0] + a[2])));
+      const y0 = Math.max(0, Math.min(...as.map(a => a[1] - a[3]))), y1 = Math.min(WORLD.h, Math.max(...as.map(a => a[1] + a[3])));
+      for (let i = 0; i < count; i++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (biomeAt(x, y, k) === name) make(x, y); }
+    }
   };
+  // Batıya özel konumlu süsleri doğuya ayna olarak kopyalar (from: list'te kopyalanacak ilk öğe)
+  const mirrorFrom = from => { for (const it of list.slice(from)) if (it.x < OLD_W && !inWar(it.x, it.y)) { const draw = it.draw; list.push({ x: mirrorX(it.x), y: it.y, r: it.r, draw: c => { c.save(); c.translate(WORLD.w, 0); c.scale(-1, 1); draw(c); c.restore(); } }); } };
   // Biyom zeminleri (önce gelen en üstte kalsın diye tersten boyanır)
   for (const b of Object.values(BIOMES).reverse()) for (const a of b.areas) add(a[0], a[1], Math.max(a[2], a[3]), c => softEllipse(c, a, b.rgb, 0.97));
   // Savaş Diyarı: eski haritanın doğusu ve güneyi kızıl toprak; sınırda yumuşak geçiş
@@ -12898,11 +13074,15 @@ function buildGroundItems() {
     const FR = 520, rgb = BIOMES.war.rgb, cols = Math.ceil(WORLD.w / TILE), rows = Math.ceil(WORLD.h / TILE);
     for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
       const x0 = col * TILE, y0 = row * TILE, x1 = Math.min(WORLD.w, x0 + TILE), y1 = Math.min(WORLD.h, y0 + TILE);
-      if (x1 < OLD_W - FR && y1 < OLD_H - FR) continue;
+      if ((x1 < OLD_W - FR || x0 > WEST_W + FR) && y1 < OLD_H - FR) continue;
       add((x0 + x1) / 2, (y0 + y1) / 2, TILE * 0.75, c => {
-        if (x1 > OLD_W - FR) {
+        if (x1 > OLD_W - FR && x0 < MID_X) {
           const g = c.createLinearGradient(OLD_W - FR, 0, OLD_W, 0); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},1)`);
-          c.fillStyle = g; const xa = Math.max(x0 - 2, OLD_W - FR); c.fillRect(xa, y0 - 2, x1 + 2 - xa, y1 - y0 + 4);
+          c.fillStyle = g; const xa = Math.max(x0 - 2, OLD_W - FR), xb = Math.min(x1 + 2, MID_X); c.fillRect(xa, y0 - 2, xb - xa, y1 - y0 + 4);
+        }
+        if (x0 < WEST_W + FR && x1 > MID_X) {   // şeridin doğu kenarı: Ötüken diyarına yumuşak geçiş
+          const g = c.createLinearGradient(WEST_W + FR, 0, WEST_W, 0); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},1)`);
+          c.fillStyle = g; const xa = Math.max(x0 - 2, MID_X), xb = Math.min(x1 + 2, WEST_W + FR); c.fillRect(xa, y0 - 2, xb - xa, y1 - y0 + 4);
         }
         if (y1 > OLD_H - FR) {
           const g = c.createLinearGradient(0, OLD_H - FR, 0, OLD_H); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},1)`);
@@ -12941,6 +13121,38 @@ function buildGroundItems() {
       c.restore();
     }
   });
+  // Savaş Merkezi: taş döşeli ordugâh meydanı, ortada Boyut Kapısı'nın kaidesi
+  add(WAR_HUB.x, WAR_HUB.y, WAR_HUB.r + 120, c => {
+    const { x, y, r } = WAR_HUB, q = .86;
+    oval(c, x, y + 10, r + 70, (r + 70) * q, 'rgba(30,20,22,.35)');
+    oval(c, x, y, r + 46, (r + 46) * q, '#6a5040');
+    oval(c, x, y, r + 30, (r + 30) * q, blend(c, x - r, y - r, x + r, y + r, '#8d7a64', '#776652', '#5e4e40'));
+    c.save(); c.beginPath(); c.ellipse(x, y, r + 22, (r + 22) * q, 0, 0, TAU); c.clip();
+    for (let row = 0, yy = y - r; yy < y + r; yy += 26, row++) for (let xx = x - r - 30 + (row % 2) * 17; xx < x + r + 30; xx += 34) {
+      const k = Math.abs((xx * 7 + yy * 13) | 0) % 3; box(c, xx - 15, yy - 11, 31, 23, 3, ['#a3927a', '#988770', '#ad9c84'][k], 'rgba(50,36,28,.3)');
+    }
+    c.restore();
+    const ring = (k, col, lw) => { c.beginPath(); c.ellipse(x, y, r * k, r * k * q, 0, 0, TAU); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); };
+    ring(1.04, '#3e2c2a', 10); ring(1.0, '#c8a070', 3); ring(0.34, '#3e2c2a', 6); ring(0.31, '#d4b07a', 2.5);
+    oval(c, x, y, r * 0.3, r * 0.3 * q, '#7e7a8e'); oval(c, x, y, r * 0.24, r * 0.24 * q, '#5f5a78');
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; stroke(c, [[x + Math.cos(a) * r * 0.36, y + Math.sin(a) * r * 0.36 * q], [x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9 * q]], 'rgba(62,44,42,.35)', 2); }
+  });
+  // Bozkır Kalesi: taş avlu, ortada kristalin kaidesi
+  add(CASTLE.x, CASTLE.y, CASTLE.r + 140, c => {
+    const { x, y, r } = CASTLE, q = .86;
+    oval(c, x, y + 14, r + 110, (r + 110) * q, 'rgba(20,14,16,.4)');
+    oval(c, x, y, r + 70, (r + 70) * q, '#5a4440');
+    oval(c, x, y, r + 40, (r + 40) * q, blend(c, x - r, y - r, x + r, y + r, '#8a8070', '#6e6658', '#544c44'));
+    c.save(); c.beginPath(); c.ellipse(x, y, r + 30, (r + 30) * q, 0, 0, TAU); c.clip();
+    for (let row = 0, yy = y - r; yy < y + r; yy += 22, row++) for (let xx = x - r - 30 + (row % 2) * 15; xx < x + r + 30; xx += 30) {
+      const k = Math.abs((xx * 5 + yy * 11) | 0) % 3; box(c, xx - 13, yy - 9, 27, 19, 2, ['#9a9284', '#8e8678', '#a69e90'][k], 'rgba(40,30,28,.3)');
+    }
+    c.restore();
+    for (const [k, col, lw] of [[0.32, '#3a2c2a', 8], [0.29, '#c8b48a', 3], [0.6, 'rgba(60,44,40,.4)', 3]]) { c.beginPath(); c.ellipse(x, y, r * k, r * k * q, 0, 0, TAU); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); }
+    oval(c, x, y + 10, r * 0.26, r * 0.26 * q, '#5e5a74');
+    // güney kapısına giden yol
+    box(c, x - 60, y + r * q - 20, 120, 160, 10, '#7a7064');
+  });
   // Renk dalgalanmaları
   const SHADES = {
     meadow: ['rgba(255,240,170,.05)', 'rgba(10,35,10,.08)'], forest: ['rgba(120,170,80,.09)', 'rgba(5,20,8,.18)'], snow: ['rgba(255,255,255,.2)', 'rgba(95,140,190,.085)'],
@@ -12956,6 +13168,7 @@ function buildGroundItems() {
   }
 
   // Donmuş göller (kar), vaha (çöl) ve bataklık gölcükleri
+  const lakeStart = list.length;
   const lake = (x, y, rx, ry, fill, edge, shine) => add(x, y, rx + 24, c => {
     oval(c, x, y, rx + 12, ry + 9, edge);
     oval(c, x, y, rx, ry, fill);
@@ -12972,6 +13185,7 @@ function buildGroundItems() {
     add(x, y, rx + 70, c => softEllipse(c, [x, y, rx + 70, ry + 48], '92,138,56', 0.95, 0.7));
     lake(x, y, rx, ry, '#3f9fc4', '#7da557', 'rgba(210,246,255,.35)');
   }
+  mirrorFrom(lakeStart);
   within('swamp', 0.8, Math.round(330 * AREAK), (x, y) => {
     const rx = 26 + rnd() * 66, ry = rx * (0.38 + rnd() * 0.16);
     if (onRoad(x, y, 90) || near(spotsOf('iskelet', 'orumcek'), x, y, 130) || nearLandmark(x, y, 70)) return;
@@ -13073,12 +13287,14 @@ function buildGroundItems() {
     });
   };
   const corners = { '-1,-1': [1750 * MAPK, 1700 * MAPK], '1,-1': [9500 * MAPK, 1560 * MAPK], '-1,1': [1980 * MAPK, 6480 * MAPK], '1,1': [9560 * MAPK, 6620 * MAPK] };
-  for (const [x, y] of GROUNDS.golem) {
+  const golemStart = list.length;
+  for (const [x, y] of GROUNDS.golem.filter(([x]) => x < MID_X)) {
     const sx = Math.sign(x - TOWN.x), sy = Math.sign(y - TOWN.y);
     trail([TOWN.x + sx * 466, TOWN.y + sy * 436], [TOWN.x + sx * 1150, TOWN.y + sy * 760], [x - sx * 800, y - sy * 60], [x - sx * 150, y - sy * 90]);
     const [ex, ey] = corners[sx + ',' + sy];
     trail([x + sx * 150, y + sy * 60], [x + sx * 520, y + sy * 140], [ex - sx * 420, ey + 40], [ex, ey]);
   }
+  mirrorFrom(golemStart);
   // Kuzey kapısından Dev Meydanı'na giden taşlı yol
   trail([TOWN.x + 20, TOWN.y - 730], [TOWN.x + 330, TOWN.y - 900], [ARENA.x - 560, ARENA.y + 260], [ARENA.x - ARENA.r + 10, ARENA.y + 90]);
   for (let i = 0; i <= 30; i++) {
@@ -13104,7 +13320,10 @@ function buildGroundItems() {
     [[TOWN.x, TOWN.y], [TOWN.x - 1900, TOWN.y - 24], [TOWN.x - 3600, TOWN.y + 56], [0, TOWN.y]],
     [[TOWN.x, TOWN.y], [TOWN.x + 1900, TOWN.y + 24], [TOWN.x + 3600, TOWN.y - 56], [WORLD.w, TOWN.y]],
     [[TOWN.x, TOWN.y], [TOWN.x + 18, TOWN.y - 1300], [TOWN.x - 66, TOWN.y - 2700], [TOWN.x, 0]],
-    [[TOWN.x, TOWN.y], [TOWN.x - 18, TOWN.y + 1300], [TOWN.x + 66, TOWN.y + 2700], [TOWN.x, WORLD.h]]
+    [[TOWN.x, TOWN.y], [TOWN.x - 18, TOWN.y + 1300], [TOWN.x + 66, TOWN.y + 2700], [TOWN.x, WORLD.h]],
+    // Ötüken'in kuzey ve güney yolları (doğu-batı yolu iki şehri Savaş Merkezi'nden geçerek bağlar)
+    [[TOWN2.x, TOWN2.y], [TOWN2.x - 18, TOWN2.y - 1300], [TOWN2.x + 66, TOWN2.y - 2700], [TOWN2.x, 0]],
+    [[TOWN2.x, TOWN2.y], [TOWN2.x + 18, TOWN2.y + 1300], [TOWN2.x - 66, TOWN2.y + 2700], [TOWN2.x, WORLD.h]]
   ];
   for (const [width, col] of [[74, 'rgba(98,76,45,.3)'], [54, 'rgb(158,130,84)'], [26, 'rgba(197,166,112,.55)']]) {
     for (const [p0, p1, p2, p3] of roads) {
@@ -13117,8 +13336,10 @@ function buildGroundItems() {
     }
   }
   // Yollarda bölgenin izi: kar, kum, kül
+  const markStart = list.length;
   add(TOWN.x, 900, 1500, c => softEllipse(c, [TOWN.x, 900, 130, 1500], '222,235,246', 0.55, 0.3));
   add(9500, TOWN.y, 1700, c => softEllipse(c, [9500, TOWN.y, 1700, 84], '214,182,116', 0.55, 0.3));
+  mirrorFrom(markStart);
 
   // Ot tutamları, yaprak döküntüsü ve kar parıltıları
   const TUFTS = {
@@ -13182,64 +13403,85 @@ function buildGroundItems() {
     }
   });
 
-  // Şehir zemini: sur dibinde toprak, mahalleler arasında bakımlı çim
-  const TX = TOWN.x, TY = TOWN.y, R = TOWN.r;
-  add(TX, TY, R + 30, c => {
-    oval(c, TX, TY, R + 24, R + 24, 'rgba(92,72,46,.45)');
-    oval(c, TX, TY, R + 4, R + 4, '#a38c64');
-    oval(c, TX, TY, R - 30, R - 30, '#677d52');
-    softEllipse(c, [TX, TY, R - 60, R - 60], '150,162,115', 0.45, 0.6);
-  });
-  for (let i = 0; i < 1100; i++) {
-    const a = rnd() * TAU, d = Math.sqrt(rnd()) * (R - 40), x = TX + Math.cos(a) * d, y = TY + Math.sin(a) * d, col = ['#c7b889', '#ddd4ba', '#bf9995'][i % 3];
-    if (pavedAt(x - TX, y - TY) || Math.hypot(x - MARKET.x, y - MARKET.y) < MARKET.r + 8) continue;
-    if (i % 5 === 0) add(x, y, 5, c => { oval(c, x, y, 2.4, 2.4, col); oval(c, x, y, 0.9, 0.9, '#c8862a'); });
-    else add(x, y, 9, c => { stroke(c, [[x - 3, y - 4], [x, y + 1], [x + 1, y - 6]], 'rgba(160,196,92,.75)', 1.4); stroke(c, [[x, y + 1], [x + 4, y - 3]], 'rgba(64,102,40,.65)', 1.4); });
-  }
-  // Döşeme altı: harç rengi
-  add(TX, TY, R + 10, c => {
-    const slab = (x0, y0, w, h, r) => box(c, x0, y0, w, h, r, '#85796a');
-    oval(c, TX, TY, PLAZA + 6, PLAZA + 6, '#85796a');
-    slab(TX - STREET - 3, TY - R - 6, STREET * 2 + 6, R * 2 + 12, 6); slab(TX - R - 6, TY - STREET - 3, R * 2 + 12, STREET * 2 + 6, 6);
-    for (const s of Object.values(SHOPS)) slab(s.x - 99, s.y - 49, 198, 102, 20);
-    c.lineCap = 'round'; c.strokeStyle = '#85796a'; c.lineWidth = 50;
-    for (const s of Object.values(SHOPS)) { c.beginPath(); c.moveTo(TX, TY); c.lineTo(s.x, s.y + 8); c.stroke(); }
-  });
-  // Düzenli parke taşları
-  for (let row = 0, y = TY - R; y < TY + R; y += 14, row++) {
-    for (let x = TX - R + (row % 2) * 11; x < TX + R; x += 22) {
-      const dx = x - TX, dy = y - TY, shade = rnd();
-      const lane = Object.values(SHOPS).some(s => {
-        const vx = s.x - TX, vy = s.y + 8 - TY, k = Math.max(0, Math.min(1, (dx * vx + dy * vy) / (vx * vx + vy * vy)));
-        return Math.hypot(dx - vx * k, dy - vy * k) < 22;
-      });
-      if (!pavedAt(dx, dy) && !lane) continue;
-      const d = Math.hypot(dx, dy), band = (d > PLAZA - 22 && d < PLAZA - 4) || (d > 108 && d < 124);
-      const col = band ? (shade > 0.5 ? '#ad9380' : '#a58b7a') : shade > 0.6 ? '#b9b4a9' : shade > 0.25 ? '#b0aba0' : '#c1bbb0';
-      add(x, y, 13, c => box(c, x - 10.7, y - 6.7, 21.4, 13.4, 2, col, 'rgba(63,57,52,.16)'));
-    }
-  }
-  for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-    const x=TX+dx*(R+120), y=TY+dy*(R+120);
-    add(x,y,54,c=>{
-      oval(c,x,y,43,25,'#b9a386');
-      oval(c,x,y,39,21,'#867767');
-      oval(c,x,y,35,18,'#b4a48f');
-      const px=-dy,py=dx;
-      shape(c,[[x+dx*18,y+dy*13],[x+px*9,y+py*7],[x-dx*12,y-dy*9],[x-px*9,y-py*7]],'#777d71','#cbb79a',1.3);
+  // Şehir zemini (iki şehir için): kare sur, sur dibinde toprak; Kaşgar kum sarısı bir çöl kalesi, Ötüken yeşil bahçeli bir başkent
+  const cityGround = (T, east) => {
+    const TX = T.x, TY = T.y, R = T.r;
+    add(TX, TY, R * 1.45, c => {
+      box(c, TX - R - 40, TY - R - 40, 2 * R + 80, 2 * R + 80, 30, 'rgba(92,72,46,.42)');
+      box(c, TX - R - 10, TY - R - 10, 2 * R + 20, 2 * R + 20, 12, east ? '#8f8a78' : '#b09468');
+      box(c, TX - R + 26, TY - R + 26, 2 * R - 52, 2 * R - 52, 10, east ? '#62784c' : '#c4a877');
+      if (east) softEllipse(c, [TX, TY, R - 40, R - 40], '150,170,110', 0.4, 0.6);
+      else { softEllipse(c, [TX - R * 0.45, TY + R * 0.5, R * 0.5, R * 0.35], '150,150,90', 0.35, 0.5); softEllipse(c, [TX + R * 0.55, TY - R * 0.5, R * 0.4, R * 0.3], '214,186,128', 0.5, 0.5); }
     });
-  }
-  // Meydanın ortasında yıldız mozaik
-  add(TX, TY - 20, 110, c => {
-    oval(c, TX, TY - 12, 103, 65, '#9b8e7b');
-    oval(c, TX, TY - 12, 99, 61, '#c7bcaa');
-    oval(c, TX, TY - 12, 94, 57, '#9a9b91');
-    oval(c, TX, TY - 12, 91, 54, '#bbb0a0');
-    for (let i = 0; i < 8; i++) {
-      c.save(); c.translate(TX, TY - 12); c.scale(1, 0.62); c.rotate(i * TAU / 8);
-      shape(c, [[52, 0], [64, -8], [84, 0], [64, 8]], i % 2 ? '#9d8473' : '#748483', '#938778', 1);
-      c.restore();
+    for (let i = 0; i < 1300; i++) {
+      const x = TX + (rnd() * 2 - 1) * (R - 40), y = TY + (rnd() * 2 - 1) * (R - 40), col = (east ? ['#d9cfa5', '#f0e9d8', '#e7a0a8'] : ['#d8c08a', '#e4d6b4', '#b7a079'])[i % 3];
+      if (pavedAt(x - TX, y - TY) || Math.hypot(x - (TX + MARKET.x - TOWN.x), y - MARKET.y) < MARKET.r + 8) continue;
+      if (east && x > PALACE2.x - PALACE2.w / 2 - 20 && x < PALACE2.x + PALACE2.w / 2 + 20 && y > PALACE2.y - PALACE2.h / 2 - 20 && y < PALACE2.y + PALACE2.h / 2 + 30) continue;
+      if (i % 5 === 0) add(x, y, 5, c => { oval(c, x, y, 2.4, 2.4, col); oval(c, x, y, 0.9, 0.9, east ? '#e86a7a' : '#c8862a'); });
+      else if (east) add(x, y, 9, c => { stroke(c, [[x - 3, y - 4], [x, y + 1], [x + 1, y - 6]], 'rgba(160,196,92,.75)', 1.4); stroke(c, [[x, y + 1], [x + 4, y - 3]], 'rgba(64,102,40,.65)', 1.4); });
+      else add(x, y, 9, c => { stroke(c, [[x - 4, y], [x + 4, y - 1]], 'rgba(150,118,70,.45)', 1.4); oval(c, x + 2, y + 2, 1.6, 1, 'rgba(120,96,60,.4)'); });
     }
+    // Döşeme altı: harç rengi
+    const mortar = east ? '#6e7272' : '#8a7660';
+    add(TX, TY, R * 1.45, c => {
+      const slab = (x0, y0, w, h, r) => box(c, x0, y0, w, h, r, mortar);
+      oval(c, TX, TY, PLAZA + 6, PLAZA + 6, mortar);
+      slab(TX - STREET - 3, TY - R - 6, STREET * 2 + 6, R * 2 + 12, 6); slab(TX - R - 6, TY - STREET - 3, R * 2 + 12, STREET * 2 + 6, 6);
+      for (const s of Object.values(SHOPS)) slab(s.x - TOWN.x + TX - 99, s.y - 49, 198, 102, 20);
+      c.lineCap = 'round'; c.strokeStyle = mortar; c.lineWidth = 50;
+      for (const s of Object.values(SHOPS)) { c.beginPath(); c.moveTo(TX, TY); c.lineTo(s.x - TOWN.x + TX, s.y + 8); c.stroke(); }
+      if (east) { slab(PALACE2.x - PALACE2.w / 2 - 14, PALACE2.y - PALACE2.h / 2 - 14, PALACE2.w + 28, PALACE2.h + 28, 8); c.beginPath(); c.moveTo(PALACE2.x, PALACE2.y + PALACE2.h / 2); c.lineTo(PALACE2.x, TY - STREET); c.stroke(); }
+    });
+    // Düzenli parke taşları: Kaşgar'da kum taşı, Ötüken'de gri granit
+    const tones = east ? { band: ['#9c6a5c', '#8e6052'], p: ['#a9adab', '#9ea2a0', '#b4b7b3'] } : { band: ['#b8906a', '#ad8662'], p: ['#cdb894', '#c2ad89', '#d6c29e'] };
+    const palaceX = east ? PALACE2.x - TX : 1e9;
+    for (let row = 0, y = TY - R; y < TY + R; y += 14, row++) {
+      for (let x = TX - R + (row % 2) * 11; x < TX + R; x += 22) {
+        const dx = x - TX, dy = y - TY, shade = rnd();
+        const lane = Object.values(SHOPS).some(s => {
+          const vx = s.x - TOWN.x, vy = s.y + 8 - TOWN.y, k = Math.max(0, Math.min(1, (dx * vx + dy * vy) / (vx * vx + vy * vy)));
+          return Math.hypot(dx - vx * k, dy - vy * k) < 22;
+        }) || (east && Math.abs(dx - palaceX) < 22 && dy < -STREET && dy > PALACE2.y - TY);
+        const court = east && Math.abs(x - PALACE2.x) < PALACE2.w / 2 + 6 && Math.abs(y - PALACE2.y) < PALACE2.h / 2 + 6;
+        if (!pavedAt(dx, dy) && !lane && !court) continue;
+        const d = Math.hypot(dx, dy), band = (d > PLAZA - 22 && d < PLAZA - 4) || (d > 108 && d < 124);
+        const col = band ? (shade > 0.5 ? tones.band[0] : tones.band[1]) : tones.p[shade > 0.6 ? 0 : shade > 0.25 ? 1 : 2];
+        add(x, y, 13, c => box(c, x - 10.7, y - 6.7, 21.4, 13.4, 2, col, 'rgba(63,57,52,.16)'));
+      }
+    }
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const x=TX+dx*(R+120), y=TY+dy*(R+120);
+      add(x,y,54,c=>{
+        oval(c,x,y,43,25,'#b9a386');
+        oval(c,x,y,39,21,'#867767');
+        oval(c,x,y,35,18,'#b4a48f');
+        const px=-dy,py=dx;
+        shape(c,[[x+dx*18,y+dy*13],[x+px*9,y+py*7],[x-dx*12,y-dy*9],[x-px*9,y-py*7]],'#777d71','#cbb79a',1.3);
+      });
+    }
+    // Meydanın ortasında yıldız mozaik; Boyut Kapısı'nın önünde taş halka
+    add(TX, TY - 20, 110, c => {
+      oval(c, TX, TY - 12, 103, 65, '#9b8e7b');
+      oval(c, TX, TY - 12, 99, 61, east ? '#b9b6ae' : '#c7bcaa');
+      oval(c, TX, TY - 12, 94, 57, east ? '#8f6c62' : '#9a9b91');
+      oval(c, TX, TY - 12, 91, 54, east ? '#b3aea4' : '#bbb0a0');
+      for (let i = 0; i < 8; i++) {
+        c.save(); c.translate(TX, TY - 12); c.scale(1, 0.62); c.rotate(i * TAU / 8);
+        shape(c, [[52, 0], [64, -8], [84, 0], [64, 8]], i % 2 ? (east ? '#b04a3a' : '#9d8473') : (east ? '#d8b04a' : '#748483'), '#938778', 1);
+        c.restore();
+      }
+    });
+    const gx = TX + TELE_OFF.x, gy = TY + TELE_OFF.y;
+    add(gx, gy + 10, 90, c => { oval(c, gx, gy + 14, 78, 34, 'rgba(40,30,50,.35)'); oval(c, gx, gy + 10, 70, 30, '#6d6a80'); oval(c, gx, gy + 10, 62, 25, '#8e8aa4'); c.beginPath(); c.ellipse(gx, gy + 10, 52, 20, 0, 0, TAU); c.strokeStyle = 'rgba(150,200,255,.7)'; c.lineWidth = 2; c.stroke(); });
+  };
+  cityGround(TOWN, false); cityGround(TOWN2, true);
+  // Ötüken'in bahçe havuzu: nilüferler ve taş kenar
+  add(POND2.x, POND2.y, POND2.r + 20, c => {
+    const { x, y, r } = POND2;
+    oval(c, x, y, r + 14, (r + 14) * 0.7, '#8e8a7c'); oval(c, x, y, r + 4, (r + 4) * 0.7, '#5d6a5c');
+    oval(c, x, y, r - 4, (r - 4) * 0.7, blend(c, x, y - r, x, y + r, '#3f8fb0', '#2c6a88'));
+    for (let i = 0; i < 14; i++) { const a = i * 2.39, d = (0.25 + (i * 37 % 60) / 100) * r * 0.85, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.62; oval(c, px, py, 9, 5.5, '#4f9a4a'); if (i % 3 === 0) oval(c, px + 2, py - 2, 3, 2.2, '#f4a8c0'); }
+    oval(c, x - r * 0.3, y - r * 0.25, r * 0.35, r * 0.12, 'rgba(255,255,255,.18)');
   });
   // Pazar meydanı: sıcak renkli kare taşlar; oyuncu tezgahları buraya kurulur
   add(MARKET.x, MARKET.y, MARKET.r + 14, c => {
@@ -13375,8 +13617,9 @@ function buildMiniMap(width) {
   const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
   for (const b of Object.values(BIOMES).reverse()) for (const a of b.areas) softEllipse(c, a, rgbOf(b.mini), 1, 0.8);
   // Savaş Diyarı: eski sınırın doğusu ve güneyi kızıl; sınır kesikli çizgiyle işaretlenir
-  c.fillStyle = BIOMES.war.mini; c.fillRect(OLD_W, 0, WORLD.w - OLD_W, WORLD.h); c.fillRect(0, OLD_H, OLD_W, WORLD.h - OLD_H);
-  c.save(); c.setLineDash([380, 240]); c.strokeStyle = 'rgba(255,110,84,.95)'; c.lineWidth = 150; c.beginPath(); c.moveTo(OLD_W, 0); c.lineTo(OLD_W, OLD_H); c.lineTo(0, OLD_H); c.stroke(); c.restore();
+  c.fillStyle = BIOMES.war.mini; c.fillRect(OLD_W, 0, WEST_W - OLD_W, WORLD.h); c.fillRect(0, OLD_H, WORLD.w, WORLD.h - OLD_H);
+  c.save(); c.setLineDash([380, 240]); c.strokeStyle = 'rgba(255,110,84,.95)'; c.lineWidth = 150; c.beginPath(); c.moveTo(OLD_W, 0); c.lineTo(OLD_W, OLD_H); c.lineTo(0, OLD_H);
+  c.moveTo(WEST_W, 0); c.lineTo(WEST_W, OLD_H); c.lineTo(WORLD.w, OLD_H); c.stroke(); c.restore();
   for (const [key, biome] of Object.entries(BIOMES)) {
     if (key === 'war') continue;
     const relief = key === 'rock' || key === 'snow' || key === 'canyon' || key === 'lava';
@@ -13390,14 +13633,18 @@ function buildMiniMap(width) {
   }
   // Canavar bölgeleri kendi renkleriyle hafifçe işaretlenir
   for (const [kind, spots] of Object.entries(GROUNDS)) for (const [x, y] of spots) { c.globalAlpha = 0.34; oval(c, x, y, GROUND_RADIUS, GROUND_RADIUS * 0.82, MOB_ART[kind].dot); c.globalAlpha = 1; }
-  for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-    const end = [dx<0?0:dx>0?WORLD.w:TOWN.x,dy<0?0:dy>0?WORLD.h:TOWN.y];
-    const road = [[TOWN.x,TOWN.y],[TOWN.x+dx*1500+dy*18,TOWN.y+dy*1500+dx*24],
-      [TOWN.x+dx*3000-dy*66,TOWN.y+dy*3000-dx*56],end];
+  for (const T of TOWNS) for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const end = [dx<0?0:dx>0?WORLD.w:T.x,dy<0?0:dy>0?WORLD.h:T.y];
+    const road = [[T.x,T.y],[T.x+dx*1500+dy*18,T.y+dy*1500+dx*24],
+      [T.x+dx*3000-dy*66,T.y+dy*3000-dx*56],end];
     stroke(c, road, '#534939', 139); stroke(c, road, '#c5ab86', 71);
   }
-  oval(c, TOWN.x, TOWN.y, TOWN.r, TOWN.r, '#b9a47c');
-  c.beginPath(); c.arc(TOWN.x, TOWN.y, TOWN.r, 0, TAU); c.strokeStyle = '#f3e2b8'; c.lineWidth = 60; c.stroke();
+  for (const T of TOWNS) {
+    box(c, T.x - T.r, T.y - T.r, 2 * T.r, 2 * T.r, 40, T.east ? '#8fa070' : '#cdb383');
+    c.strokeStyle = T.east ? '#d9dde2' : '#f3e2b8'; c.lineWidth = 70; c.strokeRect(T.x - T.r, T.y - T.r, 2 * T.r, 2 * T.r);
+  }
+  oval(c, WAR_HUB.x, WAR_HUB.y, WAR_HUB.r + 60, (WAR_HUB.r + 60) * 0.86, '#a08a6c');
+  c.beginPath(); c.ellipse(WAR_HUB.x, WAR_HUB.y, WAR_HUB.r + 60, (WAR_HUB.r + 60) * 0.86, 0, 0, TAU); c.strokeStyle = '#ffe2a0'; c.lineWidth = 70; c.stroke();
   ARENAS.forEach((AR, ai) => {
     oval(c, AR.x, AR.y, AR.r, AR.r * 0.86, ARENA_THEMES[ai].disc);
     c.beginPath(); c.ellipse(AR.x, AR.y, AR.r, AR.r * 0.86, 0, 0, TAU); c.strokeStyle = ARENA_THEMES[ai].ring; c.lineWidth = 60; c.stroke();
@@ -13427,7 +13674,7 @@ const SMALL_DECOR = {
   war: ['bones', 'stone', 'cinder', 'bones', 'drybush', 'grave', 'totem']
 };
 const SMALL_SHADOW = new Set(['bush', 'stone', 'lamp', 'barrel', 'mushroom', 'bones', 'drybush', 'reeds', 'snowstone', 'sandstone', 'grave', 'drygrass', 'glowplant', 'cinder', 'redstone', 'totem', 'pole', 'crate', 'bench', 'flowerbed', 'signpost', 'torch']);
-const NO_SHADOW = new Set(['fence', 'fountain', 'web', 'wall', 'wisp', 'firevent']);
+const NO_SHADOW = new Set(['fence', 'fountain', 'web', 'wall', 'wisp', 'firevent', 'palisade', 'telegate', 'dragon']);
 
 function buildDecor() {
   const rnd = seeded(913), list = [];
@@ -13435,10 +13682,10 @@ function buildDecor() {
   const put = (kind, x, y, extra) => list.push({ kind, x, y, s: 1, ...extra });
   const pick = (table, x, y) => { const options = table[biomeAt(x, y, 0.82)]; return options[Math.floor(rnd() * options.length)]; };
   const grounds = Object.values(GROUNDS).flat();
-  const clear = (x, y, road = 60) => Math.hypot(x - TOWN.x, y - TOWN.y) > TOWN.r + 70 && !onRoad(x, y, road) && !nearLandmark(x, y, 50) && ARENAS.every(a => Math.hypot(x - a.x, y - a.y) > a.r + 110) && Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) > WAR_PLAZA.r + 110;
+  const clear = (x, y, road = 60) => !inTownXY(x, y, 110) && !inHub({ x, y }, 160) && !onRoad(x, y, road) && !nearLandmark(x, y, 50) && ARENAS.every(a => Math.hypot(x - a.x, y - a.y) > a.r + 110) && Math.hypot(x - WAR_PLAZA.x, y - WAR_PLAZA.y) > WAR_PLAZA.r + 110;
   // Harita kenarları
   for (let x = 24; x < WORLD.w; x += 62) {
-    for (const y of [26 + rnd() * 30, WORLD.h - 28 + rnd() * 22]) if (Math.abs(x - TOWN.x) > 90 && !nearLandmark(x, y, 30)) add(pick(BIG_DECOR, x, y), x + rnd() * 22, y);
+    for (const y of [26 + rnd() * 30, WORLD.h - 28 + rnd() * 22]) if (Math.abs(x - TOWN.x) > 90 && Math.abs(x - TOWN2.x) > 90 && !nearLandmark(x, y, 30)) add(pick(BIG_DECOR, x, y), x + rnd() * 22, y);
   }
   for (let y = 110; y < WORLD.h - 80; y += 74) {
     for (const x of [20 + rnd() * 22, WORLD.w - 40 + rnd() * 20]) if (Math.abs(y - TOWN.y) > 90 && !nearLandmark(x, y, 30)) add(pick(BIG_DECOR, x, y), x, y + rnd() * 24);
@@ -13455,8 +13702,7 @@ function buildDecor() {
     add(pick(BIG_DECOR, x, y), x, y, 0.95);
   }
   // Orman ve mantar vadisi sık görünsün
-  for (const [name, kind, count] of [['forest', 'darktree', 520], ['mushroom', 'giantshroom', 260]]) {
-    const [cx, cy, rx, ry] = BIOMES[name].areas[0];
+  for (const [name, kind, count] of [['forest', 'darktree', 520], ['mushroom', 'giantshroom', 260]]) for (const [cx, cy, rx, ry] of [BIOMES[name].areas[0], BIOMES[name].areas[BIOMES[name].areas.length / 2]]) {
     for (let i = 0; i < count; i++) {
       const x = cx - rx + rnd() * rx * 2, y = cy - ry + rnd() * ry * 2;
       if (x < 60 || y < 90 || biomeAt(x, y, 0.8) !== name || !clear(x, y, 100) || near(grounds, x, y, GROUND_RADIUS + 30)) continue;
@@ -13512,78 +13758,129 @@ function buildDecor() {
     put('warStandard', WAR_PLAZA.x + ox * WAR_PLAZA.r, WAR_PLAZA.y + oy * WAR_PLAZA.r, { s: 1.12 });
   }
   // Savaş Diyarı sınırı: aralıklı meşaleler; yol girişlerinde uyarı levhası
-  for (let y = 200; y < OLD_H; y += 520) if (Math.abs(y - TOWN.y) > 150) put('torch', OLD_W, y, { s: 1.15 });
-  for (let x = 200; x < OLD_W; x += 520) if (Math.abs(x - TOWN.x) > 150) put('torch', x, OLD_H, { s: 1.15 });
-  put('warStandard', OLD_W, TOWN.y - 108, { s: 1.32, warGate: true });
-  put('warStandard', OLD_W, TOWN.y + 108, { s: 1.32, warGate: true });
-  put('warStandard', TOWN.x - 108, OLD_H, { s: 1.32, warGate: true });
-  put('warStandard', TOWN.x + 108, OLD_H, { s: 1.32, warGate: true });
+  for (let y = 200; y < OLD_H; y += 520) if (Math.abs(y - TOWN.y) > 150) { put('torch', OLD_W, y, { s: 1.15 }); put('torch', WEST_W, y, { s: 1.15 }); }
+  for (let x = 200; x < WORLD.w; x += 520) if (Math.abs(x - TOWN.x) > 150 && Math.abs(x - TOWN2.x) > 150 && !inWarStrip(x)) put('torch', x, OLD_H, { s: 1.15 });
+  for (const bx of [OLD_W, WEST_W]) { put('warStandard', bx, TOWN.y - 108, { s: 1.32, warGate: true }); put('warStandard', bx, TOWN.y + 108, { s: 1.32, warGate: true }); }
+  for (const T of TOWNS) { put('warStandard', T.x - 108, OLD_H, { s: 1.32, warGate: true }); put('warStandard', T.x + 108, OLD_H, { s: 1.32, warGate: true }); }
+  // ---- Bozkır Kalesi: yuvarlak taş sur, güneyde kapı, sekiz kule ----
+  {
+    const { x: CX0, y: CY0, r: CR } = CASTLE, q = 0.86, R2 = CR + 50, n = 40;
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * TAU, a1 = (i + 1) / n * TAU, mid = (a0 + a1) / 2;
+      if (Math.abs(mid - Math.PI / 2) < 0.2) continue;   // güney kapısı
+      const ax = CX0 + Math.cos(a0) * R2, ay = CY0 + Math.sin(a0) * R2 * q, bx = CX0 + Math.cos(a1) * R2, by = CY0 + Math.sin(a1) * R2 * q;
+      put('wall', (ax + bx) / 2, (ay + by) / 2, { hx: (bx - ax) / 2, hy: (by - ay) / 2, tint: 'grey' });
+    }
+    for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + 0.26 + i / 8 * (TAU - 0.52); if (i === 0 || i === 7 || i % 2 === 0) put('tower', CX0 + Math.cos(a) * R2, CY0 + Math.sin(a) * R2 * q, { s: 1.2, w: 50, h: 135, tint: 'grey' }); }
+    for (const side of [-1, 1]) put('tower', CX0 + side * 70, CY0 + R2 * q + 4, { s: 1.3, w: 50, h: 135, tint: 'grey' });
+    for (let i = 0; i < 6; i++) { const a = (i + 0.5) / 6 * TAU; put('torch', CX0 + Math.cos(a) * (CR - 60), CY0 + Math.sin(a) * (CR - 60) * q, { s: 1.1 }); }
+  }
+  // ---- Savaş Merkezi: ahşap çit, çadırlar, sancaklar, meşaleler ve ortada Boyut Kapısı ----
+  {
+    const { x: HX, y: HY, r: HR } = WAR_HUB, q = 0.86;
+    const fence = [];
+    for (let i = 0; i < 44; i++) {
+      const a0 = i / 44 * TAU, a1 = (i + 1) / 44 * TAU, mid = (a0 + a1) / 2;
+      if ([0, Math.PI / 2, Math.PI, Math.PI * 1.5].some(g => Math.abs(((mid - g + Math.PI * 3) % TAU) - Math.PI) < 0.12)) continue;   // dört yönde giriş
+      const xa = HX + Math.cos(a0) * (HR + 40), ya = HY + Math.sin(a0) * (HR + 40) * q, xb = HX + Math.cos(a1) * (HR + 40), yb = HY + Math.sin(a1) * (HR + 40) * q;
+      fence.push([(xa + xb) / 2, (ya + yb) / 2, (xb - xa) / 2, (yb - ya) / 2]);
+    }
+    for (const [x, y, hx, hy] of fence) put('palisade', x, y, { hx, hy });
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const side of [-1, 1]) put('warStandard', HX + dx * (HR + 46) + dy * side * 70, HY + dy * (HR + 46) * q + dx * side * 60, { s: 1.15 });
+    for (const [dx, dy, tint] of [[-330, -200, '#8a4a3a'], [330, -200, '#5a6a7a'], [-360, 90, '#6e6a52'], [360, 90, '#7a5a3a'], [-120, 330, '#5e4a6a'], [120, 330, '#8a4a3a']]) put('tent', HX + dx, HY + dy, { tint, s: 1.25 });
+    for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; put('torch', HX + Math.cos(a) * (HR - 30), HY + Math.sin(a) * (HR - 30) * q, { s: 1.1 }); }
+    put('telegate', HX, HY - 10, { s: 1.15 });
+    for (const [dx, dy] of [[-240, -40], [250, -40], [-200, 190]]) put('crate', HX + dx, HY + dy);
+    for (const [dx, dy] of [[-262, -20], [232, -20], [180, 200]]) put('barrel', HX + dx, HY + dy);
+    put('weaponrack', HX - 140, HY + 210); put('weaponrack', HX + 260, HY + 120);
+  }
   for (const l of LANDMARKS) list.push({ s: 1, ...l, landmark: true });
 
-  // ---- Şehir ----
-  const TX = TOWN.x, TY = TOWN.y, R = TOWN.r;
-  const at = (kind, x, y, extra) => put(kind, TX + x * TK, TY + y * TK, extra);
-  // Taş sur: dört yöndeki kapılar açıktır
-  const gap = Math.asin(TOWN_GATE_HALF / R);
-  const quarter = TAU / 4;
-  const span = quarter - 2 * gap;
-  const segments = Math.ceil(R * span / 44);
-  const spot = a => ({ x: TX + Math.cos(a) * R, y: TY + Math.sin(a) * R });
-  for (let q = 0; q < 4; q++) {
-    const start = q * quarter + gap;
-    for (let i = 0; i < segments; i++) {
-      const from = spot(start + i * span / segments);
-      const to = spot(start + (i + 1) * span / segments);
-      put('wall', (from.x + to.x) / 2, (from.y + to.y) / 2, { hx: (to.x - from.x) / 2, hy: (to.y - from.y) / 2 });
+  // ---- Şehirler: kare taş sur, dört kenarın ortasında kapı, köşelerde ve kapı yanlarında kuleler ----
+  const cityDecor = (T, east) => {
+    const TX = T.x, TY = T.y, R = T.r;
+    const at = (kind, x, y, extra) => put(kind, TX + x * TK, TY + y * TK, { ...extra, east });
+    const wallTint = east ? 'grey' : 'sand';
+    for (const [sx, sy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {   // her kenar: kapının iki yanında birer sur kolu
+      const px = -sy, py = sx;                                      // kenar boyunca birim yön
+      for (const side of [-1, 1]) {
+        const from = TOWN_GATE_HALF, to = R, n = Math.ceil((to - from) / 44);
+        for (let i = 0; i < n; i++) {
+          const u0 = from + (to - from) * i / n, u1 = from + (to - from) * (i + 1) / n;
+          const ax = TX + sx * R + px * u0 * side, ay = TY + sy * R + py * u0 * side, bx = TX + sx * R + px * u1 * side, by = TY + sy * R + py * u1 * side;
+          put('wall', (ax + bx) / 2, (ay + by) / 2, { hx: (bx - ax) / 2, hy: (by - ay) / 2, tint: wallTint });
+        }
+        const g = TOWN_GATE_HALF + 30;
+        put('tower', TX + sx * R + px * g * side, TY + sy * R + py * g * side, { s: 1, w: 46, h: 125, east, tint: wallTint });
+      }
     }
-    for (const side of [-1, 1]) {
-      const p = spot(q * quarter + side * Math.asin((TOWN_GATE_HALF + 30) / R));
-      put('tower', p.x, p.y, { s: 1, w: 46, h: 125 });
+    for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put('tower', TX + cx * R, TY + cy * R, { s: 1.15, w: 50, h: 135, east, tint: wallTint, corner: true });
+    // Boyut Kapısı (ışınlayıcı)
+    put('telegate', TX + TELE_OFF.x, TY + TELE_OFF.y, { s: 1.05 });
+    if (!east) {
+      // Kaşgar: çöl kalesi; evler kerpiç, batı kapısının dışında ordu kampı
+      at('inn', -158, -452, { roof: '#7a3f32', w: 156, h: 128 });
+      at('house', 166, -452, { roof: '#8a5a2e', w: 124, h: 104 });
+      at('house', -500, -66, { roof: '#9a6a3a', w: 124, h: 104 });
+      at('house', 500, -66, { roof: '#a8453a', w: 124, h: 104 });
+      at('house', -488, 190, { roof: '#8a6a2e', w: 124, h: 104 });
+      at('house', -188, 424, { roof: '#a8453a', w: 124, h: 104 });
+      at('house', -390, 384, { roof: '#7a5a3a', w: 124, h: 104, s: 0.92 });
+      at('house', -168, 548, { roof: '#9a6a3a', w: 124, h: 104, s: 0.86 });
+      at('house', 168, 548, { roof: '#8a5a2e', w: 124, h: 104, s: 0.86 });
+      at('house', -440, -330, { roof: '#7a4a3a', w: 124, h: 104, s: 0.95 });
+      at('house', 436, -336, { roof: '#9a6a3a', w: 124, h: 104, s: 0.95 });
+      at('house', -480, 330, { roof: '#a8793a', w: 124, h: 104, s: 0.9 });
+      at('house', 470, 342, { roof: '#8a3f4a', w: 124, h: 104, s: 0.9 });
+      // köşe mahalleleri (kare surla açılan yerler)
+      for (const [x, y, roof] of [[-560, -540, '#8a5a2e'], [560, -540, '#9a6a3a'], [-560, 560, '#7a4a3a'], [560, 560, '#a8793a']]) at('house', x, y, { roof, w: 124, h: 104, s: 0.9 });
+      at('fountain', 0, -20);
+      for (const [x,y] of [[-96,-40],[96,-40],[-98,6],[98,6]]) at('flowerbed',x,y,{s:0.66});
+      for (const [x, y, k] of [[-100, -380, 0.8], [110, -392, 0.8], [-420, 40, 0.8], [440, 60, 0.8], [-60, 420, 0.75], [250, 500, 0.7], [-330, 520, 0.7]]) at('palm', x, y, { s: k });
+      // Ordu kampı: batı kapısının kuzeyinde ve güneyinde çadırlar, mızrak sehpaları, talim kuklaları
+      for (const [x, y, tint] of [[-820, -360, '#8a6a4a'], [-940, -230, '#7a5a3a'], [-820, 300, '#8a6a4a'], [-950, 420, '#6e5a3a'], [-1060, -380, '#9a7a5a'], [-1060, 330, '#9a7a5a']]) put('tent', TX + x * TK, TY + y * TK, { tint, s: 1.2 });
+      for (const [x, y] of [[-860, -120], [-860, 170], [-1000, -90], [-1000, 160]]) put('dummy', TX + x * TK, TY + y * TK);
+      for (const [x, y] of [[-760, -200], [-760, 230]]) put('weaponrack', TX + x * TK, TY + y * TK);
+      put('campfire', TX - 900 * TK, TY - 300 * TK); put('campfire', TX - 910 * TK, TY + 360 * TK);
+      for (const [x, y] of [[-720, -470], [-720, 480]]) put('warStandard', TX + x * TK, TY + y * TK, { s: 1.2 });
+    } else {
+      // Ötüken: başkent; kırmızı sütunlu köşkler, kuzeydoğuda saray, güneydoğuda nilüferli havuz, meydanda ejder heykeli
+      at('inn', -158, -452, { roof: '#2e5e5a', w: 156, h: 128 });
+      for (const [x, y, roof, k] of [[-500, -66, '#2f5f6a', 1], [500, -66, '#3a4a5a', 1], [-488, 190, '#2e5e5a', 1], [-188, 424, '#3a4a5a', 1], [-390, 384, '#2f5f6a', 0.92],
+        [-168, 548, '#2e5e5a', 0.86], [168, 548, '#3a4a5a', 0.86], [-440, -330, '#2f5f6a', 0.95], [-480, 330, '#3a4a5a', 0.9], [-560, -540, '#2e5e5a', 0.9], [-560, 560, '#3a4a5a', 0.9], [560, 600, '#2f5f6a', 0.85]]) at('pagoda', x, y, { roof, w: 124, h: 104, s: k });
+      put('palace', PALACE2.x, PALACE2.y + PALACE2.h / 2 - 20, { w: 300, h: 200 });
+      for (const side of [-1, 1]) { put('stonelion', PALACE2.x + side * 60, PALACE2.y + PALACE2.h / 2 + 34); put('lantern', PALACE2.x + side * 150, PALACE2.y + PALACE2.h / 2 + 10); }
+      at('dragon', 0, -20, { s: 1.55 });
+      for (const [x, y, k] of [[-100, -380, 0.8], [-420, 40, 0.8], [440, 60, 0.8], [-60, 420, 0.75], [-330, 520, 0.7], [140, 470, 0.7], [470, 470, 0.75]]) at('blossom', x, y, { s: k });
+      put('pavilion', POND2.x + POND2.r * 0.55, POND2.y - POND2.r * 0.35, { s: 0.9 });
+      for (const [x, y] of [[-68, -486], [68, -486], [-68, 292], [68, 292], [-486, -68], [-318, -68], [318, -68], [486, -68], [-168, -148], [168, -148], [-168, 140]]) at('lantern', x, y);
     }
-  }
-  // Evler
-  at('inn', -158, -452, { roof: '#7a3f32', w: 156, h: 128 });
-  at('house', 166, -452, { roof: '#6d7a38', w: 124, h: 104 });
-  at('house', -500, -66, { roof: '#3f6f8f', w: 124, h: 104 });
-  at('house', 500, -66, { roof: '#a8453a', w: 124, h: 104 });
-  at('house', -488, 190, { roof: '#8a6a2e', w: 124, h: 104 });
-  at('house', -188, 424, { roof: '#a8453a', w: 124, h: 104 });
-  at('house', -390, 384, { roof: '#5f4f86', w: 124, h: 104, s: 0.92 });
-  at('house', -168, 548, { roof: '#3f6f8f', w: 124, h: 104, s: 0.86 });
-  at('house', 168, 548, { roof: '#6d7a38', w: 124, h: 104, s: 0.86 });
-  at('fountain', 0, -20);
-  for (const [x,y] of [[-96,-40],[96,-40],[-98,6],[98,6]]) at('flowerbed',x,y,{s:0.66});
-  // Büyüyen şehre ek evler ve ağaçlar
-  at('house', -440, -330, { roof: '#7a5a8a', w: 124, h: 104, s: 0.95 });
-  at('house', 436, -336, { roof: '#3f7a6a', w: 124, h: 104, s: 0.95 });
-  at('house', -480, 330, { roof: '#a8793a', w: 124, h: 104, s: 0.9 });
-  at('house', 470, 342, { roof: '#8a3f4a', w: 124, h: 104, s: 0.9 });
-  for (const [x, y, k] of [[-100, -380, 0.8], [110, -392, 0.8], [-420, 40, 0.8], [440, 60, 0.8], [-60, 420, 0.75], [250, 500, 0.7], [-330, 520, 0.7]]) at('tree', x, y, { s: k });
-  for (const x of [-68, 68]) for (const y of [-486, -318, 292, 480]) at('lamp', x, y);
-  for (const y of [-68, 68]) for (const x of [-486, -318]) at('lamp', x, y);
-  for (const x of [318, 486]) at('lamp', x, -68);
-  for (const [x, y] of [[-168, -148], [168, -148], [-168, 140]]) at('lamp', x, y);
-  for (const [x, y] of [[-150, -178], [150, -178], [-186, 108], [-190, -66], [184, -66]]) at('flowerbed', x, y);
-  at('bench', -122, -118); at('bench', 122, -118); at('bench', -136, 76);
-  at('board', 92, -150);
-  at('well', -250, -66);
-  // Dükkan avluları
-  for (const [x, y] of [[-430, -182], [-448, -160], [-196, -208]]) at('barrel', x, y);
-  at('herbs', -448, -252); at('cauldron', -200, -158);
-  at('woodpile', 442, -258); at('crate', 452, -188); at('barrel', 196, -218); at('coalpile', 196, -164);
-  for (const [x, y] of [[-410, 222], [-424, 246]]) at('crate', x, y);
-  at('barrel', -190, 214);
-  // Pazar meydanı: giriş tabelası ve köşelerde mal yığınları
-  at('signpost', 150, 90, { text: 'PAZAR' });
-  for (const [x, y] of [[488, 188], [474, 304], [214, 394], [330, 404]]) at('lamp', x, y);
-  for (const [x, y] of [[452, 130], [470, 150], [140, 330], [400, 372]]) at('crate', x, y);
-  for (const [x, y] of [[437, 140], [154, 346], [416, 360]]) at('barrel', x, y);
-  // Ağaçlar
-  for (const [x, y, s] of [[-304, -446, 0.9], [306, -446, 0.9], [-548, -226, 0.85], [548, -226, 0.85], [-530, 290, 0.85], [530, 316, 0.85], [430, 428, 0.8], [76, -566, 0.7], [-300, 520, 0.7]]) at('tree', x, y, { s });
-  for (const [x, y] of [[-292, 330], [-262, 372], [248, -392], [-420, -380], [404, -390]]) at('bush', x, y);
-  // Sokakların üstünden geçen flama ipleri için direkler
-  for (const [x, y] of [[-70, -250], [70, -250], [-70, 252], [70, 252]]) at('pole', x, y);
-  for (const [key, size] of Object.entries(BUILDING)) put(key + '-shop', buildingBase(key).x, buildingBase(key).y, { ...size, shop: key });
+    for (const x of [-68, 68]) for (const y of [-318, 480]) at('lamp', x, y);
+    for (const y of [-68, 68]) for (const x of [-486, -318]) if (!east || y > 0) at('lamp', x, y);
+    for (const [x, y] of [[-150, -178], [150, -178], [-186, 108], [-190, -66], [184, -66]]) at('flowerbed', x, y);
+    at('bench', -122, -118); at('bench', 122, -118); at('bench', -136, 76);
+    at('board', 92, -150);
+    at('well', -250, -66);
+    for (const [x, y] of [[-430, -182], [-448, -160], [-196, -208]]) at('barrel', x, y);
+    at('herbs', -448, -252); at('cauldron', -200, -158);
+    at('woodpile', 442, -258); at('crate', 452, -188); at('barrel', 196, -218); at('coalpile', 196, -164);
+    for (const [x, y] of [[-410, 222], [-424, 246]]) at('crate', x, y);
+    at('barrel', -190, 214);
+    if (!east) {
+      at('signpost', 150, 90, { text: 'PAZAR' });
+      for (const [x, y] of [[488, 188], [474, 304], [214, 394], [330, 404]]) at('lamp', x, y);
+      for (const [x, y] of [[452, 130], [470, 150], [140, 330], [400, 372]]) at('crate', x, y);
+      for (const [x, y] of [[437, 140], [154, 346], [416, 360]]) at('barrel', x, y);
+      for (const [x, y, s] of [[-304, -446, 0.9], [306, -446, 0.9], [-548, -226, 0.85], [548, -226, 0.85], [-530, 290, 0.85], [530, 316, 0.85], [430, 428, 0.8], [76, -566, 0.7], [-300, 520, 0.7]]) at('palm', x, y, { s });
+      for (const [x, y] of [[-292, 330], [-262, 372], [248, -392], [-420, -380], [404, -390]]) at('drybush', x, y);
+    } else {
+      for (const [x, y, s] of [[-304, -446, 0.9], [-548, -226, 0.85], [548, -226, 0.85], [-530, 290, 0.85], [76, -566, 0.7], [-300, 520, 0.7]]) at('blossom', x, y, { s });
+      for (const [x, y] of [[-292, 330], [-262, 372], [-420, -380]]) at('bush', x, y);
+    }
+    for (const [x, y] of [[-70, -250], [70, -250], [-70, 252], [70, 252]]) at('pole', x, y);
+    for (const [key, size] of Object.entries(BUILDING)) put(key + '-shop', buildingBase(key).x - TOWN.x + TX, buildingBase(key).y, { ...size, shop: key, east });
+  };
+  cityDecor(TOWN, false); cityDecor(TOWN2, true);
   return list;
 }
 
@@ -13683,6 +13980,9 @@ function drawBuilding(c, d, t) {
   oval(c, 26, 12, 68, 18, '#251c2654', -0.17);
   groundShadow(c, 0, 3, 55, 13, 0.43);
   if (d.kind === 'house') drawHouse(c, d.roof, t, seed);
+  else if (d.kind === 'pagoda') drawPagoda(c, d.roof, t, seed);
+  else if (d.kind === 'palace') drawPalace(c, t);
+  else if (d.kind === 'pavilion') drawPavilion(c, t);
   else if (d.kind === 'inn') {
     c.save(); c.translate(0, -38); drawHouse(c, d.roof, t, seed); c.restore();
     box(c, -58, -40, 116, 44, 3, blend(c, -58, -40, 58, 4, '#c9b08a', '#a8906c'), OUT, 1.6);
@@ -13763,16 +14063,17 @@ function drawBuilding(c, d, t) {
   }
 }
 
-const BUILDING_KINDS = new Set(['house', 'inn', 'potion-shop', 'smith-shop', 'merchant-shop', 'depot-shop']);
+const BUILDING_KINDS = new Set(['house', 'inn', 'potion-shop', 'smith-shop', 'merchant-shop', 'depot-shop', 'pagoda', 'palace', 'pavilion']);
 
 // Sur parçası: tabanı kalınlığı olan bir şerit, yukarı doğru yükseltilir
-function masonryFace(c,a,b,height,seed) {
+const WALL_TINTS = { sand: ['#dcc296', '#b0905f', '#6e5638', '#e4cfa4', '#7a6040'], grey: ['#aeb2b6', '#80848a', '#4a4d54', '#bfc3c6', '#55575e'] };
+function masonryFace(c,a,b,height,seed,tint) {
   const dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy);
   if(length<2) return;
   const top=Math.min(a[1],b[1])-height, bottom=Math.max(a[1],b[1]);
   const point=(u,v)=>[a[0]+dx*u,a[1]+dy*u-v];
   shape(c,[a,b,point(1,height),point(0,height)],
-    blend(c,0,top,0,bottom,'#b5aa96','#847b6d','#514a44'),'#3d3734',1);
+    tint ? blend(c,0,top,0,bottom,WALL_TINTS[tint][0],WALL_TINTS[tint][1],WALL_TINTS[tint][2]) : blend(c,0,top,0,bottom,'#b5aa96','#847b6d','#514a44'),'#3d3734',1);
   spriteMaterial(c,'stoneBone',Math.min(a[0],b[0]),top,Math.abs(dx)+1,bottom-top,0.72);
   const cols=Math.max(1,Math.round(length/16));
   for(let row=0;row<4;row++){
@@ -13793,21 +14094,115 @@ function drawWall(c,d) {
   const foot=[[-d.hx+nx,-d.hy+ny],[d.hx+nx,d.hy+ny],[d.hx-nx,d.hy-ny],[-d.hx-nx,-d.hy-ny]];
   shape(c,foot.map(([x,y])=>[x+9,y+7]),'#20192352');
   const faces=foot.map((a,i)=>[a,foot[(i+1)%4]]).sort((p,q)=>p[0][1]+p[1][1]-q[0][1]-q[1][1]);
-  for(const [a,b] of faces) masonryFace(c,a,b,height,Math.round(d.x||0)%4);
-  shape(c,foot.map(([x,y])=>[x,y-height]),'#c0b49e','#4c433e',1.2);
+  for(const [a,b] of faces) masonryFace(c,a,b,height,Math.round(d.x||0)%4,d.tint);
+  shape(c,foot.map(([x,y])=>[x,y-height]),d.tint ? WALL_TINTS[d.tint][3] : '#c0b49e','#4c433e',1.2);
   const angle=Math.atan2(d.hy,d.hx);
   c.save(); c.translate(0,-height); c.rotate(angle);
   for(const k of [-0.57,0.57]){
     const x=len*k;
-    shape(c,[[x-7,-12],[x+7,-12],[x+7,12],[x-7,12]],'#caba9e','#645448',1.2);
+    shape(c,[[x-7,-12],[x+7,-12],[x+7,12],[x-7,12]],d.tint ? WALL_TINTS[d.tint][3] : '#caba9e','#645448',1.2);
     stroke(c,[[x-5,-6],[x+5,-6]],'#e4d6b9',0.9);
   }
   c.restore();
 }
 
-function drawTower(c,t,x) {
+
+// ---- Ötüken (doğu başkenti) yapıları ve Boyut Kapısı ----
+function eaveRoof(c, w, y0, h, colA, colB) {   // uçları kalkık kiremit çatı: w yarım genişlik, y0 saçak çizgisi, h yükseklik
+  curve(c, [-w - 8, y0 + 4], [[-w + 6, y0 - 2, -w + 16, y0 - 12], [-w * 0.42, y0 - h], [w * 0.42, y0 - h], [w - 16, y0 - 12], [w - 6, y0 - 2, w + 8, y0 + 4], [w * 0.55, y0 - 5], [0, y0 - 7], [-w * 0.55, y0 - 5]],
+    blend(c, 0, y0 - h, 0, y0 + 4, tone(colA, 0.12), colB), OUT, 1.6);
+  for (let i = -4; i <= 4; i++) stroke(c, [[i * w * 0.1, y0 - h + 2], [i * w * 0.2, y0 - 6]], 'rgba(15,30,30,.35)', 1.1);
+  stroke(c, [[-w + 2, y0 - 4], [0, y0 - 9], [w - 2, y0 - 4]], tone(colA, 0.35), 1.2);
+  box(c, -w * 0.46, y0 - h - 5, w * 0.92, 6, 2, tone(colB, -0.2), OUT, 1.2);
+  for (const sx of [-1, 1]) curve(c, [sx * w * 0.46, y0 - h - 3], [[sx * (w * 0.46 + 6), y0 - h - 4, sx * (w * 0.46 + 7), y0 - h - 12]], null, tone(colB, -0.2), 2.4);
+}
+function drawPagoda(c, roof = '#2f5f6a', t = 0, seed = 0) {
+  box(c, -56, -8, 112, 12, 2, '#a29c92', OUT);
+  box(c, -46, -58, 92, 52, 2, blend(c, -46, -58, 46, -6, '#f3ebdc', '#e2d6c0'), OUT, 1.5);
+  for (const x of [-46, -17, 12, 40]) box(c, x, -60, 6, 54, 1, '#b0382c', OUT);
+  // Kafes pencereler
+  for (const x of [-38, 20]) {
+    box(c, x, -46, 18, 20, 1, '#6a2a22', OUT);
+    for (let i = 1; i < 3; i++) { stroke(c, [[x + i * 6, -46], [x + i * 6, -26]], '#e6c27a', 0.9); stroke(c, [[x, -46 + i * 7], [x + 18, -46 + i * 7]], '#e6c27a', 0.9); }
+  }
+  box(c, -10, -34, 20, 34, 1, '#7a2a20', OUT); stroke(c, [[0, -34], [0, 0]], '#4a1a14', 1.2);
+  for (const x of [-4, 4]) oval(c, x, -16, 1.4, 1.4, '#e8c060');
+  box(c, -13, -38, 26, 5, 1, '#d8a640', OUT);
+  eaveRoof(c, 62, -56, 40, roof, tone(roof, -0.3));
+  // Kırmızı fener
+  const sw = Math.sin(t * 1.8 + seed * 6) * 1.5;
+  stroke(c, [[30, -58], [30 + sw * 0.3, -50]], '#3a2a1a', 1); oval(c, 30 + sw * 0.4, -44, 5, 6.5, '#d8382a', OUT); stroke(c, [[25 + sw * 0.4, -44], [35 + sw * 0.4, -44]], '#f0b040', 0.8);
+  glow(c, 30, -44, 12, '255,120,60', 0.35);
+}
+function drawPalace(c, t = 0) {
+  // Taş kaide ve önde basamaklar
+  box(c, -158, -26, 316, 30, 3, blend(c, 0, -26, 0, 4, '#d8d2c6', '#a8a296'), OUT, 1.8);
+  for (let i = 0; i < 4; i++) box(c, -34 + i * 2, -2 - i * 6 + 6, 68 - i * 4, 7, 1, i % 2 ? '#c4beb2' : '#d4cec2', OUT, 1);
+  for (let x = -150; x <= 150; x += 20) box(c, x - 2, -34, 4, 10, 1, '#e8e2d6', OUT, 0.8);
+  stroke(c, [[-152, -30], [152, -30]], '#e8e2d6', 2.2);
+  // Alt salon
+  box(c, -124, -82, 248, 56, 2, blend(c, -124, -82, 124, -26, '#f4ecdc', '#e0d2b8'), OUT, 1.6);
+  for (let i = 0; i < 9; i++) box(c, -124 + i * 30.5, -86, 7, 60, 1, '#b4382a', OUT);
+  for (const x of [-96, -60, 40, 76]) { box(c, x, -72, 22, 26, 1, '#6a2a22', OUT); for (let k = 1; k < 3; k++) { stroke(c, [[x + k * 7.3, -72], [x + k * 7.3, -46]], '#e6c27a', 0.9); stroke(c, [[x, -72 + k * 8.6], [x + 22, -72 + k * 8.6]], '#e6c27a', 0.9); } }
+  box(c, -18, -70, 36, 44, 1, '#7a2420', OUT); stroke(c, [[0, -70], [0, -26]], '#3a1210', 1.4);
+  box(c, -26, -80, 52, 9, 2, '#1e3a3a', '#d8a640', 1.2); for (let i = 0; i < 3; i++) box(c, -12 + i * 9, -78, 6, 5, 1, '#e8c060');
+  eaveRoof(c, 150, -84, 34, '#3d6f6a', '#22423f');
+  // Üst kat
+  box(c, -78, -146, 156, 34, 2, blend(c, -78, -146, 78, -112, '#f4ecdc', '#e0d2b8'), OUT, 1.5);
+  for (let i = 0; i < 7; i++) box(c, -78 + i * 25.5, -150, 6, 38, 1, '#b4382a', OUT);
+  for (let x = -70; x < 70; x += 12) box(c, x, -116, 8, 4, 1, '#d8a640');
+  eaveRoof(c, 100, -148, 44, '#3d6f6a', '#22423f');
+  for (const sx of [-1, 1]) { glow(c, sx * 70, -102, 14, '255,180,90', 0.35); oval(c, sx * 70, -100, 6, 8, '#d8382a', OUT); }
+  // Çatı süsü ve sancaklar
+  oval(c, 0, -200, 6, 6, '#e8c060', OUT); stroke(c, [[0, -196], [0, -208]], '#e8c060', 2);
+  for (const sx of [-1, 1]) { const w = Math.sin(t * 3 + sx) * 3; limb(c, [[sx * 150, -20], [sx * 150, -110]], '#5a3a2a', 2.4); shape(c, [[sx * 150, -108], [sx * 150 + sx * 26, -104 + w], [sx * 150 + sx * 22, -94 + w], [sx * 150, -90]], '#c8382a', OUT, 1); star(c, sx * 150 + sx * 11, -99 + w / 2, 3.4, 1.5, 5, '#f0c050'); }
+}
+function drawPavilion(c, t = 0) {
+  oval(c, 0, 2, 46, 14, 'rgba(20,30,40,.25)');
+  box(c, -40, -6, 80, 10, 3, '#b8b0a2', OUT, 1.4);
+  for (const x of [-32, -11, 11, 32]) box(c, x - 2.5, -46, 5, 42, 1, '#b4382a', OUT);
+  stroke(c, [[-34, -22], [34, -22]], '#8a2a20', 2);
+  eaveRoof(c, 46, -44, 30, '#3d6f6a', '#22423f');
+  oval(c, 0, -80, 4, 4, '#e8c060', OUT);
+}
+function drawCastleCrystal(c, t, owner, hit) {
+  const col = owner ? NATIONS[owner].color : '#cfe6ff', rgb = owner === 'bori' ? '110,176,255' : owner === 'kartal' ? '255,127,92' : '200,225,255';
+  oval(c, 0, 6, 64, 20, 'rgba(10,10,20,.35)');
+  box(c, -52, -14, 104, 22, 6, blend(c, 0, -14, 0, 8, '#9a96b0', '#5e5a74'), OUT, 1.8);
+  for (let i = 0; i < 6; i++) box(c, -46 + i * 17, -22, 10, 10, 2, '#b4b0c8', OUT, 1);
+  const bob = Math.sin(t * 1.6) * 5;
+  glow(c, 0, -90 + bob, 90, rgb, 0.4 + Math.sin(t * 2.2) * 0.08 + (hit ? 0.25 : 0));
+  shape(c, [[0, -170 + bob], [26, -110 + bob], [16, -46 + bob], [0, -30 + bob], [-16, -46 + bob], [-26, -110 + bob]], blend(c, -26, -170, 26, -30, '#ffffff', col, tone(col, -0.45)), OUT, 2);
+  shape(c, [[0, -170 + bob], [26, -110 + bob], [0, -96 + bob], [-26, -110 + bob]], 'rgba(255,255,255,.35)');
+  stroke(c, [[0, -168 + bob], [0, -32 + bob]], 'rgba(255,255,255,.45)', 1.4);
+  for (let i = 0; i < 6; i++) { const a = t * 0.9 + i * TAU / 6, rx = 48, ry = 16; oval(c, Math.cos(a) * rx, -100 + bob + Math.sin(a) * ry, 3.4, 3.4, col, OUT, 0.8); }
+  if (hit) glow(c, 0, -100 + bob, 40, '255,255,255', 0.5);
+}
+function drawTeleGate(c, t = 0) {
+  // Boyut Kapısı: taş kaide, iki sütun, ortada dönen mavi-mor girdap
+  oval(c, 0, 4, 54, 16, 'rgba(10,10,30,.3)');
+  box(c, -46, -10, 92, 16, 4, blend(c, 0, -10, 0, 6, '#8e8aa4', '#5c5874'), OUT, 1.6);
+  for (const sx of [-1, 1]) {
+    box(c, sx * 34 - 7, -96, 14, 88, 3, blend(c, sx * 34 - 7, 0, sx * 34 + 7, 0, '#b4b0c8', '#7a7694', '#5a5672'), OUT, 1.6);
+    box(c, sx * 34 - 10, -102, 20, 8, 2, '#9a96b4', OUT, 1.2);
+    for (let i = 0; i < 4; i++) stroke(c, [[sx * 34 - 4, -86 + i * 18], [sx * 34 + 4, -86 + i * 18]], 'rgba(150,210,255,.75)', 1.4);
+  }
+  const cy = -56, rx = 26, ry = 40;
+  glow(c, 0, cy, 70, '120,170,255', 0.45 + Math.sin(t * 2) * 0.08);
+  c.save(); c.beginPath(); c.ellipse(0, cy, rx, ry, 0, 0, TAU); c.clip();
+  const g = c.createRadialGradient(0, cy, 2, 0, cy, ry); g.addColorStop(0, '#f4f0ff'); g.addColorStop(0.35, '#9ab8ff'); g.addColorStop(0.75, '#6a4ad8'); g.addColorStop(1, '#2a1a6a');
+  c.fillStyle = g; c.fillRect(-rx, cy - ry, rx * 2, ry * 2);
+  for (let i = 0; i < 5; i++) { const a = t * 1.6 + i * TAU / 5; c.beginPath(); c.ellipse(0, cy, rx * (0.3 + i * 0.14), ry * (0.3 + i * 0.14), 0, a, a + 2.2); c.strokeStyle = `rgba(255,255,255,${0.5 - i * 0.07})`; c.lineWidth = 2; c.stroke(); }
+  c.restore();
+  c.beginPath(); c.ellipse(0, cy, rx + 4, ry + 4, 0, 0, TAU); c.strokeStyle = OUT; c.lineWidth = 6; c.stroke(); c.strokeStyle = '#c8c4e0'; c.lineWidth = 3.4; c.stroke();
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 0.4; oval(c, Math.cos(a) * (rx + 4), cy + Math.sin(a) * (ry + 4), 2.6, 2.6, '#9fe0ff'); }
+  box(c, -40, -108, 80, 10, 3, '#a8a4c0', OUT, 1.4); shape(c, [[-10, -108], [0, -120], [10, -108]], '#e8c060', OUT, 1.2);
+  for (let i = 0; i < 4; i++) { const q = (t * 0.5 + i / 4) % 1; oval(c, Math.sin(i * 2.3 + t) * 18, cy + 30 - q * 70, 1.8 * (1 - q) + 0.4, 1.8 * (1 - q) + 0.4, '#d8e8ff'); }
+}
+function drawTower(c,t,x,d={}) {
   oval(c,10,6,29,11,'#211b214d');
-  shape(c,[[-25,4],[-22,-69],[-12,-80],[13,-80],[22,-69],[25,4]],blend(c,-26,0,26,0,'#c9bba1','#a59883','#5d5757'),'#3d3535',1.8);
+  const T = d.tint && WALL_TINTS[d.tint];
+  shape(c,[[-25,4],[-22,-69],[-12,-80],[13,-80],[22,-69],[25,4]],T ? blend(c,-26,0,26,0,T[3],T[1],T[2]) : blend(c,-26,0,26,0,'#c9bba1','#a59883','#5d5757'),'#3d3535',1.8);
   spriteMaterial(c,'stoneBone',-26,-80,53,88,0.78);
   for(let i=0;i<8;i++){
     const y=-66+i*9, off=i%2?6:0;
@@ -13819,7 +14214,17 @@ function drawTower(c,t,x) {
     glow(c,0,y+1,10,'255,172,71',0.3);
     stroke(c,[[0,y-2],[0,y+4]],'#ffd27a',1.2);
   }
-  box(c,-28,-84,56,10,2,'#988773','#403633',1.4);
+  if (d.east) {
+    // Ötüken kuleleri: kırmızı sütunlu bekçi köşkü ve uçları kalkık kiremit çatı
+    box(c,-30,-86,60,8,2,'#8a8e94','#3a3c42',1.4);
+    for (const px of [-24,-8,8,24]) box(c,px-3,-112,6,26,1,'#b03a2e','#3a1a16',1);
+    box(c,-26,-104,52,14,1,'rgba(240,230,210,.85)');
+    curve(c,[-44,-108],[[-34,-112,-28,-120],[-12,-138],[12,-138],[28,-120],[34,-112,44,-108],[22,-116],[0,-118],[-22,-116]],blend(c,0,-138,0,-108,'#4d7d78','#2a4a4a'),OUT,1.4);
+    for (const rx of [-14,-4,6,16]) stroke(c,[[rx*0.8,-134],[rx*1.3,-114]],'rgba(20,40,40,.45)',1);
+    box(c,-14,-142,28,5,2,'#2a3a3a',OUT); oval(c,0,-146,3.5,3.5,'#e8c060',OUT);
+    return;
+  }
+  box(c,-28,-84,56,10,2,T ? T[4] : '#988773','#403633',1.4);
   for(const bx of [-26,-10,6,20]) {
     box(c,bx,-95,10,13,1,'#b6a488','#403633',1.4);
     stroke(c,[[bx+2,-92],[bx+8,-92]],'#f1d7ae',0.8);
@@ -13932,7 +14337,7 @@ function drawDecor(c, d, t, faded = false) {
     return;
   }
   if (d.kind === 'wall') { if (faded) c.globalAlpha = 0.5; drawWall(c, d); c.restore(); return; }
-  if (d.kind === 'tower') { oval(c, 6, 5, 27, 11, 'rgba(0,0,0,.26)'); if (faded) c.globalAlpha = 0.45; drawTower(c, t, d.x); c.restore(); return; }
+  if (d.kind === 'tower') { oval(c, 6, 5, 27, 11, 'rgba(0,0,0,.26)'); if (faded) c.globalAlpha = 0.45; drawTower(c, t, d.x, d); c.restore(); return; }
   const small = SMALL_SHADOW.has(d.kind);
   if (!NO_SHADOW.has(d.kind)) oval(c, 4, 4, small ? 14 : 24, small ? 6 : 8, 'rgba(0,0,0,.24)');
   const sway = Math.sin(t * 1.3 + d.x) * 1.2;
@@ -14142,6 +14547,40 @@ function drawDecor(c, d, t, faded = false) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; stroke(c, [[Math.cos(a) * 15, 2 + Math.sin(a) * 5], [Math.cos(a + 0.5) * 25, 2 + Math.sin(a + 0.5) * 9]], '#9a7044', 2); }
     for (const [x, y, k, col] of [[-9, -3, 0.9, '#e8a058'], [8, -2, 0.85, '#d4684c'], [0, -6, 1.1, '#f0c870']]) { oval(c, x, y, 6.6 * k, 8.6 * k, OUT); oval(c, x, y, 5.4 * k, 7.4 * k, col); for (const [dx, dy] of [[-2, -2], [2.4, 1], [-1, 3]]) oval(c, x + dx * k, y + dy * k, 1.1, 0.9, 'rgba(110,40,20,.5)'); oval(c, x - 2 * k, y - 4 * k, 1.5, 2, 'rgba(255,255,255,.5)'); }
     glow(c, 0, -6, 17, '255,170,60', 0.22 + 0.14 * Math.sin(t * 2 + d.x));
+  } else if (d.kind === 'telegate') {
+    drawTeleGate(c, t);
+  } else if (d.kind === 'palisade') {
+    const len = Math.hypot(d.hx, d.hy) || 1, n = Math.max(2, Math.round(len * 2 / 13));
+    for (let i = 0; i <= n; i++) { const x = -d.hx + (2 * d.hx) * i / n, y = -d.hy + (2 * d.hy) * i / n; shape(c, [[x - 4, y + 3], [x - 4, y - 30], [x, y - 38], [x + 4, y - 30], [x + 4, y + 3]], blend(c, x - 4, 0, x + 4, 0, '#a8804e', '#6e4e2c'), OUT, 1.1); }
+    stroke(c, [[-d.hx, -d.hy - 12], [d.hx, d.hy - 12]], '#5a3c22', 2.6); stroke(c, [[-d.hx, -d.hy - 24], [d.hx, d.hy - 24]], '#5a3c22', 2.2);
+  } else if (d.kind === 'weaponrack') {
+    stroke(c, [[-22, 2], [-22, -34]], '#5a3c22', 3.4); stroke(c, [[22, 2], [22, -34]], '#5a3c22', 3.4); stroke(c, [[-26, -28], [26, -28]], '#6e4e2c', 3); stroke(c, [[-26, -8], [26, -8]], '#6e4e2c', 3);
+    for (let i = 0; i < 5; i++) { const x = -16 + i * 8; stroke(c, [[x, 2], [x + 2, -52]], '#7a5a3a', 1.8); shape(c, [[x + 2, -52], [x - 1, -58], [x + 2, -66], [x + 5, -58]], '#c8ccd4', OUT, 0.9); }
+  } else if (d.kind === 'dummy') {
+    stroke(c, [[0, 4], [0, -40]], '#6e4e2c', 3.6); stroke(c, [[-16, -30], [16, -30]], '#6e4e2c', 3);
+    oval(c, 0, -26, 10, 13, '#d8b86a', OUT); oval(c, 0, -46, 7, 7, '#e0c27a', OUT);
+    for (const y of [-34, -22, -14]) stroke(c, [[-8, y], [8, y]], '#a8823a', 1.2); oval(c, 0, -24, 4, 4, '#c8382a');
+  } else if (d.kind === 'lantern') {
+    stroke(c, [[0, 4], [0, -46]], '#3a2a1a', 3); stroke(c, [[0, -44], [9, -44]], '#3a2a1a', 2);
+    const sw = Math.sin(t * 2 + d.x) * 1.2; glow(c, 9 + sw, -34, 16, '255,110,60', 0.45); oval(c, 9 + sw, -34, 6, 8, '#d8382a', OUT); stroke(c, [[3 + sw, -34], [15 + sw, -34]], '#f0b040', 0.9);
+  } else if (d.kind === 'stonelion') {
+    box(c, -14, -10, 28, 12, 2, '#a8a49a', OUT); oval(c, 0, -22, 11, 12, '#b8b4aa', OUT); oval(c, 0, -36, 9, 9, '#c4c0b6', OUT);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; oval(c, Math.cos(a) * 8, -36 + Math.sin(a) * 8, 3, 3, '#a09c92'); } oval(c, 0, -36, 5, 5, '#c4c0b6'); oval(c, 6, -24, 4, 4, '#a09c92', OUT);
+  } else if (d.kind === 'blossom') {
+    box(c, -4, -22, 8, 27, 3, '#5a3a2a', OUT); limb(c, [[0, -18], [-12, -30]], '#5a3a2a', 3); limb(c, [[0, -20], [12, -34]], '#5a3a2a', 3);
+    for (const [x, y, r, col] of [[-15, -32, 15, '#e88aa8'], [15, -35, 15, '#f2a6bc'], [0, -48, 19, '#f6b8c8'], [-7, -54, 10, '#fcd4de']]) oval(c, x + sway, y, r, r * 0.88, col);
+    for (let i = 0; i < 3; i++) { const q = (t * 0.25 + i / 3 + (d.x % 7) / 7) % 1; oval(c, -10 + i * 10 + Math.sin(q * 6) * 6, -40 + q * 46, 1.6, 1.1, '#f8c4d4'); }
+  } else if (d.kind === 'dragon') {
+    // Meydanda yeşim ejder heykeli
+    box(c, -36, -16, 72, 20, 4, blend(c, 0, -16, 0, 4, '#c8c2b4', '#8e887c'), OUT, 1.6);
+    box(c, -28, -26, 56, 12, 3, '#b0aa9c', OUT, 1.2);
+    const body = [[-24, -30], [-30, -48], [-12, -62], [10, -52], [22, -66], [12, -84], [-4, -92]];
+    stroke(c, body, OUT, 15); stroke(c, body, '#3e8e6a', 11); stroke(c, body, '#6ec29a', 4);
+    for (let i = 1; i < body.length - 1; i++) shape(c, [[body[i][0] - 3, body[i][1] - 5], [body[i][0], body[i][1] - 12], [body[i][0] + 3, body[i][1] - 5]], '#e8c060', OUT, 0.8);
+    oval(c, -8, -98, 12, 9, '#3e8e6a', OUT); shape(c, [[-18, -98], [-26, -94], [-18, -92]], '#3e8e6a', OUT, 1); oval(c, -10, -101, 2.2, 2.2, '#ffde5a');
+    for (const sx of [-1, 1]) curve(c, [-4 + sx * 3, -104], [[0 + sx * 8, -116, 6 + sx * 6, -120]], null, '#e8c060', 2);
+    stroke(c, [[-20, -96], [-30, -104], [-34, -100]], '#e8c060', 1.4);
+    glow(c, -8, -98, 22, '120,255,190', 0.18 + Math.sin(t * 2) * 0.06);
   } else if (d.kind === 'tent') {
     const tint = d.tint || '#9a5a3a';
     shape(c, [[-46, 8], [-4, -52], [4, -52], [46, 8], [8, 14]], blend(c, -46, 0, 46, 0, tone(tint, 0.22), tint, tone(tint, -0.34)), OUT, 1.9);
@@ -14371,17 +14810,23 @@ const NPC_LOOKS = {
   merchant: { shirt: '#537564', pants: '#4a4b38', hair: '#49372c', skin: FOLK_SKIN[1], hat: 'cap', hatColor: '#646e49', apron: '#8b7051' },
   depot: { shirt: '#506683', pants: '#343c50', hair: '#6c5543', skin: FOLK_SKIN[0], hat: 'cap', hatColor: '#8895ac', apron: '#535b69', beard: true },
   potion: { shirt: '#7d607f', pants: '#49425f', hair: '#4d332d', skin: FOLK_SKIN[0], long: true, dress: true, apron: '#c0a6bf' },
-  inn: { shirt: '#9a4a3a', pants: '#3c2c20', hair: '#c9a96a', skin: FOLK_SKIN[0], apron: '#e8dcc0', beard: true }
+  inn: { shirt: '#9a4a3a', pants: '#3c2c20', hair: '#c9a96a', skin: FOLK_SKIN[0], apron: '#e8dcc0', beard: true },
+  tele: { shirt: '#4a4a8a', pants: '#2a2a4a', hair: '#e8e8f0', skin: FOLK_SKIN[0], long: true, dress: true, apron: '#8a8ad0', beard: true },
+  repair: { shirt: '#7a5a42', pants: '#3a2c20', hair: '#5a3a28', skin: FOLK_SKIN[1], apron: '#4a3a2c', item: 'hammer', beard: true }
 };
-const npcLocation = key => key === 'inn' ? INN_NPC : SHOPS[key];
+// En yakın NPC durağı (iki şehir ve Savaş Merkezi'nde aynı anahtarlı birden çok NPC var)
+let npcRef = null;   // ekran tarafı kahramanı buraya koyar
+const npcLocation = (key, p = npcRef) => key === 'inn' ? (p && p.x > MID_X ? INN_NPCS[1] : INN_NPC) : (p ? nearestNpc(key, p) : NPC_SPOTS.find(n => n.key === key));
 function drawShopNpc(c, key, t) {
-  const work = key === 'smith' && t ? t * 1.15 % 1 : 0;
+  const work = (key === 'smith' || key === 'repair') && t ? t * 1.15 % 1 : 0;
   drawVillager(c, { look: NPC_LOOKS[key], dir: 1, t, walk: 0, moving: false, work });
   if (key === 'potion') {
     box(c,9,-4,5,8,1.5,'#cb89c1','#4e3752',.85);
     box(c,10,-6,3,2,1,'#b59b76',null);
   } else if (key === 'depot') {
     ringLocal(c,8,-4);
+  } else if (key === 'tele') {
+    limb(c,[[11,6],[12,-26]],'#5a4a3a',1.6); oval(c,12,-28,3.4,3.4,'#9fe0ff','#2a3a5a',.8); glow(c,12,-28,8,'150,210,255',.5);
   } else if (key === 'merchant') {
     oval(c,9,0,4,3.5,'#bd975d','#483628',.85);
     stroke(c,[[6,-2],[9,-2.5],[11,-2]],'#e4c185',.85);
@@ -14391,18 +14836,16 @@ function ringLocal(c,x,y) {
   c.beginPath();c.arc(x,y,2.1,0,TAU);c.strokeStyle='#d8b17a';c.lineWidth=.9;c.stroke();
   stroke(c,[[x+2,y],[x+5,y+1],[x+5,y+2]],'#d8b17a',1);
 }
-function townActors(t, hero) {
-  const out = [], TX = TOWN.x, TY = TOWN.y;
+function townActors(t, hero, T = TOWN) {
+  const out = [], TX = T.x, TY = T.y;
   const add = (x, y, draw, say) => out.push({ x: TX + x, y: TY + y, draw, say });
   FOLK.forEach((f, i) => {
     const p = alongPath(f.path, f.speed, f.pause, t + i * 3.7 - (f.lag || 0) + (f.lag ? -(i - 1) * 3.7 : 0));
     add(p.x, p.y, c => drawVillager(c, { look: f.look, dir: p.dir, t: t + i, walk: p.walk, moving: p.moving }), f.lines[Math.floor(t / 7 + i) % f.lines.length]);
   });
   GUARD_POSTS.forEach(([x, y, dir], i) => add(x, y, c => drawVillager(c, { look: GUARD, dir, t: t + i * 1.3, walk: 0, moving: false }), i % 2 ? 'Surların dışı tehlikeli.' : 'Dikkatli ol, yolcu.'));
-  for (const key of NPC_SERVICES) {
-    const at = npcLocation(key);
-    add(at.x - TX, at.y - TY, c => drawShopNpc(c, key, t));
-  }
+  for (const n of NPC_SPOTS) if (n.town === T.key) add(n.x - TX, n.y - TY, c => drawShopNpc(c, n.key, t));
+  { const inn = T === TOWN ? INN_NPC : INN_NPCS[1]; add(inn.x - TX, inn.y - TY, c => drawShopNpc(c, 'inn', t)); }
   CHICKENS.forEach(([x, y], i) => {
     const p = alongPath([[x, y], [x + 26 - i * 9, y + 10], [x - 12 + i * 4, y - 14]], 22, 2.6, t + i * 4.1);
     add(p.x, p.y, c => drawChicken(c, t, p.dir, p.moving ? 0 : Math.max(0, Math.sin(t * 6 + i * 2))));
@@ -14418,6 +14861,14 @@ function townActors(t, hero) {
   return out;
 }
 
+// Savaş Merkezi: NPC'ler ve nöbetçiler
+function hubActors(t) {
+  const out = [];
+  for (const n of NPC_SPOTS) if (n.town === 'hub') out.push({ x: n.x, y: n.y, draw: c => drawShopNpc(c, n.key, t) });
+  for (const [dx, dy, dir] of [[-70, -WAR_HUB.r * 0.86 - 70, 1], [70, -WAR_HUB.r * 0.86 - 70, -1], [-WAR_HUB.r - 70, -60, 1], [-WAR_HUB.r - 70, 60, 1], [WAR_HUB.r + 70, -60, -1], [WAR_HUB.r + 70, 60, -1], [-70, WAR_HUB.r * 0.86 + 70, 1], [70, WAR_HUB.r * 0.86 + 70, -1]])
+    out.push({ x: WAR_HUB.x + dx, y: WAR_HUB.y + dy, draw: c => drawVillager(c, { look: GUARD, dir, t, walk: 0, moving: false }), say: 'Merkez güvenli. Dışarısı savaş meydanı.' });
+  return out;
+}
 // Sokakların üstündeki flama ipleri ve gökyüzünden geçen kuşlar: her şeyin üstüne çizilir
 const BUNTING = [[-70, -250, 70, -250], [-70, 252, 70, 252]].map(b => b.map(v => v * TK));
 const FLAG_COLORS = ['#e25a4a', '#f2c14e', '#5aa0d8', '#7ac05a', '#c070c8'];
@@ -15504,6 +15955,7 @@ function boot(saved) {
     ['#837667','#4d453d','#cec0a8','#a59380']
   ];
   function drawMob(mob, a) {
+    if (mob.siege) { ctx.save(); ctx.translate(mob.x, mob.y); drawCastleCrystal(ctx, calmMotion ? 0 : clock, game.siege?.owner, mob.flash > 0); ctx.restore(); return; }
     const prey = game.members.find(m => m.id === (mob.aggro ?? mob.strike));
     const swing = swingOf(mob.cd, mob.cdMax || 0);
     if (prey) a.face = prey.x >= mob.x ? 1 : -1;
@@ -15690,7 +16142,7 @@ function boot(saved) {
       if (i === 0) {
         const bounce = calmMotion ? 0 : Math.sin(clock * 4) * 2;
         shape(ctx, [[m.x - 6, y - 15 + bounce], [m.x + 6, y - 15 + bounce], [m.x, y - 6 + bounce]], '#ffd15c', OUT);
-        label(game.heroName || 'SEN', m.x, y - 19 + bounce, '#ffe39a', 13);
+        label((game.nation ? (NATIONS[game.nation].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + (game.heroName || 'SEN'), m.x, y - 19 + bounce, game.nation ? NATIONS[game.nation].color : '#ffe39a', 13);
         let ly = 35; if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
         if (game.guild) label('[' + game.guild.tag + '] ' + game.guild.name + (game.guild.al ? ' ⚑' : ''), m.x, y - ly + bounce, '#9be0a8', 11);
       }
@@ -16260,7 +16712,7 @@ function boot(saved) {
   const mmStep = d => { mmI = Math.max(0, Math.min(MM_LEVELS.length - 1, mmI + d)); try { localStorage.setItem('bozkir-mm', String(mmI)); } catch {} };
   // küçük haritadaki dünya koordinatı: daire, karakteri ortalar
   const mmView = m => { const h = game.members[0], span = Math.max(WORLD.w, WORLD.h) / MM_LEVELS[mmI], k = m.w / span; return { h, span, k, cx: m.x + m.w / 2, cy: m.y + m.h / 2, R: m.w / 2 }; };
-  const SHOP_COLORS = { potion: '#bca1ca', smith: '#d5ae7d', merchant: '#8eb6a6', depot: '#a8b5cb' };
+  const SHOP_COLORS = { potion: '#bca1ca', smith: '#d5ae7d', merchant: '#8eb6a6', depot: '#a8b5cb', tele: '#9fc8ff', repair: '#c9a27a' };
   const HUD_BRASS = '#a69375';
 
   function drawShopPlaque(name, x, y, accent, active) {
@@ -16284,7 +16736,7 @@ function boot(saved) {
   function uniqSpot() {
     const m = game.mobs.find(b => b.uniq && !b.dead); if (m) return { x: m.x, y: m.y, name: m.stats?.name || 'Eşsiz Boss', region: '' };
     const c = uqCycle(Date.now()); if (game.uq?.cycle === c && game.uq.done) return null;
-    const d = uqDef(c); return { x: d.x, y: d.y, name: d.name, region: d.region };
+    const d = uqAt(game, uqDef(c)); return { x: d.x, y: d.y, name: d.name, region: d.region };
   }
   let mmCache = null, mmAt = 0, mmKey = '';
   function drawMinimap(m) {
@@ -17278,6 +17730,7 @@ function boot(saved) {
 
     const seen = e => e.x > cam.x - 90 && e.x < cam.x + cam.w + 90 && e.y > cam.y - 100 && e.y < cam.y + cam.h + 110;
     // Dükkanın önünde durulacak yer
+    npcRef = h;
     const service = serviceAt(game);
     const guideTarget = !den && !guideBox.hidden && !guideCollapsed && guideWaypoint;
     if (guideTarget && h.dest && dist(h.dest, guideTarget) < 80) {
@@ -17314,16 +17767,16 @@ function boot(saved) {
       shape(ctx, [[x + 2, y - 81], [x + 39, y - 78], [x + 32, y - 58], [x + 2, y - 56]], '#743f41', '#d5bb94');
       drawShopPlaque(eventStatus().flagText, x, y - 95, color, status === 'holding');
     }
-    for (const [key, shop] of Object.entries(SHOPS)) {
+    for (const shop of NPC_SPOTS) {
       if (!seen(shop)) continue;
-      const here = service === key;
+      const here = service === shop.key && dist(h, shop) <= SHOP_REACH, key = shop.key;
       oval(ctx, shop.x, shop.y + 17, 34, 13, here ? 'rgba(144,183,158,.22)' : 'rgba(32,32,35,.16)');
-      ring(shop.x, shop.y + 17, 34, 13, here ? '#a9c7ae' : SHOP_COLORS[key], here ? 2.2 : 1.5);
+      ring(shop.x, shop.y + 17, 34, 13, here ? '#a9c7ae' : key === 'tele' ? '#9fd0ff' : SHOP_COLORS[key === 'repair' ? 'smith' : key] || '#d8c090', here ? 2.2 : 1.5);
     }
-    if (seen(INN_NPC)) {
-      const here = service === 'inn';
-      oval(ctx, INN_NPC.x, INN_NPC.y + 17, 36, 15, here ? 'rgba(143,227,148,.3)' : 'rgba(255,235,170,.14)');
-      ring(INN_NPC.x, INN_NPC.y + 17, 36, 15, here ? '#a6f2ab' : '#ffd873', 2.4, [8, 6], calmMotion ? 0 : -clock * 12);
+    for (const inn of INN_NPCS) if (seen(inn)) {
+      const here = service === 'inn' && dist(h, inn) <= SHOP_REACH;
+      oval(ctx, inn.x, inn.y + 17, 36, 15, here ? 'rgba(143,227,148,.3)' : 'rgba(255,235,170,.14)');
+      ring(inn.x, inn.y + 17, 36, 15, here ? '#a6f2ab' : '#ffd873', 2.4, [8, 6], calmMotion ? 0 : -clock * 12);
     }
     if (h.dest) {
       const r = 9 + Math.sin(clock * 8) * 2;
@@ -17346,8 +17799,15 @@ function boot(saved) {
     }
     // Şehrin canlıları: yalnızca şehir ekrandayken
     let talker = null;
-    if (Math.abs(TOWN.x - (cam.x + cam.w / 2)) < TOWN.r + cam.w && Math.abs(TOWN.y - (cam.y + cam.h / 2)) < TOWN.r + cam.h) {
-      for (const a of townActors(calmMotion ? 0 : clock, h)) {
+    for (const T of TOWNS) if (Math.abs(T.x - (cam.x + cam.w / 2)) < T.r * 1.5 + cam.w && Math.abs(T.y - (cam.y + cam.h / 2)) < T.r * 1.5 + cam.h) {
+      for (const a of townActors(calmMotion ? 0 : clock, h, T)) {
+        if (!seen(a)) continue;
+        layers.push([a.y, () => { ctx.save(); ctx.translate(a.x, a.y); ctx.scale(1.12, 1.12); a.draw(ctx); ctx.restore(); }]);
+        if (a.say && dist(a, h) < 95 && (!talker || dist(a, h) < dist(talker, h))) talker = a;
+      }
+    }
+    if (Math.abs(WAR_HUB.x - (cam.x + cam.w / 2)) < WAR_HUB.r + 200 + cam.w && Math.abs(WAR_HUB.y - (cam.y + cam.h / 2)) < WAR_HUB.r + 200 + cam.h) {
+      for (const a of hubActors(calmMotion ? 0 : clock)) {
         if (!seen(a)) continue;
         layers.push([a.y, () => { ctx.save(); ctx.translate(a.x, a.y); ctx.scale(1.12, 1.12); a.draw(ctx); ctx.restore(); }]);
         if (a.say && dist(a, h) < 95 && (!talker || dist(a, h) < dist(talker, h))) talker = a;
@@ -17391,6 +17851,7 @@ function boot(saved) {
     }
     layers.sort((a, b) => a[0] - b[0]).forEach(layer => layer[1]());
     drawTownOverlay(ctx, calmMotion ? 0 : clock, cam);
+    ctx.save(); ctx.translate(TDX, 0); drawTownOverlay(ctx, calmMotion ? 0 : clock, { ...cam, x: cam.x - TDX }); ctx.restore();   // Ötüken'in flamaları ve kuşları
     for (const mob of game.mobs) if (!mob.dead && seen(mob)) { drawAilments(mob); drawContact(mob); }
     drawPlates();
     if (talker) speech(talker.say, talker.x, talker.y - 50);
@@ -17408,6 +17869,20 @@ function boot(saved) {
       const active = service === key;
       const name = key === 'inn' && hanReady(game) ? at.name + ' !' : at.name;
       drawShopPlaque(name, at.x, at.y - 45, SHOP_COLORS[key] || '#d9b58b', active);
+    }
+    if (!game.rift && Math.hypot(h.x - CASTLE.x, h.y - CASTLE.y) < 1800 && seen({ x: CASTLE.x, y: CASTLE.y - 200 })) {
+      const sg = game.siege || { owner: null, dmg: { bori: 0, kartal: 0 } }, open = siegeOpen(), left = siegeLeftMs(), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
+      const ownerName = sg.owner ? NATIONS[sg.owner].name : 'Sahipsiz';
+      drawShopPlaque(`${CASTLE.name} · ${ownerName}`, CASTLE.x, CASTLE.y - 230, sg.owner ? NATIONS[sg.owner].color : '#d8c090', open);
+      label(open ? `KUŞATMA AÇIK · ${mm}:${String(ss).padStart(2, '0')} kaldı` : `Kuşatma ${Math.floor(left / 3600e3)} sa ${mm % 60} dk sonra (her gün ${SIEGE_HOUR}.00)`, CASTLE.x, CASTLE.y - 205, open ? '#ffb090' : '#e8dcc0', 13);
+      if (open || sg.dmg.bori || sg.dmg.kartal) {
+        const tot = Math.max(1, sg.owner ? SIEGE_CAP : sg.dmg.bori + sg.dmg.kartal), w = 220, x0 = CASTLE.x - w / 2;
+        Object.entries(NATIONS).forEach(([k, n], i) => {
+          const v = sg.dmg[k] || 0, y0 = CASTLE.y - 192 + i * 14, f = Math.min(1, v / tot);
+          box(ctx, x0, y0, w, 10, 3, 'rgba(10,8,12,.7)', 'rgba(255,255,255,.25)'); if (f > 0) box(ctx, x0 + 1, y0 + 1, (w - 2) * f, 8, 2, n.color);
+          label(`${n.name} ${fmt(Math.round(v))}${sg.owner && sg.owner !== k ? ' / ' + fmt(SIEGE_CAP) : ''}`, CASTLE.x, y0 + 8, '#fff', 10);
+        });
+      }
     }
     if (game.recall > 0) drawRecall(h);
     for (const f of game.fx) if (f.type !== 'text' && f.type !== 'banner' && f.type !== 'recall-portal') drawEffect(f);
@@ -17518,25 +17993,28 @@ function boot(saved) {
     ctx.drawImage(miniMap, r.x, r.y, r.w, r.h);
     const small = r.w < 560, size = small ? 10 : 14;
     // Seviye bölgelerinin sınırları: şehir merkezli halkalar
-    {
-      const [cx, cy] = at(TOWN.x, TOWN.y);
+    for (const T of TOWNS) {
+      const [cx, cy] = at(T.x, T.y);
       ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
-      for (let z = 1; z < ZONE_COUNT - 1; z++) {
-        const rad = zoneEdge(z) * r.k;
-        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      // her şehrin halkaları yalnız kendi diyarında çizilir
+      const [bx0] = at(T === TOWN ? 0 : WEST_W, 0), [bx1] = at(T === TOWN ? OLD_W : WORLD.w, 0), [, by1] = at(0, OLD_H);
+      ctx.beginPath(); ctx.rect(bx0, r.y, bx1 - bx0, by1 - r.y); ctx.clip();
+      const RR = realmRings(T);
+      for (const cut of RR.cuts) {
+        ctx.beginPath(); ctx.arc(cx, cy, cut * r.k, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,230,160,.42)'; ctx.lineWidth = 1.4; ctx.setLineDash([7, 6]); ctx.stroke();
       }
       ctx.setLineDash([]);
-      for (let z = 0; z < ZONE_COUNT; z++) {
-        if (z === ZONE_COUNT - 1) { const [lx, ly] = at(OLD_W + (WORLD.w - OLD_W) / 2, OLD_H * 0.55); label(`Sv ${zoneRange(z).join('-')} · Savaş Diyarı`, lx, ly, '#ffe6a8', small ? 10 : 13, '"Alegreya SC", Georgia, serif'); continue; }
-        const mid = (zoneEdge(z) + (z + 1 < ZONE_COUNT - 1 ? zoneEdge(z + 1) : ZONE_FAR)) / 2;
+      if (T === TOWN) { const [lx, ly] = at(MID_X, OLD_H * 0.32); label(`Sv ${WAR_LEVEL}-${LEVEL_CAP} · Savaş Diyarı`, lx, ly, '#ffe6a8', small ? 10 : 13, '"Alegreya SC", Georgia, serif'); }
+      RR.ranges.forEach(([lo, hi], i) => {
+        const a0 = i ? RR.cuts[i - 1] : ZONE_NEAR * 0.4, a1 = RR.cuts[i] ?? ZONE_FAR, mid = (a0 + a1) / 2;
         for (const deg of [-90, 90, 180, 0]) {
-          const px = TOWN.x + Math.cos(deg * Math.PI / 180) * mid, py = TOWN.y + Math.sin(deg * Math.PI / 180) * mid;
-          if (px < 600 || py < 600 || px > OLD_W - 600 || py > OLD_H - 600) continue;
+          const px = T.x + Math.cos(deg * Math.PI / 180) * mid, py = T.y + Math.sin(deg * Math.PI / 180) * mid;
+          if (py < 600 || py > OLD_H - 600 || (T === TOWN ? px < 600 || px > OLD_W - 600 : px < WEST_W + 600 || px > WORLD.w - 600)) continue;
           const [lx, ly] = at(px, py);
-          label(`Sv ${zoneRange(z).join('-')}`, lx, ly, '#ffe6a8', small ? 9 : 12, '"Alegreya SC", Georgia, serif');
+          label(`Sv ${lo}-${hi}`, lx, ly, '#ffe6a8', small ? 9 : 12, '"Alegreya SC", Georgia, serif');
         }
-      }
+      });
       ctx.restore();
     }
     const place = (name, x, y, mobs) => {
@@ -17547,14 +18025,19 @@ function boot(saved) {
     for (const [key, b] of Object.entries(BIOMES)) {
       if (key === 'war') continue;
       if (key === 'rock') { b.areas.forEach(([x, y], i) => place(i ? 'Golem' : b.name, x, y, i ? null : KIND_HOME.rock)); continue; }
-      place(b.name, b.areas[0][0], b.areas[0][1], KIND_HOME[key]);
+      // canavar türlerinin listesi Ötüken tarafında (Kaşgar'da zayıf türler güçlüleriyle değişti)
+      place(b.name, b.areas[0][0], b.areas[0][1], null);
+      { const m = b.areas[b.areas.length / 2]; place(b.name, m[0], m[1], KIND_HOME[key]); }
     }
-    place('Bozkır Çayırları', TOWN.x - 1100, TOWN.y + 900, KIND_HOME.meadow);
-    place('Savaş Diyarı · PvP', OLD_W + (WORLD.w - OLD_W) / 2, OLD_H * 0.8, KIND_HOME.war);
+    place('Bozkır Çayırları', TOWN.x - 1100, TOWN.y + 900, null);
+    place('Bozkır Çayırları · Sv 1-60', TOWN2.x + 1100, TOWN2.y + 900, KIND_HOME.meadow);
+    place('Savaş Diyarı · PvP', MID_X, OLD_H * 0.8, KIND_HOME.war);
     place('Savaş Diyarı · PvP', OLD_W * 0.5, OLD_H + (WORLD.h - OLD_H) / 2, null);
+    place('Savaş Diyarı · PvP', mirrorX(OLD_W * 0.5), OLD_H + (WORLD.h - OLD_H) / 2, null);
     place('Savaş Meydanı · PvP Açık', WAR_PLAZA.x, WAR_PLAZA.y + 6, null);
-    const [tx, ty] = at(TOWN.x, TOWN.y);
-    label('Şehir', tx, ty + 5, '#ffe39a', size + 3, '"Alegreya SC", Georgia, serif');
+    for (const T of TOWNS) { const [tx, ty] = at(T.x, T.y); label(T.name, tx, ty + 5, '#ffe39a', size + 3, '"Alegreya SC", Georgia, serif'); }
+    { const [hx, hy] = at(WAR_HUB.x, WAR_HUB.y); oval(ctx, hx, hy - 8, 4, 4, '#9fd0ff'); label(WAR_HUB.name, hx, hy + 8, '#cfe6ff', size + 1, '"Alegreya SC", Georgia, serif'); }
+    { const [cx2, cy2] = at(CASTLE.x, CASTLE.y), ow = game.siege?.owner; honorStar(cx2, cy2 - 10, 7, ow ? NATIONS[ow].color : '#d8c090'); label(CASTLE.name + (ow ? ' · ' + NATIONS[ow].name : ''), cx2, cy2 + 6, ow ? NATIONS[ow].color : '#ffe6a8', size + 1, '"Alegreya SC", Georgia, serif'); }
     for (const b of WBOSSES) {
       const [ax, ay] = at(ARENAS[b.arena].x, ARENAS[b.arena].y), now = b.arena === wbDef(wbCycle(Date.now())).arena;
       if (now) honorStar(ax, ay - 10, 8, '#ff9a4a'); else { oval(ctx, ax, ay - 9, 3.4, 3.4, '#201a24'); oval(ctx, ax, ay - 9, 2.6, 2.6, ARENA_THEMES[b.arena].ring); }
@@ -18361,6 +18844,23 @@ function boot(saved) {
   }
 
   function shopHTML(service) {
+    if (service === 'tele') {
+      // Işınlayıcı: iki şehir ve Savaş Merkezi arası anında geçiş
+      const here = hereTele(game);
+      return `<p class="hint">Boyut Kapısı seni bir anda öbür şehre ya da Savaş Diyarı'nın ortasındaki Savaş Merkezi'ne geçirir. Ücretsizdir.</p><div class="shop-list">${Object.entries(TELE_DESTS).map(([k, d]) => {
+        const why = teleBlock(game, k);
+        return `<div class="deal"><span><b>${k === 'hub' ? '⚔ ' : '🏯 '}${esc(d.name)}</b><small>${k === here ? 'Buradasın' : k === 'hub' ? `Savaş Diyarı'nın tam ortası · depocu, tüccar, iksirci, tamirci · ${WAR_LEVEL}. seviyeden sonra` : k === 'kasgar' ? 'Batı şehri · çöl kalesi' : 'Doğu şehri · başkent'}</small></span>
+          <button type="button" data-tele="${k}"${why ? ` disabled title="${esc(why)}"` : ''}>Işınlan</button></div>`;
+      }).join('')}</div>`;
+    }
+    if (service === 'repair') {
+      const list = repairList(game);
+      if (!list.length) return '<p class="hint">Tamir gerekmez. Burada yalnız tamir yapılır; + basmak ve Ocak için şehre dön.</p>';
+      const sum = list.reduce((a, e) => a + repairCost(e.it), 0);
+      return `<p class="hint">Savaş Merkezi'nde yalnız tamir yapılır; + basmak ve Ocak için şehre dön.</p><div class="row"><button type="button" class="main" data-repair-all${list.some(e => game.gold >= repairCost(e.it)) ? '' : ' disabled'}>Hepsini tamir et (${fmt(sum)})</button></div>
+        <div class="shop-list">${list.map(({ m, it, worn }) => `<div class="deal"><span title="${worn ? 'Elinde' : 'Çantasında'}"><b>${esc(memberLabel(m))}: ${itemName(it)}</b><small>Dayanıklılık ${Math.round(it.dur)}/${it.maxDur}</small></span>
+        <button type="button" data-repair="${it.id}"${game.gold >= repairCost(it) ? '' : ' disabled'}>${fmt(repairCost(it))}</button></div>`).join('')}</div>`;
+    }
     if (service === 'potion') {
       const tabs = npcTabs(service);
       if (townTabs.potion === 'zerk') return tabs + (() => {
@@ -18510,7 +19010,7 @@ function boot(saved) {
   function openNpc(key, approach) {
     const h = game.members[0];
     if (game.rift || h.down) return;
-    const service = inTown(h) ? serviceAt(game) : null;
+    const service = inTown(h) || inHub(h) ? serviceAt(game) : null;
     if (service === key) {
       stopAttack(game); npcPending = null; npcOpen = key;
     } else if (approach) {
@@ -18525,7 +19025,7 @@ function boot(saved) {
   }
 
   function updateShop() {
-    const h = game.members[0], service = inTown(h) && !game.rift ? serviceAt(game) : null;
+    const h = game.members[0], service = (inTown(h) || inHub(h)) && !game.rift ? serviceAt(game) : null;
     if (npcPending) {
       const target = npcLocation(npcPending);
       if (service === npcPending && !h.dest) { npcOpen = npcPending; npcPending = null; }
@@ -18858,7 +19358,7 @@ function boot(saved) {
   }
   // Onur sıralaması: Haftalık / Aylık / Genel sekmeleri, ilk 10 ve kendi sıran
   function uniqBoxHTML() {
-    const now = Date.now(), c = uqCycle(now), d = uqDef(c), nx = uqDef(c + 1), left = uqLeftMs(now), done = game.uq?.cycle === c && game.uq.done;
+    const now = Date.now(), c = uqCycle(now), d = uqAt(game, uqDef(c)), nx = uqDef(c + 1), left = uqLeftMs(now), done = game.uq?.cycle === c && game.uq.done;
     return `<div class="deal"><span><b style="color:#ff9ad8">Eşsiz Boss: ${esc(d.name)}</b><small>${esc(d.region)} · ${done ? 'bu turda kestin' : 'şu an haritada'} · yenisi ${Math.floor(left / 60000)} dk ${String(Math.floor(left / 1000) % 60).padStart(2, '0')} sn sonra (sıradaki: ${esc(nx.name)}). Her 15 dakikada bir; kesene +${BOSS_HONOR.uniq} onur, altın, elmas.</small></span></div>`;
   }
   function medalBoxHTML() {
@@ -20002,7 +20502,7 @@ function boot(saved) {
     const p = { x: sx / zoom + cam.x, y: sy / zoom + cam.y };
     const reach = e.pointerType === 'touch' ? 36 : 26;
     const hitDistance = (o, height = 25) => Math.hypot(o.x - p.x, p.y - Math.max(o.y - height, Math.min(o.y, p.y)));
-    const npc = !game.rift && NPC_SERVICES.find(key => hitDistance(npcLocation(key), 34) <= reach + 4);
+    const npc = !game.rift && [...NPC_SERVICES, 'tele', 'repair'].find(key => hitDistance(npcLocation(key, game.members[0]) || { x: -1e9, y: -1e9 }, 34) <= reach + 4);
     if (e.pointerType !== 'touch' && e.button !== 0) {
       if (e.button === 2 && aimingSkillSlot >= 0) { aimingSkillSlot = -1; aimTouchConfirm = false; return; }
       if (e.button === 2 && !bigMap && npc) openNpc(npc, false);
@@ -20276,7 +20776,7 @@ function boot(saved) {
     });
     setLevel(lv, true);
     const seen = new WeakSet(), lastAt = {};
-    const GAP = { hit: 0.09, magic: 0.16, kill: 0.07, coin: 0.12 };
+    const GAP = { hit: 0.09, magic: 0.16, kill: 0.07, coin: 0.12, slash: 0.07, crit: 0.1, cast: 0.15, boom: 0.25, zap: 0.15, whoosh: 0.18, crystal: 0.12 };
     function tone(f0, f1, t, dur, v, type = 'sine') {
       const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
       o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -20353,7 +20853,20 @@ function boot(saved) {
       bell: t => { tone(880, 880, t, 0.9, 0.1); tone(1318, 1318, t, 0.6, 0.05); },
       chime: t => { tone(659, 659, t, 0.4, 0.09, 'triangle'); tone(988, 988, t + 0.12, 0.6, 0.09, 'triangle'); },
       heal: t => tone(500, 760, t, 0.3, 0.05),
-      debuff: t => { tone(210, 120, t, 0.28, 0.1, 'sawtooth'); tone(222, 126, t, 0.28, 0.06, 'sawtooth'); }
+      debuff: t => { tone(210, 120, t, 0.28, 0.1, 'sawtooth'); tone(222, 126, t, 0.28, 0.06, 'sawtooth'); },
+      // Oyuncunun vuruşu: kılıç şakırtısı; kritik daha keskin ve parlak
+      slash: t => { burst(t, 0.07, 0.22, 3200); tone(900, 320, t, 0.08, 0.06, 'sawtooth'); tone(140, 70, t + 0.02, 0.1, 0.16, 'triangle'); },
+      crit: t => { burst(t, 0.1, 0.3, 4200); tone(1400, 500, t, 0.12, 0.09, 'square'); tone(90, 45, t + 0.02, 0.22, 0.28); tone(2100, 2100, t + 0.04, 0.18, 0.04); },
+      // Skiller: büyü uğultusu, alan patlaması, şimşek
+      cast: t => { tone(330, 660, t, 0.22, 0.07, 'triangle'); tone(495, 990, t + 0.03, 0.2, 0.04); burst(t + 0.05, 0.18, 0.08, 2400); },
+      boom: t => { tone(120, 40, t, 0.45, 0.32); burst(t, 0.35, 0.26, 600); tone(60, 30, t + 0.05, 0.5, 0.2, 'triangle'); },
+      zap: t => { burst(t, 0.16, 0.2, 5200); tone(1800, 200, t, 0.18, 0.08, 'sawtooth'); },
+      whoosh: t => { burst(t, 0.22, 0.16, 900); tone(240, 520, t, 0.2, 0.05); },
+      // Işınlanma, uyanış, kale kristali
+      portal: t => { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f * 1.01, t + i * 0.05, 0.5, 0.06, 'triangle')); burst(t, 0.5, 0.06, 3000); },
+      awaken: t => { tone(55, 110, t, 1.4, 0.32, 'sawtooth'); tone(82, 164, t + 0.1, 1.2, 0.18, 'sawtooth'); burst(t, 0.8, 0.16, 400); tone(440, 880, t + 0.5, 0.8, 0.06, 'triangle'); },
+      crystal: t => { tone(1567, 1567, t, 0.35, 0.07); tone(2093, 2093, t + 0.02, 0.3, 0.05, 'triangle'); burst(t, 0.06, 0.12, 6000); },
+      war: t => { tone(146.8, 146.8, t, 0.5, 0.18, 'sawtooth'); tone(196, 196, t + 0.22, 0.5, 0.16, 'sawtooth'); tone(293.7, 293.7, t + 0.44, 0.9, 0.2, 'sawtooth'); burst(t, 0.3, 0.1, 500); }
     };
     function sampleKey(name) {
       if (name === 'forgeSuccess' || name === 'forgeFailure') return name;
@@ -20391,7 +20904,7 @@ function boot(saved) {
         else SFX[name](t + 0.005);
       } catch {}
     }
-    const FXMAP = { mobhit: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin' };
+    const FXMAP = { mobhit: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', specfx: 'cast', nova: 'boom', meteor: 'boom', quake: 'boom', blast: 'boom', storm: 'zap', chain: 'zap', bolt: 'zap', smite: 'zap', dash: 'whoosh', crescent: 'whoosh', 'shadow-awaken': 'awaken', portal: 'portal', 'recall-portal': 'portal', heal: 'heal', groupheal: 'heal' };
     function scan(list) {
       if (!ctx || ctx.state !== 'running' || document.hidden) { lastWalk = null; return; }
       const hero = game.members[0];
@@ -20400,6 +20913,8 @@ function boot(saved) {
         if (seen.has(f)) continue; seen.add(f);
         if (f.type === 'debuff' && f.x === game.members[0].x) { if (SET.vib) try { navigator.vibrate?.(70); } catch {} }
         if (f.type === 'shatter') play(f.big ? 'bosskill' : 'kill');
+        else if (f.type === 'impact') play(f.crystal ? 'crystal' : f.crit ? 'crit' : 'slash');
+        else if (f.type === 'banner' && /KUŞATMA|ulusuna katıldın|Kale el değiştirdi/.test(f.text || '')) play('war');
         else if (f.type === 'banner') { if (/Görev (tamamlandı|ödülü)/.test(f.text || '')) play('chime'); }
         else if (FXMAP[f.type]) play(FXMAP[f.type]);
       }
@@ -20671,6 +21186,12 @@ function boot(saved) {
     if (data.ware || 'restock' in data || 'sellBulk' in data || data.talisman || data.sbuy) {
       if (performance.now() - dealtAt < 600) return;
       dealtAt = performance.now();
+    }
+    if (data.tele) {
+      const why = teleBlock(game, data.tele);
+      if (why) { duelBanner(game, why, '#ffca9b', 18, 1.8); return; }
+      if (startRecall(game, 'tp:' + data.tele)) { npcOpen = null; updateShop(); fsLayout(); }
+      return;
     }
     if (data.forgeOpen) { fgOpen = true; if (!fgId) { const q = picked(); if (q) fgId = q.item.id; } updatePanel(); return; }
     if (data.buyback !== undefined) { if (performance.now() - dealtAt < 600) return; dealtAt = performance.now(); const m = game.members.find(a => a.bag.length < BAG_SIZE); if (m && buybackBuy(game, m, Number(data.buyback))) { bagView = ''; roster = ''; saver.touch(); } updatePanel(); return; }
@@ -21157,7 +21678,7 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -21587,10 +22108,60 @@ function boot(saved) {
     if (db) net.openUnsub = db.collection('pazar').where('st', '==', 'open').limit(300).onSnapshot(s => { net.open = s.docs.map(readListing).filter(Boolean); }, () => { net.open = []; });
   }
 
+  // ---- Kale kuşatması: ortak durum Firestore'da kale/durum belgesinde ----
+  // { owner, day, dmg: { bori, kartal }, done } · vuruşlar 3 sn'de bir artış olarak yazılır; gün bitince ilk gelen sonucu yazar
+  const siegeNet = { on: false, denied: false, unsub: null, last: 0, doc: null };
+  function siegeStart() {
+    if (siegeNet.on || siegeNet.denied) return;
+    try { const u = firebase.auth().currentUser; if (!u || !u.emailVerified || !firebase.firestore.FieldValue) return; } catch { return; }
+    siegeNet.on = true;
+    siegeNet.unsub = firebase.firestore().collection('kale').doc('durum').onSnapshot(snap => {
+      const d = snap.exists ? snap.data() : {};
+      siegeNet.doc = d;
+      game.siege = { owner: isNation(d.owner) ? d.owner : null, day: d.day || '', dmg: { bori: +d.dmg?.bori || 0, kartal: +d.dmg?.kartal || 0 }, done: !!d.done, ownerAt: d.ownerAt || 0 };
+    }, e => { if (e?.code === 'permission-denied') { siegeNet.denied = true; siegeNet.on = false; } console.warn('kale', e?.code); });
+  }
+  function siegeResolve() {
+    // kuşatma bitti: sonuç bir kez yazılır (işlem içinde, iki oyuncu aynı anda yazmasın)
+    const ref = firebase.firestore().collection('kale').doc('durum');
+    firebase.firestore().runTransaction(async tx => {
+      const sn = await tx.get(ref), d = sn.exists ? sn.data() : {};
+      if (d.done || d.day !== siegeDay()) return;
+      const b = +d.dmg?.bori || 0, k = +d.dmg?.kartal || 0, owner = isNation(d.owner) ? d.owner : null;
+      let next = owner;
+      if (!owner) next = b === k ? null : b > k ? 'bori' : 'kartal';
+      else { const att = owner === 'bori' ? k : b; if (att >= SIEGE_CAP) next = owner === 'bori' ? 'kartal' : 'bori'; }
+      tx.set(ref, { ...d, owner: next, done: true, ownerAt: next !== owner ? Date.now() : (d.ownerAt || 0) });
+    }).catch(e => console.warn('kale sonuç', e?.code));
+  }
+  function siegePump(now) {
+    { const op = siegeOpen(); if (siegeNet.wasOpen !== undefined && op !== siegeNet.wasOpen && game.level >= WAR_LEVEL) game.fx.push({ type: 'banner', text: op ? `KUŞATMA BAŞLADI · ${CASTLE.name} (Savaş Merkezi'nin kuzeyi)` : 'KUŞATMA BİTTİ · sonuç birazdan', color: '#ffb090', size: 26, t: 4 }); siegeNet.wasOpen = op;
+      const ow = game.siege?.owner; if (siegeNet.lastOwner !== undefined && ow !== siegeNet.lastOwner && ow) game.fx.push({ type: 'banner', text: `Kale el değiştirdi: ${CASTLE.name} artık ${NATIONS[ow].name} ulusunun`, color: NATIONS[ow].color, size: 26, t: 5 }); siegeNet.lastOwner = ow; }
+    if (!siegeNet.on) { if (now - siegeNet.last > 5000) { siegeNet.last = now; siegeStart(); } if (!siegeNet.on && game.siegeOut) { game.siege ||= { owner: null, dmg: { bori: 0, kartal: 0 } }; if (game.nation) game.siege.dmg[game.nation] += game.siegeOut; game.siegeOut = 0; } return; }
+    const d = siegeNet.doc || {}, today = siegeDay();
+    if (game.siegeOut && now - siegeNet.last > 3000 && game.nation) {
+      siegeNet.last = now; const n = game.siegeOut; game.siegeOut = 0;
+      const ref = firebase.firestore().collection('kale').doc('durum'), FV = firebase.firestore.FieldValue;
+      const write = d.day === today ? ref.update(new firebase.firestore.FieldPath('dmg', game.nation), FV.increment(n))
+        : ref.set({ owner: isNation(d.owner) ? d.owner : null, ownerAt: d.ownerAt || 0, day: today, done: false, dmg: { bori: 0, kartal: 0, [game.nation]: n } });
+      write.catch(e => { console.warn('kale yazma', e?.code); game.siegeOut += n; });
+    }
+    if (!siegeOpen() && d.day === today && !d.done && siegeMinute() >= SIEGE_HOUR * 60 + SIEGE_MIN && now - (siegeNet.resolveAt || 0) > 10000) { siegeNet.resolveAt = now; siegeResolve(); }
+  }
+  // Ulus seçimi: ulusu olmayan karakter oyuna girince bir kez sorulur
+  function nationPrompt() {
+    if (game.nation || loading || naming || $('nation-pick')) return;
+    const box = document.createElement('div'); box.id = 'nation-pick';
+    box.innerHTML = `<div class="np-card"><h2>Ulusunu seç</h2><p>Kaşgar ile Ötüken arasındaki Savaş Diyarı'nda iki ulus çarpışır. Savaş Diyarı'nda yalnız öbür ulusa saldırabilirsin; her gün ${SIEGE_HOUR}.00'de Bozkır Kalesi için kuşatma başlar. Kaleyi tutan ulus +%10 deneyim ve altın kazanır. Seçimin kalıcıdır.</p>
+      <div class="np-row">${Object.entries(NATIONS).map(([k, n]) => `<button type="button" data-nation="${k}" style="--nc:${n.color};--nd:${n.dark}"><b>${n.emb === 'kurt' ? '🐺' : '🦅'} ${n.name}</b><small>${n.text}</small></button>`).join('')}</div></div>`;
+    document.body.appendChild(box);
+    box.addEventListener('click', e => { const b = e.target.closest('[data-nation]'); if (!b) return; game.nation = b.dataset.nation; box.remove(); saver.touch(); game.fx.push({ type: 'banner', text: `${NATIONS[game.nation].name} ulusuna katıldın`, color: NATIONS[game.nation].color, size: 26, t: 3 }); });
+  }
+
   function sendPresence(now) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
-    const v = { pid: game.pid, zi: game.rift?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level,
+    const v = { pid: game.pid, zi: game.rift?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level, na: game.nation || '',
       r: h.role, sx: h.gender, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h) };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
@@ -21693,6 +22264,7 @@ function boot(saved) {
     }
     if (!loading && !naming) {
       syncWorldBoss(game, now, net.wbOthers);
+      syncCastle(game); siegePump(now); nationPrompt();
       const ud = syncUniq(game, now);
       if (game.uqNew) { game.uqNew = false; if (!game.uq.done) game.fx.push({ type: 'banner', text: `Eşsiz Boss doğdu: ${ud.name} · ${ud.region}`, color: '#ff9ad8', size: 22, t: 4 }); }
       if (isGM(game) && (game.medal?.n || 0) < MEDALS.length) { game.medal = { day: medalDay(), n: MEDALS.length, rank: 1 }; game.fx.push({ type: 'banner', text: 'Tüm Şeref madalyaları verildi', color: '#ffe08a', size: 22, t: 3 }); }
@@ -22053,7 +22625,7 @@ function boot(saved) {
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
     drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
     ctx.restore();
-    const name = appearance.mark + p.name + ' · Sv ' + p.lv;
+    const name = (p.na ? (NATIONS[p.na].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + appearance.mark + p.name + ' · Sv ' + p.lv;
     if (activeTarget) {
       ctx.save(); ctx.font = '700 12px system-ui, sans-serif';
       const width = Math.ceil(ctx.measureText(name).width) + 14;
