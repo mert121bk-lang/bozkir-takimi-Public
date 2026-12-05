@@ -112,6 +112,12 @@ html.fs #npc-depot { top:8px; }
 #market .mktable{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #market .mkline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.05)}
 #market .mkline small{display:block;opacity:.75}
+#dodge-btn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:110px;z-index:40;width:58px;height:58px;border-radius:50%;border:2px solid #bfe8ff;background:radial-gradient(#2a4058,#141e2a);color:#e6f6ff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 14px rgba(140,210,255,.45);touch-action:none}
+#dodge-btn span{font-size:22px;line-height:1;font-weight:900}
+#dodge-btn small{font-size:10px;opacity:.85}
+#dodge-btn.cd{filter:grayscale(.8) brightness(.7);box-shadow:none}
+@media (pointer:fine){#dodge-btn{width:50px;height:50px;right:auto;left:calc(50% + 352px);bottom:20px}}
+@media (pointer:coarse){#dodge-btn{bottom:190px}}
 #mq-dlg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:150;width:min(620px,calc(100vw - 32px));background:linear-gradient(#2a2418f5,#17130df5);border:1px solid #c9a35a;border-radius:10px;padding:16px 18px 14px;color:#f3e7cf;box-shadow:0 10px 40px #000a}
 #mq-dlg .act{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a35a}
 #mq-dlg h3{margin:2px 0 6px;font:700 20px var(--display,serif);color:#ffe08a}
@@ -6526,6 +6532,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   const crit = rollCrit(g, member);
   let dmg = Math.max(1, Math.round(raw * damageBoost(member) * (hasSkill(mob, 'zirh') ? 0.75 : 1) * (crit ? critMultiplier(g, member) : 1)));
   if (g.gmOne && isGM(g) && g.members.includes(member)) dmg = Math.max(dmg, 1e9);
+  if (g.comboT > 0 && member === g.members[0]) dmg = Math.round(dmg * (1 + COMBO_BONUS));
   if (mob.shielded) { dmg = Math.max(1, Math.round(dmg * 0.1)); if (!g.fx.some(f => f.shieldNote)) g.fx.push({ type: 'text', shieldNote: true, x: mob.x, y: mob.y - 80, text: 'Kalkan! Önce totemleri kır', color: '#d8b0ff', size: 15, t: 1.2 }); }
   if (mob.raid) {
     const raid = g.raid;
@@ -7260,6 +7267,7 @@ function castSkillNow(g, m, i, targetPoint = null) {
   if (!act) return why(skill.mageArt && skill.mageArt !== 'time'
     ? `Menzilde bir hedef seç (${MAGE_SKILL_RANGE})` : 'Hedef yok ya da uygun değil');
   m.mp -= skill.mp; setSkillWait(m, i, skill.cd); m.castGap = CAST_GAP;
+  if (m === g.members[0]) comboSkill(g, i);
   runSkill(g, m, skill, act, rank);
   return true;
 }
@@ -7272,6 +7280,7 @@ function castSkills(g, m) {
     const act = skill.plan(g, m);
     if (!act) continue;
     m.mp -= skill.mp; setSkillWait(m, i, skill.cd); m.castGap = CAST_GAP;
+    if (m === g.members[0]) comboSkill(g, i);
     runSkill(g, m, skill, act, rank);
     return;
   }
@@ -7549,6 +7558,32 @@ function skipLevels(g, n) {
   if (unlocked) g.fx.push({ type: 'banner', text: 'Yeni skiller açıldı', color: '#9fd4ff', size: 22, t: 3 });
 }
 
+// ---- Aksiyon dövüşü ----
+// Kaçış: Shift (ya da dokunmatik düğme) ile kısa atılma; atılma boyunca ve hemen sonrası hasar almazsın.
+const DODGE_CD = 4.5, DODGE_T = 0.3, DODGE_DIST = 160, DODGE_IFRAME = 0.42;
+function dodgeRoll(g, dx, dy) {
+  const h = g.members[0];
+  if (h.down || g.mounted || g.duel?.phase === 'count' || (g.dodgeCd || 0) > 0 || g.recall > 0) return false;
+  let l = Math.hypot(dx, dy);
+  if (!l) { dx = h.face || 1; dy = 0; l = 1; }
+  g.dodge = { vx: dx / l * DODGE_DIST / DODGE_T, vy: dy / l * DODGE_DIST / DODGE_T, t: DODGE_T };
+  g.dodgeCd = DODGE_CD; h.iframe = DODGE_IFRAME; h.dest = null; h.route = [];
+  g.fx.push({ type: 'dodge', x: h.x, y: h.y, vx: dx / l, vy: dy / l, t: 0.45 }, { type: 'text', x: h.x, y: h.y - 60, text: 'Kaçış!', color: '#bfe8ff', size: 13, t: 0.6 });
+  return true;
+}
+// Kombo: 4 sn içinde art arda 3 farklı skill kullanınca sonraki 2 sn boyunca vuruşlar +%25 hasar verir
+const COMBO_GAP = 4, COMBO_NEED = 3, COMBO_BONUS = 0.25, COMBO_T = 2;
+function comboSkill(g, key) {
+  const now = g.clk || 0, c = g.combo && now - g.combo.at <= COMBO_GAP ? g.combo : { keys: [], at: now };
+  if (!c.keys.includes(key)) c.keys.push(key);
+  c.at = now; g.combo = c;
+  if (c.keys.length >= COMBO_NEED) {
+    g.comboT = COMBO_T; g.combo = null;
+    const h = g.members[0];
+    g.fx.push({ type: 'text', x: h.x, y: h.y - 96, text: 'KOMBO! +%25 hasar', color: '#ffcf5a', size: 19, t: 1.4 }, { type: 'ring', x: h.x, y: h.y, r: 70, color: '#ffcf5a', t: 0.5 });
+  }
+}
+
 function stepHero(g, dt, input) {
   const h = g.members[0], r = ROLES[h.role];
   const before = { x: h.x, y: h.y };
@@ -7557,7 +7592,17 @@ function stepHero(g, dt, input) {
   if (g.mounted) h.targetId = h.engagedId = null;
   const target = liveMob(g, h.targetId);
   h.state = 'Hazır';
-  if (input.dx || input.dy) {
+  if (g.dodgeCd > 0) g.dodgeCd -= dt;
+  if (h.iframe > 0) h.iframe -= dt;
+  if (g.comboT > 0) g.comboT -= dt;
+  if (g.dodge) {
+    // atılma: girdi ve hedef bir an yok sayılır
+    h.x = Math.max(20, Math.min(WORLD.w - 20, h.x + g.dodge.vx * dt));
+    h.y = Math.max(20, Math.min(WORLD.h - 20, h.y + g.dodge.vy * dt));
+    if (g.dodge.vx) h.face = g.dodge.vx > 0 ? 1 : -1;
+    h.state = 'Kaçıyor';
+    if ((g.dodge.t -= dt) <= 0) g.dodge = null;
+  } else if (input.dx || input.dy) {
     const len = Math.hypot(input.dx, input.dy);
     h.targetId = h.engagedId = h.dest = null;
     h.x = Math.max(20, Math.min(WORLD.w - 20, h.x + input.dx / len * r.speed * g.pace * dt));
@@ -7660,7 +7705,8 @@ function applyDebuff(g, victim, mob) {
   g.fx.push({ type: 'text', x: victim.x, y: victim.y - 56, text: { zehir: 'Zehirlendin', yavas: 'Yavaşladın', sersem: 'Sersemledin' }[type], color: '#c98cff', size: 14, t: 1.1 });
 }
 function hurtMember(g, member, dmg) {
-  if (member.remote) return;   // ortak zindandaki diğer oyuncu: hasarı kendi ekranındaki kopya verir
+  if (member.remote) return;
+  if (member.iframe > 0 && member === g.members[0]) { if (!g.fx.some(f => f.missNote)) g.fx.push({ type: 'text', missNote: true, x: member.x, y: member.y - 50, text: 'Kaçtın', color: '#bfe8ff', size: 14, t: 0.6 }); return; }   // ortak zindandaki diğer oyuncu: hasarı kendi ekranındaki kopya verir
   if (g.gmGod && isGM(g) && g.members.includes(member)) return;
   let left = Math.round(dmg * damageTaken(member) * (1 - perk(g, member, 'def')) * (1 - spiritAbsorb(g,member)));
   if (member.shield) {
@@ -7778,7 +7824,25 @@ function inTele(t, m) {
   return along >= -20 && along <= t.len && Math.abs(side) <= t.w / 2;
 }
 const teleBoss = mob => mob.boss && !mob.den && !mob.raid && !mob.siege && !isFirstAlpha(mob);
+// Fazlı bosslar: canı %60 ve %30'a inince öfkelenir; hasarı artar, alan saldırıları sıklaşır, yanına muhafız çağırır
+function bossPhase(g, mob, k, victim) {
+  const frac = mob.hp / k.hp, ph = frac <= 0.3 ? 2 : frac <= 0.6 ? 1 : 0;
+  if (ph <= (mob.phase || 0)) return;
+  mob.phase = ph;
+  mob.stats = { ...mob.stats, dmg: Math.round(mob.stats.dmg * 1.15), speed: Math.round((mob.stats.speed || 80) * 1.1) };
+  mob.tlCd = Math.min(mob.tlCd ?? 1, 0.6);
+  g.fx.push({ type: 'banner', text: `${k.name} öfkelendi! · Faz ${ph + 1}`, color: '#ff7a5a', size: 22, t: 2.4 }, { type: 'quake', x: mob.x, y: mob.y, r: 160, t: 0.8 });
+  const near = g.mobs.find(m => !m.boss && !m.dead && !m.rift && m.k && Math.abs(m.x - mob.x) < 1400 && Math.abs(m.y - mob.y) < 1400);
+  if (!near || mob.rift) return;
+  for (let i = 0; i < ph; i++) {
+    const a = Math.random() * TAU, x = mob.x + Math.cos(a) * 110, y = mob.y + Math.sin(a) * 80;
+    const kk = { ...near.k, name: 'Muhafız ' + near.k.name, hp: Math.round(near.k.hp * 1.6), dmg: Math.round(near.k.dmg * 1.2), xp: Math.round(near.k.xp * 0.5) };
+    g.mobs.push({ id: g.nextId++, kind: near.kind, lv: near.lv, k: kk, x, y, homeX: x, homeY: y, hp: kk.hp, cd: 1, dead: 0, aggro: victim.id, temp: true });
+    g.fx.push({ type: 'ring', x, y, r: 40, color: '#ff7a5a', t: 0.6 });
+  }
+}
 function bossTele(g, mob, k, victim, dt) {
+  bossPhase(g, mob, k, victim);
   const t = mob.tl;
   if (t) {
     if ((t.left -= dt) > 0) return true;   // boss kanal açarken yürümez, vurmaz
@@ -7797,7 +7861,7 @@ function bossTele(g, mob, k, victim, dt) {
   }
   if (mob.tlCd === undefined) mob.tlCd = 2.5 + Math.random() * 2.5;
   if ((mob.tlCd -= dt) > 0) return false;
-  mob.tlCd = (mob.world ? 5.5 : 7) + Math.random() * 2.5;
+  mob.tlCd = ((mob.world ? 5.5 : 7) + Math.random() * 2.5) * (1 - 0.2 * (mob.phase || 0));
   mob.tlN = ((mob.tlN ?? (mob.id % 3)) + 1) % 3;
   const shape = TELE_SHAPES[mob.tlN], size = mob.world ? 1.5 : mob.uniq || mob.war ? 1.25 : 1;
   const ang = Math.atan2((victim.y - mob.y) / TELE_SQUASH, victim.x - mob.x);
@@ -7941,7 +8005,7 @@ function stepMob(g, dt, mob) {
 
 function step(g, dt, input = { dx: 0, dy: 0 }) {
   const h = g.members[0];
-  if (!g.rift && (g.mqT = (g.mqT || 0) - dt) <= 0) { g.mqT = 0.25; mqTick(g); }
+  if (!g.rift && (g.mqT = (g.mqT || 0) - dt) <= 0) { g.mqT = 0.25; mqTick(g); if (g.mobs.some(m => m.temp && m.dead && !(m.fall > 0))) g.mobs = g.mobs.filter(m => !(m.temp && m.dead && !(m.fall > 0))); }
   if (g.summonCast) {
     const sc = g.summonCast;
     if (h.down || g.rift || Math.hypot(h.x - sc.x, h.y - sc.y) > 30) { g.summonCast = null; g.fx.push({ type: 'text', x: h.x, y: h.y - 70, text: 'Çağrı bozuldu', color: '#ffb4a8', size: 14, t: 1 }); }
@@ -16661,6 +16725,7 @@ function boot(saved) {
         29 * big, 5 * big, 'rgba(27,28,32,.24)');
       // Saldırırken kurbanına doğru atılır
       const lunge = swing == null ? 0 : Math.sin(swing * Math.PI) * 7;
+      if (mob.phase && !die) glow(ctx, mob.x, mob.y - 14 * big, 62 * big, '255,70,40', 0.18 + 0.1 * mob.phase + 0.06 * Math.sin(clock * 6));
       ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy);
       if (die) { ctx.translate(0, 20 * big * die); ctx.rotate(mob.fallDir * 0.55 * die); ctx.scale(1, 1 - 0.3 * die); }
       ctx.scale(a.face * 1.7 * big, 1.7 * big);
@@ -17045,9 +17110,17 @@ function boot(saved) {
           game.fx.push({ type: 'text', x: h.x, y: h.y - 92, text: n >= 10 ? `${n}'lu SERİ! Durdurulamaz!` : n >= 6 ? `${n}'lı SERİ! Muhteşem!` : `${n}'lü SERİ!`, color: n >= 10 ? '#ff7a4d' : n >= 6 ? '#ffb84d' : '#ffe08a', size: Math.min(26, 16 + n), t: 1.3 });
         }
       } else if (f.type === 'sig' && f.memberId === h.id) s = 0.045;
+      else if (f.type === 'teleHit') { shakeIt(0.3); s = 0.05; }
       if (s && !calmMotion) hitStop = Math.max(hitStop, s);
     }
     if (comboT.length && performance.now() - comboT[comboT.length - 1] > 3200) { comboT.length = 0; comboShown = 0; }
+  }
+  {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'dodge-btn'; b.title = 'Kaçış (Shift): kısa atılma, bu sırada hasar almazsın';
+    b.innerHTML = '<span>⟫</span><small>Kaçış</small>'; document.body.appendChild(b);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doDodge(); });
+    const tick = () => { const cd = game.dodgeCd > 0 ? game.dodgeCd : 0; b.classList.toggle('cd', cd > 0); b.querySelector('small').textContent = cd > 0 ? cd.toFixed(1) + ' sn' : (matchMedia('(pointer: coarse)').matches ? 'Kaçış' : 'Shift'); b.hidden = loading || naming; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
   window.__hitStop = dt => { if (hitStop <= 0) return dt; hitStop -= dt; return dt * 0.15; };
   function vfxScan() {
@@ -17271,6 +17344,11 @@ function boot(saved) {
       ring(f.x, f.y + 10, f.r, f.r * 0.72, '#f57872', 3);
       const remaining = Math.max(0.01, 1 - p);
       ring(f.x, f.y + 10, f.r * remaining, f.r * 0.72 * remaining, 'rgba(255,220,191,.8)', 2);
+    } else if (f.type === 'dodge') {
+      // kaçış izi: arkada kalan soluk gölgeler ve rüzgâr çizgileri
+      const q = 1 - p;
+      for (let i = 1; i <= 4; i++) { const d = i * 26 * Math.min(1, p * 3); oval(ctx, f.x + f.vx * (DODGE_DIST - d * 1.2) * Math.min(1, p * 2.4) - f.vx * 10, f.y - 18 + f.vy * (DODGE_DIST - d * 1.2) * Math.min(1, p * 2.4), 11, 18, `rgba(200,236,255,${0.55 * q / i})`); }
+      for (let i = -1; i <= 1; i++) stroke(ctx, [[f.x - f.vy * i * 10, f.y - 14 + f.vx * i * 10], [f.x + f.vx * DODGE_DIST * Math.min(1, p * 2.4) - f.vy * i * 10, f.y - 14 + f.vy * DODGE_DIST * Math.min(1, p * 2.4) + f.vx * i * 10]], `rgba(230,248,255,${0.75 * q})`, 2.6);
     } else if (f.type === 'tele' || f.type === 'teleHit') {
       drawTele(ctx, f, p, f.type === 'teleHit');
     } else if (f.type === 'warn') {
@@ -20996,6 +21074,13 @@ function boot(saved) {
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
+  // Kaçış yönü: basılı yön tuşları > joystick > imleç > baktığı yön
+  function doDodge() {
+    const v = input(), h = game.members[0];
+    let dx = v.dx, dy = v.dy;
+    if (!dx && !dy && medalMouse) { dx = medalMouse.x / zoom + cam.x - h.x; dy = medalMouse.y / zoom + cam.y - h.y; }
+    if (dodgeRoll(game, dx, dy)) updatePanel();
+  }
   function input() {
     const held = (...codes) => codes.some(c => keys.has(c)) ? 1 : 0;
     const dx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'), dy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp');
@@ -21745,6 +21830,7 @@ function boot(saved) {
     if (e.code === 'KeyC' && wide && !e.repeat) { sheetOpen = !sheetOpen; fsLayout(); return; }
     if (e.code === 'KeyF' && wide && !e.repeat) { invOpen = !invOpen; fsLayout(); return; }
     if (e.code === 'Escape' && wide && !storeOpen && (menuOpen || sheetOpen || invOpen || npcOpen)) { menuOpen = sheetOpen = invOpen = false; npcOpen = npcPending = null; updatePanel(); return; }
+    if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) { doDodge(); return; }
     if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys.add(e.code); e.preventDefault(); }
     else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); attackNearest(game); }
     else if (e.code === 'KeyY' && !e.repeat) { setWaiting(game, !game.waiting); updatePanel(); }
