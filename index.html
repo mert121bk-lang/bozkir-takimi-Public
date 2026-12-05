@@ -7584,6 +7584,20 @@ function comboSkill(g, key) {
   }
 }
 
+// ---- Zindan duvarları: oda sınırları dışına ne kahraman ne canavar çıkabilir ----
+// Kurt İni ve temalı zindanlar: her kat 1300 birim sağda, oda arka duvarı ile yan kayalar arasında kalır. Gök Yarığı: sahne dikdörtgeni.
+function dungeonBounds(g) {
+  const r = g.rift; if (!r) return null;
+  if (r.den) { const cx = RIFT_IN.x + ((r.floor || 1) - 1) * 1300, cy = RIFT_IN.y; return { x0: cx - 495, x1: cx + 495, y0: cy - 92, y1: cy + 320 }; }
+  return { x0: RIFT_STAGE.x + RIFT_STAGE.left + 30, x1: RIFT_STAGE.x + RIFT_STAGE.right - 30, y0: RIFT_STAGE.y + RIFT_STAGE.top + 40, y1: RIFT_STAGE.y + RIFT_STAGE.bottom - 30 };
+}
+function keepInDungeon(g, e, B = dungeonBounds(g)) {
+  if (!B) return false;
+  const x = Math.max(B.x0, Math.min(B.x1, e.x)), y = Math.max(B.y0, Math.min(B.y1, e.y));
+  if (x === e.x && y === e.y) return false;
+  e.x = x; e.y = y; return true;
+}
+
 function stepHero(g, dt, input) {
   const h = g.members[0], r = ROLES[h.role];
   const before = { x: h.x, y: h.y };
@@ -7618,6 +7632,11 @@ function stepHero(g, dt, input) {
   } else if (h.dest) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
     if (dist(h, h.dest) < 1) h.dest = h.route?.length ? h.route.shift() : null;
+  }
+  if (g.rift && keepInDungeon(g, h)) {
+    const B = dungeonBounds(g);
+    if (h.dest && (h.dest.x < B.x0 || h.dest.x > B.x1 || h.dest.y < B.y0 || h.dest.y > B.y1)) { h.dest = null; h.route = []; }
+    if (g.dodge) g.dodge = null;
   }
   if (!g.rift && stopAtTownWall(h, before)) {
     // Yürüme hedefi varken sura takılırsa kapıdan dolaşılır
@@ -7873,6 +7892,11 @@ function bossTele(g, mob, k, victim, dt) {
 }
 
 function stepMob(g, dt, mob) {
+  if (g.rift && !mob.rift) { if (mob.aggro === g.members[0].id) mob.aggro = null; return; }   // zindandayken dışarıdaki dünya canavarları bekler
+  if (mob.rift && g.rift && !mob.dead) { stepMobCore(g, dt, mob); keepInDungeon(g, mob); return; }
+  stepMobCore(g, dt, mob);
+}
+function stepMobCore(g, dt, mob) {
   const k = kindOf(mob);
   if (mob.flash > 0) mob.flash -= dt;
   if (mob.siege) return;   // kristal yerinden kıpırdamaz, saldırmaz
@@ -16859,7 +16883,7 @@ function boot(saved) {
   function drawPlates() {
     const h = game.members[0], h0lv = () => game.level;
     for (const mob of game.mobs) {
-      if (mob.dead) continue;
+      if (mob.dead || (game.rift && !mob.rift)) continue;
       const k = kindOf(mob), targeted = mob.id === h.targetId;
       if (mob.den) {
         if (mob.dungeon) { label(kindOf(mob).name, mob.x, mob.y + (mob.boss ? 72 : 31), DUNGEONS[mob.dungeon].accent, mob.boss ? 19 : 12); if(!mob.boss && !targeted) continue; if(mob.boss) continue; }
@@ -18604,6 +18628,7 @@ function boot(saved) {
       if (mt && seen(mt)) layers.push([mt.y + 2, () => drawMqMark(mt.x, mt.y - (mst.type === 'talk' ? 68 : 30))]);
       else if (mt) { const hh = game.members[0]; layers.push([hh.y + 3, () => drawMqArrow(hh, mt)]); } }
     for (const mob of game.mobs) {
+      if (game.rift && !mob.rift) continue;   // zindan odasının dışındaki dünya canavarları çizilmez
       if (mob.dead) {
         if (mob.fall > 0 && !mob.siege && seen(mob)) { const a = motion(mob, 0, true); layers.push([mob.y, () => drawMob(mob, a)]); }
         continue;
@@ -18779,7 +18804,7 @@ function boot(saved) {
     for (const d of decorLights) add(d.x, d.y, d.r * (1 + Math.sin(fl * 7 + d.x) * 0.04), d.c, 1);
     for (const n of NPC_SPOTS) add(n.x, n.y - 30, 120, '255,210,150', 0.55);
     for (const mob of game.mobs) {
-      if (mob.dead) continue;
+      if (mob.dead || (game.rift && !mob.rift)) continue;
       if (mob.phase) add(mob.x, mob.y - 20, 190, '255,80,50', 0.9);
       else if (mob.boss) add(mob.x, mob.y - 20, 150, '255,190,140', 0.6);
       else if (GLOW_KINDS[mob.kind]) add(mob.x, mob.y - 10, 110, GLOW_KINDS[mob.kind], 0.7);
