@@ -2719,7 +2719,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const power = g => 1 + 0.04 * (g.level - 1);
 const total = (m, key) => m.stats[key] + gear(m, key); // dağıtılan puan + eşya
 const SPIRIT_NAME = 'Gölge Uyanışı', SPIRIT_MAX = 10;
-const SPIRIT_RENT = { 7:250, 15:500, 30:1000 };
+const SPIRIT_RENT = { 7:750, 15:1500, 30:3000 };
 const SPIRIT_DAY = 86400000, SPIRIT_MAX_LIFE = 30 * SPIRIT_DAY;
 const SPIRIT_ACTIVE = 60000, SPIRIT_COOLDOWN = 60000;
 const spiritOwned = (g, now = Date.now()) => (g.spirit?.expiresAt || 0) > now;
@@ -2876,7 +2876,7 @@ const QUESTS = [
   { key: 'buyuk', name: 'Büyük av', need: 100, on: 'kill', info: 'Canavar kes', reward: () => ({ xpPct: 0.2, ores: 2 }) },
   { key: 'takim', name: 'Takımla av', need: 40, on: 'party', info: 'Takım arkadaşının yanında canavar kes', optional: true, reward: () => ({ gems: 1, ores: 2 }) }
 ];
-const QUEST_BONUS = { gems: 2, talismans: 1 };
+const QUEST_BONUS = { gems: 1, talismans: 1 };
 const rewardText = r => [r.gold && `${r.gold} altın`, r.gems && `${r.gems} elmas`, r.ores && `${r.ores} Güç Cevheri`, r.talismans && `${r.talismans} Koruma Tılsımı`, r.xpPct && `seviye ilerlemesinin %${Math.round(r.xpPct * 100)}'i`].filter(Boolean).join(', ');
 function ensureQuest(g, today = dayKey()) {
   if (!g.quest || g.quest.day !== today) g.quest = { day: today, prog: QUESTS.map(() => 0), claimed: QUESTS.map(() => false), bonus: false };
@@ -3145,10 +3145,12 @@ function buyHonorBuff(g, key) {
   return true;
 }
 // Mağaza (parşömen, kıyafet, kanat, yoldaş, hale, ışıltı) oyun altınıyla değil Elmas ile alınır
+// Mağaza fiyat çarpanı: görünümler, yoldaşlar, pelerinler, sancak/unvan ve sandık bu çarpanla pahalılaşır (kolay ulaşılmasın)
+const STORE_MULT = 4.5;
 const START_GEMS = 100, SCROLL_GEMS = 4;
-const gemCost = it => Math.max(1, Math.round(it.price / 50));
+const gemCost = it => Math.max(1, Math.round(it.price / 50 * STORE_MULT));
 const SCROLL_MAX = 99, SCROLL_TIME_CAP = 3600, FORTUNE = 1.5;
-const scrollPrice = (g, key) => SCROLLS[key]?.gems || SCROLL_GEMS;
+const scrollPrice = (g, key) => (SCROLLS[key]?.gems || SCROLL_GEMS) * 3;
 const active = (g, key) => g.effects[key] > 0;
 function scrollPerk(g, key) {
   let sum = 0;
@@ -3577,7 +3579,7 @@ function buyCosmetic(g, slot, key, days = 30) {
 }
 // Mağaza eldivenleri (süreli eşya): satın alınca çantaya ya da boş eldiven yuvasına girer, süre bitince silinir
 const GLOVE_GEMS = 120; // 30 günlük fiyat; 15 gün %65, 7 gün %35
-const gloveCost = days => Math.max(1, Math.round(GLOVE_GEMS * RENT_SHARE[days]));
+const gloveCost = days => Math.max(1, Math.round(GLOVE_GEMS * STORE_MULT * RENT_SHARE[days]));
 function buyGlove(g, m, key, days) {
   if (!Object.hasOwn(GLOVES, key) || !RENT_DAYS.includes(days) || !g.members.includes(m) || g.gems < gloveCost(days)) return false;
   if (m.bag.length >= BAG_SIZE && m.gear.gloves) return false;
@@ -3635,8 +3637,8 @@ const DYES = { kizil: { name: 'Kızıl', deg: -50, c: '#ff6a4a' }, altin: { name
 // Boya, sancak, unvan ve savaş peti süreli satılır (7, 15 ya da 30 gün); eski kayıttakiler süresiz kalır
 const timedCost = (base30, days) => Math.max(1, Math.round(base30 * RENT_SHARE[days]));
 const itemLeft = (g, id) => g.itemExp[id] ? g.itemExp[id] - Date.now() : Infinity;
-const bannerCost = days => timedCost(BANNER_GEMS, days);
-const titleCost = (t, days) => timedCost(Math.round(t.gems * 0.25), days), apetCost = (kind, days) => timedCost(Math.round(APETS[kind].gems * 0.25), days);
+const bannerCost = days => timedCost(BANNER_GEMS * STORE_MULT, days);
+const titleCost = (t, days) => timedCost(Math.round(t.gems * 0.25 * STORE_MULT), days), apetCost = (kind, days) => timedCost(Math.round(APETS[kind].gems * 0.25 * STORE_MULT), days);
 const apetExpired = p => !!(p && p.exp && p.exp <= Date.now());
 function wearDye(g, m, key) {
   if (key && !g.dyes.includes(key)) return false;
@@ -3653,7 +3655,7 @@ function buyBanner(g, key, days = 30) {
 }
 function wearBanner(g, key) { if (key && !g.banners.includes(key)) return false; g.banner = key || null; return true; }
 // Sandık: 25 elmas; her 10. açılış kesin görünüm verir
-const CHEST_GEMS = 25, CHEST_PITY = 10;
+const CHEST_GEMS = 100, CHEST_PITY = 10;
 function openStoreChest(g, rnd = Math.random) {
   if (g.gems < CHEST_GEMS) return null;
   g.gems -= CHEST_GEMS; g.sandik.n++;
@@ -4420,7 +4422,7 @@ function buyTalisman(g, count) {
 }
 
 // Parlak Güç Cevheri: mağazadan elmasla alınır; normal cevherin yerine geçer ve başarı şansını biraz artırır
-const FINE_BONUS = 0.05, FINE_GEMS = 6, FINE_PACKS = [[1, 6], [5, 28], [10, 54], [25, 128]];
+const FINE_BONUS = 0.05, FINE_GEMS = 18, FINE_PACKS = [[1, 18], [5, 84], [10, 162], [25, 384]];
 const fineChance = (cost, fine) => Math.min(0.99, cost.chance + (fine ? FINE_BONUS : 0));
 function buyFineOre(g, count) {
   const pack = FINE_PACKS.find(([n]) => n === count);
@@ -5163,7 +5165,7 @@ function riftBossKilled(g) {
   seasonAdd(g, 15);
   wskinDrop(g, { riftFinal: true, tier, x: g.members[0].x, y: g.members[0].y });
   g.stat.rift++; g.rift.done = true; g.stat.riftBest = Math.max(g.stat.riftBest || 0, tier); leagueScore(g, 20 * tier);
-  const gems = 4 * tier, talis = tier >= 3 ? tier - 2 : 0;
+  const gems = 2 * tier, talis = tier >= 3 ? tier - 2 : 0;
   g.gems = Math.min(1e9, g.gems + gems); g.talismans = Math.min(TALISMAN_MAX, g.talismans + talis);
   g.ores = Math.min(ORE_MAX, g.ores + 4 * tier);
   if (keyReward) addRiftKey(g, 1);
@@ -5775,7 +5777,7 @@ function mqVal(g) {
 function mqAdvance(g) {
   const q = mqEnsure(g), st = MAIN_QUEST[q.i];
   if (!st) return;
-  seasonGive(g, st.rew);
+  seasonGive(g, st.rew.gems ? { ...st.rew, gems: Math.ceil(st.rew.gems / 2) } : st.rew);
   q.i++; q.n = 0;
   g.fx.push({ type: 'banner', text: `Ana Görev · ${st.name} tamamlandı`, color: '#ffd98a', size: 22, t: 3.2 }, { type: 'notice', t: 0.1 });
 }
@@ -6137,7 +6139,7 @@ function finishDen(g) {
   if (r?.dungeon) {
     const cult=r.dungeon==='cult', d=DUNGEONS[r.dungeon], rewardGold=cult?900+g.level*20:320+g.level*8, rewardOre=cult?12:5;
     const statKey=cult?'cultClears':r.dungeon==='forge'?'forgeClears':'frostClears';
-    if (cult) { const first=!g.stat.cultClears; g.gems=Math.min(1e9,g.gems+(first?15:5)); g.talismans=Math.min(TALISMAN_MAX,g.talismans+2); addRiftKey(g,1); if(first) g.fx.push({type:'banner',text:'İlk Tutulma Mabedi zaferi · +15 elmas · Tutulma Avcısı',color:'#d8b0ff',size:22,t:5}); }
+    if (cult) { const first=!g.stat.cultClears; g.gems=Math.min(1e9,g.gems+(first?8:2)); g.talismans=Math.min(TALISMAN_MAX,g.talismans+2); addRiftKey(g,1); if(first) g.fx.push({type:'banner',text:'İlk Tutulma Mabedi zaferi · +8 elmas · Tutulma Avcısı',color:'#d8b0ff',size:22,t:5}); }
     g.stat[statKey]=Math.min(1e6,(g.stat[statKey]||0)+1);
     announceDungeonQuestProgress(g);
     g.gold+=rewardGold;g.ores=Math.min(ORE_MAX,g.ores+rewardOre);
@@ -6381,7 +6383,7 @@ const capeWorn = g => isCape(g.capeKey) && g.capes.includes(g.capeKey) ? g.capeK
 const leaderPerk = (g, key) => g.honorLead ? LEADER_PERKS[key] || 0 : (CAPES[capeWorn(g)]?.special ? CAPES[capeWorn(g)].perks[key] || 0 : 0);
 // Pelerinler süreli satılır (7, 15 ya da 30 gün); eski kayıttaki pelerinler süresiz kalır
 const CAPE_RENT = 0.25;   // 30 günlük fiyat = süresiz fiyatın dörtte biri
-const capeCost = (key, days) => Math.max(1, Math.round(CAPES[key].gems * CAPE_RENT * RENT_SHARE[days]));
+const capeCost = (key, days) => Math.max(1, Math.round(CAPES[key].gems * CAPE_RENT * STORE_MULT * RENT_SHARE[days]));
 function buyCape(g, key, days = 30) {
   if (!isCape(key) || CAPES[key].special || !RENT_DAYS.includes(days) || g.capes.includes(key) || g.gems < capeCost(key, days)) return false;
   g.gems -= capeCost(key, days); g.capes.push(key); g.capeExp[key] = Date.now() + days * 864e5; g.capeKey = key; return true;
@@ -7397,7 +7399,7 @@ const CRAFTS = [
   { key: 'tamir', name: 'Tamir takımı', cost: { deri: 4, cevher: 3 }, info: 'Giyili bütün eşyaları anında tamir eder', lv: 3 },
   { key: 'bereket', name: 'Bereket tozu', cost: { ot: 3, cevher: 3, kristal: 3 }, info: '1 Tecrübe parşömeni', lv: 5 },
   { key: 'tilsim', name: 'Tılsım dokuma', cost: { kristal: 4, deri: 3 }, info: '1 tılsım', lv: 10 },
-  { key: 'elmas', name: 'Kristal kesimi', cost: { kristal: 8 }, info: '5 elmas', lv: 10 },
+  { key: 'elmas', name: 'Kristal kesimi', cost: { kristal: 12 }, info: '2 elmas', lv: 10 },
   { key: 'anahtar', name: 'Yarık anahtarı', cost: { kristal: 5, ruh: 2 }, info: '1 Gök Yarığı anahtarı', lv: 18 },
   { key: 'ruhozu', name: 'Ruh iksiri', cost: { ruh: 3, ot: 6 }, info: '2 Zerk iksiri ve 2 Tecrübe parşömeni', lv: 25 }
 ];
@@ -7413,7 +7415,7 @@ function craft(g, key) {
     if (key === 'ozu') { g.potions.hp = Math.min(POTION_MAX, g.potions.hp + 4); g.potions.mp = Math.min(POTION_MAX, g.potions.mp + 4); }
     else if (key === 'zerk') g.zerkPots = Math.min(99, g.zerkPots + 1);
     else if (key === 'bereket') g.scrolls.tecrube = Math.min(99, (g.scrolls.tecrube || 0) + 1);
-    else if (key === 'elmas') g.gems += 5;
+    else if (key === 'elmas') g.gems += 2;
     else if (key === 'eritme') g.ores = Math.min(ORE_MAX, g.ores + 1);
     else if (key === 'tilsim') g.talismans = Math.min(TALISMAN_MAX, g.talismans + 1);
     else if (key === 'anahtar') addRiftKey(g, 1);
@@ -7440,10 +7442,10 @@ function wildTick(g, dt) {
   HIDDEN_SPOTS.forEach((sp, i) => {
     if (g.hid.got.includes(i) || Math.hypot(h.x - sp.x, h.y - sp.y) > 70) return;
     g.hid.got.push(i);
-    const gold = Math.round((400 + g.level * 80) * nightMult(g)), gems = 1 + (g.level >= 60 ? 1 : 0);
+    const gold = Math.round((400 + g.level * 80) * nightMult(g)), gems = i % 3 === 0 ? 1 : 0;   // elmas yalnızca her üç sandıktan birinde
     g.gold += gold; g.gems += gems;
     const mat = MAT_KEYS[i % 3]; g.mats[mat] = Math.min(999, (g.mats[mat] || 0) + 3);
-    g.fx.push({ type: 'banner', text: `Gizli sandık: ${gold} altın, ${gems} elmas, 3 ${MAT_NAMES[mat]}`, color: '#ffd873', size: 22, t: 3 });
+    g.fx.push({ type: 'banner', text: `Gizli sandık: ${gold} altın${gems ? ', ' + gems + ' elmas' : ''}, 3 ${MAT_NAMES[mat]}`, color: '#ffd873', size: 22, t: 3 });
   });
   if (g.mobs.some(m => m.aggro !== null && !m.dead)) return;
   NODE_SPOTS.forEach((sp, i) => {
