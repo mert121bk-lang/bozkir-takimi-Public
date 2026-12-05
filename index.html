@@ -6319,6 +6319,11 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   if (mob.rift && mob.rs && g.rift?.zi && !g.coopApplying) (g.coopOut ||= []).push([mob.rs, Math.min(dmg, Math.max(0, mob.hp))]);
   mob.hp -= dmg;
   mob.flash = HIT_FLASH; mob.hitAng = Math.atan2(mob.y - member.y, mob.x - member.x);
+  if (!mob.boss && !mob.world && !(mob.rift && g.rift?.zi) && !(mob.stagGap > 0) && mob.hp > 0) {
+    mob.stag = crit ? STAGGER_CRIT : STAGGER; mob.stagGap = STAGGER_GAP;
+    const kb = crit ? 10 : 4;
+    mob.x += Math.cos(mob.hitAng) * kb; mob.y += Math.sin(mob.hitAng) * kb; keepOutOfTown(mob);
+  }
   g.fx.push({ type: 'impact', x: mob.x, y: mob.y - (mob.boss ? 14 : 6), ang: mob.hitAng, ...lookOf(mob), crit, big: !!mob.boss, seed: nextSeed(g), t: crit ? 0.46 : 0.34 });
   if (g.skillCtx && g.skillCtx.hits.length < 8) g.skillCtx.hits.push([mob.x, mob.y]);
   if (mob.aggro === null || member.role === 'savasci') mob.aggro = member.id;
@@ -7201,6 +7206,7 @@ function kill(g, mob) {
   }
   if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
   mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : mob.warGuard ? WAR_GUARD_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
+  mob.fall = FALL_T; mob.stag = 0; mob.tl = null; mob.fallDir = Math.cos(mob.hitAng || 0) >= 0 ? 1 : -1;
   g.fx.push({ type: 'shatter', x: mob.x, y: mob.y, ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: mob.boss ? 1.1 : 0.7 });
   seasonAdd(g, mob.boss ? 4 : 0.04);
   if (g.guild) { if (mob.boss) g.gq.b = Math.min(1e5, g.gq.b + 1); else g.gq.k = Math.min(1e6, g.gq.k + 1); }
@@ -7474,12 +7480,56 @@ function claimAlphaReward(g, choice) {
 const insideWarnedArea = (member, strike) =>
   Math.hypot(member.x - strike.x, (member.y - strike.y - 10) / 0.72) <= strike.r;
 
+// ---- Boss alan saldırıları: önce yerde şekli belirir, süre dolunca içinde kalan hasar alır ----
+// Koni (önüne savurma), çizgi (hücum: boss çizgi boyunca atılır) ve daire (çevresine yer sarsıntısı) sırayla gelir.
+const TELE_SHAPES = ['cone', 'line', 'circle'];
+const TELE_SQUASH = 0.72;
+const STAGGER = 0.14, STAGGER_CRIT = 0.3, STAGGER_GAP = 0.55, FALL_T = 0.6;
+function inTele(t, m) {
+  const lx = m.x - t.x, ly = (m.y - t.y) / TELE_SQUASH, d = Math.hypot(lx, ly);
+  if (t.shape === 'circle') return d <= t.r;
+  if (t.shape === 'cone') { let da = Math.atan2(ly, lx) - t.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d <= t.r && Math.abs(da) <= t.spread; }
+  const c = Math.cos(t.ang), s = Math.sin(t.ang), along = lx * c + ly * s, side = -lx * s + ly * c;
+  return along >= -20 && along <= t.len && Math.abs(side) <= t.w / 2;
+}
+const teleBoss = mob => mob.boss && !mob.den && !mob.raid && !mob.siege && !isFirstAlpha(mob);
+function bossTele(g, mob, k, victim, dt) {
+  const t = mob.tl;
+  if (t) {
+    if ((t.left -= dt) > 0) return true;   // boss kanal açarken yürümez, vurmaz
+    mob.tl = null;
+    const dmg = Math.round(k.dmg * t.mul);
+    for (const m of g.members) if (!m.down && !inTown(m) && inTele(t, m)) hurtMember(g, m, dmg);
+    if (t.shape === 'line') {
+      const x0 = mob.x, y0 = mob.y;
+      mob.x = t.x + Math.cos(t.ang) * t.len * 0.92; mob.y = t.y + Math.sin(t.ang) * t.len * 0.92 * TELE_SQUASH;
+      keepOutOfTown(mob);
+      g.fx.push({ type: 'dash', x: x0, y: y0, x2: mob.x, y2: mob.y, color: k.color || '#ff8a5c', t: 0.3 });
+    }
+    g.fx.push({ type: 'teleHit', shape: t.shape, x: t.x, y: t.y, ang: t.ang, r: t.r, len: t.len, w: t.w, spread: t.spread, t: 0.45 });
+    mob.cd = Math.max(mob.cd, 0.6);
+    return true;
+  }
+  if (mob.tlCd === undefined) mob.tlCd = 2.5 + Math.random() * 2.5;
+  if ((mob.tlCd -= dt) > 0) return false;
+  mob.tlCd = (mob.world ? 5.5 : 7) + Math.random() * 2.5;
+  mob.tlN = ((mob.tlN ?? (mob.id % 3)) + 1) % 3;
+  const shape = TELE_SHAPES[mob.tlN], size = mob.world ? 1.5 : mob.uniq || mob.war ? 1.25 : 1;
+  const ang = Math.atan2((victim.y - mob.y) / TELE_SQUASH, victim.x - mob.x);
+  const wind = shape === 'circle' ? 1.35 : shape === 'line' ? 1.0 : 1.1;
+  mob.tl = { shape, x: mob.x, y: mob.y, ang, r: (shape === 'cone' ? 200 : 155) * size, spread: 0.62, len: 330 * size, w: 74 * size,
+    left: wind, mul: shape === 'circle' ? 1.1 : 1.4 };
+  g.fx.push({ type: 'tele', shape, x: mob.x, y: mob.y, ang, r: mob.tl.r, len: mob.tl.len, w: mob.tl.w, spread: mob.tl.spread, t: wind });
+  return true;
+}
+
 function stepMob(g, dt, mob) {
   const k = kindOf(mob);
   if (mob.flash > 0) mob.flash -= dt;
   if (mob.siege) return;   // kristal yerinden kıpırdamaz, saldırmaz
   const home = { x: mob.homeX, y: mob.homeY };
   if (mob.dead) {
+    if (mob.fall > 0) mob.fall -= dt;
     mob.dead = Math.max(0, mob.dead - dt);
     if (!mob.dead) { rollRare(mob); mob.hp = kindOf(mob).hp; mob.x = home.x; mob.y = home.y; }
     return;
@@ -7510,6 +7560,8 @@ function stepMob(g, dt, mob) {
     return;
   }
   if (mob.stun > 0) { mob.stun -= dt; return; }
+  if (mob.stagGap > 0) mob.stagGap -= dt;
+  if (mob.stag > 0) { mob.stag -= dt; return; }   // vurulan canavar kısa an sendeler
   // Ortak zindanda lider olmayan oyuncu: canavar liderin ekranındaki konumuna kayar, yalnız bu oyuncuyu kovalıyorsa ona vurur
   if (mob.rift && mob.netT > 0 && g.rift?.zi && !g.coopHost) {
     mob.netT -= dt; mob.cd -= dt;
@@ -7541,6 +7593,7 @@ function stepMob(g, dt, mob) {
         { type: 'banner', text: k.name + ' sıçrayacak · Kırmızı alandan çık!', color: '#ffb49d', size: 18, t: ALPHA_WIND });
       return;
     }
+    if (teleBoss(mob) && bossTele(g, mob, k, victim, dt)) return;
     if (hasSkill(mob, 'yenile')) mob.hp = Math.min(k.hp, mob.hp + k.hp * 0.005 * dt);
     if (dist(mob, victim) > reach) { moveToward(mob, victim, k.speed * dt); keepOutOfTown(mob); }
     else {
@@ -7570,7 +7623,7 @@ function stepMob(g, dt, mob) {
       }
     }
   } else {
-    mob.aggro = null;
+    mob.aggro = null; mob.tl = null;
     if (mob.world || mob.warSite) {
       if (dist(mob, home) > 2) moveToward(mob, home, k.speed * dt);
       return;
@@ -15956,12 +16009,49 @@ function boot(saved) {
   ];
   function drawMob(mob, a) {
     if (mob.siege) { ctx.save(); ctx.translate(mob.x, mob.y); drawCastleCrystal(ctx, calmMotion ? 0 : clock, game.siege?.owner, mob.flash > 0); ctx.restore(); return; }
-    const prey = game.members.find(m => m.id === (mob.aggro ?? mob.strike));
-    const swing = swingOf(mob.cd, mob.cdMax || 0);
-    if (prey) a.face = prey.x >= mob.x ? 1 : -1;
     // Vurulunca beyaz parlar ve vuruş yönüne doğru sarsılır
     const hurt = mob.flash > 0 ? Math.min(1, mob.flash / HIT_FLASH) : 0;
     const dx = hurt ? Math.cos(mob.hitAng) * 5 * hurt : 0, dy = hurt ? Math.sin(mob.hitAng) * 3 * hurt : 0;
+    // Ölüm: canavar vuruş yönünün tersine devrilir ve solar. Sendeleme: vuruş yönüne geriye yatar.
+    const die = mob.dead && mob.fall > 0 ? easeOut(Math.min(1, 1 - mob.fall / FALL_T)) : 0;
+    const reel = !die && mob.stag > 0 ? Math.min(1, mob.stag / STAGGER) : 0;
+    if (mob.dead) { ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.pow(1 - mob.fall / FALL_T, 2)); }
+    try { drawMobBody(mob, a, hurt, dx, dy, die, reel); } finally { if (mob.dead) ctx.restore(); }
+  }
+  // Boss alan saldırısı uyarısı: dış çizgi gerçek hasar sınırıdır, içi süre dolarken dolar (dolduğu an vurur)
+  function drawTele(c, f, p, hit) {
+    const shapePath = (k) => {
+      c.beginPath();
+      if (f.shape === 'circle') c.arc(0, 0, Math.max(0.1, f.r * k), 0, TAU);
+      else if (f.shape === 'cone') { c.moveTo(0, 0); c.arc(0, 0, Math.max(0.1, f.r * k), f.ang - f.spread, f.ang + f.spread); c.closePath(); }
+      else {
+        const co = Math.cos(f.ang), si = Math.sin(f.ang), hw = f.w / 2, a0 = -20, a1 = a0 + (f.len - a0) * k;
+        const pt = (al, sd) => [al * co - sd * si, al * si + sd * co];
+        c.moveTo(...pt(a0, -hw)); c.lineTo(...pt(a1, -hw)); c.lineTo(...pt(a1, hw)); c.lineTo(...pt(a0, hw)); c.closePath();
+      }
+    };
+    c.save(); c.translate(f.x, f.y + 10); c.scale(1, TELE_SQUASH);
+    if (hit) {
+      const q = 1 - p;
+      shapePath(1); c.fillStyle = `rgba(255,214,150,${0.5 * q})`; c.fill();
+      c.lineWidth = 5 * q + 1; c.strokeStyle = `rgba(255,120,70,${q})`; c.stroke();
+    } else {
+      const pulse = 0.5 + 0.5 * Math.sin(p * 20);
+      shapePath(1); c.fillStyle = `rgba(200,30,30,${0.13 + 0.06 * pulse})`; c.fill();
+      c.lineWidth = 7; c.strokeStyle = 'rgba(30,12,16,.55)'; c.stroke();
+      c.lineWidth = 3; c.strokeStyle = `rgba(255,${100 + 60 * pulse | 0},70,.95)`; c.stroke();
+      shapePath(easeOut(p)); c.fillStyle = `rgba(255,96,52,${0.22 + 0.2 * p})`; c.fill();
+      if (f.shape === 'line') {   // hücum yönünü gösteren oklar
+        c.rotate(f.ang); c.fillStyle = `rgba(255,236,200,${0.35 + 0.4 * pulse})`;
+        for (let i = 1; i <= 3; i++) { const x = f.len * i / 4; c.beginPath(); c.moveTo(x + 14, 0); c.lineTo(x - 8, -f.w * 0.28); c.lineTo(x - 2, 0); c.lineTo(x - 8, f.w * 0.28); c.closePath(); c.fill(); }
+      }
+    }
+    c.restore();
+  }
+  function drawMobBody(mob, a, hurt, dx, dy, die, reel) {
+    const prey = game.members.find(m => m.id === (mob.aggro ?? mob.strike));
+    const swing = swingOf(mob.cd, mob.cdMax || 0);
+    if (prey) a.face = prey.x >= mob.x ? 1 : -1;
     const guard = WAR_ARENA_GUARDS[mob.warArena];
     const tint = mob.boss ? null : guard ? `rgba(${guard.rgb},.15)` : MOB_TINTS[mob.id % MOB_TINTS.length];
     const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
@@ -15984,7 +16074,9 @@ function boot(saved) {
         29 * big, 5 * big, 'rgba(27,28,32,.24)');
       // Saldırırken kurbanına doğru atılır
       const lunge = swing == null ? 0 : Math.sin(swing * Math.PI) * 7;
-      ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy); ctx.scale(a.face * 1.7 * big, 1.7 * big);
+      ctx.save(); ctx.translate(mob.x + dx + lunge * a.face, mob.y - 6 * big + dy);
+      if (die) { ctx.translate(0, 20 * big * die); ctx.rotate(mob.fallDir * 0.55 * die); ctx.scale(1, 1 - 0.3 * die); }
+      ctx.scale(a.face * 1.7 * big, 1.7 * big);
       if (look) {
         const paint = c => drawRiftBoss(c, look, phase, calmMotion ? 0 : clock, swing, palette);
         drawLit(ctx, 214, '#ffffff', 0.45 * hurt, paint);
@@ -16014,7 +16106,9 @@ function boot(saved) {
       oval(ctx, mob.x + a.face * 3, mob.y + 18, art.shadow[0] * grow * 0.69,
         art.shadow[1] * grow * 0.48, 'rgba(27,28,32,.24)');
     }
-    ctx.save(); ctx.translate(mob.x + dx, mob.y + dy + 15 * 1.12 * grow); ctx.scale(a.face * MOB_SCALE * grow, MOB_SCALE * grow); ctx.translate(0, -15);
+    ctx.save(); ctx.translate(mob.x + dx, mob.y + dy + 15 * 1.12 * grow);
+    if (die || reel) ctx.rotate(die ? mob.fallDir * Math.PI / 2 * die : Math.cos(mob.hitAng || 0) * 0.26 * reel);
+    ctx.scale(a.face * MOB_SCALE * grow, MOB_SCALE * grow); ctx.translate(0, -15);
     const stance = { ...pose(a, swing), moving: a.moving > 0.065, t: calmMotion ? 0 : clock + mob.id };
     body(c => {
       if(mob.dungeon){
@@ -16583,6 +16677,8 @@ function boot(saved) {
       ring(f.x, f.y + 10, f.r, f.r * 0.72, '#f57872', 3);
       const remaining = Math.max(0.01, 1 - p);
       ring(f.x, f.y + 10, f.r * remaining, f.r * 0.72 * remaining, 'rgba(255,220,191,.8)', 2);
+    } else if (f.type === 'tele' || f.type === 'teleHit') {
+      drawTele(ctx, f, p, f.type === 'teleHit');
     } else if (f.type === 'warn') {
       const pulse = 0.5 + 0.5 * Math.sin(p * 18);
       oval(ctx, f.x, f.y + 10, f.r, f.r * 0.72, `rgba(255,40,40,${0.14 + 0.2 * p + 0.08 * pulse})`);
@@ -17830,7 +17926,10 @@ function boot(saved) {
       NODE_SPOTS.forEach((sp, i) => { if (seen(sp)) layers.push([sp.y, () => drawNode(sp, game.nodeT[i] > 0, calmMotion ? 0 : clock)]); });
     }
     for (const mob of game.mobs) {
-      if (mob.dead) continue;
+      if (mob.dead) {
+        if (mob.fall > 0 && !mob.siege && seen(mob)) { const a = motion(mob, 0, true); layers.push([mob.y, () => drawMob(mob, a)]); }
+        continue;
+      }
       const a = motion(mob, dt, true);
       if (seen(mob)) layers.push([mob.boss ? mob.y - 34 : mob.y, () => drawMob(mob, a)]);
     }
@@ -20904,7 +21003,7 @@ function boot(saved) {
         else SFX[name](t + 0.005);
       } catch {}
     }
-    const FXMAP = { mobhit: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', specfx: 'cast', nova: 'boom', meteor: 'boom', quake: 'boom', blast: 'boom', storm: 'zap', chain: 'zap', bolt: 'zap', smite: 'zap', dash: 'whoosh', crescent: 'whoosh', 'shadow-awaken': 'awaken', portal: 'portal', 'recall-portal': 'portal', heal: 'heal', groupheal: 'heal' };
+    const FXMAP = { mobhit: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', specfx: 'cast', nova: 'boom', meteor: 'boom', quake: 'boom', blast: 'boom', storm: 'zap', chain: 'zap', bolt: 'zap', smite: 'zap', dash: 'whoosh', crescent: 'whoosh', 'shadow-awaken': 'awaken', portal: 'portal', 'recall-portal': 'portal', heal: 'heal', groupheal: 'heal', tele: 'cast', teleHit: 'boom' };
     function scan(list) {
       if (!ctx || ctx.state !== 'running' || document.hidden) { lastWalk = null; return; }
       const hero = game.members[0];
