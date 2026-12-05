@@ -5037,6 +5037,7 @@ function beginRift(g) {
   if (g.riftPick === DEN_PICK || g.riftPick === DEN_MASTER_PICK) return beginDen(g, g.riftPick === DEN_MASTER_PICK);
   if (g.riftPick === DUNGEON_PICK.forge) return beginThemeDungeon(g, 'forge');
   if (g.riftPick === DUNGEON_PICK.frost) return beginThemeDungeon(g, 'frost');
+  if (g.riftPick === DUNGEON_PICK.cult) return beginThemeDungeon(g, 'cult');
   if (g.riftPick === 0) return beginTower(g);
   if (g.riftPick === -1) return beginDaily(g);
   if (g.riftPick <= -2) return beginMode(g, g.riftPick);
@@ -5094,7 +5095,7 @@ function towerBlock(g) {
   if (towerTriesLeft(g) < 1) return `Bugünkü ${TOWER_TRIES} hakkını kullandın`;
   return '';
 }
-const riftBlockAny = (g, pick) => pick === DUNGEON_PICK.forge || pick === DUNGEON_PICK.frost ? dungeonBlock(g, pick === DUNGEON_PICK.forge ? 'forge' : 'frost') : pick === DEN_PICK || pick === DEN_MASTER_PICK ? denBlock(g, pick === DEN_MASTER_PICK) : pick <= -2 ? modeBlock(g, pick) : pick === 0 ? towerBlock(g) : pick === -1 ? dailyBlock(g) : riftBlock(g, pick);
+const riftBlockAny = (g, pick) => pick === DUNGEON_PICK.forge || pick === DUNGEON_PICK.frost || pick === DUNGEON_PICK.cult ? dungeonBlock(g, pick === DUNGEON_PICK.forge ? 'forge' : pick === DUNGEON_PICK.cult ? 'cult' : 'frost') : pick === DEN_PICK || pick === DEN_MASTER_PICK ? denBlock(g, pick === DEN_MASTER_PICK) : pick <= -2 ? modeBlock(g, pick) : pick === 0 ? towerBlock(g) : pick === -1 ? dailyBlock(g) : riftBlock(g, pick);
 function startTower(g) {
   const why = towerBlock(g);
   if (why) { g.fx.push({ type: 'banner', text: why, color: '#ffb4a8', size: 22, t: 2.4 }); return false; }
@@ -5866,11 +5867,21 @@ function claimWarBanner(g, cycle) {
 }
 
 const DEN_PICK = -5, DEN_MASTER_PICK = -6, DEN_TIME = 420;
-const DUNGEON_PICK = { forge: -7, frost: -8 };
+const DUNGEON_PICK = { forge: -7, frost: -8, cult: -11 };
 const DUNGEONS = {
   forge: { name:'Kızıl Ocak', boss:'Kor Yüreği', level:35, accent:'#ff9a52' },
-  frost: { name:'Ayaz Mabedi', boss:'Ayazın Kadim Muhafızı', level:55, accent:'#9be8ff' }
+  frost: { name:'Ayaz Mabedi', boss:'Ayazın Kadim Muhafızı', level:55, accent:'#9be8ff' },
+  cult: { name:'Tutulma Mabedi', boss:'Tutulma Rahibi', level:80, accent:'#c58bff', roles:true }
 };
+// ---- Rol zindanı: Tutulma Mabedi. Partide tank, şifacı ve hasarcı olmadan girilemez ve geçilemez ----
+// Tank: Rahip her 9 sn'de tuttuğu kişiye Ezici Darbe indirir; tank sınıfı bunu kaldırır, ötekiler yere serilir.
+// Şifacı: her 7 sn'de herkese Tutulma Vebası (canın %16'sı); şifacının iyileştirmeleri ortak zindanda tüm partiye yansır.
+// Hasarcı: Rahip %70 ve %40 canda Kalkan Totemleri diker; totemler kırılmadan hasarın %90'ı emilir. 3 dakikada ölmezse öfkelenir.
+const ROLE_OF = { savasci: 'tank', mizrakli: 'tank', sifaci: 'heal', kam: 'heal', okcu: 'dps', buyucu: 'dps', suikastci: 'dps' };
+const ROLE_NAMES = { tank: 'Tank (Savaşçı / Mızraklı)', heal: 'Şifacı (Şifacı / Kam)', dps: 'Hasarcı (Okçu / Büyücü / Suikastçı)' };
+const CULT_TIME = 600, CULT_ENRAGE = 180;
+const partyRoleSet = g => { const s = new Set([ROLE_OF[g.members[0].role]]); for (const r of g.partyRoles || []) if (ROLE_OF[r]) s.add(ROLE_OF[r]); return s; };
+const missingRoles = g => { const s = partyRoleSet(g); return ['tank', 'heal', 'dps'].filter(x => !s.has(x)); };
 const DUNGEON_QUESTS = [
   { key:'forge1', name:'Korun Kalbini Söndür', info:'Kızıl Ocak’ı tamamla', need:1, val:g=>g.stat.forgeClears||0, reward:{gold:1800,ores:5} },
   { key:'forge5', name:'Köz Avcısı', info:'Kızıl Ocak’ı 5 kez tamamla', need:5, val:g=>g.stat.forgeClears||0, reward:{gems:3,ores:10} },
@@ -5892,14 +5903,15 @@ function dungeonBlock(g, key) {
   if (!d) return 'Zindan bulunamadı';
   if (g.level < d.level) return 'En az ' + d.level + '. seviye gerekli';
   if (g.rift || g.members[0].down || inDuel(g)) return 'Şu an girilemez';
+  if (d.roles && !isGM(g)) { const miss = missingRoles(g); if (miss.length) return 'Partide eksik rol: ' + miss.map(x => ROLE_NAMES[x]).join(', '); }
   return '';
 }
 function spawnThemeEnemy(g, key, i) {
-  const h = g.members[0], r = g.rift, isFrost = key === 'frost';
-  const names = isFrost ? ['Mühür Nöbetçisi','Ayaz Sureti','Buzul Yargıcı'] : ['Köz Muhafızı','Kül Sureti','Magma Nöbetçisi'];
-  const kinds = isFrost ? ['ayi','kristal','harpi'] : ['ifrit','hayalet','kristal'];
-  const kind = kinds[(i + r.floor - 1) % kinds.length], base = scaledKind(kind, r.lv);
-  const k = { ...base, name:names[(i + r.floor - 1) % names.length], hp:Math.round(base.hp * (1.55 + r.floor * .24)), dmg:Math.round(base.dmg * 1.1) };
+  const h = g.members[0], r = g.rift, isFrost = key === 'frost', cult = key === 'cult';
+  const names = cult ? ['Tarikat Müridi','Kara Ok Gözcüsü','Tutulma Bekçisi'] : isFrost ? ['Mühür Nöbetçisi','Ayaz Sureti','Buzul Yargıcı'] : ['Köz Muhafızı','Kül Sureti','Magma Nöbetçisi'];
+  const kinds = cult ? ['hayalet','harpi','ifrit'] : isFrost ? ['ayi','kristal','harpi'] : ['ifrit','hayalet','kristal'];
+  const kind = kinds[(i + r.floor - 1) % kinds.length], base = scaledKind(kind, r.lv), many = cult ? 0.6 + 0.4 * (r.size || 1) : 1;
+  const k = { ...base, name:names[(i + r.floor - 1) % names.length], hp:Math.round(base.hp * (1.55 + r.floor * .24) * many), dmg:Math.round(base.dmg * (cult ? 1.35 : 1.1)) };
   const a = [0, TAU/3, TAU*2/3][i % 3], radius = 112 + (i % 2) * 25;
   const x = h.x + Math.cos(a)*radius, y = h.y + Math.sin(a)*radius;
   g.mobs.push({ id:g.nextId++, kind, lv:r.lv, k, x,y,homeX:x,homeY:y,hp:k.hp,cd:.9,dead:0,aggro:h.id,rift:true,den:true,dungeon:key,dungeonMob:(i+r.floor)%3 });
@@ -5915,20 +5927,63 @@ function startThemeRoom(g, floor) {
 }
 function spawnThemeBoss(g) {
   const r=g.rift,h=g.members[0],d=DUNGEONS[r.dungeon],isFrost=r.dungeon==='frost';
-  const base=bossStats(r.lv),stats={...base,name:d.boss,skills:['ofke'],hp:Math.round(base.hp*2.7),dmg:Math.round(base.dmg*1.35),reach:0};
+  const cult=r.dungeon==='cult', base=bossStats(r.lv),stats={...base,name:d.boss,skills:['ofke'],hp:Math.round(base.hp*2.7*(cult?1.3*(0.5+0.5*(r.size||1)):1)),dmg:Math.round(base.dmg*1.35),reach:0};
   const x=h.x+182,y=h.y;
-  g.mobs.push({id:g.nextId++,boss:r.lv,rift:true,den:true,dungeon:r.dungeon,dungeonBoss:true,stats,x,y,homeX:x,homeY:y,hp:stats.hp,cd:1,slam:1.4,dead:0,aggro:h.id});
+  g.mobs.push({id:g.nextId++,boss:r.lv,rift:true,den:true,dungeon:r.dungeon,dungeonBoss:true,cultBoss:cult,stats,x,y,homeX:x,homeY:y,hp:stats.hp,cd:1,slam:1.4,dead:0,aggro:h.id});
+  if(cult){ Object.assign(r,{crush:6,plague:4,bossT:0,totemAt:[0.7,0.4],enraged:false}); g.fx.push({type:'banner',text:'Tank Rahibi tutsun · Şifacı vebayı silsin · Hasarcılar totemleri kırsın',color:'#d8b0ff',size:18,t:4.5}); }
 }
 function beginThemeDungeon(g,key) {
   const why=dungeonBlock(g,key); if(why){g.fx.push({type:'banner',text:why,color:'#ffb4a8',size:22,t:2.4});return;}
-  g.rift={den:true,dungeon:key,master:false,tier:0,t:480,lv:g.level,floor:1,stage:'pack'};
+  g.rift={den:true,dungeon:key,master:false,tier:0,t:key==='cult'?CULT_TIME:480,lv:g.level,floor:1,stage:'pack',size:Math.min(6,1+(g.partyRoles||[]).length)};
   g.mobs=g.mobs.filter(m=>!m.rift);
   startThemeRoom(g,1);
   const d=DUNGEONS[key];g.fx.push({type:'banner',text:d.name+' · 1 / 3',color:d.accent,size:25,t:3});
 }
-function tickThemeDungeon(g) {
+function tickCult(g, dt) {
+  const r = g.rift, h = g.members[0], boss = g.mobs.find(m => m.cultBoss && !m.dead);
+  if (!boss) return;
+  const k = boss.stats;
+  r.bossT += dt;
+  // Hasarcılar: kalkan totemleri
+  while (r.totemAt.length && boss.hp / k.hp <= r.totemAt[0]) {
+    r.totemAt.shift();
+    for (const a of [-1, 1]) {
+      const base = scaledKind('kristal', r.lv), tk = { ...base, name: 'Tutulma Totemi', hp: Math.round(k.hp * 0.035), dmg: 0, speed: 0, rate: 99 };
+      const x = boss.x + a * 150, y = boss.y - 40;
+      g.mobs.push({ id: g.nextId++, kind: 'kristal', lv: r.lv, k: tk, x, y, homeX: x, homeY: y, hp: tk.hp, cd: 99, dead: 0, aggro: null, rift: true, den: true, dungeon: 'cult', dungeonMob: 2, totem: true });
+    }
+    g.fx.push({ type: 'banner', text: 'Kalkan Totemleri! Hasarcılar totemleri kırmalı', color: '#d8b0ff', size: 22, t: 3 });
+  }
+  boss.shielded = g.mobs.some(m => m.totem && !m.dead);
+  // Tank: Ezici Darbe tutulan kişiye iner
+  if ((r.crush -= dt) <= 0) {
+    r.crush = 9;
+    const mine = g.rift.zi && !g.coopHost ? !!boss.netMe : boss.aggro === h.id;
+    g.fx.push({ type: 'ring', x: boss.x, y: boss.y, r: 95, heavy: true, color: '#c58bff', t: 0.5 });
+    if (mine && !h.down) {
+      const tank = ROLE_OF[h.role] === 'tank';
+      hurtMember(g, h, Math.round(k.dmg * (tank ? 1.2 : 4)));
+      g.fx.push({ type: 'text', x: h.x, y: h.y - 70, text: tank ? 'Ezici Darbe · Karşılandı' : 'Ezici Darbe! Tank yok!', color: tank ? '#c9e8ff' : '#ff8a7a', size: 17, t: 1.4 });
+    }
+  }
+  // Şifacı: Tutulma Vebası herkese
+  if ((r.plague -= dt) <= 0) {
+    r.plague = 7;
+    if (!h.down && !(g.gmGod && isGM(g))) {
+      h.hp -= Math.round(maxHp(g, h) * 0.16); h.flash = HURT_FLASH;
+      g.fx.push({ type: 'text', x: h.x, y: h.y - 56, text: 'Tutulma Vebası', color: '#c58bff', size: 15, t: 1.1 }, { type: 'ring', x: h.x, y: h.y, r: 60, color: '#a070ff', t: 0.5 });
+    }
+  }
+  // Süre: 3 dakikada ölmezse öfkelenir
+  if (!r.enraged && r.bossT >= CULT_ENRAGE) {
+    r.enraged = true; boss.stats = { ...k, dmg: k.dmg * 4 };
+    g.fx.push({ type: 'banner', text: 'Tutulma Rahibi öfkelendi! Hasarı 4 katına çıktı', color: '#ff7a7a', size: 24, t: 3 });
+  }
+}
+function tickThemeDungeon(g, dt = 0) {
   const r=g.rift;
   if(!r || r.stage==='victory') return;
+  if(r.dungeon==='cult' && r.floor===3) tickCult(g, dt);
   const living=g.mobs.some(m=>m.dungeon===r.dungeon&&!m.dead);
   if(living) return;
   if(r.floor<2){startThemeRoom(g,2);g.fx.push({type:'banner',text:'2 / 3 · Muhafızları aş',color:DUNGEONS[r.dungeon].accent,size:22,t:2.4});}
@@ -5992,8 +6047,9 @@ function chooseDenPath(g, path) {
 function finishDen(g) {
   const r = g.rift;
   if (r?.dungeon) {
-    const d=DUNGEONS[r.dungeon], rewardGold=320+g.level*8, rewardOre=5;
-    const statKey=r.dungeon==='forge'?'forgeClears':'frostClears';
+    const cult=r.dungeon==='cult', d=DUNGEONS[r.dungeon], rewardGold=cult?900+g.level*20:320+g.level*8, rewardOre=cult?12:5;
+    const statKey=cult?'cultClears':r.dungeon==='forge'?'forgeClears':'frostClears';
+    if (cult) { const first=!g.stat.cultClears; g.gems=Math.min(1e9,g.gems+(first?15:5)); g.talismans=Math.min(TALISMAN_MAX,g.talismans+2); addRiftKey(g,1); if(first) g.fx.push({type:'banner',text:'İlk Tutulma Mabedi zaferi · +15 elmas · Tutulma Avcısı',color:'#d8b0ff',size:22,t:5}); }
     g.stat[statKey]=Math.min(1e6,(g.stat[statKey]||0)+1);
     announceDungeonQuestProgress(g);
     g.gold+=rewardGold;g.ores=Math.min(ORE_MAX,g.ores+rewardOre);
@@ -6118,7 +6174,7 @@ function riftTick(g, dt) {
   if (h.down) { endRift(g, r.den ? 'Kurt İni’nde düştün. Tekrar girebilirsin.' : 'Yarık’ta düştün, şehre döndün'); return; }
   r.t -= dt;
   if (r.t <= 0) { if (r.den) endRift(g, 'Kurt İni’nin süresi doldu'); else if (r.mode === 'hiz') hizFinish(g); else endRift(g, 'Yarık’ın süresi doldu'); return; }
-  if (r.den) { if(r.dungeon) tickThemeDungeon(g); else tickDen(g, dt); }
+  if (r.den) { if(r.dungeon) tickThemeDungeon(g, dt); else tickDen(g, dt); }
   else if (r.tower) { if (!r.boss && r.kills >= r.need) towerClear(g); }
   else if (!r.boss && r.kills >= r.need) {
     if (r.wave + 1 < RIFT_WAVES.length) spawnRiftWave(g, r.wave + 1);
@@ -6422,6 +6478,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   const crit = rollCrit(g, member);
   let dmg = Math.max(1, Math.round(raw * damageBoost(member) * (hasSkill(mob, 'zirh') ? 0.75 : 1) * (crit ? critMultiplier(g, member) : 1)));
   if (g.gmOne && isGM(g) && g.members.includes(member)) dmg = Math.max(dmg, 1e9);
+  if (mob.shielded) { dmg = Math.max(1, Math.round(dmg * 0.1)); if (!g.fx.some(f => f.shieldNote)) g.fx.push({ type: 'text', shieldNote: true, x: mob.x, y: mob.y - 80, text: 'Kalkan! Önce totemleri kır', color: '#d8b0ff', size: 15, t: 1.2 }); }
   if (mob.raid) {
     const raid = g.raid;
     if (!raid?.active || mob.raid !== raid.id || !g.members.includes(member)) return;
@@ -6442,7 +6499,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   }
   g.fx.push({ type: 'impact', x: mob.x, y: mob.y - (mob.boss ? 14 : 6), ang: mob.hitAng, ...lookOf(mob), crit, big: !!mob.boss, seed: nextSeed(g), t: crit ? 0.46 : 0.34 });
   if (g.skillCtx && g.skillCtx.hits.length < 8) g.skillCtx.hits.push([mob.x, mob.y]);
-  if (mob.aggro === null || member.role === 'savasci') mob.aggro = member.id;
+  if (mob.aggro === null || member.role === 'savasci' || (mob.cultBoss && ROLE_OF[member.role] === 'tank')) mob.aggro = member.id;
   const steal = member.buffs.frenzy?.steal;
   if (steal && !member.down) member.hp = Math.min(maxHp(g, member), member.hp + dmg * steal);
   // Hasar sayısı: vuruş canavarın canına oranla büyür; kritik ve çok güçlü vuruşlar daha uzun ve belirgin kalır
@@ -6457,6 +6514,8 @@ function healMember(g, member, amount, by) {
   const crit = !!by && rollCrit(g, by);
   const add = Math.round(amount * (crit ? critMultiplier(g, by) : 1));
   member.hp = Math.min(maxHp(g, member), member.hp + add);
+  // Rol zindanında şifacının iyileştirmesi partideki diğer oyunculara da gider (ekran üstünden yansıtılır)
+  if (g.rift?.zi && g.rift.dungeon === 'cult' && by && by === g.members[0] && member === by && ROLE_OF[by.role] === 'heal') g.coopHealOut = Math.min(1, (g.coopHealOut || 0) + add / maxHp(g, member));
   g.fx.push({ type: 'text', x: member.x, y: member.y - 24, text: '+' + add + (crit ? '!' : ''), color: crit ? '#d6ff7a' : '#8fe394', size: crit ? 19 : 14, t: 0.7 });
 }
 
@@ -7312,7 +7371,7 @@ function applyCoopHits(g, list, dt = 0) {
     g.coopApplying = true;
     try {
       mob.hp -= Math.min(dmg, 1e12); mob.flash = HIT_FLASH;
-      if (by != null && mob.aggro == null) mob.aggro = by;
+      if (by != null && (mob.aggro == null || (mob.cultBoss && ROLE_OF[g.coopProxies?.find(p => p.id === by)?.role] === 'tank'))) mob.aggro = by;
       g.fx.push({ type: 'text', x: mob.x + 10, y: mob.y - 34, text: String(Math.round(dmg)), color: '#9fd8ff', size: 11, t: 0.7 });
       if (mob.hp <= 0) kill(g, mob);
     } finally { g.coopApplying = false; }
@@ -8428,7 +8487,7 @@ function restore(data, random = Math.random) {
   if (data.mq && typeof data.mq === 'object') g.mq = { i: int(data.mq.i, 0, MAIN_QUEST.length, 0), n: int(data.mq.n, 0, 1e6, 0), seen: int(data.mq.seen, -1, MAIN_QUEST.length, -1) };
   g.han = Array.isArray(data.han) ? [...new Set(data.han.filter(i => Number.isInteger(i) && i >= 0 && i < HAN_QUESTS.length))].sort((a, b) => a - b) : Array.from({ length: int(data.han, 0, HAN_QUESTS.length, 0) }, (_, i) => i);
   g.towerTry = { day: typeof data.towerTry?.day === 'string' ? data.towerTry.day.slice(0, 10) : '', n: int(data.towerTry?.n, 0, 99, 0) };
-  g.stat.forgeClears = int(data.stat?.forgeClears, 0, 1e6, 0); g.stat.frostClears = int(data.stat?.frostClears, 0, 1e6, 0);
+  g.stat.forgeClears = int(data.stat?.forgeClears, 0, 1e6, 0); g.stat.cultClears = int(data.stat?.cultClears, 0, 1e6, 0); g.stat.frostClears = int(data.stat?.frostClears, 0, 1e6, 0);
   g.stat.denClears = int(data.stat?.denClears, 0, 1e6, 0);
   g.stat.denBest = g.stat.denClears ? int(data.stat?.denBest, 1, DEN_TIME, DEN_TIME) : 0;
   g.stat.denMaster = int(data.stat?.denMaster, 0, 1e6, 0);
@@ -16232,7 +16291,8 @@ function boot(saved) {
     if (prey) a.face = prey.x >= mob.x ? 1 : -1;
     const guard = WAR_ARENA_GUARDS[mob.warArena];
     const tint = mob.boss ? null : guard ? `rgba(${guard.rgb},.15)` : MOB_TINTS[mob.id % MOB_TINTS.length];
-    const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, 124, '#ffffff', 0.85 * hurt, paintBody, tint);
+    const litSize = mob.dungeonBoss ? 280 : 124;
+    const body = (paintBody) => slow && !mob.boss ? (hurt ? drawFlashed(ctx, 124, '#ffffff', 0.85 * hurt, paintBody) : paintBody(ctx)) : drawLit(ctx, litSize, '#ffffff', 0.85 * hurt, paintBody, tint);
     if (mob.boss) {
       const rift = mob.rift && game.rift && !game.rift.den ? game.rift : null;
       const look = rift ? riftBossLook(rift) : null;
@@ -16316,7 +16376,7 @@ function boot(saved) {
   }
 
   function drawThemeMob(c,key,variant,pose){
-    const frost=key==='frost',colors=frost?['#b9eafa','#628eae','#e7f7ff']:['#ffad5d','#8b4434','#ffd28a'];
+    const frost=key==='frost',cult=key==='cult',colors=cult?['#d8a8ff','#4a2a6e','#f2dcff']:frost?['#b9eafa','#628eae','#e7f7ff']:['#ffad5d','#8b4434','#ffd28a'];
     const bob=calmMotion?0:Math.sin(pose.t*4)*2,step=pose.moving?Math.sin(pose.t*11)*4:0;
     groundShadow(c,0,18,25,8,.45);
     c.save();c.translate(step,bob);
@@ -16324,29 +16384,29 @@ function boot(saved) {
       shape(c,[[-17,-5],[-21,-22],[-8,-32],[0,-38],[15,-31],[21,-17],[17,5],[9,15],[-12,12]],colors[1],'#171923',2);
       shape(c,[[-16,-19],[-8,-31],[1,-35],[12,-29],[15,-17],[2,-12]],colors[0],'#171923',1.4);
       shape(c,[[-9,-29],[-15,-40],[-3,-34]],colors[2],'#171923',1);
-      for(const x of [-5,5])glow(c,x,-24,8,frost?'132,231,255':'255,103,49',.42);
+      for(const x of [-5,5])glow(c,x,-24,8,cult?'190,130,255':frost?'132,231,255':'255,103,49',.42);
       for(const x of [-12,11])stroke(c,[[x,2],[x+(x<0?-4:4),12]],colors[1],4);
     }else if(variant===1){
       oval(c,0,-12,17,23,colors[1]);
       shape(c,[[-16,-21],[-10,-38],[-3,-25],[3,-42],[10,-26],[17,-20],[11,-11],[-12,-10]],colors[0],'#171923',2);
-      glow(c,0,-16,13,frost?'126,233,255':'255,124,55',.42);
+      glow(c,0,-16,13,cult?'190,130,255':frost?'126,233,255':'255,124,55',.42);
       oval(c,0,-17,4,5,colors[2]);
       for(const x of [-9,8])stroke(c,[[x,4],[x*1.2,16]],colors[1],4);
     }else{
       shape(c,[[-16,6],[-15,-14],[-7,-30],[0,-37],[7,-30],[16,-14],[15,6],[5,13],[-6,13]],colors[1],'#171923',2);
       for(const side of [-1,1])shape(c,[[side*10,-19],[side*19,-33],[side*17,-11]],colors[0],'#171923',1);
       shape(c,[[-7,-8],[0,-20],[8,-8],[0,5]],colors[2],'#171923',1);
-      glow(c,0,-13,8,frost?'126,233,255':'255,111,45',.48);
+      glow(c,0,-13,8,cult?'190,130,255':frost?'126,233,255':'255,111,45',.48);
       for(const x of [-9,9])stroke(c,[[x,5],[x+(x<0?-2:2),17]],colors[1],4);
     }
     c.restore();
   }
   function drawThemeBoss(c,key,t,swing){
-    const frost=key==='frost', edge=frost?'#bdf4ff':'#ffc36a', body=frost?'#557e9f':'#913e30', shade=frost?'#233d60':'#4a211f';
+    const frost=key==='frost', cult=key==='cult', edge=cult?'#e2b8ff':frost?'#bdf4ff':'#ffc36a', body=cult?'#4b2c74':frost?'#557e9f':'#913e30', shade=cult?'#1f1236':frost?'#233d60':'#4a211f';
     const pulse=calmMotion?0:Math.sin(t*2.4)*3, hit=swing==null?0:Math.sin(swing*Math.PI);
     c.save();c.translate(0,pulse-hit*3);
     // Monumental torso and broad shoulders, using the game's thick outlined shapes.
-    glow(c,0,-16,98,frost?'116,218,255':'255,100,42',.35);
+    glow(c,0,-16,98,cult?'170,110,255':frost?'116,218,255':'255,100,42',.35);
     for(const side of [-1,1]){
       shape(c,[[side*19,-51],[side*42,-63],[side*67,-52],[side*57,-24],[side*34,-18]],body,'#171923',4);
       shape(c,[[side*42,-56],[side*65,-47],[side*50,-31]],edge,shade,1.5);
@@ -16366,6 +16426,13 @@ function boot(saved) {
       shape(c,[[-17,-53],[-4,-72],[0,-53],[11,-66],[15,-49]],'#e2fbff','#588daf',1.5);
       for(const side of [-1,1])stroke(c,[[side*32,-27],[side*47,-42],[side*42,-13]],'#d8f8ff',3);
       glow(c,0,-30,20,'107,226,255',.6);
+    }else if(cult){
+      // Tutulma Rahibi: başının üstünde güneşi yutan kara ay halkası
+      c.beginPath();c.arc(0,-70,22,0,TAU);c.fillStyle='#ffd27a';c.fill();c.lineWidth=3;c.strokeStyle='#1a0f2a';c.stroke();
+      c.beginPath();c.arc(8,-74,20,0,TAU);c.fillStyle='#1f1236';c.fill();c.stroke();
+      for(let i=0;i<8;i++){const a=i*TAU/8;stroke(c,[[Math.cos(a)*27,-70+Math.sin(a)*27],[Math.cos(a)*36,-70+Math.sin(a)*36]],'#e2b8ff',2.4);}
+      for(const side of [-1,1])shape(c,[[side*22,-44],[side*40,-66],[side*30,-36]],'#7d4fc0','#1a0f2a',2.5);
+      glow(c,0,-70,30,'190,130,255',.55);
     }else{
       shape(c,[[-26,-48],[-36,-84],[-18,-70],[-12,-98],[0,-69],[16,-90],[19,-59],[33,-76],[27,-46]],'#e1663c','#351d20',3);
       shape(c,[[-18,-52],[-8,-74],[0,-57],[12,-76],[18,-50]],'#ffc66b','#703127',1.5);
@@ -17672,30 +17739,33 @@ function boot(saved) {
     // Yeni zindanlar aynı çizgili oyun estetiğinde ayrı renk paleti ve dekorla çizilir.
     const dungeon = game.rift?.dungeon, theme = dungeon && DUNGEONS[dungeon];
     if(theme){
-      const frost=dungeon==='frost', ink='#171923';
-      c.fillStyle=frost?'#111e35':'#271714';c.fillRect(0,0,layer.width,layer.height);
+      const frost=dungeon==='frost', cult=dungeon==='cult', ink='#171923';
+      c.fillStyle=cult?'#1a1128':frost?'#111e35':'#271714';c.fillRect(0,0,layer.width,layer.height);
       for(let y=35;y<700;y+=46) for(let x=22+(y%92?24:0);x<1100;x+=78){
-        const h=25+rand()*11, shade=frost?['#314664','#3f5877','#273851'][Math.floor(rand()*3)]:['#63352a','#75402d','#4d2a27'][Math.floor(rand()*3)];
+        const h=25+rand()*11, shade=cult?['#3a2852','#46315f','#2c1f40'][Math.floor(rand()*3)]:frost?['#314664','#3f5877','#273851'][Math.floor(rand()*3)]:['#63352a','#75402d','#4d2a27'][Math.floor(rand()*3)];
         shape(c,[[x,y],[x+67,y+2],[x+73,y+h],[x+5,y+h-2]],shade,ink,2);
-        stroke(c,[[x+8,y+5],[x+58,y+6]],frost?'#7898b4':'#d17a43',1);
+        stroke(c,[[x+8,y+5],[x+58,y+6]],cult?'#9a78c8':frost?'#7898b4':'#d17a43',1);
       }
       for(const side of [-1,1]) for(let i=0;i<5;i++){
         const x=cx+side*(275+i*37),y=cy-95+i*44;
-        shape(c,[[x-24,y+42],[x-18,y-50],[x,y-94],[x+18,y-46],[x+27,y+43]],frost?'#435b7a':'#79442f',ink,3);
-        stroke(c,[[x-17,y+21],[x-4,y-38],[x+12,y+11]],frost?'#a7dbf4':'#ffad54',2);
+        shape(c,[[x-24,y+42],[x-18,y-50],[x,y-94],[x+18,y-46],[x+27,y+43]],cult?'#3c2a58':frost?'#435b7a':'#79442f',ink,3);
+        stroke(c,[[x-17,y+21],[x-4,y-38],[x+12,y+11]],cult?'#c89aff':frost?'#a7dbf4':'#ffad54',2);
         if(frost){shape(c,[[x-4,y-32],[x+4,y-55],[x+11,y-28]],'#b9f1ff','#527c9e',1);}
+        else if(cult){glow(c,x,y-26,54,'170,110,255',.25);oval(c,x,y-27,5,10,'#e2c2ff');}
         else {glow(c,x,y-26,54,'255,111,47',.23);oval(c,x,y-27,5,10,'#ffbb59');}
       }
       for(let i=0;i<10;i++){
         const x=cx-350+rand()*700,y=cy-240+rand()*480;
         if(frost){stroke(c,[[x-5,y-8],[x+4,y+8]],'#a7e9ff',1.4);stroke(c,[[x+5,y-7],[x-4,y+7]],'#d6f7ff',1);}
+        else if(cult){glow(c,x,y,28,'160,100,255',.16);oval(c,x,y,2,3,'#d8b0ff');}
         else {glow(c,x,y,28,'255,114,44',.16);oval(c,x,y,2,3,'#ffba65');}
       }
       drawDenWall(c, floor,cx,cy,rand);
       if(floor===3){
-        ring(c,cx,cy+40,208,84,frost?'#8be9ff':'#ff8c45',4,[18,10],0);
-        ring(c,cx,cy+40,172,64,frost?'#d5fbff':'#ffd176',1.5,[5,14],0);
-        for(let i=0;i<8;i++){const a=i*TAU/8;shape(c,[[cx+Math.cos(a)*190,cy+Math.sin(a)*77-10],[cx+Math.cos(a)*208,cy+Math.sin(a)*84-52],[cx+Math.cos(a)*224,cy+Math.sin(a)*87-8]],frost?'#78cde9':'#d5673b',ink,2);}
+        const lring=(x,y,rx,ry,col,w,dash)=>{c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=w;c.stroke();c.restore();};
+        lring(cx,cy+40,208,84,cult?'#b77cff':frost?'#8be9ff':'#ff8c45',4,[18,10]);
+        lring(cx,cy+40,172,64,cult?'#ead6ff':frost?'#d5fbff':'#ffd176',1.5,[5,14]);
+        for(let i=0;i<8;i++){const a=i*TAU/8;shape(c,[[cx+Math.cos(a)*190,cy+Math.sin(a)*77-10],[cx+Math.cos(a)*208,cy+Math.sin(a)*84-52],[cx+Math.cos(a)*224,cy+Math.sin(a)*87-8]],cult?'#7d4fc0':frost?'#78cde9':'#d5673b',ink,2);}
       }
       denFloors[floor]=layer;return layer;
     }
@@ -20063,7 +20133,7 @@ function boot(saved) {
       <div class="deal"><span><b>Kurt İni</b><small>${g.rift?.den ? 'Şu an Kurt İni’ndesin.' : denWhy || 'Ücretsiz · Tek oyunculu · 3 oda · 7 dakika'}</small></span><button type="button" data-den-go="normal"${!g.rift?.den && (denWhy || g.recall > 0) ? ' disabled' : ''}>${g.rift?.den ? 'Çık' : 'Gir'}</button></div>
       <div class="deal"><span><b>Kurt İni · Usta</b><small>${denBlock(g, true) || 'Daha güçlü sürüler, ikinci sıçrayış ve Karanlık Yol’da daha fazla ganimet. İlk bitirişte Kurt Muhafızı Miğferi.'}</small></span><button type="button" data-den-go="master"${denBlock(g, true) || g.recall > 0 ? ' disabled' : ''}>Usta’ya gir</button></div>
       ${g.stat.denMaster && !g.stat.denHelmClaimed ? '<button type="button" data-den-helm>Miğfer ödülünü al</button>' : ''}
-      ${Object.entries(DUNGEONS).map(([key,d]) => { const why=dungeonBlock(g,key); return `<div class="deal"><span><b>${d.name}</b><small>${why || (key==='forge' ? 'Lav kanalları, üç dalga muhafız ve Kor Yüreği bossu.' : 'Buz mühürleri, üç oda ve Ayazın Kadim Muhafızı bossu.')} · Üç oda · Boss ödülü</small></span><button type="button" data-theme-dungeon="${key}"${why || g.recall>0 ? ' disabled' : ''}>Gir</button></div>`; }).join('')}
+      ${Object.entries(DUNGEONS).map(([key,d]) => { const why=dungeonBlock(g,key); return `<div class="deal"><span><b>${d.name}</b><small>${why || (key==='cult' ? 'ROL ZİNDANI · Partide tank, şifacı ve hasarcı şart. Tank Ezici Darbe’yi karşılar, şifacının iyileştirmesi tüm partiye yansır, hasarcılar Kalkan Totemleri’ni kırar. 3 dakikada bitmezse Rahip öfkelenir.' : key==='forge' ? 'Lav kanalları, üç dalga muhafız ve Kor Yüreği bossu.' : 'Buz mühürleri, üç oda ve Ayazın Kadim Muhafızı bossu.')} · Üç oda · Boss ödülü</small></span><button type="button" data-theme-dungeon="${key}"${why || g.recall>0 ? ' disabled' : ''}>Gir</button></div>`; }).join('')}
       <div class="deal"><span><b>Kurt Baskını</b><small>${raidText} · Güney kapısı · En az 150 hasar katkısı ödüllendirilir.</small></span><button type="button" data-raid-go${g.rift || inDuel(g) ? ' disabled' : ''}>Yürü</button></div>
       <div class="deal"><span><b>Savaş Sancağı</b><small>${flagText} · Her 10 dakikada bir onur ödülü.</small></span><button type="button" data-banner-go${canFlag ? '' : ' disabled'}>Yürü</button></div>
       ${craftHTML}
@@ -22208,6 +22278,11 @@ function boot(saved) {
       } else if (d.t === 'zh') {
         if (!game.rift?.zi || d.zi !== game.rift.zi || !Array.isArray(d.h) || !game.party) return;
         (game.coopPend ||= []).push(...d.h.slice(0, 80).filter(e => Array.isArray(e)).map(([rs, dmg]) => [rs, dmg, 0, coopProxyId(from.pid)]));
+      } else if (d.t === 'hl') {
+        // Partideki şifacının iyileştirmesi bu oyuncuya da yansır
+        const me = game.members[0];
+        if (!game.rift?.zi || d.zi !== game.rift.zi || !game.party || !Number.isFinite(d.p) || me.down) return;
+        healMember(game, me, maxHp(game, me) * Math.max(0, Math.min(0.6, d.p)), null);
       } else if (d.t === 'zp') {
         if (!game.rift?.zi || d.zi !== game.rift.zi || !Array.isArray(d.m) || game.party?.id !== from.pid) return;
         applyCoopPos(game, d.m.slice(0, 120));
@@ -22231,6 +22306,7 @@ function boot(saved) {
   function coopPump(dt) {
     // Lider (parti kuran) zindanın canavarlarını yönetir; diğerleri onun gönderdiği konumları izler
     game.coopHost = !!(game.party && game.party.id === game.pid);
+    game.partyRoles = game.party ? partyMembers().filter(p => p.pid !== game.pid).map(p => p.role).filter(Boolean) : [];
     const zi = game.rift?.zi, mates = zi && game.party ? partyMembers().filter(p => p.zi === zi) : [];
     game.coopProxies = game.coopHost ? mates.map(p => ({ id: coopProxyId(p.pid), pid: p.pid, remote: true, x: p.x, y: p.y, down: p.down, role: p.role, buffs: {}, gear: {} })) : null;
     if (game.coopHost && mates.length && (coopPosT -= dt) <= 0) {
@@ -22252,6 +22328,7 @@ function boot(saved) {
     }
     if ((coopSendT -= dt) > 0) return;
     coopSendT = 0.1;
+    if (game.coopHealOut > 0) { const hp = Math.min(0.6, game.coopHealOut); game.coopHealOut = 0; if (zi) for (const p of mates) partyOut({ t: 'hl', to: p.pid, zi, p: Math.round(hp * 1000) / 1000 }); }
     const out = game.coopOut; if (!out?.length) return;
     game.coopOut = [];
     if (!game.rift?.zi || !game.party) return;
