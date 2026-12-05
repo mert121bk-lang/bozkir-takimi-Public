@@ -6802,45 +6802,60 @@ const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list
     return rank => specAct(g, m, d, t, rank);
   } }))]));
 const specSkillOf = (m, i) => { const sp = specOf(m); return sp ? SPEC_SKILLS[sp.key]?.[i] || null : null; };
-// ---- Ek sınıf skilleri: 40, 55 ve 75. seviyede açılır (skill puanı istemez, seviye arttıkça güçlenir) ----
+// ---- Ek sınıf skilleri: 40, 55, 75, 100 ve 110. seviyede açılır (skill puanı istemez, seviye arttıkça güçlenir) ----
 // Sıra numaraları 7, 8, 9'dur; böylece eski kayıtlardaki 0-6 numaralı skiller ve kısayol çubuğu değişmez.
-const EXTRA_UNLOCKS = [40, 55, 75];
+const EXTRA_UNLOCKS = [40, 55, 75, 100, 110];   // 110: sınıfın son seviye (nihai) skili
 const extraRank = (g, j) => g.level >= EXTRA_UNLOCKS[j] ? Math.min(5, 1 + Math.floor((g.level - EXTRA_UNLOCKS[j]) / 10)) : 0;
 const EXTRA_DEFS = {
   savasci: [
     { icon: 'dash', name: 'Kalkan Hamlesi', color: '#ffd28a', mp: 26, cd: 14, kind: 'dash', ratio: 3.2, stun: 1.5, reach: 260, text: 'Hedefe kalkanla atılır: hasar verir ve 1,5 sn sersemletir.' },
     { icon: 'shout', name: 'Savaş Sancağı', color: '#ff9f5a', mp: 34, cd: 28, kind: 'buff', team: true, buffs: [['wall', 0.3, 10], ['rally', 0.2, 10]], text: 'Tüm takımın 10 sn %30 daha az hasar alır, %20 daha çok vurur.' },
-    { icon: 'execute', name: 'Hell Blade', color: '#ff5a3a', mp: 55, cd: 24, kind: 'nuke', ratio: 8.2, stun: 0.6, reach: 120, text: 'Cehennem ateşiyle kızaran kılıcını tek hedefe indirir: savaşçının en güçlü tek darbesi. Knight Online’daki Hell Blade gibi.' }],
+    { icon: 'execute', name: 'Hell Blade', color: '#ff5a3a', mp: 55, cd: 24, kind: 'nuke', ratio: 8.2, stun: 0.6, reach: 120, text: 'Cehennem ateşiyle kızaran kılıcını tek hedefe indirir: savaşçının en güçlü tek darbesi. Knight Online’daki Hell Blade gibi.' },
+    { icon: 'quake', name: 'Demir Kasırga', color: '#ffb36a', mp: 58, cd: 22, kind: 'aoe', r: 170, ratio: 4.8, stun: 1.2, text: 'Kılıcıyla kendi etrafında döner: çevresindeki herkese büyük hasar ve 1,2 sn sersemletme.' },
+    { icon: 'execute', name: 'Bozkır Fatihi', color: '#ff4a2a', mp: 90, cd: 90, kind: 'aoe', ult: true, r: 230, ratio: 9, stun: 2, teamBuffs: [['rally', 0.3, 12], ['wall', 0.3, 12]], text: 'NİHAİ SKİL · Kılıcını yere saplar, bozkırı sarsar: çok geniş alanda devasa hasar ve 2 sn sersemletme; tüm takım 12 sn %30 daha çok vurur ve %30 daha az hasar alır.' }],
   suikastci: [
     { icon: 'execute', name: 'Gölge Adımı', color: '#c7b3ff', mp: 24, cd: 12, kind: 'dash', behind: true, ratio: 3.6, reach: 300, text: 'Hedefin arkasına ışınlanıp sırtından vurur.' },
     { icon: 'pierce', name: 'Spike', color: '#ff8fb0', mp: 22, cd: 5, kind: 'nuke', ratio: 3.4, reach: 120, text: 'Hançerini hedefe saplar: kısa beklemeli, yüksek tek hedef hasarı. Knight Online’daki Spike gibi.' },
-    { icon: 'slashes', name: 'Bin Kesik', color: '#ff7ad0', mp: 58, cd: 30, kind: 'nuke', ratio: 7.4, splash: 60, reach: 160, text: 'Göz açıp kapayıncaya kadar yağan kesikler: devasa tek hedef hasarı.' }],
+    { icon: 'slashes', name: 'Bin Kesik', color: '#ff7ad0', mp: 58, cd: 30, kind: 'nuke', ratio: 7.4, splash: 60, reach: 160, text: 'Göz açıp kapayıncaya kadar yağan kesikler: devasa tek hedef hasarı.' },
+    { icon: 'smoke', name: 'Kan Dansı', color: '#ff6a9a', mp: 40, cd: 26, kind: 'buff', buffs: [['frenzy', 0.5, 10, { steal: 0.1 }], ['eagle', 0.4, 10]], text: '10 sn saldırı hızın %50, hasarın %40 artar; vurdukça can çalarsın.' },
+    { icon: 'slashes', name: 'Ölüm Gölgesi', color: '#b06aff', mp: 85, cd: 75, kind: 'nuke', ult: true, ratio: 16, splash: 100, stun: 1.2, reach: 180, teamBuffs: [['eagle', 0.25, 12]], text: 'NİHAİ SKİL · Gölgeye karışıp hedefi yüzlerce kez keser: oyundaki en büyük tek hedef hasarı, çevresindekiler de yara alır; takımın 12 sn %25 daha çok vurur.' }],
   okcu: [
     { icon: 'multi', name: 'Üçlü Ok', color: '#9fe0ff', mp: 18, cd: 6, kind: 'multishot', arrows: 3, ratio: 1.3, reach: 330, text: 'Aynı anda 3 ok atar: hedefe ve yakınındaki düşmanlara; tek düşman varsa üçü de ona saplanır. Knight Online’daki 3’lü ok gibi.' },
     { icon: 'multi', name: 'Beşli Ok', color: '#ffe27a', mp: 28, cd: 8, kind: 'multishot', arrows: 5, ratio: 1.45, reach: 330, text: 'Aynı anda 5 ok atar: hedefe ve çevresindekilere; düşman azsa oklar hedefe toplanır. Silkroad’daki 5’li ok gibi.' },
-    { icon: 'rain', name: 'Gök Ok Fırtınası', color: '#b8e6ff', mp: 56, cd: 28, kind: 'aoe', atTarget: true, r: 200, ratio: 5, reach: 380, text: 'Gökyüzünü oklarla kaplar: çok geniş alanda büyük hasar.' }],
+    { icon: 'rain', name: 'Gök Ok Fırtınası', color: '#b8e6ff', mp: 56, cd: 28, kind: 'aoe', atTarget: true, r: 200, ratio: 5, reach: 380, text: 'Gökyüzünü oklarla kaplar: çok geniş alanda büyük hasar.' },
+    { icon: 'snipe', name: 'Delici Kartal Oku', color: '#ffe27a', mp: 40, cd: 14, kind: 'nuke', ratio: 7, splash: 90, reach: 380, text: 'Kartal gibi süzülen ok hedefi deler, arkasındakilere de saplanır.' },
+    { icon: 'rain', name: 'Tengri’nin Yayı', color: '#9fe8ff', mp: 88, cd: 80, kind: 'aoe', ult: true, atTarget: true, r: 250, ratio: 8.5, stun: 1, reach: 440, teamBuffs: [['frenzy', 0.3, 12]], text: 'NİHAİ SKİL · Gök Tanrı’nın yayını gerer: göğü kaplayan ok yağmuru çok geniş alanda devasa hasar verir; takımın 12 sn %30 daha hızlı saldırır.' }],
   buyucu: [
     { icon: 'lightning', name: 'Takım Çağrısı', color: '#c7b3ff', mp: 40, cd: 2, kind: 'summon', cast: 0, text: 'Partideki arkadaşlarını anında yanına ışınlar. Bekleme süresi 2 sn.' },
     { icon: 'lightning', name: 'Işınlanma', color: '#c7e0ff', mp: 18, cd: 9, kind: 'blink', dist: 340, text: 'Baktığın yöne anında 340 birim ışınlanır (Knight Online’daki Blink gibi).' },
-    { icon: 'storm', name: 'Yıldırım Fırtınası', color: '#bfe6ff', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 200, ratio: 5.6, stun: 1, reach: MAGE_SKILL_RANGE, text: 'Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.' }],
+    { icon: 'storm', name: 'Yıldırım Fırtınası', color: '#bfe6ff', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 200, ratio: 5.6, stun: 1, reach: MAGE_SKILL_RANGE, text: 'Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.' },
+    { icon: 'storm', name: 'Buz Mührü', color: '#a8e8ff', mp: 52, cd: 20, kind: 'aoe', atTarget: true, r: 170, ratio: 4.2, stun: 2.4, reach: MAGE_SKILL_RANGE, text: 'Hedef bölgeyi dondurur: hasar verir ve 2,4 sn kıpırdatmaz.' },
+    { icon: 'meteor', name: 'Gök Ateşi', color: '#ff7a3a', mp: 100, cd: 85, kind: 'aoe', ult: true, atTarget: true, r: 260, ratio: 9.5, stun: 1.5, mana: 0.3, reach: MAGE_SKILL_RANGE, teamBuffs: [['rally', 0.25, 12]], text: 'NİHAİ SKİL · Gökyüzünü yarar, ateş yağdırır: çok geniş alanda devasa hasar; MP’nin %30’u geri dolar, takımın 12 sn %25 daha çok vurur.' }],
   sifaci: [
     { icon: 'bloom', name: 'Yüce Şifa', color: '#8fffb0', mp: 30, cd: 6, kind: 'heal1', heal: 6, text: 'Takımda canı en çok azalmış kişiyi (ya da seni) tek seferde çok güçlü iyileştirir. Knight Online’daki Superior Healing gibi.' },
     { icon: 'groupheal', name: 'Kutlu Şifa Dalgası', color: '#b8ffd0', mp: 48, cd: 14, kind: 'cleanse', heal: 3.4, text: 'Kendini ve tüm takımı güçlü iyileştirir; zehir, yavaşlık ve sersemliği de siler.' },
-    { icon: 'revive', name: 'Diriliş Işığı', color: '#ffe08a', mp: 70, cd: 60, kind: 'revive', heal: 4, text: 'Düşen dostları ayağa kaldırır, tüm takımı çok güçlü iyileştirir.' }],
+    { icon: 'revive', name: 'Diriliş Işığı', color: '#ffe08a', mp: 70, cd: 60, kind: 'revive', heal: 4, text: 'Düşen dostları ayağa kaldırır, tüm takımı çok güçlü iyileştirir.' },
+    { icon: 'shield', name: 'Işık Kalkanı', color: '#fff0b0', mp: 50, cd: 22, kind: 'heal', heal: 2, shield: 5, text: 'Tüm takımı iyileştirir ve 10 sn dayanan güçlü bir kalkan verir.' },
+    { icon: 'revive', name: 'Kutlu Diriliş', color: '#ffe08a', mp: 110, cd: 90, kind: 'revive', ult: true, heal: 7, teamBuffs: [['wall', 0.4, 12]], text: 'NİHAİ SKİL · Göğün ışığını indirir: düşen herkes ayağa kalkar, tüm takım tamamen iyileşir, kötü etkiler silinir ve 12 sn %40 daha az hasar alır.' }],
   mizrakli: [
     { icon: 'pierce', name: 'Kuyruklu Yıldız Mızrağı', color: '#ffd873', mp: 22, cd: 7, kind: 'execute', ratio: 3.2, reach: 380, text: 'Mızrağını uzağa fırlatır; canı %30’un altındaki düşmana iki kat vurur. (Pantheon Q gibi)' },
     { icon: 'wall', name: 'Kalkan Sıçrayışı', color: '#b9d4ee', mp: 30, cd: 14, kind: 'dash', ratio: 2.2, stun: 1.5, guard: 0.6, reach: 300, text: 'Hedefe kalkanıyla sıçrar, 1,5 sn sersemletir; sonra 3 sn aldığın hasar %60 azalır. (Pantheon W + E gibi)' },
-    { icon: 'meteor', name: 'Yıldız Düşüşü', color: '#ffb85a', mp: 64, cd: 40, kind: 'starfall', atTarget: true, r: 180, ratio: 5.6, stun: 1.5, reach: 620, text: 'Göğe sıçrar ve seçtiğin uzak noktaya göktaşı gibi iner: geniş alanda büyük hasar ve sersemletme. Hem saldırı hem kaçış. (Pantheon R gibi)' }],
+    { icon: 'meteor', name: 'Yıldız Düşüşü', color: '#ffb85a', mp: 64, cd: 40, kind: 'starfall', atTarget: true, r: 180, ratio: 5.6, stun: 1.5, reach: 620, text: 'Göğe sıçrar ve seçtiğin uzak noktaya göktaşı gibi iner: geniş alanda büyük hasar ve sersemletme. Hem saldırı hem kaçış. (Pantheon R gibi)' },
+    { icon: 'pierce', name: 'Mızrak Kasırgası', color: '#ffd873', mp: 50, cd: 18, kind: 'aoe', r: 160, ratio: 4.6, stun: 1, text: 'Mızrağını etrafında çevirir: çevresindeki herkese büyük hasar ve sersemletme.' },
+    { icon: 'meteor', name: 'Göğün Mızrakları', color: '#ffb85a', mp: 92, cd: 85, kind: 'aoe', ult: true, atTarget: true, r: 240, ratio: 9.5, stun: 2, reach: 420, teamBuffs: [['rally', 0.25, 12], ['wall', 0.2, 12]], text: 'NİHAİ SKİL · Göğe yüzlerce mızrak fırlatır, hedef bölgeye yağar: çok geniş alanda devasa hasar ve 2 sn sersemletme; takımın güçlenir.' }],
   kam: [
     { icon: 'trap', name: 'Ruh Zinciri', color: '#d8a0ff', mp: 26, cd: 18, kind: 'aoe', atTarget: true, r: 140, ratio: 2, stun: 2.4, reach: 300, text: 'Ruh zincirleri alandaki düşmanları bağlar: hasar ve 2,4 sn sersemletme.' },
     { icon: 'groupheal', name: 'Ata Ruhu', color: '#8fe394', mp: 36, cd: 24, kind: 'heal', heal: 2.2, regen: 0.02, text: 'Ataların ruhu takımı iyileştirir, sende can yenilenmesi başlar.' },
-    { icon: 'storm', name: 'Kurt Ruhu Çağrısı', color: '#c58bff', mp: 60, cd: 30, kind: 'aoe', atTarget: true, r: 180, ratio: 5.2, poison: 0.8, reach: 300, text: 'Kurt ruhları sürü halinde saldırır: geniş alanda büyük hasar ve kanama.' }]
+    { icon: 'storm', name: 'Kurt Ruhu Çağrısı', color: '#c58bff', mp: 60, cd: 30, kind: 'aoe', atTarget: true, r: 180, ratio: 5.2, poison: 0.8, reach: 300, text: 'Kurt ruhları sürü halinde saldırır: geniş alanda büyük hasar ve kanama.' },
+    { icon: 'trap', name: 'Gölge Totemi', color: '#c58bff', mp: 46, cd: 22, kind: 'aoe', r: 160, ratio: 3.6, heal: 1.2, poison: 0.8, text: 'Yere ruh totemi diker: çevresine hasar ve zehir, takıma iyileştirme.' },
+    { icon: 'storm', name: 'Tengri Çağrısı', color: '#d8a0ff', mp: 100, cd: 85, kind: 'aoe', ult: true, atTarget: true, r: 250, ratio: 8.5, stun: 1.5, heal: 2.5, reach: 320, teamBuffs: [['rally', 0.3, 12], ['wall', 0.25, 12]], text: 'NİHAİ SKİL · Gök Tanrı’yı çağırır: gökten inen ruh fırtınası çok geniş alanda devasa hasar verir, takımı iyileştirir ve güçlendirir.' }]
 };
 const MOVE_KINDS = new Set(['dash', 'leap', 'blink', 'pull', 'starfall']);
 const EXTRA_SKILLS = Object.fromEntries(Object.entries(EXTRA_DEFS).map(([role, list]) => [role, list.map((d, j) => ({
   icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, extra: true, slot: j, kind: d.kind, mageArt: d.mageArt,
   atTarget: !!d.atTarget, aimAtCursor: !!d.atTarget, aimRadius: d.r || 0, aimRange: d.reach || MAGE_SKILL_RANGE,
-  info: r => `${d.text}${d.reach && d.kind !== 'buff' ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))} (her 10 seviyede güçlenir).`,
+  ult: !!d.ult,
+  info: r => `${d.text}${d.reach && d.kind !== 'buff' ? ' Menzil ' + d.reach + '.' : ''}${d.ult ? '' : ` Güç ${pct(grow(r))} (her 10 seviyede güçlenir).`}`,
   plan: (g, m) => {
     if (inTown(m) && d.kind !== 'blink') return null;
     if (g.mounted) return null;
@@ -6865,6 +6880,10 @@ const EXTRA_SKILLS = Object.fromEntries(Object.entries(EXTRA_DEFS).map(([role, l
   } }))]));
 function extraAct(g, m, d, t, rank) {
   const fxAt = (x, y, r) => g.fx.push({ type: 'specfx', x, y, r, role: m.role, color: d.color, kind: d.kind === 'blink' || d.kind === 'dash' || d.kind === 'leap' ? 'buff' : d.kind === 'pull' ? 'nuke' : d.kind === 'cleanse' || d.kind === 'revive' || d.kind === 'heal1' ? 'heal' : d.kind, t: 0.8 });
+  if (d.ult) {   // nihai skil: tüm takıma güç verir ve ekranda duyurulur
+    g.fx.push({ type: 'banner', text: '⚡ ' + d.name + ' ⚡', color: d.color, size: 26, t: 2.2 }, { type: 'quake', x: m.x, y: m.y, r: (d.r || 160) * 1.1, t: 0.9 });
+    if (d.teamBuffs) g.members.forEach(x => { if (!x.down) for (const [key, v, secs, extra] of d.teamBuffs) addBuff(x, key, secs, v, extra); });
+  }
   const will = m.role === 'mizrakli' && (m.mw || 0) >= 5 ? 1.5 : 1;
   if (will > 1) { m.mw = 0; g.fx.push({ type: 'text', x: m.x, y: m.y - 84, text: 'Ölümsüz İrade!', color: '#ffd873', size: 15, t: 1 }); }
   const dmg = (x, ratio, color = d.color, size = 18) => damageMob(g, m, x, abilityDamage(g, m, ratio * will, rank), color, size);
@@ -6930,7 +6949,7 @@ function extraAct(g, m, d, t, rank) {
   } else specAct(g, m, d, t || m, rank);
 }
 
-// Tuş sırası: 0-4 sınıf skilleri, 5-6 uzmanlık skilleri, 7-9 ek sınıf skilleri (40/55/75)
+// Tuş sırası: 0-4 sınıf skilleri, 5-6 uzmanlık skilleri, 7-11 ek sınıf skilleri (40/55/75/100/110)
 const SKILL_SLOTS = SKILL_UNLOCKS.length + 2 + EXTRA_UNLOCKS.length;
 const EXTRA_BASE = SKILL_UNLOCKS.length + 2;
 // Bir skill sırasının açıldığı seviye ve türü
@@ -6947,7 +6966,7 @@ function swapBarSlots(g, a, b) {
 // Kısayol çubuğu: 4 sayfa (F1–F4) × 10 yuva. Yuvada skill ('s0'…'s6'), can iksiri ('hp'), MP iksiri ('mp')
 // ya da Gölge Uyanışı ('sp') durur; boş yuva null'dır. Her şey sürükle-bırakla yer değiştirir.
 const BAR_N = 10, BAR_PAGES = 4;
-const validBarEntry = v => v === null || v === 'hp' || v === 'mp' || v === 'sp' || (typeof v === 'string' && /^s\d$/.test(v) && +v.slice(1) < SKILL_SLOTS);
+const validBarEntry = v => v === null || v === 'hp' || v === 'mp' || v === 'sp' || (typeof v === 'string' && /^s\d{1,2}$/.test(v) && +v.slice(1) < SKILL_SLOTS);
 function barDefault(g) {
   const p0 = (validBarOrder(g.barOrder) ? g.barOrder.filter(i => i < EXTRA_BASE) : [...Array(EXTRA_BASE).keys()]).map(i => 's' + i).concat(['hp', 'mp', 'sp']).slice(0, BAR_N);
   while (p0.length < BAR_N) p0.push(null);
@@ -10103,8 +10122,14 @@ const ART_OF = { savasci: 'savasci', suikastci: 'okcu', okcu: 'okcu', buyucu: 's
 // Pelerinin ön geçişi: gövde, silah ve silah parıltısı çizildikten SONRA çağrılır; böylece pelerin arkada saklanmaz.
 // Arka tarafı gövdenin üstüne yeniden çizilir, omuzda renkli pelerin yakası durur, lider pelerininde parıltı ve ışık çizgisi en üstte kalır.
 // Ak Hakan gibi krallık pelerini: omuzlardan ayak bileğine inen, iki yandan görünen geniş manto; altın kenarlı
+// Uzun boyda pelerin ayak altına sarkmasın: omuzdan aşağı biraz kısaltılır
+const CAPE_SHORT = 0.68;
 function drawRoyalMantle(c, C, o, bob) {
-  if (C.narrow) { c.save(); c.translate(0, -9 + bob); c.scale(0.66, 0.86); c.translate(0, 9 - bob); drawRoyalMantle(c, { ...C, narrow: false }, o, bob); c.restore(); return; }
+  c.save(); c.translate(0, -9 + bob); c.scale(1, CAPE_SHORT); c.translate(0, 9 - bob);
+  try { drawRoyalMantleRaw(c, C, o, bob); } finally { c.restore(); }
+}
+function drawRoyalMantleRaw(c, C, o, bob) {
+  if (C.narrow) { c.save(); c.translate(0, -9 + bob); c.scale(0.66, 0.86); c.translate(0, 9 - bob); drawRoyalMantleRaw(c, { ...C, narrow: false }, o, bob); c.restore(); return; }
   const wave = Math.sin(o.t * 4) * 1.6, wind = o.moving ? 4 : 0, hem = 20 + bob;
   const L = [-10, -9.5 + bob], R = [10, -9.5 + bob];
   const lx = -21 - wind - wave * .5, rx = 20 - wind * .4 + wave * .4;
@@ -10424,7 +10449,24 @@ function drawShadowForm(c, variant, o) {
   }
 }
 
+// Boy: kafa aynı kalır, çenenin altından ayağa kadar olan gövde ve bacaklar uzatılır (ayaklar yerinde kalır).
+// İki geçişte çizilir: alt kısım dikeyde gerilir, baş kısmı aynı miktar yukarı kaydırılır; birleşim çizgisi kesintisizdir.
+const BODY_STRETCH = 1.4, NECK_Y = -4.6, FOOT_Y = 18;
+const BODY_LIFT = (FOOT_Y - NECK_Y) * (BODY_STRETCH - 1);
 function drawHuman(c, variant, o) {
+  if (o.portrait || o.flat) return drawHumanRaw(c, variant, o);
+  c.save();
+  c.beginPath(); c.rect(-200, NECK_Y - BODY_LIFT - 1.2, 400, 400); c.clip();
+  c.translate(0, FOOT_Y); c.scale(1, BODY_STRETCH); c.translate(0, -FOOT_Y);
+  drawHumanRaw(c, variant, o);
+  c.restore();
+  c.save();
+  c.beginPath(); c.rect(-200, -400, 400, 400 + NECK_Y - BODY_LIFT + 0.5); c.clip();
+  c.translate(0, -BODY_LIFT);
+  drawHumanRaw(c, variant, o);
+  c.restore();
+}
+function drawHumanRaw(c, variant, o) {
   c.save();
   const form = CLASS_SILHOUETTES[variant];
   if (form) c.scale(form[0], form[1]);
@@ -10462,7 +10504,7 @@ function drawHuman(c, variant, o) {
   if (!back && !royal && (outfit || role === 'hero' || ((worn.lead || isCape(worn.cape)) && alive))) {
     const wave = Math.sin(o.t * 5) * 1.5 + (o.moving ? 5 : 0), cape = worn.lead ? '#ffd23f' : isCape(worn.cape) ? CAPES[worn.cape].color : outfit ? L.cape : '#b3332f';
     const big = worn.lead || isCape(worn.cape);
-    if (big) { if (worn.lead) { const pu = 0.5 + 0.5 * Math.sin(o.t * 3); glow(c, -10, 5 + bob, 40, '255,200,70', 0.75 + pu * 0.2); glow(c, -12, 8 + bob, 26, '255,240,150', 0.6); } c.save(); c.translate(-5, -7 + bob); c.scale(worn.lead ? 1.9 : 1.35, worn.lead ? 1.5 : 1.2); c.translate(5, 7 - bob); }
+    if (big) { if (worn.lead) { const pu = 0.5 + 0.5 * Math.sin(o.t * 3); glow(c, -10, 5 + bob, 40, '255,200,70', 0.75 + pu * 0.2); glow(c, -12, 8 + bob, 26, '255,240,150', 0.6); } c.save(); c.translate(-5, -7 + bob); c.scale(worn.lead ? 1.9 : 1.35, (worn.lead ? 1.5 : 1.2) * CAPE_SHORT); c.translate(5, 7 - bob); }
     curve(c, [-5, -7 + bob], [[5, -7 + bob], [0, 4, -2, 13 + bob], [-7, 10 + bob, -10 - wave / 2, 13 + bob], [-13 - wave / 2, 10 + bob, -17 - wave, 14 + bob], [-13 - wave / 2, 1 + bob, -5, -7 + bob]], blend(c, 0, -7, -14, 14, tone(cape, 0.12), tone(cape, -0.35)), OUT, 1.5);
     stroke(c, [[-3, -3 + bob], [-9 - wave / 2, 9 + bob]], 'rgba(0,0,0,.22)', 1.2);
     if (big) c.restore();
@@ -15965,7 +16007,7 @@ function boot(saved) {
     const stance = m.down ? { t: 0, walk: 0, moving: false, swing: null, look: look.look, fallen: true, weapon: look.weapon } : { ...pose(a, swing), ...look };
     // Vurulunca kısa süre kızarır
     if (m.down) drawHuman(ctx, m.role, stance);
-    else drawLit(ctx, m.role === 'buyucu' ? 160 : 124, '#ff2e2e', Math.max(zk ? zerkPulse() : 0, m.flash > 0 ? 0.6 * Math.min(1, m.flash / HURT_FLASH) : 0), c => drawHuman(c, m.role, stance));
+    else drawLit(ctx, m.role === 'buyucu' ? 172 : 140, '#ff2e2e', Math.max(zk ? zerkPulse() : 0, m.flash > 0 ? 0.6 * Math.min(1, m.flash / HURT_FLASH) : 0), c => drawHuman(c, m.role, stance));
     ctx.restore();
     if (m.shield) {
       const breathe = calmMotion ? 0 : Math.sin(clock * 5) * 1.2;
@@ -16227,7 +16269,7 @@ function boot(saved) {
       // Gölge Uyanışı gövdeyi havaya kaldırıp boynuzları yükselttiği için
       // kendi can/mana çubuklarını ve isim işaretini de onun üstünde tut.
       const lifted = i === 0 && spiritActive(game);
-      const y = m.y - (m.role === 'buyucu' ? 67 : 64) - (lifted ? 30 : 0), hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
+      const y = m.y - (m.role === 'buyucu' ? 67 : 64) - BODY_LIFT * HERO_SCALE - (lifted ? 30 : 0), hp = m.hp / maxHp(game, m), mp = m.mp / maxMp(game, m);
       // Kalabalık takımda ekran sade kalsın: canı ve MP'si dolu üyenin çubuğu gizlenir
       if (i === 0 || m.id === selectedId || hp < 0.995 || mp < 0.995) {
         bar(m.x - 17, y, 34, 4, hp, '#9be58a', '#3f9a4c');
@@ -18461,7 +18503,7 @@ function boot(saved) {
       view2.push(`<div class="sk-tile${rank ? '' : ' locked'}${skillSel === i ? ' on' : ''}${fresh ? ' yeni' : ''}" data-sk-pick="${i}">
         <img src="${skillIconURL(skill)}" alt="${esc(skill.name)}" width="44" height="44" data-bar-skill="${i}" draggable="false">
         ${rank ? `<i class="lv">${rank}</i>` : ''}
-        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (isSpecSlot(i) ? 'Uzmanlık' : spec ? `Güç ${rank}/5` : `${rank}/${SKILL_MAX_RANK}`) : skillUnlockLevel(i) + '. sv'}</small>`}</div>`);
+        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (isSpecSlot(i) ? 'Uzmanlık' : spec ? (skill.ult ? 'Nihai' : `Güç ${rank}/5`) : `${rank}/${SKILL_MAX_RANK}`) : skillUnlockLevel(i) + '. sv'}</small>`}</div>`);
     }
     const sel = skillAt(game, m, skillSel), sk = sel.skill, r = sel.rank;
     $('skill-list').innerHTML = `<div class="sk-grid">${view2.join('')}</div>` + (sk ? `<div class="sk-detail"><img src="${skillIconURL(sk)}" alt="" width="40" height="40"><div><b>${esc(sk.name)} <span>${r ? `Sv ${r}` : 'Kilitli'}</span></b>
@@ -22722,18 +22764,18 @@ function boot(saved) {
     ctx.save(); ctx.translate(s.x,s.y-HERO_GROUND_OFFSET-(transformed ? 16+Math.sin(hoverTime*3)*3.5 : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
-    drawLit(ctx, p.role === 'buyucu' ? 160 : 124, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
+    drawLit(ctx, p.role === 'buyucu' ? 172 : 140, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
     ctx.restore();
     const name = (p.na ? (NATIONS[p.na].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + appearance.mark + p.name + ' · Sv ' + p.lv;
     if (activeTarget) {
       ctx.save(); ctx.font = '700 12px system-ui, sans-serif';
       const width = Math.ceil(ctx.measureText(name).width) + 14;
-      box(ctx, s.x - width / 2, s.y - 87, width, 22, 5, '#252529f5', '#9b655f');
-      label(name, s.x, s.y - 72, appearance.color, 12, 'system-ui, sans-serif');
+      box(ctx, s.x - width / 2, s.y - 87 - BODY_LIFT * HERO_SCALE, width, 22, 5, '#252529f5', '#9b655f');
+      label(name, s.x, s.y - 72 - BODY_LIFT * HERO_SCALE, appearance.color, 12, 'system-ui, sans-serif');
       ctx.restore();
-    } else label(name, s.x, s.y - 70, appearance.color, 12);
+    } else label(name, s.x, s.y - 70 - BODY_LIFT * HERO_SCALE, appearance.color, 12);
     const lead = net.monthLead?.pid === p.pid;
-    let ly = activeTarget ? 101 : 84;
+    let ly = (activeTarget ? 101 : 84) + BODY_LIFT * HERO_SCALE;
     if (lead) { label('★ Onur Lideri ★', s.x, s.y - ly, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
     if (zk) label('ZERK', s.x, s.y - ly, '#ff6a4a', 13, '"Alegreya SC", Georgia, serif');
