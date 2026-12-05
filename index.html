@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-512.png">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" id="vp-meta" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-512.png">
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#rift-panel .rift-finale {
   display:grid; gap:3px; padding:14px; margin-bottom:8px; border:1px solid #906bb8;
   border-radius:10px; color:#f8ead9; background:radial-gradient(ellipse at 95% 0%,#72437e,#231c3d 65%,#161425);
@@ -112,6 +112,8 @@ html.fs #npc-depot { top:8px; }
 #market .mktable{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #market .mkline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.05)}
 #market .mkline small{display:block;opacity:.75}
+:where(html,body,*){touch-action:manipulation}
+@media (pointer:coarse){input,textarea,select{font-size:max(16px,1em)!important}}
 #dodge-btn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:110px;z-index:40;width:58px;height:58px;border-radius:50%;border:2px solid #bfe8ff;background:radial-gradient(#2a4058,#141e2a);color:#e6f6ff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 14px rgba(140,210,255,.45);touch-action:none}
 #dodge-btn span{font-size:22px;line-height:1;font-weight:900}
 #dodge-btn small{font-size:10px;opacity:.85}
@@ -16801,6 +16803,21 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
 });
 </script>
 
+<script>
+// Telefonda sayfa yakınlaşırsa (çift dokunma, yazı kutusu) kendiliğinden 1x'e döner; oyun kendi yakınlaştırmasını kullanır
+(() => {
+  const vv = window.visualViewport, meta = document.getElementById('vp-meta'); if (!vv || !meta) return;
+  const base = meta.content; let busy = false;
+  const fix = () => {
+    if (busy || vv.scale <= 1.02) return;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;   // yazarken bekle, bitince düzelir
+    busy = true; meta.content = base.replace('initial-scale=1', 'initial-scale=1.0001');
+    setTimeout(() => { meta.content = base; window.scrollTo(0, 0); busy = false; }, 60);
+  };
+  vv.addEventListener('resize', () => setTimeout(fix, 250));
+  document.addEventListener('focusout', () => setTimeout(fix, 300));
+})();
+</script>
 <script>
 // ---- Ekran, kontroller ----
 function boot(saved) {
