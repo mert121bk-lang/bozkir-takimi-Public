@@ -834,6 +834,9 @@ html.fs .chat { bottom: 104px; }
 .grp-row button { padding: 3px 9px; font-size: 13px; }
 .grp-row .bar { grid-column: 1 / -1; display: block; height: 7px; border-radius: 4px; background: rgba(0,0,0,.4); overflow: hidden; }
 .grp-row .bar b { display: block; height: 100%; background: #5fd47a; }
+.grp-row.pick { cursor: pointer; border-radius: 6px; padding: 2px 4px; margin: 2px -4px; }
+.grp-row.pick:hover { background: rgba(255,255,255,.06); }
+.grp-row.sel { background: rgba(199,179,255,.18); box-shadow: inset 0 0 0 1px #c7b3ff; }
 .grp-sub { margin: 8px 0 2px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 #party-leave { width: 100%; margin-top: 6px; }
 
@@ -7006,7 +7009,7 @@ const EXTRA_DEFS = {
     { icon: 'snipe', name: 'Delici Kartal Oku', color: '#ffe27a', mp: 40, cd: 14, kind: 'nuke', ratio: 7, splash: 90, reach: 380, text: 'Kartal gibi süzülen ok hedefi deler, arkasındakilere de saplanır.' },
     { icon: 'rain', name: 'Tengri’nin Yayı', color: '#9fe8ff', mp: 88, cd: 80, kind: 'aoe', ult: true, atTarget: true, r: 250, ratio: 8.5, stun: 1, reach: 440, teamBuffs: [['frenzy', 0.3, 12]], text: 'NİHAİ SKİL · Gök Tanrı’nın yayını gerer: göğü kaplayan ok yağmuru çok geniş alanda devasa hasar verir; takımın 12 sn %30 daha hızlı saldırır.' }],
   buyucu: [
-    { icon: 'lightning', name: 'Takım Çağrısı', color: '#c7b3ff', mp: 40, cd: 2, kind: 'summon', cast: 0, text: 'Partideki arkadaşlarını anında yanına ışınlar. Bekleme süresi 2 sn.' },
+    { icon: 'lightning', name: 'Takım Çağrısı', color: '#c7b3ff', mp: 40, cd: 2, kind: 'summon', cast: 0, text: 'Parti barında seçtiğin arkadaşını anında yanına ışınlar (partide tek arkadaşın varsa onu çeker). Bekleme süresi 2 sn.' },
     { icon: 'lightning', name: 'Işınlanma', color: '#c7e0ff', mp: 18, cd: 9, kind: 'blink', dist: 340, text: 'Baktığın yöne anında 340 birim ışınlanır (Knight Online’daki Blink gibi).' },
     { icon: 'storm', name: 'Yıldırım Fırtınası', color: '#bfe6ff', mp: 64, cd: 30, kind: 'aoe', atTarget: true, r: 200, ratio: 5.6, stun: 1, reach: MAGE_SKILL_RANGE, text: 'Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.' },
     { icon: 'storm', name: 'Buz Mührü', color: '#a8e8ff', mp: 52, cd: 20, kind: 'aoe', atTarget: true, r: 170, ratio: 4.2, stun: 2.4, reach: MAGE_SKILL_RANGE, text: 'Hedef bölgeyi dondurur: hasar verir ve 2,4 sn kıpırdatmaz.' },
@@ -22425,9 +22428,14 @@ function boot(saved) {
     const s = game.summonReady; if (!s) return;
     game.summonReady = null;
     if (!game.party) return;
-    const mem = partyMembers().filter(p => p.pid !== game.pid && !p.zi);
-    for (const p of mem) partyOut({ t: 'tp', to: p.pid, x: Math.round(s.x), y: Math.round(s.y) });
-    partySay(mem.length ? `${mem.length} parti arkadaşın yanına çağrıldı.` : 'Çağrılacak parti arkadaşı yok.');
+    // Parti barında seçili arkadaş çekilir; partide tek arkadaş varsa seçmeye gerek yok
+    const all = partyMembers().filter(p => p.pid !== game.pid);
+    const target = all.find(p => p.pid === party.sel) || (all.length === 1 ? all[0] : null);
+    if (!all.length) { partySay('Çağrılacak parti arkadaşı yok.'); return; }
+    if (!target) { partySay('Önce parti barında çekmek istediğin arkadaşın adına tıkla.'); return; }
+    if (target.zi) { partySay(`${target.name} şu an zindanda, çekilemez.`); return; }
+    partyOut({ t: 'tp', to: target.pid, x: Math.round(s.x), y: Math.round(s.y) });
+    partySay(`${target.name} yanına çağrıldı.`);
   }
   function partyPump(dt) {
     summonPump();
@@ -22449,7 +22457,8 @@ function boot(saved) {
     partyEl.hidden = !show;
     if (!show) return;
     const online = net.peers.filter(p => !(game.party && p.pt === game.party.id)).map(p => ({ pid: p.pid, name: p.name, lv: p.lv, d: Math.round(Math.hypot(p.x - h.x, p.y - h.y)), inParty: !!p.pt })).sort((a, b) => a.d - b.d).slice(0, 8);
-    const key = JSON.stringify([game.party?.id || '', mem.map(p => [p.pid, p.name, p.hp]), partyHp(), party.invites.map(i => i.pid), [...party.sent.keys()], online, noteOn ? party.note : '', game.partyNear]);
+    if (party.sel && !mem.some(p => p.pid === party.sel)) party.sel = '';
+    const key = JSON.stringify([party.sel || '', game.party?.id || '', mem.map(p => [p.pid, p.name, p.hp]), partyHp(), party.invites.map(i => i.pid), [...party.sent.keys()], online, noteOn ? party.note : '', game.partyNear]);
     if (key === party.key) return;
     party.key = key;
     $('party-info').textContent = game.party ? `${mem.length + 1}/${PARTY_MAX} kişi · yakında +%${Math.round(PARTY_XP * Math.min(3, game.partyNear) * 100)} deneyim` : 'Parti yok';
@@ -22467,7 +22476,9 @@ function boot(saved) {
       roster.append(mk('div', 'Üyeler', 'grp-sub'));
       const rows = [{ name: `${game.heroName || 'Sen'} (sen)`, hp: partyHp(), pid: game.pid }, ...mem.map(p => ({ name: `${p.name} (Sv ${p.lv})${p.pid === game.party.id ? ' ★' : ''}`, hp: p.hp, pid: p.pid }))];
       for (const r of rows) {
-        const row = mk('div', null, 'grp-row'); row.append(mk('span', r.name));
+        const mine = r.pid === game.pid, row = mk('div', null, 'grp-row' + (mine ? '' : ' pick') + (!mine && party.sel === r.pid ? ' sel' : ''));
+        row.append(mk('span', (!mine && party.sel === r.pid ? '➤ ' : '') + r.name));
+        if (!mine) { row.title = 'Seç: Takım Çağrısı bu arkadaşı çeker'; row.addEventListener('click', e => { if (e.target.closest('button')) return; party.sel = party.sel === r.pid ? '' : r.pid; party.key = ''; }); }
         if (r.pid !== game.pid && game.party.id === game.pid) row.append(btn('Çıkar', () => { partyOut({ t: 'kick', to: r.pid }); party.key = ''; }));
         else row.append(mk('span', ''));
         const bar = mk('i', null, 'bar'), fill = mk('b'); fill.style.width = r.hp + '%'; bar.append(fill); row.append(bar); roster.append(row);
