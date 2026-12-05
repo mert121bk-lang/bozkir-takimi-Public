@@ -118,6 +118,23 @@ html.fs #npc-depot { top:8px; }
 #dodge-btn.cd{filter:grayscale(.8) brightness(.7);box-shadow:none}
 @media (pointer:fine){#dodge-btn{width:50px;height:50px;right:auto;left:calc(50% + 352px);bottom:20px}}
 @media (pointer:coarse){#dodge-btn{bottom:190px}}
+@media (pointer:coarse) and (orientation:landscape){#dodge-btn{bottom:60px;top:auto;right:212px;width:52px;height:52px}}
+#touch-acts{position:fixed;z-index:40;display:flex;gap:6px;right:calc(max(16px,env(safe-area-inset-right,0px)) + 64px);bottom:198px}
+#touch-acts button{width:46px;height:46px;border-radius:50%;border:1.5px solid #c9a35a;background:radial-gradient(#3a2f1c,#18130b);color:#ffe9b8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;touch-action:none}
+#touch-acts button span{font-size:17px;line-height:1}
+#touch-acts button small{font-size:8.5px;opacity:.9;white-space:nowrap}
+#touch-acts button.on{border-color:#8dffb0;box-shadow:0 0 10px rgba(120,255,160,.55)}
+#touch-acts button.ready{border-color:#ff7a4d;box-shadow:0 0 12px rgba(255,120,70,.8);animation:zerkp 1s infinite}
+@keyframes zerkp{50%{transform:scale(1.08)}}
+@media (orientation:landscape){#touch-acts{bottom:63px;top:auto;right:270px}}
+@media (max-height:520px){
+  #mq-dlg{top:8px !important;bottom:auto !important;padding:10px 14px 10px !important;width:min(600px,calc(100vw - 32px)) !important}
+  #mq-dlg h3{font-size:16px;margin:0 0 4px}
+  #mq-dlg p{font-size:13px;line-height:1.4;margin:4px 0 6px;max-height:28vh;overflow-y:auto}
+  #mq-dlg .goal{font-size:12px}
+  #mq-dlg .row{margin-top:6px}
+  #mq-dlg button{padding:6px 12px;font-size:13px}
+}
 @media (max-width: 600px) and (orientation: portrait) {
   /* Telefon dikey: çanta tam genişlikte üstte, karakter ve giyilenler altında */
   html #inv-win .inv, html.fs #inv-win .inv { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
@@ -17160,7 +17177,32 @@ function boot(saved) {
     const b = document.createElement('button'); b.type = 'button'; b.id = 'dodge-btn'; b.title = 'Kaçış (Shift): kısa atılma, bu sırada hasar almazsın';
     b.innerHTML = '<span>⟫</span><small>Kaçış</small>'; document.body.appendChild(b);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doDodge(); });
-    const tick = () => { const cd = game.dodgeCd > 0 ? game.dodgeCd : 0; b.classList.toggle('cd', cd > 0); b.querySelector('small').textContent = cd > 0 ? cd.toFixed(1) + ' sn' : (matchMedia('(pointer: coarse)').matches ? 'Kaçış' : 'Shift'); const busy = invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden; b.hidden = loading || naming || busy; const fab = $('chat-fab'); if (fab) fab.style.visibility = busy && innerWidth < 700 ? 'hidden' : ''; requestAnimationFrame(tick); };
+    const tick = () => { const cd = game.dodgeCd > 0 ? game.dodgeCd : 0; b.classList.toggle('cd', cd > 0); b.querySelector('small').textContent = cd > 0 ? cd.toFixed(1) + ' sn' : (matchMedia('(pointer: coarse)').matches ? 'Kaçış' : 'Shift'); const busy = invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden; b.hidden = loading || naming || busy; const fab = $('chat-fab'); if (fab) fab.style.visibility = busy && (innerWidth < 700 || matchMedia('(pointer: coarse)').matches) ? 'hidden' : ''; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  // Dokunmatik hızlı tuşlar: oto saldırı, sonraki hedef, zerk (klavyedeki R / Z / Tab karşılığı)
+  {
+    const box = document.createElement('div'); box.id = 'touch-acts'; document.body.appendChild(box);
+    box.innerHTML = '<button type="button" data-ta="auto"><span>⚔</span><small>Oto</small></button><button type="button" data-ta="target"><span>◎</span><small>Hedef</small></button><button type="button" data-ta="zerk"><span>✹</span><small>Zerk</small></button>';
+    box.addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-ta]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+      const k = b.dataset.ta;
+      if (k === 'auto') toggleAuto(); else if (k === 'target') targetNext(game); else if (k === 'zerk') { if (!activateZerk(game)) drinkZerkPotion(game); }
+      updatePanel();
+    });
+    const coarse = matchMedia('(pointer: coarse)');
+    const tick = () => {
+      const busy = invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden;
+      box.hidden = !coarse.matches || loading || naming || busy;
+      if (!box.hidden) {
+        box.children[0].classList.toggle('on', !!game.auto);
+        box.children[0].querySelector('small').textContent = game.auto ? 'Oto: Açık' : 'Oto';
+        const z = box.children[2], ready = zerkReady(game);
+        z.classList.toggle('ready', ready); z.classList.toggle('on', game.zerkT > 0);
+        z.querySelector('small').textContent = game.zerkT > 0 ? Math.ceil(game.zerkT) + ' sn' : ready ? 'Hazır!' : '%' + Math.floor(game.zerk || 0);
+      }
+      requestAnimationFrame(tick);
+    };
     requestAnimationFrame(tick);
   }
   window.__hitStop = dt => { if (hitStop <= 0) return dt; hitStop -= dt; return dt * 0.15; };
@@ -18087,7 +18129,7 @@ function boot(saved) {
       f.life ??= f.t;
       const age = f.life - f.t;
       ctx.globalAlpha = Math.min(1, f.t / 0.4);
-      const size = Math.min(f.size || 24, w / 16, h / 17) * (1 + Math.max(0, 0.2 - age) * 1.6);
+      const size = Math.min(f.size || 24, w / (w < 700 ? 21 : 16), h / (h < 500 ? 20 : 17)) * (1 + Math.max(0, 0.2 - age) * 1.6);
       label(f.text, w / 2, line, f.color, size, '"Alegreya SC", Georgia, serif');
       ctx.globalAlpha = 1;
       line += size + 10;
@@ -20985,7 +21027,7 @@ function boot(saved) {
   try { guideCollapsed = localStorage.getItem('bozkir-ilk-macera') === 'small'; } catch {}
   function updateFirstGuide() {
     const next = !loading && !naming && tourState !== 'on' && firstAdventure(game);
-    guideBox.hidden = !next || game.alphaReward === 1;
+    guideBox.hidden = !next || game.alphaReward === 1 || !!document.getElementById('mq-dlg');   // ana görev konuşması açıkken rehber üst üste binmesin
     if (!next) { guideWaypoint = null; return; }
     guideWaypoint = !guideCollapsed ? next.target || null : null;
     const key = [next.step, next.title, next.detail, next.action, next.cta, !!guideWaypoint, guideCollapsed].join('|');
@@ -23520,7 +23562,7 @@ function boot(saved) {
     const all = [...offers.map(L => ({ L, kind: 'offer' })), ...mine.map(L => ({ L, kind: 'mine' })), ...wares.map(L => ({ L, kind: 'ware' }))];
     const sel = all.find(e => e.L.id === mSel);
     if (!sel) mSel = '';
-    let detail = '<p class="hint">Bir eşyanın üstüne gel: adı, artısı, özellikleri ve fiyatı görünür. Eşyaya tıklayınca seçilir; satın alma düğmesi burada çıkar.</p>';
+    let detail = '<p class="hint">Satın almak için bir eşyaya dokun (bilgisayarda üstüne gelince özellikleri görünür); satın alma düğmesi burada çıkar.</p>';
     if (sel) {
       const L = sel.L, can = game.gold >= L.price;
       const action = ro ? '' : sel.kind === 'offer' ? `<div class="row"><button type="button" class="main" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Kabul et (${fmt(L.price)} altın)</button><button type="button" data-mdecline="${L.id}">Reddet</button></div>`
