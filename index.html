@@ -118,6 +118,23 @@ html.fs #npc-depot { top:8px; }
 #dodge-btn.cd{filter:grayscale(.8) brightness(.7);box-shadow:none}
 @media (pointer:fine){#dodge-btn{width:50px;height:50px;right:auto;left:calc(50% + 352px);bottom:20px}}
 @media (pointer:coarse){#dodge-btn{bottom:190px}}
+@media (max-width: 600px) and (orientation: portrait) {
+  /* Telefon dikey: çanta tam genişlikte üstte, karakter ve giyilenler altında */
+  html #inv-win .inv, html.fs #inv-win .inv { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  html #inv-win .inv-bag, html #inv-win .inv-doll { grid-column: 1 !important; grid-row: auto !important; min-width: 0; }
+  html #inv-win .inv .bag, html.fs #inv-win .inv .bag { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; gap: 3px; }
+  html #inv-win.win, html.fs #inv-win.win { max-height: calc(100dvh - 150px); overflow-y: auto; }
+  html #inv-win .sheet-head { padding-right: 46px; }
+  html #inv-win .inv .bag > * { min-width: 0 !important; width: auto !important; max-width: none !important; min-height: 0 !important; height: auto !important; aspect-ratio: 1 / 1.15 !important; }
+}
+#market .sellgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:4px 0 8px}
+#market .sellgrid button{aspect-ratio:1;padding:2px;border-radius:6px;border:1px solid var(--r,#555);background:#14131b;display:flex;align-items:center;justify-content:center}
+#market .sellgrid button.sel{box-shadow:0 0 0 2px #ffd86a inset}
+#market .sellgrid img{width:100%;max-width:40px;height:auto}
+#market .sellbox{border:1px solid #6a5636;border-radius:8px;padding:8px;margin-bottom:8px;background:rgba(255,220,150,.05)}
+#market .sellbox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+#market .sellbox input{width:110px}
+#market .sellbox .big{font-size:15px;padding:8px 16px;font-weight:700}
 #mq-dlg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:150;width:min(620px,calc(100vw - 32px));background:linear-gradient(#2a2418f5,#17130df5);border:1px solid #c9a35a;border-radius:10px;padding:16px 18px 14px;color:#f3e7cf;box-shadow:0 10px 40px #000a}
 #mq-dlg .act{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a35a}
 #mq-dlg h3{margin:2px 0 6px;font:700 20px var(--display,serif);color:#ffe08a}
@@ -17143,7 +17160,7 @@ function boot(saved) {
     const b = document.createElement('button'); b.type = 'button'; b.id = 'dodge-btn'; b.title = 'Kaçış (Shift): kısa atılma, bu sırada hasar almazsın';
     b.innerHTML = '<span>⟫</span><small>Kaçış</small>'; document.body.appendChild(b);
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doDodge(); });
-    const tick = () => { const cd = game.dodgeCd > 0 ? game.dodgeCd : 0; b.classList.toggle('cd', cd > 0); b.querySelector('small').textContent = cd > 0 ? cd.toFixed(1) + ' sn' : (matchMedia('(pointer: coarse)').matches ? 'Kaçış' : 'Shift'); b.hidden = loading || naming; requestAnimationFrame(tick); };
+    const tick = () => { const cd = game.dodgeCd > 0 ? game.dodgeCd : 0; b.classList.toggle('cd', cd > 0); b.querySelector('small').textContent = cd > 0 ? cd.toFixed(1) + ' sn' : (matchMedia('(pointer: coarse)').matches ? 'Kaçış' : 'Shift'); const busy = invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden; b.hidden = loading || naming || busy; const fab = $('chat-fab'); if (fab) fab.style.visibility = busy && innerWidth < 700 ? 'hidden' : ''; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   window.__hitStop = dt => { if (hitStop <= 0) return dt; hitStop -= dt; return dt * 0.15; };
@@ -22150,12 +22167,20 @@ function boot(saved) {
     if (t.matches('[data-mkfilter]')) { mkFilter = MAT_KEYS.includes(t.value) ? t.value : ''; updatePanel(); }
     else if (t.dataset.mk) mkForm[t.dataset.mk] = t.dataset.mk === 'k' ? t.value : t.value;
   });
-  $('market').addEventListener('input', e => { const t = e.target; if (t.dataset.mk && t.dataset.mk !== 'k') mkForm[t.dataset.mk] = t.value; });
+  $('market').addEventListener('input', e => { const t = e.target; if (t.dataset.mk && t.dataset.mk !== 'k') mkForm[t.dataset.mk] = t.value; if ('mpin' in t.dataset) { const v = Math.floor(+t.value); if (v >= 1 && v <= PRICE_MAX) sellPrice = v; } });
+  $('market').addEventListener('change', e => { if ('mpin' in e.target.dataset) updatePanel(); });
   $('market').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b?.dataset.msel) { mSel = mSel === b.dataset.msel ? '' : b.dataset.msel; updatePanel(); return; }
     if (!b || !canTrade()) return;
     if (b.dataset.mklist !== undefined) { createMatListing(mkForm.k, Math.floor(+mkForm.n), Math.floor(+mkForm.p)); return; }
+    if (b.dataset.msell !== undefined) { const id = +b.dataset.msell; sellSel = sellSel === id ? 0 : id; sellPrice = 0; updatePanel(); return; }
+    if (b.dataset.mprice) { sellPrice = Math.max(1, Math.min(PRICE_MAX, Math.round(sellPrice * +b.dataset.mprice))); updatePanel(); return; }
+    if (b.dataset.msellgo !== undefined) {
+      const hm = game.members[0], it = hm.bag.find(x => x.id === sellSel), why = listBlock(game, hm, it, sellPrice);
+      if (why) { marketNote(why); return; }
+      createListing(hm, it, sellPrice, null); sellSel = 0; sellPrice = 0; return;
+    }
     if (b.dataset.mbuy) { const L = net.open.find(x => x.id === b.dataset.mbuy); if (L) buyListing(L); }
     else if (b.dataset.mcancel) closeListing(b.dataset.mcancel, 'cancel');
     else if (b.dataset.mdecline) closeListing(b.dataset.mdecline, 'decline');
@@ -23478,7 +23503,7 @@ function boot(saved) {
     return `<div class="ware" style="--r:${RARITIES[L.item.rarity].color}"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="48" height="48">
       <div><b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small><small>${linesOf(L.item).map(lineHTML).join(' · ')}</small><small>Seviye ${L.item.level} · ${fmt(L.price)} altın</small></div>${button}</div>`;
   }
-  let mSel = '', mkFilter = '';
+  let mSel = '', mkFilter = '', sellSel = 0, sellPrice = 0;
   const mkForm = { k: 'cevher', n: 10, p: 500 };
   const tipOf = (L, to) => `<b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small>${linesOf(L.item).map(l => `<small>${lineHTML(l)}</small>`).join('')}<small>Seviye ${L.item.level} · ${fmt(L.price)} altın${L.sn ? ' · ' + esc(L.sn) : ''}${to || ''}</small>`;
   const slotHTML = (L, to) => `<button type="button" class="mslot${mSel === L.id ? ' sel' : ''}" style="--r:${RARITIES[L.item.rarity].color}" data-msel="${L.id}" data-tip="${esc(`<div style="--r:${RARITIES[L.item.rarity].color}">${tipOf(L, to)}</div>`)}" aria-label="${esc(itemName(L.item))}, ${fmt(L.price)} altın"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="44" height="44"><i>${fmt(L.price)}</i></button>`;
@@ -23502,11 +23527,23 @@ function boot(saved) {
         : sel.kind === 'mine' ? `<button type="button" data-mcancel="${L.id}">Geri al</button>` : `<button type="button" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Satın al (${fmt(L.price)} altın)</button>`;
       detail = listingHTML(L, action).replace('<small>Seviye', `<small>${sel.kind === 'mine' ? (L.to ? 'Takas teklifi' : 'Tezgahta') + ' · ' : sel.kind === 'offer' ? 'Takas teklifi · ' : ''}Seviye`);
     }
+    // Kolay satış: çantadaki eşyalar burada; dokun, önerilen fiyatı istersen değiştir, tek tuşla tezgaha koy
+    const hm = game.members[0], sellable = hm.bag.filter(it => !it.starter && !it.exp);
+    const sItem = sellable.find(it => it.id === sellSel) || null;
+    if (!sItem) sellSel = 0;
+    const sugg = it => Math.max(1, Math.round(itemValue(it) * 3 / 10) * 10);
+    if (sItem && !sellPrice) sellPrice = sugg(sItem);
+    const sellHTML = ro ? '' : `<p><b>Eşya sat</b> · eşyaya dokun, fiyatı onayla</p>
+      ${sellable.length ? `<div class="sellgrid">${sellable.map(it => `<button type="button" data-msell="${it.id}" class="${sellSel === it.id ? 'sel' : ''}" style="--r:${RARITIES[it.rarity].color}" title="${esc(itemName(it))}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="${esc(itemName(it))}"></button>`).join('')}</div>` : '<p class="hint">Çantanda satılabilir eşya yok.</p>'}
+      ${sItem ? `<div class="sellbox"><b style="color:${RARITIES[sItem.rarity].color}">${esc(itemName(sItem))}</b><small style="display:block">${bonusText(sItem)} · Seviye ${sItem.level} · önerilen ${fmt(sugg(sItem))} altın</small>
+        <div class="row"><button type="button" data-mprice="0.8">−%20</button><button type="button" data-mprice="0.9">−%10</button><input type="number" min="1" max="${PRICE_MAX}" data-mpin value="${sellPrice}"><button type="button" data-mprice="1.1">+%10</button><button type="button" data-mprice="1.25">+%25</button></div>
+        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>Tezgaha koy · ${fmt(sellPrice)} altın</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
     return `${ro ? '<p><strong class="warn">Bu sayfada yazma iznin yok; pazarı yalnızca izleyebilirsin. Sayfa sahibi seni Paylaş menüsünden “Düzenleyici” olarak eklemeli.</strong></p>' : ''}
       ${pending ? `<p>${pending} alışveriş tamamlanıyor…</p>` : ''}
+      ${sellHTML}
       ${sel ? `<div class="stock">${detail}</div>` : detail}
       ${offers.length ? `<p><b>Sana gelen takas teklifleri</b></p><div class="mgrid">${offers.map(L => slotHTML(L, ' · takas teklifi')).join('')}</div>` : ''}
-      <p><b>Senin tezgahın</b> (${mine.length}/${MARKET_MAX}). Satmak için envanterde eşyaya tıkla.</p>
+      <p><b>Senin tezgahın</b> (${mine.length}/${MARKET_MAX}). Geri almak için eşyaya dokun.</p>
       ${mine.length ? `<div class="mgrid">${mine.map(L => slotHTML(L, L.to ? ' · takas teklifi' : ' · tezgahta')).join('')}</div>` : ''}
       <p><b>Diğer oyuncuların tezgahları</b>${sellers.size ? '' : ': şu an satılık eşya yok.'}</p>
       ${[...sellers.values()].map(list => `<p class="stall-name">${esc(list[0].sn)} tezgahı</p><div class="mgrid">${list.map(L => slotHTML(L)).join('')}</div>`).join('')}
