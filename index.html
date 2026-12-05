@@ -107,6 +107,11 @@ html.fs #npc-depot { top:8px; }
 #book-panel::before{content:"◈  MACERA DEFTERİ"}
 #adv-panel::before{content:"⚔  MACERA GÜNLÜĞÜ"}
 #guild-panel::before{content:"⇄  TAKAS"}
+#market .mkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+#market .mkrow input{width:84px}
+#market .mktable{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+#market .mkline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.05)}
+#market .mkline small{display:block;opacity:.75}
 #mq-dlg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:150;width:min(620px,calc(100vw - 32px));background:linear-gradient(#2a2418f5,#17130df5);border:1px solid #c9a35a;border-radius:10px;padding:16px 18px 14px;color:#f3e7cf;box-shadow:0 10px 40px #000a}
 #mq-dlg .act{font:600 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a35a}
 #mq-dlg h3{margin:2px 0 6px;font:700 20px var(--display,serif);color:#ffe08a}
@@ -4660,7 +4665,7 @@ const emptyGame = () => ({
   bags: [], wardrobe: [], wardExp: {}, appearancePerks: {}, spirit:null, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
   pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, pending: {}, mail: [],
   chests: [], chestId: 1, openId: null, instantLoot: false,
-  par: 0, parXp: 0, han: [], petKills: {}, riftKeys: 1, rift: null, towerTry: { day: '', n: 0 }, guild: null, dailyDay: '', parena: { day: '', stage: 0, tries: 0 }, sn: { id: -1, pts: 0, claimed: 0 }, story: 0, streak: { day: '', n: 0 }, seenAt: 0, away: null, book: {}, bossBook: {}, title: '', lg: { key: weekKey(), n: 0, pk: '', pn: 0 }, lgClaim: prevWeekKey(), pvp: { w: 0, l: 0, honor: 0, spent: 0, wk: { key: weekKey(), n: 0, pk: '', pn: 0 }, mo: { key: monthKey(), n: 0, pk: '', pn: 0 } }, wkClaim: prevWeekKey(), quest: null, dungeonQ: [false,false,false,false], ach: {}, stat: { bosses: 0, war: 0, world: 0, questAll: 0, rift: 0, riftBest: 0, riftSet: 0, towerBest: 0, hizBest: 0, rushBest: 0, wkBoss: 0, rare: 0, uniq: 0, daily: 0 }, honorKing: false, flag: false, duel: null, challenge: null, out: [], duelSeen: {}, recallTo: null, parGiven: 0, depot: [], vault: 0, friends: [], capes: [], capeExp: {}, itemExp: {}, capeKey: null, apets: {}, apet: null, hide: {}, dbags: [], sTitles: [], sTitle: '', contact: new Map(), clk: DAY_LEN * 0.2, hid: { day: '', got: [] }, mats: { ot: 0, cevher: 0, kristal: 0 }, nodeT: {}
+  par: 0, parXp: 0, han: [], petKills: {}, riftKeys: 1, rift: null, towerTry: { day: '', n: 0 }, guild: null, dailyDay: '', parena: { day: '', stage: 0, tries: 0 }, sn: { id: -1, pts: 0, claimed: 0 }, story: 0, streak: { day: '', n: 0 }, seenAt: 0, away: null, book: {}, bossBook: {}, title: '', lg: { key: weekKey(), n: 0, pk: '', pn: 0 }, lgClaim: prevWeekKey(), pvp: { w: 0, l: 0, honor: 0, spent: 0, wk: { key: weekKey(), n: 0, pk: '', pn: 0 }, mo: { key: monthKey(), n: 0, pk: '', pn: 0 } }, wkClaim: prevWeekKey(), quest: null, dungeonQ: [false,false,false,false], ach: {}, stat: { bosses: 0, war: 0, world: 0, questAll: 0, rift: 0, riftBest: 0, riftSet: 0, towerBest: 0, hizBest: 0, rushBest: 0, wkBoss: 0, rare: 0, uniq: 0, daily: 0 }, honorKing: false, flag: false, duel: null, challenge: null, out: [], duelSeen: {}, recallTo: null, parGiven: 0, depot: [], vault: 0, friends: [], capes: [], capeExp: {}, itemExp: {}, capeKey: null, apets: {}, apet: null, hide: {}, dbags: [], sTitles: [], sTitle: '', contact: new Map(), clk: DAY_LEN * 0.2, hid: { day: '', got: [] }, mats: { ot: 0, cevher: 0, kristal: 0, deri: 0, ruh: 0 }, gxp: 0, cxp: 0, nodeT: {}
 });
 const heroState = () => ({ targetId: null, engagedId: null, dest: null, heading: -Math.PI / 2, state: 'Hazır' });
 
@@ -7273,25 +7278,66 @@ const seededSpots = (seed, n, test) => {
   }
   return out;
 };
-const HIDDEN_SPOTS = [...seededSpots(4401, 12), { x: 6200, y: 23500 }, { x: 15200, y: 23300 }, { x: 24600, y: 23700 }];
-const MAT_KEYS = ['ot', 'cevher', 'kristal'], MAT_NAMES = { ot: 'Şifa otu', cevher: 'Ham cevher', kristal: 'Kadim kristal' };
-const NODE_SPOTS = [...seededSpots(8802, 42).map((p, i) => ({ ...p, mat: MAT_KEYS[i % 2] })), ...Array.from({ length: 12 }, (_, i) => ({ x: 2600 + i * 2200, y: i % 2 ? 24300 : 22700, mat: i % 3 ? 'kristal' : 'cevher' }))];
+// Ötüken tarafı Kaşgar'ın aynadaki eşidir: gizli sandıklar ve toplama noktaları oraya da yansıtılır
+const mirrorSpots = list => list.map(p => ({ ...p, x: mirrorX(p.x) }));
+const HIDDEN_BASE = [...seededSpots(4401, 12), { x: 6200, y: 23500 }, { x: 15200, y: 23300 }, { x: 24600, y: 23700 }];
+const HIDDEN_SPOTS = [...HIDDEN_BASE, ...mirrorSpots(HIDDEN_BASE)];
+// deri: hayvanlardan düşer · ruh: boss ve nadir canavarlardan düşer
+const MAT_KEYS = ['ot', 'cevher', 'kristal', 'deri', 'ruh'], MAT_NAMES = { ot: 'Şifa otu', cevher: 'Ham cevher', kristal: 'Kadim kristal', deri: 'Hayvan derisi', ruh: 'Ruh taşı' };
+const NODE_MATS = ['ot', 'cevher', 'kristal'];
+const NODE_BASE = [...seededSpots(8802, 42).map((p, i) => ({ ...p, mat: NODE_MATS[i % 2] })), ...Array.from({ length: 12 }, (_, i) => ({ x: 2600 + i * 2200, y: i % 2 ? 24300 : 22700, mat: i % 3 ? 'kristal' : 'cevher' }))];
+const NODE_SPOTS = [...NODE_BASE, ...mirrorSpots(NODE_BASE)];
+const BEAST_KINDS = ['kurt', 'ayi', 'domuz', 'yeti', 'drake', 'harpi', 'akrep', 'orumcek'];
+// Ustalık: toplayıcılık ve zanaat 1-50 seviye. Toplayıcılık her 10 seviyede +1 ürün, zanaatta seviye başına %1 çift ürün şansı
+const craftLvOf = xp => Math.min(50, 1 + Math.floor(Math.sqrt((xp || 0) / 4)));
+const craftXpAt = lv => (lv - 1) * (lv - 1) * 4;
+function giveMat(g, k, n, x, y) {
+  if (!MAT_KEYS.includes(k) || n <= 0) return;
+  g.mats[k] = Math.min(999, (g.mats[k] || 0) + n);
+  if (x !== undefined) g.fx.push({ type: 'text', x, y: y - 30, text: `+${n} ${MAT_NAMES[k]}`, color: '#a8f0b0', size: 14, t: 1.4 });
+}
+function matDrop(g, mob) {
+  if (mob.rift && !mob.dungeon) return;
+  const k = mob.kind || '';
+  if (BEAST_KINDS.includes(k) && Math.random() < 0.14) giveMat(g, 'deri', 1 + (Math.random() < 0.25 ? 1 : 0), mob.x, mob.y);
+  if (mob.boss) giveMat(g, 'ruh', mob.world ? 4 : 1 + (Math.random() < 0.5 ? 1 : 0), mob.x, mob.y - 14);
+  else if (mob.rare) giveMat(g, 'ruh', 1, mob.x, mob.y - 14);
+}
 const GATHER_CD = 150, NODE_REACH = 75;
 const CRAFTS = [
   { key: 'ozu', name: 'Şifa özü', cost: { ot: 4 }, info: '4 can ve 4 mana iksiri' },
+  { key: 'eritme', name: 'Cevher eritme', cost: { cevher: 5 }, info: '1 maden (+ basmak için)' },
   { key: 'zerk', name: 'Öfke özü', cost: { cevher: 6 }, info: '1 Zerk iksiri' },
-  { key: 'bereket', name: 'Bereket tozu', cost: { ot: 3, cevher: 3, kristal: 3 }, info: '1 Tecrübe parşömeni' },
-  { key: 'elmas', name: 'Kristal kesimi', cost: { kristal: 8 }, info: '5 elmas' }
+  { key: 'tamir', name: 'Tamir takımı', cost: { deri: 4, cevher: 3 }, info: 'Giyili bütün eşyaları anında tamir eder', lv: 3 },
+  { key: 'bereket', name: 'Bereket tozu', cost: { ot: 3, cevher: 3, kristal: 3 }, info: '1 Tecrübe parşömeni', lv: 5 },
+  { key: 'tilsim', name: 'Tılsım dokuma', cost: { kristal: 4, deri: 3 }, info: '1 tılsım', lv: 10 },
+  { key: 'elmas', name: 'Kristal kesimi', cost: { kristal: 8 }, info: '5 elmas', lv: 10 },
+  { key: 'anahtar', name: 'Yarık anahtarı', cost: { kristal: 5, ruh: 2 }, info: '1 Gök Yarığı anahtarı', lv: 18 },
+  { key: 'ruhozu', name: 'Ruh iksiri', cost: { ruh: 3, ot: 6 }, info: '2 Zerk iksiri ve 2 Tecrübe parşömeni', lv: 25 }
 ];
-const canCraft = (g, c) => Object.entries(c.cost).every(([k, n]) => (g.mats[k] || 0) >= n);
+const craftLv = g => craftLvOf(g.cxp), gatherLv = g => craftLvOf(g.gxp);
+const canCraft = (g, c) => craftLv(g) >= (c.lv || 1) && Object.entries(c.cost).every(([k, n]) => (g.mats[k] || 0) >= n);
 function craft(g, key) {
   const c = CRAFTS.find(q => q.key === key);
   if (!c || !canCraft(g, c)) return false;
+  if (key === 'tamir' && !g.members[0].gear) return false;
   for (const [k, n] of Object.entries(c.cost)) g.mats[k] -= n;
-  if (key === 'ozu') { g.potions.hp = Math.min(POTION_MAX, g.potions.hp + 4); g.potions.mp = Math.min(POTION_MAX, g.potions.mp + 4); }
-  else if (key === 'zerk') g.zerkPots = Math.min(99, g.zerkPots + 1);
-  else if (key === 'bereket') g.scrolls.tecrube = Math.min(99, (g.scrolls.tecrube || 0) + 1);
-  else if (key === 'elmas') g.gems += 5;
+  const lv0 = craftLv(g), twice = key !== 'tamir' && Math.random() < lv0 * 0.01;
+  for (let i = twice ? 2 : 1; i > 0; i--) {
+    if (key === 'ozu') { g.potions.hp = Math.min(POTION_MAX, g.potions.hp + 4); g.potions.mp = Math.min(POTION_MAX, g.potions.mp + 4); }
+    else if (key === 'zerk') g.zerkPots = Math.min(99, g.zerkPots + 1);
+    else if (key === 'bereket') g.scrolls.tecrube = Math.min(99, (g.scrolls.tecrube || 0) + 1);
+    else if (key === 'elmas') g.gems += 5;
+    else if (key === 'eritme') g.ores = Math.min(ORE_MAX, g.ores + 1);
+    else if (key === 'tilsim') g.talismans = Math.min(TALISMAN_MAX, g.talismans + 1);
+    else if (key === 'anahtar') addRiftKey(g, 1);
+    else if (key === 'ruhozu') { g.zerkPots = Math.min(99, g.zerkPots + 2); g.scrolls.tecrube = Math.min(99, (g.scrolls.tecrube || 0) + 2); }
+    else if (key === 'tamir') for (const m of g.members) for (const it of Object.values(m.gear || {})) if (it && hasDur(it)) it.dur = it.maxDur;
+  }
+  g.cxp = Math.min(1e7, (g.cxp || 0) + 2 * Object.values(c.cost).reduce((a, n) => a + n, 0));
+  const h = g.members[0];
+  if (twice) g.fx.push({ type: 'text', x: h.x, y: h.y - 70, text: 'Usta işi: çift ürün!', color: '#ffe08a', size: 16, t: 1.4 });
+  if (craftLv(g) > lv0) g.fx.push({ type: 'banner', text: `Zanaat ustalığı ${craftLv(g)}. seviye`, color: '#a8f0b0', size: 21, t: 2.6 });
   return true;
 }
 function wildTick(g, dt) {
@@ -7317,9 +7363,11 @@ function wildTick(g, dt) {
   NODE_SPOTS.forEach((sp, i) => {
     if (g.nodeT[i] > 0 || Math.hypot(h.x - sp.x, h.y - sp.y) > NODE_REACH) return;
     g.nodeT[i] = GATHER_CD;
-    const n = 1 + (Math.random() < 0.4 ? 1 : 0);
-    g.mats[sp.mat] = Math.min(999, (g.mats[sp.mat] || 0) + n);
-    g.fx.push({ type: 'text', x: sp.x, y: sp.y - 30, text: `+${n} ${MAT_NAMES[sp.mat]}`, color: '#a8f0b0', size: 15, t: 1.6 });
+    const lv0 = gatherLv(g), n = 1 + (Math.random() < 0.4 ? 1 : 0) + Math.floor(lv0 / 10);
+    giveMat(g, sp.mat, n, sp.x, sp.y);
+    if (lv0 >= 20 && sp.mat !== 'kristal' && Math.random() < 0.08) giveMat(g, 'kristal', 1, sp.x, sp.y - 18);
+    g.gxp = Math.min(1e7, (g.gxp || 0) + (sp.mat === 'kristal' ? 3 : 2));
+    if (gatherLv(g) > lv0) g.fx.push({ type: 'banner', text: `Toplayıcılık ${gatherLv(g)}. seviye`, color: '#a8f0b0', size: 21, t: 2.6 });
   });
 }
 
@@ -7398,7 +7446,7 @@ function kill(g, mob) {
     if (mob.boss && g.rift?.den) g.rift.stage = 'victory';
     return;
   }
-  if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); mqKill(g, mob); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
+  if (mob.world) { g.mobs = g.mobs.filter(m => m !== mob); g.kills++; g.stat.bosses++; g.stat.world++; addRiftKey(g, 1); questKill(g, true); mqKill(g, mob); matDrop(g, mob); zerkFill(g, ZERK_BOSS); g.wbKiller = wbIndex(mob.world); bossHonor(g, 'world', mob.x, mob.y); worldBossFalls(g, mob); return; }
   mob.dead = mob.rift && !mob.den ? Infinity : mob.rare ? RARE_RESPAWN : mob.warGuard ? WAR_GUARD_RESPAWN : 9; mob.aggro = null; mob.hp = 0; mob.stun = 0; mob.poison = null;
   mob.fall = FALL_T; mob.stag = 0; mob.tl = null; mob.fallDir = Math.cos(mob.hitAng || 0) >= 0 ? 1 : -1;
   g.fx.push({ type: 'shatter', x: mob.x, y: mob.y, ...lookOf(mob), big: !!mob.boss, seed: nextSeed(g), t: mob.boss ? 1.1 : 0.7 });
@@ -7408,7 +7456,7 @@ function kill(g, mob) {
   g.kills++; if (mob.rift && g.rift && !mob.boss) { g.rift.kills++; if (!g.rift.tower) { leagueScore(g, 1); riftDrop(g, 0.004 * g.rift.tier); } }
   if (!mob.boss && mob.kind) g.book[mob.kind] = Math.min(1e6, (g.book[mob.kind] || 0) + 1);
   else if (mob.boss && mob.stats?.name && Object.keys(g.bossBook).length < 400) g.bossBook[mob.stats.name] = true;
-  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); mqKill(g, mob); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
+  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); mqKill(g, mob); matDrop(g, mob); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
   for (const k of new Set(g.members.map(m => m.look?.pet).filter(Boolean))) g.petKills[k] = Math.min(1e6, (g.petKills[k] || 0) + 1);
   const gold = Math.round(goldDrop(g, mob) * siegeBonus(g) * fortune(g, 'servet') * eventMult('gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
   if (mob.rare) { g.gems += 1; g.stat.rare = (g.stat.rare || 0) + 1; g.fx.push({ type: 'banner', text: kindOf(mob).name + ' yenildi: +1 elmas', color: '#ffe08a', size: 22, t: 2.6 }); }
@@ -8262,7 +8310,26 @@ function claimWorldBoss(g, random = Math.random) {
 // Satışa konan eşya oyuncunun kaydında emanette durur (escrow); satılınca parası alınır, iptal edilince geri döner.
 // Alırken para önce ayrılır (pending); eşya gelmezse geri verilir. Gelen eşya değerleri sınırlar içine çekilir.
 const MARKET_MAX = 10, PRICE_MAX = 999999, MAIL_MAX = 20;
-const inMarket = e => dist(e, MARKET) < MARKET.r;
+// Ötüken'de pazar Tüccar'ın önündeki meydandır
+const MARKET2 = { x: TOWN2.x + 120 * TK, y: TOWN2.y + 150 * TK, r: Math.round(140 * TK) };
+const inMarket = e => dist(e, MARKET) < MARKET.r || dist(e, MARKET2) < MARKET2.r;
+const isMatLot = m => !!m && MAT_KEYS.includes(m.k) && Number.isInteger(m.n) && m.n >= 1 && m.n <= 999;
+const matLabel = m => `${m.n} ${MAT_NAMES[m.k]}`;
+function listMatBlock(g, k, n, price) {
+  if (!inMarket(g.members[0])) return 'Pazar meydanına git';
+  if (!MAT_KEYS.includes(k)) return 'Malzeme seç';
+  if (!Number.isInteger(n) || n < 1 || n > (g.mats[k] || 0)) return 'Elinde o kadar ' + MAT_NAMES[k] + ' yok';
+  if (Object.keys(g.escrow).length >= MARKET_MAX) return `En fazla ${MARKET_MAX} ilan açılabilir`;
+  if (!Number.isInteger(price) || price < 1 || price > PRICE_MAX) return 'Fiyat 1 ile 999.999 arasında olmalı';
+  return '';
+}
+function listMat(g, k, n, price, random = Math.random) {
+  if (listMatBlock(g, k, n, price)) return null;
+  const lid = newPid(random) + Date.now().toString(36);
+  g.mats[k] -= n;
+  g.escrow[lid] = { mat: { k, n }, price, to: null };
+  return { lid, mat: { k, n }, price };
+}
 const newPid = (random = Math.random) => Array.from({ length: 14 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(random() * 36)]).join('');
 const isPid = v => typeof v === 'string' && /^[a-z0-9]{8,24}$/.test(v);
 const isLid = v => typeof v === 'string' && /^[a-z0-9]{8,40}$/.test(v);
@@ -8289,6 +8356,7 @@ function listItem(g, m, id, price, to = null, random = Math.random) {
 function unlistItem(g, lid) {
   const e = g.escrow[lid];
   if (!e) return false;
+  if (e.mat) { g.mats[e.mat.k] = Math.min(999, (g.mats[e.mat.k] || 0) + e.mat.n); delete g.escrow[lid]; return true; }
   const owner = g.members.find(m => m.bag.length < BAG_SIZE);
   if (owner) owner.bag.push(e.item); else if (g.mail.length < MAIL_MAX) g.mail.push(e.item); else return false;
   delete g.escrow[lid];
@@ -8323,9 +8391,15 @@ function netItem(g, raw) {
   it.id = g.nextId++;
   return it;
 }
-function receivePurchase(g, lid, raw) {
+function receivePurchase(g, lid, raw, mat) {
   const paid = g.pending[lid];
   if (!paid) return null;
+  if (mat !== undefined) {
+    delete g.pending[lid];
+    if (!isMatLot(mat)) { g.gold += paid; return null; }
+    g.mats[mat.k] = Math.min(999, (g.mats[mat.k] || 0) + mat.n);
+    return { mat };
+  }
   const it = netItem(g, raw);
   delete g.pending[lid];
   if (!it) { g.gold += paid; return null; } // bozuk eşya: para geri
@@ -8355,7 +8429,7 @@ function serialize(g) {
     mq: g.mq ? { i: g.mq.i, n: g.mq.n, seen: g.mq.seen } : null,
     han: [...g.han], ach: { ...g.ach }, stat: { ...g.stat }, par: g.par, parGiven: g.parGiven || 0, parXp: g.parXp, petKills: { ...g.petKills }, riftKeys: g.riftKeys, towerTry: { ...g.towerTry }, guild: g.guild && { ...g.guild }, dailyDay: g.dailyDay, parena: { ...g.parena }, sn: { ...g.sn }, story: g.story, storyV: 2, streak: { ...g.streak }, seenAt: g.seenAt, book: { ...g.book }, bossBook: { ...g.bossBook }, title: g.title, lg: { ...g.lg }, lgClaim: g.lgClaim,
     quest: g.quest ? { day: g.quest.day, prog: [...g.quest.prog], claimed: [...g.quest.claimed], bonus: !!g.quest.bonus } : null, dungeonQ: [...g.dungeonQ],
-    depot: g.depot, vault: g.vault, capes: [...g.capes], capeExp: { ...g.capeExp }, itemExp: { ...g.itemExp }, capeKey: g.capeKey, apets: Object.fromEntries(Object.entries(g.apets).map(([k, p]) => [k, { lv: p.lv, xp: p.xp, forge: p.forge, evo: p.evo || 0, exp: p.exp || 0 }])), apet: g.apet, friends: g.friends.map(f => ({ pid: f.pid, name: f.name })), hide: { ...g.hide }, dbags: [...g.dbags], sTitles: [...g.sTitles], sTitle: g.sTitle, clk: round1(g.clk || 0), hid: { day: g.hid.day, got: [...g.hid.got] }, mats: { ...g.mats },
+    depot: g.depot, vault: g.vault, capes: [...g.capes], capeExp: { ...g.capeExp }, itemExp: { ...g.itemExp }, capeKey: g.capeKey, apets: Object.fromEntries(Object.entries(g.apets).map(([k, p]) => [k, { lv: p.lv, xp: p.xp, forge: p.forge, evo: p.evo || 0, exp: p.exp || 0 }])), apet: g.apet, friends: g.friends.map(f => ({ pid: f.pid, name: f.name })), hide: { ...g.hide }, dbags: [...g.dbags], sTitles: [...g.sTitles], sTitle: g.sTitle, clk: round1(g.clk || 0), hid: { day: g.hid.day, got: [...g.hid.got] }, mats: { ...g.mats }, gxp: g.gxp || 0, cxp: g.cxp || 0,
     chests: g.chests.map(c => ({ x: round1(c.x), y: round1(c.y), gold: c.gold, items: c.items, stones: c.stones, ores: c.ores, boss: c.boss, age: round1(c.age) })),
     members: g.members.map(m => ({
       id: m.id, role: m.role, gender: m.gender, x: round1(m.x), y: round1(m.y), hp: round1(m.hp), mp: round1(m.mp), down: m.down > 0,
@@ -8473,7 +8547,8 @@ function restore(data, random = Math.random) {
   BOND = g.petKills;
   g.clk = num(data.clk, 0, 1e9, DAY_LEN * 0.2);
   g.hid = { day: typeof data.hid?.day === 'string' ? data.hid.day.slice(0, 10) : '', got: Array.isArray(data.hid?.got) ? data.hid.got.filter(i => Number.isInteger(i) && i >= 0 && i < HIDDEN_SPOTS.length).slice(0, 64) : [] };
-  g.mats = { ot: int(data.mats?.ot, 0, 999, 0), cevher: int(data.mats?.cevher, 0, 999, 0), kristal: int(data.mats?.kristal, 0, 999, 0) }; g.nodeT = {};
+  g.mats = Object.fromEntries(MAT_KEYS.map(k => [k, int(data.mats?.[k], 0, 999, 0)])); g.nodeT = {};
+  g.gxp = int(data.gxp, 0, 1e7, 0); g.cxp = int(data.cxp, 0, 1e7, 0);
   g.bags = BAG_ORDER.filter((k, i) => Array.isArray(data.bags) && data.bags.includes(k) && BAG_ORDER.slice(0, i).every(q => data.bags.includes(q)));
   BAG_SIZE = BAG_BASE + bagPlusOf(g);
   g.stat = { bosses: int(data.stat?.bosses, 0, 1e9, 0), war: int(data.stat?.war, 0, 1e9, 0), world: int(data.stat?.world, 0, 1e9, 0), questAll: int(data.stat?.questAll, 0, 1e6, 0), rift: int(data.stat?.rift, 0, 1e6, 0) };
@@ -8511,7 +8586,7 @@ function restore(data, random = Math.random) {
     g.quest = q && typeof q.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.day) && Array.isArray(q.prog) && Array.isArray(q.claimed)
       ? { day: q.day, prog: QUESTS.map((d, i) => int(q.prog[i], 0, d.need, 0)), claimed: QUESTS.map((d, i) => q.claimed[i] === true), bonus: q.bonus === true } : null; }
   const pairs = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).slice(0, MARKET_MAX * 2) : [];
-  for (const [lid, e] of pairs(data.escrow)) { const it = cleanItem(e?.item); if (isLid(lid) && it) g.escrow[lid] = { item: it, price: int(e.price, 1, PRICE_MAX, 1), to: isPid(e.to) ? e.to : null }; }
+  for (const [lid, e] of pairs(data.escrow)) { if (isLid(lid) && isMatLot(e?.mat)) { g.escrow[lid] = { mat: { k: e.mat.k, n: e.mat.n }, price: int(e.price, 1, PRICE_MAX, 1), to: null }; continue; } const it = cleanItem(e?.item); if (isLid(lid) && it) g.escrow[lid] = { item: it, price: int(e.price, 1, PRICE_MAX, 1), to: isPid(e.to) ? e.to : null }; }
   for (const [lid, price] of pairs(data.pending)) if (isLid(lid)) g.pending[lid] = int(price, 1, PRICE_MAX, 1);
   const list = v => Array.isArray(v) ? v : [];
   const owned = oldLooks ? list(data.outfits).map(key => 'outfit:' + key) : list(data.wardrobe);
@@ -8607,7 +8682,7 @@ function restore(data, random = Math.random) {
     const items = (Array.isArray(d.items) ? d.items : []).map(cleanItem).filter(Boolean).slice(0, 8);
     g.chests.push({ id: g.chestId++, x: num(d.x * (data.v < 6 ? mv : 1), 0, WORLD.w, 0), y: num(d.y * (data.v < 6 ? mv : 1), 0, WORLD.h, 0), gold: int(d.gold, 0, 1e9, 0), items, stones, ores: int(d.ores, 0, 999, 0), boss: d.boss === true, age: num(d.age, 0, CHEST_TTL_BOSS, 0) });
   }
-  highest = Math.max(highest, ...g.mail.map(it => it.id), ...Object.values(g.escrow).map(e => e.item.id));
+  highest = Math.max(highest, ...g.mail.map(it => it.id), ...Object.values(g.escrow).map(e => e.item?.id || 0));
   g.nextId = Math.max(int(data.nextId, 1, 1e12, 1), highest + 1, g.nextId);
   g.autoPoints = data.autoPoints === true;
   fillMobs(g, random);
@@ -20122,13 +20197,15 @@ function boot(saved) {
     const denWhy = denBlock(g);
     const { raidText, flagText } = eventStatus();
     const canFlag = !!g.party && pvpWar(g.members[0].x, g.members[0].y) && !g.rift;
-    const sig = [g.mq?.i, g.mq?.n, raidText, flagText, canFlag, denWhy, g.stat.denClears, g.stat.denMaster, g.stat.denHelmClaimed, g.dailyDay, g.level, !!g.rift, g.recall > 0, sn.id, Math.floor(sn.pts), sn.claimed, g.story, ch && Math.min(ch.val(g), ch.need), MAT_KEYS.map(k => g.mats[k]).join(','), g.hid.got.length].join('|');
+    const sig = [g.mq?.i, g.mq?.n, g.gxp, g.cxp, MAT_KEYS.map(k => g.mats[k]).join(),  raidText, flagText, canFlag, denWhy, g.stat.denClears, g.stat.denMaster, g.stat.denHelmClaimed, g.dailyDay, g.level, !!g.rift, g.recall > 0, sn.id, Math.floor(sn.pts), sn.claimed, g.story, ch && Math.min(ch.val(g), ch.need), MAT_KEYS.map(k => g.mats[k]).join(','), g.hid.got.length].join('|');
     if (!force && sig === advSig) return; advSig = sig;
     const next = SEASON_STEPS[sn.claimed], stepText = st => [st.gold && `${st.gold * Math.max(1, g.level / 10 | 0)} altın`, st.gems && `${st.gems} elmas`, st.tal && `${st.tal} tılsım`, st.ores && `${st.ores} maden`, st.key && `${st.key} anahtar`, st.champ && 'Şampiyon Pelerini + unvanı (30 gün)'].filter(Boolean).join(', ');
     const craftHTML = `<b style="color:#a8f0b0">Toplayıcılık ve zanaat</b>
       <small style="display:block">Haritada bitki, cevher ve kristal noktalarının yanından geçince otomatik toplanır (savaşırken toplanmaz, her nokta ${GATHER_CD} sn sonra yenilenir). Kristal en çok Kadim Harabeler’de (Savaş Diyarı güneyi) çıkar. Gizli sandıklar günde bir kez açılır (${g.hid.got.length}/${HIDDEN_SPOTS.length} bugün). Gece deneyim ve altın +%10; nadir canavarlar (altın halkalı) 4 kat can taşır, 5 kat deneyim ve 3 elmas verir.</small>
-      <small style="display:block">${MAT_KEYS.map(k => `${MAT_NAMES[k]}: <b>${g.mats[k]}</b>`).join(' · ')}</small>
-      ${CRAFTS.map(c => `<div class="deal"><span><b>${c.name}</b><small>${Object.entries(c.cost).map(([k, n]) => `${n} ${MAT_NAMES[k]}`).join(' + ')} → ${c.info}</small></span><button type="button" data-craft="${c.key}"${canCraft(g, c) ? '' : ' disabled'}>Üret</button></div>`).join('')}`;
+      <small style="display:block">Hayvanlardan (kurt, ayı, domuz…) <b>deri</b>, boss ve nadir canavarlardan <b>ruh taşı</b> düşer. Ötüken tarafında da toplama noktaları ve gizli sandıklar var. Fazlasını Pazar’da sat (Kaşgar pazar meydanı ya da Ötüken’de Tüccar’ın önü).</small>
+      <small style="display:block">Toplayıcılık <b>${gatherLv(g)}</b>/50 (her 10 seviyede +1 ürün) · Zanaat <b>${craftLv(g)}</b>/50 (%${craftLv(g)} çift ürün şansı)</small>
+      <small style="display:block">${MAT_KEYS.map(k => `${MAT_NAMES[k]}: <b>${g.mats[k] || 0}</b>`).join(' · ')}</small>
+      ${CRAFTS.map(c => `<div class="deal"><span><b>${c.name}</b><small>${Object.entries(c.cost).map(([k, n]) => `${n} ${MAT_NAMES[k]}`).join(' + ')} → ${c.info}${craftLv(g) < (c.lv || 1) ? ` · <b style="color:#ffb08a">Zanaat ${c.lv} gerekir</b>` : ''}</small></span><button type="button" data-craft="${c.key}"${canCraft(g, c) ? '' : ' disabled'}>Üret</button></div>`).join('')}`;
     $('adv-body').innerHTML = `<b style="color:#ffe08a">Macera</b>
       <div class="deal"><span><b>Kurt İni</b><small>${g.rift?.den ? 'Şu an Kurt İni’ndesin.' : denWhy || 'Ücretsiz · Tek oyunculu · 3 oda · 7 dakika'}</small></span><button type="button" data-den-go="normal"${!g.rift?.den && (denWhy || g.recall > 0) ? ' disabled' : ''}>${g.rift?.den ? 'Çık' : 'Gir'}</button></div>
       <div class="deal"><span><b>Kurt İni · Usta</b><small>${denBlock(g, true) || 'Daha güçlü sürüler, ikinci sıçrayış ve Karanlık Yol’da daha fazla ganimet. İlk bitirişte Kurt Muhafızı Miğferi.'}</small></span><button type="button" data-den-go="master"${denBlock(g, true) || g.recall > 0 ? ' disabled' : ''}>Usta’ya gir</button></div>
@@ -21633,10 +21710,17 @@ function boot(saved) {
     }
     saver.touch(); updatePanel();
   });
+  $('market').addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-mkfilter]')) { mkFilter = MAT_KEYS.includes(t.value) ? t.value : ''; updatePanel(); }
+    else if (t.dataset.mk) mkForm[t.dataset.mk] = t.dataset.mk === 'k' ? t.value : t.value;
+  });
+  $('market').addEventListener('input', e => { const t = e.target; if (t.dataset.mk && t.dataset.mk !== 'k') mkForm[t.dataset.mk] = t.value; });
   $('market').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b?.dataset.msel) { mSel = mSel === b.dataset.msel ? '' : b.dataset.msel; updatePanel(); return; }
     if (!b || !canTrade()) return;
+    if (b.dataset.mklist !== undefined) { createMatListing(mkForm.k, Math.floor(+mkForm.n), Math.floor(+mkForm.p)); return; }
     if (b.dataset.mbuy) { const L = net.open.find(x => x.id === b.dataset.mbuy); if (L) buyListing(L); }
     else if (b.dataset.mcancel) closeListing(b.dataset.mcancel, 'cancel');
     else if (b.dataset.mdecline) closeListing(b.dataset.mdecline, 'decline');
@@ -22039,6 +22123,8 @@ function boot(saved) {
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
     if (!v || !isLid(d.id) || !isPid(v.s) || !Number.isFinite(v.price)) return null;
+    if (isMatLot(v.mat)) return { id: d.id, s: v.s, sn: cleanName(v.sn) || 'Oyuncu', to: null, tn: '', price: int(v.price, 1, PRICE_MAX, 1),
+      st: ['open', 'sold', 'cancel'].includes(v.st) ? v.st : 'open', b: isPid(v.b) ? v.b : null, bn: cleanName(v.bn) || 'Oyuncu', got: v.got === true, at: num(v.at, 0, 1e15, 0), item: null, mat: { k: v.mat.k, n: v.mat.n } };
     const item = cleanItem(v.item);
     if (!item) return null;
     return { id: d.id, s: v.s, sn: cleanName(v.sn) || 'Oyuncu', to: isPid(v.to) ? v.to : null, tn: cleanName(v.tn) || '', price: int(v.price, 1, PRICE_MAX, 1),
@@ -22807,13 +22893,13 @@ function boot(saved) {
     for (const L of net.mine) {
       if (L.st === 'sold' && game.escrow[L.id]) {
         const gold = collectSale(game, L.id); changed = true;
-        game.lootNote = `${L.bn} pazardan ${itemName(L.item)} aldı: +${fmt(gold)} altın.`;
-        game.fx.push({ type: 'banner', text: `${L.bn} eşyanı aldı: +${fmt(gold)} altın`, color: '#ffd45a', size: 21, t: 3 });
+        game.lootNote = `${L.bn} pazardan ${L.mat ? matLabel(L.mat) : itemName(L.item)} aldı: +${fmt(gold)} altın.`;
+        game.fx.push({ type: 'banner', text: `${L.bn} ${L.mat ? matLabel(L.mat) + ' aldı' : 'eşyanı aldı'}: +${fmt(gold)} altın`, color: '#ffd45a', size: 21, t: 3 });
       } else if (net.busy.has(L.id)) continue;
       else if (L.st === 'sold' && (L.got || Date.now() - L.at > 7 * 864e5)) {
         net.busy.add(L.id); dbDoc(L.id).delete().catch(() => {}).finally(() => net.busy.delete(L.id));
       } else if (L.st === 'cancel') {
-        if (game.escrow[L.id]) { unlistItem(game, L.id); changed = true; game.fx.push({ type: 'banner', text: 'Takas teklifin geri çevrildi, eşya çantana döndü', color: '#cfd8e8', size: 19, t: 3 }); }
+        if (game.escrow[L.id]) { const wasMat = !!game.escrow[L.id].mat; unlistItem(game, L.id); changed = true; if (!wasMat) game.fx.push({ type: 'banner', text: 'Takas teklifin geri çevrildi, eşya çantana döndü', color: '#cfd8e8', size: 19, t: 3 }); }
         if (!game.escrow[L.id]) { net.busy.add(L.id); dbDoc(L.id).delete().catch(() => {}).finally(() => net.busy.delete(L.id)); }
       }
     }
@@ -22822,6 +22908,11 @@ function boot(saved) {
     if (changed) { durable(); updatePanel(); }
   }
   function finishBuy(lid, v) {
+    if (v.mat) {
+      const r = receivePurchase(game, lid, null, v.mat), seller = cleanName(v.sn) || 'Oyuncu';
+      game.fx.push({ type: 'banner', text: r ? `${matLabel(r.mat)} senin oldu (satıcı ${seller})` : 'Gelen malzeme bozuktu, paran iade edildi', color: r ? '#a8f0b0' : '#ffb4a8', size: 21, t: 2.8 });
+      dbDoc(lid).update({ got: true }).catch(() => {}); durable(); return;
+    }
     const it = receivePurchase(game, lid, v.item), seller = cleanName(v.sn) || 'Oyuncu';
     if (it) game.lootNote = `Pazardan alındı: ${itemName(it)} (satıcı ${seller}).`;
     game.fx.push({ type: 'banner', text: it ? `${itemName(it)} senin oldu` : 'Gelen eşya bozuktu, paran iade edildi', color: it ? RARITIES[it.rarity].color : '#ffb4a8', size: 21, t: 2.8 });
@@ -22882,13 +22973,30 @@ function boot(saved) {
           if (!v) { unlistItem(game, lid); await durable(); }
           else if (v.st === 'open' && v.s === game.pid) {
             await ref.update({ st: 'cancel' });
+            const wasMat = !!game.escrow[lid]?.mat;
             if (unlistItem(game, lid)) { await durable(); ref.delete().catch(() => {}); }
-            marketNote('İlan kaldırıldı, eşya çantana döndü.');
+            marketNote(wasMat ? 'İlan kaldırıldı, malzeme geri döndü.' : 'İlan kaldırıldı, eşya çantana döndü.');
           }
         } else if (v && v.st === 'open' && v.to === game.pid) { await ref.update({ st: 'cancel' }); marketNote('Takas teklifi geri çevrildi.'); }
       }
     } catch { marketNote('Bağlantı sorunu; işlem yapılamadı.'); }
     net.busy.delete(lid); updatePanel();
+  }
+  async function createMatListing(k, n, price) {
+    const block = listMatBlock(game, k, n, price);
+    if (block) { marketNote(block); return; }
+    const r = listMat(game, k, n, price);
+    if (!r) return;
+    net.writing.add(r.lid); await durable();
+    try {
+      await dbDoc(r.lid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: null, tn: '', mat: r.mat, price, st: 'open', at: Date.now() });
+      marketNote(`${matLabel(r.mat)} ${fmt(price)} altına tezgaha kondu`);
+    } catch (e) {
+      unlistItem(game, r.lid); await durable();
+      if (e?.code === 'invalid_argument' || e?.code === 'not_granted') net.write = false;
+      marketNote('Tezgaha konamadı; malzeme geri döndü.');
+    }
+    net.writing.delete(r.lid); updatePanel();
   }
   async function createListing(m, it, price, to) {
     const toPeer = to ? net.peers.find(p => p.pid === to) : null;
@@ -22927,15 +23035,18 @@ function boot(saved) {
     return `<div class="ware" style="--r:${RARITIES[L.item.rarity].color}"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="48" height="48">
       <div><b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small><small>${linesOf(L.item).map(lineHTML).join(' · ')}</small><small>Seviye ${L.item.level} · ${fmt(L.price)} altın</small></div>${button}</div>`;
   }
-  let mSel = '';
+  let mSel = '', mkFilter = '';
+  const mkForm = { k: 'cevher', n: 10, p: 500 };
   const tipOf = (L, to) => `<b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small>${linesOf(L.item).map(l => `<small>${lineHTML(l)}</small>`).join('')}<small>Seviye ${L.item.level} · ${fmt(L.price)} altın${L.sn ? ' · ' + esc(L.sn) : ''}${to || ''}</small>`;
   const slotHTML = (L, to) => `<button type="button" class="mslot${mSel === L.id ? ' sel' : ''}" style="--r:${RARITIES[L.item.rarity].color}" data-msel="${L.id}" data-tip="${esc(`<div style="--r:${RARITIES[L.item.rarity].color}">${tipOf(L, to)}</div>`)}" aria-label="${esc(itemName(L.item))}, ${fmt(L.price)} altın"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="44" height="44"><i>${fmt(L.price)}</i></button>`;
   function marketHTML() {
     if (!net.db) return '<p>Pazar için ortak veriye bağlanılamadı (çevrimdışı olabilirsin). Oyunun geri kalanı çalışır.</p>';
     const ro = net.write === false || saveFailed;
-    const mine = Object.entries(game.escrow).map(([lid, e]) => ({ id: lid, item: e.item, price: e.price, to: e.to }));
-    const offers = net.open.filter(L => L.to === game.pid && L.s !== game.pid);
-    const wares = net.open.filter(L => !L.to && L.s !== game.pid);
+    const mineAll = Object.entries(game.escrow).map(([lid, e]) => ({ id: lid, item: e.item, mat: e.mat, price: e.price, to: e.to }));
+    const mine = mineAll.filter(L => L.item), myMats = mineAll.filter(L => L.mat);
+    const offers = net.open.filter(L => L.item && L.to === game.pid && L.s !== game.pid);
+    const wares = net.open.filter(L => L.item && !L.to && L.s !== game.pid);
+    const matWares = net.open.filter(L => L.mat && L.s !== game.pid && (!mkFilter || L.mat.k === mkFilter)).sort((a, b) => a.price / a.mat.n - b.price / b.mat.n);
     const sellers = new Map(); wares.forEach(L => sellers.set(L.s, [...(sellers.get(L.s) || []), L]));
     const pending = Object.keys(game.pending).length;
     const all = [...offers.map(L => ({ L, kind: 'offer' })), ...mine.map(L => ({ L, kind: 'mine' })), ...wares.map(L => ({ L, kind: 'ware' }))];
@@ -22955,10 +23066,19 @@ function boot(saved) {
       <p><b>Senin tezgahın</b> (${mine.length}/${MARKET_MAX}). Satmak için envanterde eşyaya tıkla.</p>
       ${mine.length ? `<div class="mgrid">${mine.map(L => slotHTML(L, L.to ? ' · takas teklifi' : ' · tezgahta')).join('')}</div>` : ''}
       <p><b>Diğer oyuncuların tezgahları</b>${sellers.size ? '' : ': şu an satılık eşya yok.'}</p>
-      ${[...sellers.values()].map(list => `<p class="stall-name">${esc(list[0].sn)} tezgahı</p><div class="mgrid">${list.map(L => slotHTML(L)).join('')}</div>`).join('')}`;
+      ${[...sellers.values()].map(list => `<p class="stall-name">${esc(list[0].sn)} tezgahı</p><div class="mgrid">${list.map(L => slotHTML(L)).join('')}</div>`).join('')}
+      <p style="margin-top:14px"><b>Malzeme pazarı</b> · birim fiyatı en ucuz olan üstte</p>
+      <div class="mkrow"><label>Göster <select data-mkfilter><option value="">Hepsi</option>${MAT_KEYS.map(k => `<option value="${k}"${mkFilter === k ? ' selected' : ''}>${MAT_NAMES[k]}</option>`).join('')}</select></label></div>
+      ${matWares.length ? `<div class="mktable">${matWares.slice(0, 40).map(L => `<div class="mkline"><span><b>${matLabel(L.mat)}</b><small>${esc(L.sn)} · tanesi ${fmt(Math.max(1, Math.round(L.price / L.mat.n)))} altın</small></span><button type="button" data-mbuy="${L.id}"${ro || game.gold < L.price ? ' disabled' : ''}>${fmt(L.price)} altın · Al</button></div>`).join('')}</div>` : '<p class="hint">Şu an satılık malzeme yok.</p>'}
+      ${myMats.length ? `<p><b>Tezgahtaki malzemelerin</b></p><div class="mktable">${myMats.map(L => `<div class="mkline"><span><b>${matLabel(L.mat)}</b><small>${fmt(L.price)} altın</small></span><button type="button" data-mcancel="${L.id}"${ro ? ' disabled' : ''}>Geri al</button></div>`).join('')}</div>` : ''}
+      ${ro ? '' : `<p><b>Malzeme sat</b></p><div class="mkrow mksell">
+        <select data-mk="k">${MAT_KEYS.map(k => `<option value="${k}"${mkForm.k === k ? ' selected' : ''}>${MAT_NAMES[k]} (${game.mats[k] || 0})</option>`).join('')}</select>
+        <label>Adet <input data-mk="n" type="number" min="1" max="999" value="${mkForm.n}"></label>
+        <label>Toplam fiyat <input data-mk="p" type="number" min="1" max="${PRICE_MAX}" value="${mkForm.p}"></label>
+        <button type="button" data-mklist>Tezgaha koy</button></div>`}`;
   }
   function updateMarket() {
-    const h = game.members[0], show = inTown(h) && inMarket(h) && !h.down;
+    const h = game.members[0], show = inMarket(h) && !h.down;
     $('market').hidden = !show;
     if (!show) return;
     $('market-gold').textContent = `Altının: ${fmt(game.gold)}`;
