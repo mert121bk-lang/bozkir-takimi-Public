@@ -18669,6 +18669,7 @@ function boot(saved) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     vfxFlash(w, height);
     drawSkillAimPreview(w, height);
+    drawLighting(w, height);
     if (!game.rift) drawNightRain(w, height);
     drawHud(w, height);
   }
@@ -18751,10 +18752,59 @@ function boot(saved) {
     }
     ctx.restore();
   }
-  function drawNightRain(w, h) {
+  // ---- Dinamik ışık: gece ve zindanlarda karanlık katman; fenerler, ateşler, büyüler, karakterler ve parlayan canavarlar etrafını aydınlatır ----
+  const LIGHT_KINDS = { lamp: [230, '255,205,120', -46], lantern: [190, '255,120,80', -30], campfire: [280, '255,150,60', -10], torch: [200, '255,160,70', -40], glowplant: [110, '120,255,200', -8], cinder: [90, '255,120,40', 0] };
+  const decorLights = decor.filter(d => LIGHT_KINDS[d.kind]).map(d => ({ x: d.x, y: d.y + LIGHT_KINDS[d.kind][2], r: LIGHT_KINDS[d.kind][0] * (d.s || 1), c: LIGHT_KINDS[d.kind][1], flick: true }));
+  const GLOW_KINDS = { ifrit: '255,130,50', drake: '255,150,70', kristal: '140,230,255', hayalet: '170,200,255' };
+  const FX_LIGHT = { impact: 80, burst: 120, ring: 1, tele: 1, teleHit: 1, shatter: 150, dodge: 90, quake: 1, slash: 70, dash: 110 };
+  let lightCv = null, lightCx = null, colorCv = null, colorCx = null;
+  function darknessLevel() {
+    const r = game.rift, h = game.members[0];
+    if (r) return r.dungeon === 'cult' ? 0.55 : r.den ? 0.45 : 0.32;
     const p = dayPhase(game), a = p < 0.55 ? 0 : p < NIGHT_FROM ? (p - 0.55) / (NIGHT_FROM - 0.55) : p < 0.95 ? 1 : (1 - p) / 0.05;
-    if (a > 0.01 && !inTown(game.members[0])) { ctx.fillStyle = `rgba(8,14,52,${0.34 * a})`; ctx.fillRect(0, 0, w, h); }
-    else if (a > 0.01) { ctx.fillStyle = `rgba(8,14,52,${0.16 * a})`; ctx.fillRect(0, 0, w, h); }
+    return a * (inTown(h) ? 0.5 : 0.72);
+  }
+  function drawLighting(w, h) {
+    const dark = darknessLevel();
+    if (dark < 0.03) return;
+    // ışık haritası düşük çözünürlükte (1/4) çizilip büyütülür: yumuşak görünür ve hızlıdır
+    const Q = 4, W = Math.ceil(w / Q), H = Math.ceil(h / Q);
+    if (!lightCv || lightCv.width !== W || lightCv.height !== H) { lightCv = document.createElement('canvas'); lightCv.width = W; lightCv.height = H; lightCx = lightCv.getContext('2d'); }
+    const L = lightCx, k = zoom / Q, view = (x, y, r) => { const sx = (x - cam.x) * k, sy = (y - cam.y) * k, rr = r * k; return sx > -rr && sy > -rr && sx < W + rr && sy < H + rr ? [sx, sy, rr] : null; };
+    const lights = [];
+    const add = (x, y, r, c, a = 1) => { const v = view(x, y, r); if (v) lights.push([v[0], v[1], v[2], c, a]); };
+    for (const m of game.members) if (!m.down) add(m.x, m.y - 20, m === game.members[0] ? 270 : 180, game.members[0].gear?.weapon?.rarity === KADIM && m === game.members[0] ? '255,216,106' : '255,226,180', 1);
+    for (const s2 of net.seen?.values?.() || []) add(s2.x, s2.y - 20, 160, '255,226,180', 0.8);
+    const fl = calmMotion ? 0 : clock;
+    for (const d of decorLights) add(d.x, d.y, d.r * (1 + Math.sin(fl * 7 + d.x) * 0.04), d.c, 1);
+    for (const n of NPC_SPOTS) add(n.x, n.y - 30, 120, '255,210,150', 0.55);
+    for (const mob of game.mobs) {
+      if (mob.dead) continue;
+      if (mob.phase) add(mob.x, mob.y - 20, 190, '255,80,50', 0.9);
+      else if (mob.boss) add(mob.x, mob.y - 20, 150, '255,190,140', 0.6);
+      else if (GLOW_KINDS[mob.kind]) add(mob.x, mob.y - 10, 110, GLOW_KINDS[mob.kind], 0.7);
+    }
+    for (const f of game.fx) {
+      const base = FX_LIGHT[f.type]; if (!base || !Number.isFinite(f.x)) continue;
+      const r = base === 1 ? (f.r || 100) * 1.3 : base, col = f.type === 'tele' || f.type === 'teleHit' ? '255,90,60' : f.type === 'dodge' ? '190,232,255' : hexRgb(f.color) || '255,230,190';
+      add(f.x, f.y, r, col, f.type === 'tele' ? 0.7 : 1);
+    }
+    lights.sort((a, b) => b[2] - a[2]); if (lights.length > 70) lights.length = 70;
+    // 1) karanlık katman
+    L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, W, H);
+    L.fillStyle = game.rift ? `rgba(10,6,24,${dark})` : `rgba(8,12,44,${dark})`; L.fillRect(0, 0, W, H);
+    // 2) ışık delikleri
+    L.globalCompositeOperation = 'destination-out';
+    for (const [x, y, r, , a] of lights) { const g = L.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.55})`); g.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = g; L.fillRect(x - r, y - r, r * 2, r * 2); }
+    // 3) renkli ışık: aynı katmana hafif renkli hale olarak boyanır (tek çizimde birleşir, hızlıdır)
+    L.globalCompositeOperation = 'source-over';
+    for (const [x, y, r, c, a] of lights) { const g = L.createRadialGradient(x, y, 0, x, y, r * 0.75); g.addColorStop(0, `rgba(${c},${0.2 * dark * a})`); g.addColorStop(1, `rgba(${c},0)`); L.fillStyle = g; L.fillRect(x - r, y - r, r * 2, r * 2); }
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(lightCv, 0, 0, W * Q, H * Q);
+    ctx.restore();
+  }
+  const hexRgb = c => { if (typeof c !== 'string') return null; const m = c.match(/^#([0-9a-f]{6})/i); if (!m) return null; const n = parseInt(m[1], 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+  function drawNightRain(w, h) {
     if (rainOn(game) && !calmMotion) {
       ctx.strokeStyle = 'rgba(190,215,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
       for (let i = 0; i < 90; i++) { const x = (i * 97 + clock * 120) % (w + 40) - 20, y = (i * 53 + clock * 700) % (h + 40) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 13); }
