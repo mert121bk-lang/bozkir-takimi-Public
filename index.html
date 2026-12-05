@@ -16862,7 +16862,7 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
 
 <script>
 // Servis çalışanı: internet yokken "bağlantı yok" ekranı (Play Store uygulaması için de gerekli)
-if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script>
 // Telefonda sayfa yakınlaşırsa (çift dokunma, yazı kutusu) kendiliğinden 1x'e döner; oyun kendi yakınlaştırmasını kullanır
