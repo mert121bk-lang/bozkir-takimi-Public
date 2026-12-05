@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap Silme · Bozkır Takımı</title>
+<style>
+:root{color-scheme:dark;--bg:#14111f;--panel:#1f2333;--fg:#e8e4d8;--mut:#b5ae9c;--acc:#f0b444;--red:#e0705e;--line:#3a3550}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left)) 64px}
+h1{color:var(--acc);font-size:1.6rem;margin:0 0 6px}h2{font-size:1.1rem;color:var(--acc);margin:24px 0 6px}
+p,li{color:var(--mut)}form{display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
+label{display:grid;gap:4px;font-size:14px}input{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid var(--line);background:#11131c;color:var(--fg)}
+button{font:700 16px system-ui;padding:12px;border-radius:9px;border:1px solid #ffb0a0;background:linear-gradient(#b0443a,#6a1d18);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}#msg{min-height:1.4em;font-weight:700;color:var(--red);margin:0}#msg.ok{color:#8fe08a}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Bozkır Takımı · Hesap Silme</h1>
+<p>Bu sayfadan Bozkır Takımı hesabını ve ona bağlı bütün verileri kalıcı olarak silebilirsin. Aynı işlemi oyunda <b>Karakter Seç</b> ekranındaki <b>Hesabı sil</b> bağlantısıyla da yapabilirsin.</p>
+<h2>Neler silinir?</h2>
+<ul><li>Giriş hesabın (e-posta ve şifre) ve kullanıcı adın</li><li>Bütün karakterlerin, eşyaların, altın, elmas ve ilerlemen</li><li>Onur, arena, lig ve genel sıralama kayıtların</li><li>Pazar ilanların, takas teklifleri ve posta kutun; lonca üyeliğin</li></ul>
+<p>Silme hemen yapılır ve <b>geri alınamaz</b>. Yedek kopyalar dahil hiçbir veri saklanmaz. Sohbet mesajları sunucuda tutulmaz.</p>
+<form id="f" autocomplete="on">
+  <label>E-posta<input type="email" id="mail" autocomplete="email" required></label>
+  <label>Şifre<input type="password" id="pass" autocomplete="current-password" required></label>
+  <label>Onay için büyük harflerle SİL yaz<input id="ok" maxlength="4" autocapitalize="characters" required></label>
+  <p id="msg" role="alert"></p>
+  <button type="submit" id="go">Hesabımı ve verilerimi kalıcı sil</button>
+</form>
+<p style="margin-top:20px">Şifreni unuttuysan e-postanı yukarıya yazıp <a href="#" id="reset">şifre sıfırlama e-postası iste</a>, şifreni yenileyip sonra buradan sil.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.FB_CONFIG = {
+  apiKey: "AIzaSyASyVaI07SG9gkTEGENkV-3lO772HmnsVU",
+  authDomain: "bozkir-takimi.firebaseapp.com",
+  databaseURL: "https://bozkir-takimi-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bozkir-takimi",
+  storageBucket: "bozkir-takimi.firebasestorage.app",
+  messagingSenderId: "463050369519",
+  appId: "1:463050369519:web:b7794287f85ee57c5bee1a"
+};
+firebase.initializeApp(window.FB_CONFIG);
+window.FB = { auth: firebase.auth(), fs: firebase.firestore() };
+// ---- Hesap silme (Google Play şartı): hesabın bütün karakterleri, kayıtları, sıralama satırları, ilanları ve giriş hesabı silinir ----
+async function bozkirDeleteAccount(pass, say = () => {}) {
+  const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
+  const msg = e => /(wrong-password|invalid-credential|invalid-login)/.test(e?.code || '') ? 'Şifre yanlış.' : e?.code === 'auth/too-many-requests' ? 'Çok fazla deneme. Biraz bekleyip tekrar dene.' : 'Bir sorun çıktı: ' + (e?.code || e?.message || 'bilinmiyor');
+  try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass))); } catch (e) { return { err: msg(e) }; }
+  const fs = FB.fs, uid = u.uid, quiet = p => Promise.resolve(p).catch(() => {}), FV = firebase.firestore.FieldValue, FP = firebase.firestore.FieldPath;
+  say('Karakterler okunuyor…');
+  let docs = [], prof = null; const chars = [];
+  try { docs = (await fs.collection(`data/users/${uid}`).get()).docs; } catch {}
+  for (const d of docs) { try { const g = JSON.parse(d.data().json || 'null'); if (g && typeof g.pid === 'string') chars.push({ pid: g.pid, guild: g.guild?.id || null }); } catch {} }
+  try { const h = await fs.collection('hesap').doc(uid).get(); prof = h.exists ? h.data() : null; } catch {}
+  say('Sıralamalar, ilanlar ve lonca üyelikleri siliniyor…');
+  const drop = async q => { try { const s = await q.get(); await Promise.all(s.docs.map(x => quiet(x.ref.delete()))); } catch {} };
+  for (const c of chars) {
+    await Promise.all(['onur', 'arena', 'sira', 'lig'].map(k => quiet(fs.collection(k).doc(c.pid).delete())));
+    await Promise.all([drop(fs.collection('pazar').where('s', '==', c.pid)), drop(fs.collection('dev').where('pid', '==', c.pid)),
+      drop(fs.collection('posta').where('to', '==', c.pid)), drop(fs.collection('takas').where('from', '==', c.pid)), drop(fs.collection('takas').where('to', '==', c.pid))]);
+    if (c.guild) try {
+      const ref = fs.collection('lonca').doc(String(c.guild)), gd = (await ref.get()).data();
+      if (gd?.members?.[c.pid]) {
+        const rest = Object.keys(gd.members).filter(p => p !== c.pid);
+        if (!rest.length) await quiet(ref.delete());
+        else await quiet(ref.update(new FP('members', c.pid), FV.delete(), ...(gd.leader === c.pid ? ['leader', rest[0]] : [])));
+      }
+    } catch {}
+  }
+  say('Kayıtlar siliniyor…');
+  await Promise.all(docs.map(d => quiet(d.ref.delete())));
+  try { for (const s of prof?.slots || []) if (typeof s?.key === 'string') localStorage.removeItem(s.key); } catch {}
+  await quiet(fs.collection('hesap').doc(uid).delete());
+  if (prof?.user) await quiet(fs.collection('kadi').doc(String(prof.user).toLowerCase()).delete());
+  say('Giriş hesabı kapatılıyor…');
+  try { await u.delete(); } catch (e) { return { err: msg(e) }; }
+  try { sessionStorage.clear(); localStorage.removeItem('bozkir-oturum'); } catch {}
+  return { ok: true, n: chars.length };
+}
+
+const $ = id => document.getElementById(id), say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : ''; };
+$('reset').addEventListener('click', async e => {
+  e.preventDefault(); const m = $('mail').value.trim(); if (!m) return say('Önce e-postanı yaz.');
+  try { await FB.auth.sendPasswordResetEmail(m); say('Şifre sıfırlama e-postası gönderildi.', true); } catch (err) { say('Gönderilemedi: ' + (err?.code || 'bilinmiyor')); }
+});
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('ok').value.trim().toLocaleUpperCase('tr') !== 'SİL') return say('Onaylamak için SİL yaz.');
+  $('go').disabled = true; say('Giriş yapılıyor…', true);
+  try { await FB.auth.signInWithEmailAndPassword($('mail').value.trim(), $('pass').value); }
+  catch (err) { $('go').disabled = false; return say(/(wrong-password|user-not-found|invalid-credential|invalid-login)/.test(err?.code || '') ? 'E-posta ya da şifre yanlış.' : 'Giriş yapılamadı: ' + (err?.code || 'bilinmiyor')); }
+  const r = await bozkirDeleteAccount($('pass').value, t => say(t, true));
+  if (r.err) { $('go').disabled = false; return say(r.err); }
+  $('f').innerHTML = '<p style="color:#8fe08a;font-weight:700;margin:0">Hesabın ve bütün verilerin silindi. Bozkır Takımı\'nı oynadığın için teşekkürler.</p>';
+});
+</script>
+</body></html>

@@ -991,6 +991,17 @@ html.fs .chat { bottom: 104px; }
   background: linear-gradient(transparent, #000c 40%); }
 #auth-chars .cs-bar button { min-width: 92px; padding: 9px 14px; font: 700 14px var(--body); color: #eef3ff; border-radius: 4px; border: 1px solid #8fb0e0; background: linear-gradient(#3a5f9a, #1c3360); box-shadow: inset 0 1px 0 #ffffff44, 0 2px 8px #000a; letter-spacing: .04em; }
 #auth-chars .cs-bar button:disabled { opacity: .4; }
+#auth-chars .acc-del-link{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom,0px) + 62px);z-index:3;background:none;border:0;color:#b9a2a0;font:600 12px var(--body);text-decoration:underline;cursor:pointer;padding:6px}
+#acc-del{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:9px;padding:16px;background:#1d1a24f7;border:1px solid #c0584a;border-radius:12px;box-shadow:0 18px 50px #000c;text-align:left}
+#acc-del[hidden]{display:none}
+#acc-del>b:first-child{color:#ff9a86;font:700 17px var(--display)}
+#acc-del label b{color:#ffd58a}
+#acc-del p{margin:0;font-size:13px;color:#d6c8c4;line-height:1.45}
+#acc-del label{display:grid;gap:4px;font-size:13px;color:#cbbfbb}
+#acc-del input{font:600 16px var(--body);padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--sink);color:var(--fg)}
+#acc-del .row{display:flex;gap:8px;justify-content:flex-end}
+#acc-del .danger{background:linear-gradient(#b0443a,#6a1d18);border-color:#ffb0a0;color:#fff}
+
 #auth-chars .cs-bar #cs-start { background: linear-gradient(#4a78c0, #23427c); border-color: #c4dcff; }
 #auth-chars .cs-bar #cs-del.armed { background: linear-gradient(#b0443a, #6a1d18); border-color: #ffb0a0; }
 @media (max-width: 560px) { #auth-chars .cs-bar { justify-content: center; } #auth-chars .cs-bar button { min-width: 0; flex: 1; padding: 9px 6px; } #auth-chars .cs-info { max-width: 60vw; font-size: 12px; } }
@@ -1964,6 +1975,15 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
       <button type="button" id="cs-del">Sil</button>
       <button type="button" id="ch-logout">Çıkış</button>
     </div>
+    <button type="button" id="acc-del-open" class="acc-del-link">Hesabı sil</button>
+    <form id="acc-del" class="acc-del" hidden autocomplete="off">
+      <b>Hesabını kalıcı olarak sil</b>
+      <p>Hesabındaki <b>bütün karakterler</b>, eşyalar, ilerleme, sıralama kayıtların, pazar ilanların ve giriş hesabın silinir. Bu işlem <b>geri alınamaz</b>.</p>
+      <label>Şifren<input type="password" id="acc-del-pass" autocomplete="current-password"></label>
+      <label>Onay için büyük harflerle <b>SİL</b> yaz<input id="acc-del-ok" maxlength="4" autocapitalize="characters"></label>
+      <p class="err" id="acc-del-err" role="alert"></p>
+      <div class="row"><button type="submit" id="acc-del-go" class="danger">Hesabı kalıcı sil</button><button type="button" id="acc-del-x">Vazgeç</button></div>
+    </form>
     <div class="cslots" id="ch-slots" hidden></div>
   </div>
 </div>
@@ -9581,6 +9601,43 @@ const sessionGet = () => (fbAcc && FB.auth.currentUser?.emailVerified ? fbAcc : 
 const sessionOpen = sessionGet;
 const sessionSet = () => {};
 const sessionEnd = () => { try { sessionStorage.removeItem(SLOT_NOW); } catch {} fbAcc = null; FB.auth.signOut().catch(() => {}); };
+// ---- Hesap silme (Google Play şartı): hesabın bütün karakterleri, kayıtları, sıralama satırları, ilanları ve giriş hesabı silinir ----
+async function bozkirDeleteAccount(pass, say = () => {}) {
+  const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
+  const msg = e => /(wrong-password|invalid-credential|invalid-login)/.test(e?.code || '') ? 'Şifre yanlış.' : e?.code === 'auth/too-many-requests' ? 'Çok fazla deneme. Biraz bekleyip tekrar dene.' : 'Bir sorun çıktı: ' + (e?.code || e?.message || 'bilinmiyor');
+  try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass))); } catch (e) { return { err: msg(e) }; }
+  const fs = FB.fs, uid = u.uid, quiet = p => Promise.resolve(p).catch(() => {}), FV = firebase.firestore.FieldValue, FP = firebase.firestore.FieldPath;
+  say('Karakterler okunuyor…');
+  let docs = [], prof = null; const chars = [];
+  try { docs = (await fs.collection(`data/users/${uid}`).get()).docs; } catch {}
+  for (const d of docs) { try { const g = JSON.parse(d.data().json || 'null'); if (g && typeof g.pid === 'string') chars.push({ pid: g.pid, guild: g.guild?.id || null }); } catch {} }
+  try { const h = await fs.collection('hesap').doc(uid).get(); prof = h.exists ? h.data() : null; } catch {}
+  say('Sıralamalar, ilanlar ve lonca üyelikleri siliniyor…');
+  const drop = async q => { try { const s = await q.get(); await Promise.all(s.docs.map(x => quiet(x.ref.delete()))); } catch {} };
+  for (const c of chars) {
+    await Promise.all(['onur', 'arena', 'sira', 'lig'].map(k => quiet(fs.collection(k).doc(c.pid).delete())));
+    await Promise.all([drop(fs.collection('pazar').where('s', '==', c.pid)), drop(fs.collection('dev').where('pid', '==', c.pid)),
+      drop(fs.collection('posta').where('to', '==', c.pid)), drop(fs.collection('takas').where('from', '==', c.pid)), drop(fs.collection('takas').where('to', '==', c.pid))]);
+    if (c.guild) try {
+      const ref = fs.collection('lonca').doc(String(c.guild)), gd = (await ref.get()).data();
+      if (gd?.members?.[c.pid]) {
+        const rest = Object.keys(gd.members).filter(p => p !== c.pid);
+        if (!rest.length) await quiet(ref.delete());
+        else await quiet(ref.update(new FP('members', c.pid), FV.delete(), ...(gd.leader === c.pid ? ['leader', rest[0]] : [])));
+      }
+    } catch {}
+  }
+  say('Kayıtlar siliniyor…');
+  await Promise.all(docs.map(d => quiet(d.ref.delete())));
+  try { for (const s of prof?.slots || []) if (typeof s?.key === 'string') localStorage.removeItem(s.key); } catch {}
+  await quiet(fs.collection('hesap').doc(uid).delete());
+  if (prof?.user) await quiet(fs.collection('kadi').doc(String(prof.user).toLowerCase()).delete());
+  say('Giriş hesabı kapatılıyor…');
+  try { await u.delete(); } catch (e) { return { err: msg(e) }; }
+  try { sessionStorage.clear(); localStorage.removeItem('bozkir-oturum'); } catch {}
+  return { ok: true, n: chars.length };
+}
+
 function useSlot(slot) { LOCAL_KEY = slot.key; CLOUD_NAME = slot.cloud; try { sessionStorage.setItem(SLOT_NOW, JSON.stringify(slot)); } catch {} }
 try { const s = JSON.parse(sessionStorage.getItem(SLOT_NOW) || 'null'); if (s && typeof s.key === 'string' && typeof s.cloud === 'string' && /^[\w-]{3,80}$/.test(s.key) && /^[\w-]{3,80}$/.test(s.cloud)) { LOCAL_KEY = s.key; CLOUD_NAME = s.cloud; } } catch {}
 // Açılışta oturum kontrol edilir; oyun bu bitince başlar
@@ -24780,6 +24837,19 @@ function boot(saved) {
       $('vf-resend').addEventListener('click', () => { const r = accNewCode(pendingUser); if (r.err) { sayErr('vf-err', r.err); return; } sayErr('vf-err', 'Doğrulama e-postası yeniden gönderildi.'); });
       $('vf-back').addEventListener('click', () => show('auth-login'));
       $('ch-logout').addEventListener('click', () => { sessionEnd(); show('auth-login'); });
+      $('acc-del-open').addEventListener('click', () => { $('acc-del').hidden = false; $('acc-del-pass').value = ''; $('acc-del-ok').value = ''; sayErr('acc-del-err', ''); $('acc-del-pass').focus(); });
+      $('acc-del-x').addEventListener('click', () => { $('acc-del').hidden = true; });
+      $('acc-del').addEventListener('submit', async e => {
+        e.preventDefault();
+        if ($('acc-del-ok').value.trim().toLocaleUpperCase('tr') !== 'SİL') { sayErr('acc-del-err', 'Onaylamak için SİL yaz.'); return; }
+        if (!$('acc-del-pass').value) { sayErr('acc-del-err', 'Şifreni yaz.'); return; }
+        $('acc-del-go').disabled = true;
+        const r = await bozkirDeleteAccount($('acc-del-pass').value, t => sayErr('acc-del-err', t));
+        $('acc-del-go').disabled = false;
+        if (r.err) { sayErr('acc-del-err', r.err); return; }
+        $('acc-del').hidden = true; fbAcc = null; show('auth-login');
+        sayErr('li-err', 'Hesabın ve bütün verilerin silindi.');
+      });
     });
   }
   // ---- Paylaşım kartı ----
