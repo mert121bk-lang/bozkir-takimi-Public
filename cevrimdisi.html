@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bağlantı yok · Bozkır Takımı</title><meta name="theme-color" content="#0d0b1a">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 20%,#2a2340,#0d0b1a 70%);color:#e8e4d8;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:96px;height:96px;border-radius:22px;box-shadow:0 0 30px #f0b44440}
+h1{font:700 24px Georgia,serif;color:#f0b444;margin:18px 0 6px;letter-spacing:.03em}
+p{color:#b5ae9c;max-width:360px;margin:0 auto 20px}
+button{font:700 17px system-ui;padding:13px 26px;border-radius:12px;border:1px solid #ffb06a;background:linear-gradient(#cf5631,#8a2a18);color:#fff3e0;cursor:pointer}
+small{display:block;margin-top:14px;color:#8a8270}
+</style></head><body><main>
+<img src="ikon-192.png" alt="">
+<h1>Bozkıra bağlanılamadı</h1>
+<p>Bozkır Takımı çevrimiçi bir oyun. İnternet bağlantını kontrol edip tekrar dene.</p>
+<button type="button" onclick="location.reload()">Tekrar dene</button>
+<small id="auto">Bağlantı gelince oyun kendiliğinden açılır.</small>
+</main>
+<script>addEventListener('online', () => location.reload());</script>
+</body></html>
