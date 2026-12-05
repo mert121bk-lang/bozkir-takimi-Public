@@ -165,6 +165,17 @@ html.fs #npc-depot { top:8px; }
 #mq-dlg button:hover{background:#4c3d22}
 #boss.mq{cursor:pointer;pointer-events:auto}
 #ev-line{cursor:pointer;pointer-events:auto;border-left:3px solid #ffb05a}
+/* Telefon yan: can çerçevesi sol üstte (tuvalde), görev yazıları altında açılır-kapanır sekmede */
+#hud-tog{display:none}
+html.touch.frame-left #hud{left:max(6px,env(safe-area-inset-left,0px))!important;right:auto!important;top:calc(var(--frame-bottom,64px) + 6px)!important;bottom:auto!important;width:min(240px,34vw)!important;max-height:calc(100dvh - var(--frame-bottom,64px) - 118px)!important;overflow:hidden auto!important;gap:4px!important}
+html.touch.frame-left #hud-tog{display:flex;align-items:center;gap:6px;align-self:flex-start;pointer-events:auto;padding:5px 10px;border-radius:9px;border:1px solid #8d7350;background:rgba(20,17,26,.86);color:#f3e2c2;font:700 12px/1 var(--body);cursor:pointer}
+html.touch.frame-left #hud-tog b{min-width:16px;padding:2px 5px;border-radius:7px;background:#a3814a;color:#1b1408;font-size:11px;text-align:center}
+html.touch.frame-left #hud-tog b:empty{display:none}
+html.touch.frame-left #hud-tog i{font-style:normal;color:#d9b87d}
+html.touch.frame-left #chat.chat,html.fs.touch.frame-left #chat.chat{left:calc(max(8px,env(safe-area-inset-left,0px)) + 100px)!important;top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+html.touch.frame-left #first-guide{left:calc(max(6px,env(safe-area-inset-left,0px)) + 222px)!important;right:auto!important;transform:none!important;width:min(300px,calc(100vw - 222px - 200px))!important}
+html.touch.frame-left.hud-min #hud > #boss,html.touch.frame-left.hud-min #hud > #ev-line,html.touch.frame-left.hud-min #hud > .dev-row{display:none!important}
+
 #nation-pick{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,6,12,.72);padding:16px}
 #nation-pick .np-card{max-width:620px;width:100%;background:linear-gradient(#22202c,#14121a);border:1px solid #8a7a5a;border-radius:10px;padding:20px;color:#efe6d2;box-shadow:0 20px 60px #000c}
 #nation-pick h2{margin:0 0 8px;font:700 24px var(--display,serif);color:#ffe08a;text-align:center;letter-spacing:.08em}
@@ -2008,6 +2019,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
 
 <main>
   <div id="hud">
+  <button type="button" id="hud-tog" aria-expanded="true"><span>📜 Görevler</span><b id="hud-tog-n"></b><i>▴</i></button>
   <div id="wpn-warn" class="wpn-warn" role="alert" hidden><span id="wpn-warn-text"></span><button type="button" id="wpn-warn-go">Şehre dön</button></div>
   <header>
     <h1>Bozkır Takımı</h1>
@@ -18149,8 +18161,10 @@ function boot(saved) {
     const ratio = complete ? 1 : destan ? g.parXp / parNeed(g.par) : g.xp / xpNeed(g);
     return { ratio: Math.max(0, Math.min(1, ratio)), name: destan ? 'Destan' : 'XP', level: destan ? g.par : g.level };
   };
+  // Telefonu yan tutunca can çerçevesi sol üstte durur (görev yazıları altında açılır-kapanır sekmede)
+  const frameLeftTouch = () => document.documentElement.classList.contains('touch') && innerWidth > innerHeight;
   const playerFrameLayout = w => {
-    const map = mapRect(w), big = w >= 600, left = w > 760, r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6 - (big ? 0 : 44), fw = left ? 204 : map.w + (big ? 12 : 56), petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
+    const map = mapRect(w), big = w >= 600, left = w > 760 || frameLeftTouch(), r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6 - (big ? 0 : 44), fw = left ? 204 : map.w + (big ? 12 : 56), petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
     const bx = x0 + 2 * r + 10, bw = x0 + fw - 7 - bx, yName = y0 + (left ? 11 : big ? 13 : 11), yHp = y0 + (left ? 15 : big ? 18 : 15), yMp = yHp + rh + 3, yZ = yMp + rh + 3, fh = yMp + rh + 9 - y0;
     return { map, big, left, r, rh, zh, x0, fw, y0, petY, petH, bx, bw, yName, yHp, yMp, yZ, fh, bottom: y0 + fh };
   };
@@ -18455,6 +18469,7 @@ function boot(saved) {
     }
     row.hidden = statuses.length === 0;
   }
+  let hudFrameBottomPx = -1;
   function drawHud(w, h) {
     updateTargetCard();
     drawSceneLight(w,h);
@@ -18574,6 +18589,9 @@ function boot(saved) {
       });
       if (list.length && !F.left) hudFrameBottom = top0 + Math.ceil(list.length / perRow) * rowH - 2;
     }
+    { const fl = frameLeftTouch() && w <= 760, fb = Math.round(hudFrameBottom), R = document.documentElement;
+      if (R.classList.contains('frame-left') !== fl) R.classList.toggle('frame-left', fl);
+      if (fb !== hudFrameBottomPx) { hudFrameBottomPx = fb; R.style.setProperty('--frame-bottom', fb + 'px'); } }
     { // etkin güçlendirme simgesinin bilgisi: fareyle üstüne gelince ya da dokununca
       if (buffTap && performance.now() > buffTap.until) buffTap = null;
       const hv = (buffTap && buffRects.find(r => r.key === buffTap.key)) || (medalMouse && buffRects.find(r => medalMouse.x >= r.x && medalMouse.x <= r.x + r.w && medalMouse.y >= r.y && medalMouse.y <= r.y + r.h));
@@ -21194,6 +21212,14 @@ function boot(saved) {
       ${STORY.slice(Math.max(0, g.story - 2), g.story).map(c => `<small style="display:block;opacity:.6">✓ ${esc(c.name)}: ${esc(c.text)}</small>`).join('')}
       ${ch ? `<div class="deal"><span><b>${esc(ch.name)}</b><small>${esc(ch.text)}</small><small>Hedef: ${ch.info} (${Math.min(Math.floor(ch.val(g)), ch.need)}/${ch.need}) · ödül: ${stepText(ch.rew)}</small></span><button type="button" data-story-claim${ch.val(g) >= ch.need ? '' : ' disabled'}>Tamamla</button></div>` : '<small style="display:block;color:#8dffc8">Hikâyenin sonuna geldin. Yeni bölümler yakında.</small>'}`;
   }
+
+  // Görev sekmesi: telefonda yan tutunca görev / olay / dev yazılarını gizler-gösterir (tercih hatırlanır)
+  { const R = document.documentElement; let min = false; try { min = localStorage.getItem('bozkir-hud-min') === '1'; } catch {}
+    const paint = () => { R.classList.toggle('hud-min', min); $('hud-tog').setAttribute('aria-expanded', String(!min)); $('hud-tog').querySelector('i').textContent = min ? '▾' : '▴'; };
+    paint();
+    $('hud-tog').addEventListener('click', e => { e.stopPropagation(); min = !min; try { localStorage.setItem('bozkir-hud-min', min ? '1' : '0'); } catch {} paint(); });
+    setInterval(() => { const n = ['boss', 'ev-line'].filter(id => { const el = $(id); return el && !el.hidden && el.textContent.trim(); }).length + (document.querySelector('#hud .dev-row') && $('dev').textContent.trim() && getComputedStyle(document.querySelector('#hud .dev-row')).display !== 'none' ? 1 : 0);
+      const t = n ? String(n) : ''; if ($('hud-tog-n').textContent !== t) $('hud-tog-n').textContent = t; }, 700); }
   $('ev-line').addEventListener('click', () => { const ev = game.ev; if (ev && !ev.done) moveTo(game, ev.x, ev.y + 90); });
   $('boss').addEventListener('click', () => { const st = mqStep(game), t = st && mqTarget(st); if (t) moveTo(game, t.x, t.y); else if (st) { const q = mqEnsure(game); if (q.seen >= q.i) q.seen = q.i - 1; } });
   $('adv-open').addEventListener('click', () => { const p = $('adv-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'guild-panel']) $(id).hidden = true; updateAdv(true); });
