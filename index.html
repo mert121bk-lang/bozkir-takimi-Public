@@ -350,6 +350,29 @@ html.touch #help-call{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
 #caravan-win .cv-note{display:block;color:#ffcf9a;font-size:12.5px;margin-top:4px}
 #caravan-win .cv-now small{display:block;color:#c9b8a8;font-size:12px;margin-top:3px}
 #caravan-win .cv-now{padding:12px;border-radius:12px;background:#2a2212;border:1px solid #c9a35a;margin-bottom:12px}
+#result-win[hidden]{display:none!important}
+#result-win{position:fixed;inset:0;z-index:64;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 45%,#0000 0%,#0008 70%);cursor:pointer;animation:rsBg .35s ease-out}
+#result-win.lose{background:radial-gradient(circle at 50% 45%,#2a000020 0%,#1a0004cc 75%)}
+#result-win .rs-card{position:relative;width:min(400px,calc(100vw - 32px));padding:26px 22px 16px;border-radius:18px;text-align:center;overflow:hidden;color:#f6e7c8;background:linear-gradient(#2b2215f2,#15100af2);border:2px solid #e0b25a;box-shadow:0 0 0 1px #000,0 0 50px #ffbe4a55,0 24px 60px #000c;animation:rsIn .55s cubic-bezier(.2,1.4,.4,1)}
+#result-win.lose .rs-card{background:linear-gradient(#26141af2,#110a0df2);border-color:#a8404a;box-shadow:0 0 0 1px #000,0 0 50px #ff3a4a33,0 24px 60px #000c}
+#result-win.draw .rs-card{border-color:#9ab0c8;box-shadow:0 0 0 1px #000,0 0 40px #9ab0c833,0 24px 60px #000c}
+#result-win .rs-ray{position:absolute;left:50%;top:58px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(#ffd77a22 0 10deg,#0000 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0,#0000 70%);mask:radial-gradient(circle,#000 0,#0000 70%);animation:rsSpin 14s linear infinite;pointer-events:none}
+#result-win.lose .rs-ray{background:repeating-conic-gradient(#ff4a5a14 0 10deg,#0000 10deg 20deg);animation-duration:30s}
+#result-win.draw .rs-ray{background:repeating-conic-gradient(#bcd2ff18 0 10deg,#0000 10deg 20deg)}
+#result-win .rs-ico{position:relative;font-size:46px;line-height:1;filter:drop-shadow(0 4px 10px #000)}
+#result-win .rs-t{position:relative;margin:6px 0 2px;font:800 clamp(34px,9vw,48px)/1.05 Georgia,'Times New Roman',serif;letter-spacing:.14em;background:linear-gradient(100deg,#b9792a,#ffe39a 35%,#fff7da 50%,#ffd36a 65%,#a8641e);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1d0c);animation:rsShine 2.4s ease-in-out infinite}
+#result-win.lose .rs-t{background-image:linear-gradient(100deg,#7a1820,#ff8a8a 40%,#ffd0d0 50%,#ff6a6a 60%,#6a1018);filter:drop-shadow(0 3px 0 #2a0508)}
+#result-win.draw .rs-t{background-image:linear-gradient(100deg,#5a6a80,#dde8f8 45%,#fff 50%,#c8d6ea 60%,#4a5a70)}
+#result-win .rs-s{position:relative;margin:0 0 12px;font:600 14px/1.35 system-ui;color:#e8d4b0}
+#result-win .rs-l{position:relative;list-style:none;margin:0 auto 10px;padding:0;display:grid;gap:5px;max-width:300px}
+#result-win .rs-l li{padding:6px 10px;border-radius:9px;background:#ffffff0d;border:1px solid #ffffff14;font:600 13.5px/1.3 system-ui;opacity:0;animation:rsRow .4s ease-out forwards}
+#result-win .rs-k{position:relative;color:#a8987e;font:500 11px system-ui}
+@keyframes rsBg{from{opacity:0}}
+@keyframes rsIn{from{opacity:0;transform:scale(.6) translateY(20px)}}
+@keyframes rsSpin{to{transform:rotate(360deg)}}
+@keyframes rsShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@keyframes rsRow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#result-win *,#result-win{animation-duration:.01s!important;animation-iteration-count:1!important}#result-win .rs-l li{opacity:1}}
 #dps-win[hidden]{display:none!important}
 #dps-win{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:31;width:min(250px,calc(100vw - 20px));padding:8px 9px 7px;border-radius:12px;background:linear-gradient(#211a14ee,#120e0bee);border:1px solid #8a6a3a;box-shadow:0 8px 24px #0009;color:#f1e4cf;font:12px/1.25 system-ui;pointer-events:auto}
 #dps-win.end{border-color:#e0b25a;box-shadow:0 0 0 1px #e0b25a55,0 10px 30px #000b}
@@ -620,6 +643,9 @@ window.FB_CONFIG = {
 #intro .bar{height:6px;margin-top:8px;border-radius:4px;background:#0008;border:1px solid #ffd27a55;overflow:hidden}
 #intro .bar i{display:block;height:100%;width:8%;border-radius:4px;background:linear-gradient(90deg,#c2702a,#ffd77a,#fff3c8);box-shadow:0 0 10px #ffc65a;transition:width .5s ease}
 #intro.hazir .yuk b{animation:iNabiz 1.2s ease-in-out infinite}
+#intro .ipucu{margin:12px -18vw 0;min-height:3em;font:500 13px/1.45 system-ui,sans-serif;letter-spacing:.01em;color:#fff1d6;text-shadow:0 1px 4px #000;transition:opacity .4s}
+#intro .ipucu::before{content:'İpucu · ';color:#ffd27a;font-weight:700}
+#intro .ipucu.sol{opacity:0}
 @keyframes iGok{from{filter:brightness(.35) saturate(.6)}to{filter:none}}
 @keyframes iYildiz{from{opacity:1}to{opacity:.25}}
 @keyframes iGunes{from{transform:translateY(55%) scale(.92);opacity:.3}to{transform:none;opacity:1}}
@@ -640,10 +666,12 @@ window.FB_CONFIG = {
 <svg class="dag1" viewBox="0 0 1200 300" preserveAspectRatio="none"><path fill="#160f1c" d="M0 170 Q150 120 300 150 T600 140 T900 150 T1240 130 L1240 300 L0 300Z"/><g fill="#160f1c"><path d="M180 152 l4 -26 l3 26z M196 150 l3 -18 l3 18z M1010 150 l4 -30 l3 30z M1030 148 l3 -20 l3 20z"/><path d="M820 146 l0 -96" stroke="#160f1c" stroke-width="5"/><path d="M820 52 q22 6 30 30 q-14 -8 -30 -6z"/><path d="M820 50 q-6 30 -24 52 q4 -24 18 -52z" opacity=".9"/></g></svg>
 <svg class="kartal" viewBox="0 0 100 40"><path fill="#140c18" d="M0 18 Q25 2 45 20 L50 24 L55 20 Q75 2 100 18 Q75 12 58 26 L50 32 L42 26 Q25 12 0 18Z"/></svg>
 <div class="baslik"><h1 id="intro-yazi"></h1><div class="cizgi"></div><div class="alt">Bozkırın efsanesi seni bekliyor</div></div>
-<div class="yuk"><b id="intro-durum">YÜKLENİYOR</b><div class="bar"><i id="intro-bar"></i></div></div>
+<div class="yuk"><b id="intro-durum">YÜKLENİYOR</b><div class="bar"><i id="intro-bar"></i></div><p class="ipucu" id="intro-ipucu"></p></div>
 <script>
+window.BOZKIR_TIPS = ["Zırh parçalarının ortalama +'sı arttıkça ayağının altında ışık halkası belirir; +7'de altın rengine döner.", "Av alanında beliren hazine sandıklarına dikkat: bazıları Mimik çıkar ve ısırır! Kapağı aralanıp göz kırpanı fark et.", "Tab ya da Z ile sıradaki düşmanı hedef alırsın.", "Skilleri 1'den 5'e sırayla kullanırsan zincir bonusu alırsın; zincir kırılmadan devam et.", "Boss savaşında sol üstteki hasar ölçer kimin en çok vurduğunu gösterir.", "Savaş Diyarı'nda düşersen Savaş Merkezi'nde, ulusunun tarafında dirilirsin.", "Kervan taşırken Bozkır Haydutları pusu kurar; Haydut Başı'nı devirmek ek altın verir.", "Kervanı öbür şehre götürürsen 2 kat, Savaş Merkezi'ne götürürsen 1,4 kat kazanırsın.", "Savaşçı Kışkırtma açınca boss ona döner; tank olmadan şifacı çok iyileştirirse boss şifacıya saldırır.", "Her gün 21.00'de Bozkır Kalesi için kuşatma başlar; kaleyi tutan ulus vergi altını kazanır.", "Değerli eşyalarını kilitle: kilitli eşya yanlışlıkla satılmaz, atılmaz.", "Dünya bossuna en az %0,5 hasar vurursan ödül alırsın; Destan eşyalar yalnızca dünya bosslarından düşer.", "Pazar meydanında alım ilanı verip aradığın eşyayı istediğin fiyata toplayabilirsin.", "Ulus Hanı her hafta seçilir; Han, ulusuna bereket fermanı verir.", "+5 ve üstünde basma tutmazsa eşya bir basamak düşer; Demirciden alınan Koruma Tılsımı bunu önler.", "Öldüğünde 30 saniye bekleyip şehirde dirilebilir ya da elmasla olduğun yerde kalkabilirsin.", "Gölge Uyanışı'nı giyince «✦ Sürükle → bara bırak» düğmesini istediğin bar yuvasına sürükle.", "Yarık setinin 6 parçasını tamamlayan, Yarık halesiyle dolaşır.", "Eşsiz Bosslar her 15 dakikada bir haritada sırayla doğar.", "Seviyesi yüksek canavarların gözleri yanar, etrafında öfke halesi olur; onlara dikkatli yaklaş.", "Arenada eşya gücü yakın iki oyuncu eşleşir; aynı rakiple günde en çok 3 maç puan getirir.", "Böke ya da Çağrı sana yol gösterir; rehberi menüden kapatabilirsin.", "Parti kurup zindana girersen her oyuncu kendi rolünü oynar: tank, şifacı, hasarcı.", "Mimiği kesmek gerçek sandıktan daha büyük ödül verir: altın, elmas ve iyi bir eşya."];
 (() => {
   const el = document.getElementById('intro'), h = document.getElementById('intro-yazi');
+  { const tp = document.getElementById('intro-ipucu'), T = window.BOZKIR_TIPS; let i = Math.floor(Math.random() * T.length); const show = () => { tp.classList.add('sol'); setTimeout(() => { tp.textContent = T[i++ % T.length]; tp.classList.remove('sol'); }, 400); }; tp.textContent = T[i++ % T.length]; const iv = setInterval(() => { if (!document.body.contains(tp)) clearInterval(iv); else show(); }, 4200); }
   // başlık harf harf belirir
   [...'BOZKIR TAKIMI'].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c === ' ' ? ' ' : c; if (c === ' ') s.className = 'bos'; s.style.animationDelay = (0.35 + i * 0.07) + 's, ' + (2.2 + i * 0.05) + 's'; h.appendChild(s); });
   for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'toz'; d.style.left = (Math.random() * 100) + '%'; d.style.animationDelay = (Math.random() * 4) + 's'; d.style.animationDuration = (3 + Math.random() * 3) + 's'; el.appendChild(d); }
@@ -944,7 +972,8 @@ button.slot { background: radial-gradient(circle at 50% 30%, var(--raise), var(-
 .dur.broken { background: var(--danger); }
 .sheet .item strong.warn { color: var(--danger); }
 button.danger { border-color: var(--danger); color: var(--danger); }
-.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; text-align: center; background: rgba(23,29,42,.84); color: var(--lead); font: 700 22px var(--display); }
+.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; align-content: center; gap: 14px; padding: 16px; text-align: center; background: rgba(23,29,42,.84); color: var(--lead); font: 700 22px var(--display); }
+.loading[data-tip]::after { content: 'İpucu · ' attr(data-tip); max-width: 520px; font: 500 14px/1.45 system-ui, sans-serif; color: #f1e4cf; }
 .save { font-size: 14px; }
 .sheet[hidden], .loading[hidden] { display: none; }
 .gem { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); background: var(--g); border: 1px solid rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
@@ -2279,6 +2308,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="caravan-win" hidden role="dialog" aria-label="Ticaret Kervanı"><button type="button" class="ar-x" data-cv="close" aria-label="Kapat">✕</button><div id="caravan-body"></div></div>
   <div id="caravan-hud" hidden></div>
   <div id="dps-win" hidden role="status" aria-label="Hasar ölçer"></div>
+  <div id="result-win" hidden role="status" aria-live="polite"><div class="rs-card"><div class="rs-ray"></div><div class="rs-ico"></div><h2 class="rs-t"></h2><p class="rs-s"></p><ul class="rs-l"></ul><small class="rs-k">Kapatmak için dokun</small></div></div>
   <div id="mascot" hidden role="status" aria-live="polite"><canvas id="mascot-img" width="168" height="168" aria-hidden="true"></canvas><div class="ms-bub"><b id="mascot-name"></b><span id="mascot-text"></span></div><button type="button" id="mascot-x" aria-label="Kapat">✕</button></div>
   <div id="cal-win" class="kwin" hidden role="dialog" aria-label="Etkinlik takvimi"><button type="button" class="ar-x" data-cal="close" aria-label="Kapat">✕</button><div id="cal-body"></div></div>
   <div id="pb-win" class="kwin" hidden role="dialog" aria-label="Parti ilan panosu"><button type="button" class="ar-x" data-pb="close" aria-label="Kapat">✕</button><div id="pb-body"></div></div>
@@ -5473,6 +5503,7 @@ function riftBossKilled(g) {
   g.ores = Math.min(ORE_MAX, g.ores + 4 * tier);
   if (keyReward) addRiftKey(g, 1);
   g.xp += Math.round(parNeed(g.par) * 0.12 * tier); capXp(g);
+  showResult(g, true, 'ZAFER', `Gök Yarığı · Kademe ${tier}`, [`+${gems} elmas`, talis ? `+${talis} tılsım` : '', `+${4 * tier} maden`, keyReward ? '+1 Yarık anahtarı' : '', tier < RIFT_TIERS.length ? 'Sıradaki kademe açık' : '']);
   if (tier < RIFT_TIERS.length) g.fx.push({ type: 'banner', text: `Kademe ${tier} tamamlandı · Yarık menüsünden devam et`, color: '#e5c5ff', size: 21, t: 5 });
   g.fx.push({ type: 'banner', text: `GÖK YARIĞI TAMAMLANDI · +${gems} elmas${talis ? `, +${talis} tılsım` : ''}, +${4 * tier} maden${keyReward ? ', +1 anahtar' : ''}`, color: '#ffd873', size: 22, t: 4 });
 }
@@ -5555,12 +5586,14 @@ function weeklyFinish(g) {
   g.gems = Math.min(1e9, g.gems + 10); g.talismans = Math.min(TALISMAN_MAX, g.talismans + 5); g.ores = Math.min(ORE_MAX, g.ores + 20); addRiftKey(g, 2);
   riftDrop(g, 1, true); riftDrop(g, 0.5, true);
   g.fx.push({ type: 'banner', text: `${wkBossName()} yenildi: +10 elmas, +5 tılsım, +20 maden, +2 anahtar`, color: '#ffd873', size: 24, t: 4.5 });
+  showResult(g, true, 'ZAFER', `${wkBossName()} yenildi`, ['+10 elmas', '+5 tılsım', '+20 maden', '+2 anahtar']);
   endRift(g, '', true);
 }
 function hizFinish(g) {
   const f = Math.max(0, g.rift.floor - 1), gems = Math.floor(f / 2);
   g.gems = Math.min(1e9, g.gems + gems); seasonAdd(g, f);
   g.fx.push({ type: 'banner', text: `Hız Kulesi bitti: ${f} kat · +${gems} elmas`, color: '#ffd873', size: 24, t: 4 });
+  showResult(g, f > 0, f > 0 ? 'KULE BİTTİ' : 'YENİLGİ', 'Hız Kulesi', [`${f}. kata çıktın`, gems ? `+${gems} elmas` : '']);
   endRift(g, '', true);
 }
 function spawnTowerFloor(g, f, random = Math.random) {
@@ -6548,6 +6581,7 @@ function finishDen(g) {
     g.stat[statKey]=Math.min(1e6,(g.stat[statKey]||0)+1);
     announceDungeonQuestProgress(g);
     g.gold+=rewardGold;g.ores=Math.min(ORE_MAX,g.ores+rewardOre);
+    showResult(g, true, 'ZAFER', d.name + ' tamamlandı', [d.boss + ' yenildi', '+' + rewardGold + ' altın', '+' + rewardOre + ' cevher']);
     endRift(g);
     g.fx.push({type:'banner',text:d.name+' tamamlandı · '+d.boss+' yenildi · +'+rewardGold+' altın · +'+rewardOre+' cevher',color:d.accent,size:21,t:5});
     return;
@@ -6567,6 +6601,7 @@ function finishDen(g) {
   g.gold += gold;
   const addedOres = Math.min(ores, ORE_MAX - g.ores);
   g.ores += addedOres;
+  showResult(g, true, 'ZAFER', `${r.master ? 'Usta Kurt İni' : 'Kurt İni'} tamamlandı`, [`Süre ${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, `+${gold} altın`, `+${addedOres} cevher`, first ? (r.master ? 'Miğfer Macera’da' : 'Kurt İni Arması kazandın') : '']);
   endRift(g);
   g.fx.push({ type: 'banner', text: `${r.master ? 'Usta Kurt İni' : 'Kurt İni'} tamamlandı · +${gold} altın · +${addedOres} cevher${first ? (r.master ? ' · Miğfer Macera’da' : ' · Kurt İni Arması') : ''}`, color: '#ffd873', size: 20, t: 5 });
 }
@@ -6617,6 +6652,8 @@ function tickDen(g, dt) {
   }
 }
 
+// ---- Zafer / Yenilgi ekranı: oyun sonucu yazar, arayüz ortada büyük kartla gösterir (win: true, false ya da null = berabere) ----
+const showResult = (g, win, title, sub, lines = []) => { g.result = { win, title, sub, lines: lines.filter(Boolean).slice(0, 6), at: Date.now() }; };
 function endRift(g, text = '', teleport = true) {
   if (g.rift?.weekly && !g.wkb.done) { const b = g.mobs.find(m => m.rift && m.boss); if (b && b.hp > 0) g.wkb.hp = Math.max(0.001, Math.min(1, b.hp / b.stats.hp)); }
   g.mobs = g.mobs.filter(m => !m.rift);
@@ -6666,9 +6703,9 @@ function riftTick(g, dt) {
   const h = g.members[0], r = g.rift;
   if (!r) { if (inRift(h.x, h.y) && !g.arena && !inPvpArena(h.x, h.y, 120)) endRift(g, '', true); return; }   // anahtarsız ya da bozuk kayıtla içeride kalanlar şehre döner
   if (r.den && r.stage === 'victory') { finishDen(g); return; }
-  if (h.down) { endRift(g, r.den ? 'Kurt İni’nde düştün. Tekrar girebilirsin.' : 'Yarık’ta düştün, şehre döndün'); return; }
+  if (h.down) { showResult(g, false, 'YENİLGİ', r.dungeon ? DUNGEONS[r.dungeon].name : r.den ? 'Kurt İni' : 'Gök Yarığı', ['Takımın düştü, şehre döndün', 'Ekipmanını güçlendirip yeniden dene']); endRift(g, r.den ? 'Kurt İni’nde düştün. Tekrar girebilirsin.' : 'Yarık’ta düştün, şehre döndün'); return; }
   r.t -= dt;
-  if (r.t <= 0) { if (r.den) endRift(g, 'Kurt İni’nin süresi doldu'); else if (r.mode === 'hiz') hizFinish(g); else endRift(g, 'Yarık’ın süresi doldu'); return; }
+  if (r.t <= 0) { if (r.mode !== 'hiz') showResult(g, false, 'SÜRE DOLDU', r.dungeon ? DUNGEONS[r.dungeon].name : r.den ? 'Kurt İni' : 'Gök Yarığı', ['Zamanında bitiremedin', 'Daha hızlı temizlemek için alan skillerini kullan']); if (r.den) endRift(g, 'Kurt İni’nin süresi doldu'); else if (r.mode === 'hiz') hizFinish(g); else endRift(g, 'Yarık’ın süresi doldu'); return; }
   if (r.den) { if(r.dungeon) tickThemeDungeon(g, dt); else tickDen(g, dt); }
   else if (r.tower) { if (!r.boss && r.kills >= r.need) towerClear(g); }
   else if (!r.boss && r.kills >= r.need) {
@@ -6980,7 +7017,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   if (member && isBroken(member.gear?.weapon)) return; // kırık silahla hiç hasar verilmez
   if (mob.pvp) return pvpHit(g, member, mob, raw, color, size);
   if (mob.dead) return;
-  if (mob.sleep && mob.chest) return openChest(g, member, mob);
+  if (mob.sleep && mob.chest) return openTreasure(g, member, mob);
   if (mob.siege) {   // Kale Kristali: ölmez, vuruşlar ulusun ortak hanesine yazılır
     const why = siegeBlock(g);
     if (why) { if (!g.fx.some(f => f.siegeNote)) g.fx.push({ type: 'text', siegeNote: true, x: mob.x, y: mob.y - 110, text: why, color: '#ffd0a8', size: 15, t: 1.6 }); return; }
@@ -8812,7 +8849,7 @@ function chestTick(g, dt) {
   }
 }
 // Uyuyan sandığa ilk vuruş: gerçekse açılır, Mimikse uyanır ve ısırır
-function openChest(g, member, mob) {
+function openTreasure(g, member, mob) {
   mob.sleep = false;
   if (mob.chest.mimic) {
     mob.k = { ...mob.k, name: 'Mimik' }; mob.aggro = member.id; mob.cd = 0.7; mob.mimic = true;
@@ -9207,6 +9244,7 @@ function endDuel(g, result, send, restore = true) {
   }
   const text = result === 'win' ? 'Düelloyu kazandın!' : result === 'left' ? 'Rakip ayrıldı, düelloyu kazandın' : lose ? 'Düelloyu kaybettin' : 'Düello berabere bitti';
   duelBanner(g, text + (honor ? ` +${honor} onur` : ''), win ? '#ffe08a' : '#ffb39c', 28, 3.2);
+  showResult(g, win ? true : lose ? false : null, win ? 'ZAFER' : lose ? 'YENİLGİ' : 'BERABERE', 'Düello' + (d.name ? ' · ' + String(d.name).slice(0, 20) : ''), [result === 'left' ? 'Rakip ayrıldı' : '', honor ? `+${honor} onur` : '', `Toplam ${g.pvp.w} galibiyet · ${g.pvp.l} yenilgi`]);
 }
 
 function stepDuel(g, dt, input) {
@@ -9381,6 +9419,7 @@ function arFinish(g, result) {
   const head = win ? (result === 'left' ? 'Rakip kaçtı · KAZANDIN!' : 'ZAFER!') : lose ? 'YENİLGİ' : 'BERABERE';
   duelBanner(g, `${head}  ${dr >= 0 ? '+' : ''}${dr} derece${pts ? ` · +${pts} puan` : ''}${same ? ' (bugün bu rakiple puan dolu)' : ''}`, win ? '#ffe08a' : lose ? '#ffb39c' : '#d8e4f0', 28, 4);
   if (A.res.league) g.fx.push({ type: 'center', text: `${after.icon} Yeni lig: ${after.name}!`, t: 5 });
+  showResult(g, win ? true : lose ? false : null, win ? 'ZAFER' : lose ? 'YENİLGİ' : 'BERABERE', 'Dereceli Arena · ' + String(A.name || 'Rakip').slice(0, 20), [`${dr >= 0 ? '+' : ''}${dr} derece (${a.r})`, pts ? `+${pts} arena puanı` : '', a.st > 1 ? `${a.st} maçlık galibiyet serisi` : '', A.res.league ? `${after.icon} Yeni lig: ${after.name}` : '', same ? 'Bugün bu rakiple puan doldu' : '']);
   return A.res;
 }
 // Her karede: arenanın sınırı, geri sayım, maç sonrası dönüş; arena dışında arenada kalan (yeniden yüklenen) şehre döner
@@ -9514,6 +9553,7 @@ function uniqFalls(g, mob) {
   const gold = Math.round((400 + 60 * g.level)), gems = 1 + Math.floor(Math.random() * 2);
   g.gold += gold; g.gems += gems; g.talismans = Math.min(TALISMAN_MAX, g.talismans + 1);
   g.fx.push({ type: 'banner', text: `${mob.stats.name} yenildi: +${BOSS_HONOR.uniq} onur, +${gold} altın, +${gems} elmas`, color: '#ffd873', size: 24, t: 4 });
+  showResult(g, true, 'ZAFER', `Eşsiz Boss · ${mob.stats.name}`, [`+${BOSS_HONOR.uniq} onur`, `+${gold} altın`, `+${gems} elmas`, '+1 tılsım']);
 }
 
 // ---- Şeref Sıralaması madalyaları: genel onur sıralamasındaki yere göre (ilk 50); her gece 00:00'da yeniden hesaplanır ----
@@ -9588,6 +9628,7 @@ function claimWorldBoss(g, random = Math.random) {
   capXp(g);
   g.lootNote = `${def.name} ödülü: ${gold} altın, ${ores} Güç Cevheri, 1 Koruma Tılsımı ve ${itemName(item)}.`;
   g.fx.push({ type: 'banner', text: `${def.name} ödülü: +${gold} altın, ${itemName(item)}`, color: RARITIES[item.rarity].color, size: 22, t: 4 });
+  showResult(g, true, 'ZAFER', `${def.name} yenildi`, [`Hasarın: %${(share * 100).toFixed(1).replace('.', ',')}`, `+${gold} altın`, `+${ores} Güç Cevheri · +1 tılsım`, itemName(item)]);
   // Destan eşya: yalnızca dünya bosslarından, çok düşük ihtimalle (pay büyüdükçe biraz artar)
   let legend = null;
   if (random() < LEGEND_BASE + LEGEND_SHARE * Math.min(1, share * 4)) {
@@ -25960,6 +26001,24 @@ function boot(saved) {
   const coopProxyIdUi = pid => { let h = 0; for (const ch of String(pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return -(1e6 + h % 1e6); };
   $('dps-win').addEventListener('click', e => { if (e.target.closest('[data-dps-x]') && game.dps) { dpsHideId = game.dps.id; updateDps(); } });
   setInterval(updateDps, 250);
+  // ---- Zafer / Yenilgi kartı ----
+  let resultTimer = 0;
+  function showResultCard() {
+    const r = game.result; if (!r) return;
+    game.result = null;
+    if (Date.now() - r.at > 8000) return;   // eski sonuç (sekme arkadayken) gösterilmez
+    const W = $('result-win');
+    W.className = r.win === true ? 'win' : r.win === false ? 'lose' : 'draw';
+    W.querySelector('.rs-ico').textContent = r.win === true ? '⚔️' : r.win === false ? '💀' : '🤝';
+    W.querySelector('.rs-t').textContent = r.title;
+    W.querySelector('.rs-s').textContent = r.sub || '';
+    const ul = W.querySelector('.rs-l'); ul.textContent = '';
+    r.lines.forEach((t, i) => { const li = document.createElement('li'); li.textContent = t; li.style.animationDelay = (0.35 + i * 0.12) + 's'; ul.appendChild(li); });
+    W.hidden = false;
+    clearTimeout(resultTimer); resultTimer = setTimeout(() => { W.hidden = true; }, r.win === false ? 5000 : 6500);
+  }
+  $('result-win').addEventListener('click', () => { $('result-win').hidden = true; clearTimeout(resultTimer); });
+  setInterval(() => { if (game.result && !loading && !naming) showResultCard(); }, 200);
   addEventListener('keydown', e => { if (e.code === 'Escape' && !$('arena-win').hidden) { $('arena-win').hidden = true; $('arena-open').setAttribute('aria-pressed', 'false'); } });
   $('arena-open').addEventListener('click', () => { const P = $('arena-win'); P.hidden = !P.hidden; $('arena-open').setAttribute('aria-pressed', String(!P.hidden)); updateArena(true); });
   $('arena-win').addEventListener('click', e => {
@@ -26880,6 +26939,7 @@ function boot(saved) {
   }
   function setLoading(on, veil = on) {
     loading = on;
+    if (veil && $('loading').hidden) { const T = window.BOZKIR_TIPS || []; if (T.length) $('loading').dataset.tip = T[Math.floor(Math.random() * T.length)]; }
     $('loading').hidden = !veil;
     document.querySelector('main').inert = veil || naming;
     if (on) keys.clear();
