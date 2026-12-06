@@ -165,6 +165,29 @@ html.fs #npc-depot { top:8px; }
 #mq-dlg button:hover{background:#4c3d22}
 #boss.mq{cursor:pointer;pointer-events:auto}
 #ev-line{cursor:pointer;pointer-events:auto;border-left:3px solid #ffb05a}
+/* Telefon halka düzeni (KO tarzı) */
+:root{--sar:env(safe-area-inset-right,0px)}
+html.radial #touch-acts{position:fixed;gap:0;z-index:40}
+html.radial #touch-acts button{width:40px;height:40px;margin-right:0}
+html.radial #touch-acts [data-ta="target"]{display:none}
+html.radial #touch-acts{display:grid;grid-template-columns:40px 40px;column-gap:0}
+html.radial #touch-acts button small{font-size:8px}
+html.radial #dodge-btn{position:fixed;width:40px;height:40px;border-width:1.5px}
+html.radial #dodge-btn span{font-size:16px}html.radial #dodge-btn small{font-size:8px}
+html.radial #chat-fab{display:none!important}
+html.radial.touch #joy{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+@media (orientation:portrait){html.radial.touch #joy{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}}
+#chat-mini{position:fixed;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;padding:4px 8px;border-radius:8px;border:1px solid rgba(201,163,90,.35);background:rgba(10,9,14,.5);color:#efe6d6;font:12px/1.3 var(--body);text-align:left;overflow:hidden;cursor:pointer;touch-action:manipulation}
+#chat-mini[hidden]{display:none!important}
+#chat-mini > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+#chat-mini b{color:#ffd58a;font-weight:700}
+#chat-mini .cm-head{font-size:10.5px;color:#c9b38a;margin-bottom:1px}
+#chat-mini .cm-sys{color:#a99f90;font-style:italic}
+html.touch.frame-left #hud{max-height:calc(var(--ui-top,100dvh) - var(--frame-bottom,64px) - 18px)!important}
+@media (orientation:portrait){
+  html.touch.frame-left #hud#hud{width:min(270px,64vw)!important}
+  html.touch.frame-left #first-guide{left:50%!important;transform:translateX(-50%)!important;top:calc(var(--frame-bottom,64px) + 40px)!important;width:min(300px,86vw)!important}
+}
 /* Telefon yan: can çerçevesi sol üstte (tuvalde), görev yazıları altında açılır-kapanır sekmede */
 #hud-tog{display:none}
 html.touch.frame-left #hud{left:max(6px,env(safe-area-inset-left,0px))!important;right:auto!important;top:calc(var(--frame-bottom,64px) + 6px)!important;bottom:auto!important;width:min(240px,34vw)!important;max-height:calc(100dvh - var(--frame-bottom,64px) - 118px)!important;overflow:hidden auto!important;gap:4px!important}
@@ -971,6 +994,10 @@ html.fs .chat { bottom: 104px; }
 .naming[hidden] { display: none; }
 .auth { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; overflow: auto; background: radial-gradient(ellipse at 50% 30%, #2a2340 0%, #14111f 70%); }
 .auth[hidden] { display: none; }
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 16px/1 var(--body);cursor:pointer;box-shadow:0 1px 2px #0003}
+.google-btn:hover{background:#f6f8fb}.google-btn:disabled{opacity:.6;cursor:wait}
+.auth-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:2px 0}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .auth-card { width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; padding: 22px 20px; background: linear-gradient(var(--raise), var(--panel)); border: 2px solid var(--bronze); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
 .auth-card.wide { width: min(100%, 640px); }
 .auth-card h1 { margin: 0; font: 700 26px var(--display); color: var(--lead); text-align: center; }
@@ -1009,6 +1036,7 @@ html.fs .chat { bottom: 104px; }
 #acc-del label b{color:#ffd58a}
 #acc-del p{margin:0;font-size:13px;color:#d6c8c4;line-height:1.45}
 #acc-del label{display:grid;gap:4px;font-size:13px;color:#cbbfbb}
+#acc-del [hidden]{display:none}
 #acc-del input{font:600 16px var(--body);padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--sink);color:var(--fg)}
 #acc-del .row{display:flex;gap:8px;justify-content:flex-end}
 #acc-del .danger{background:linear-gradient(#b0443a,#6a1d18);border-color:#ffb0a0;color:#fff}
@@ -1944,6 +1972,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
 <div class="auth" id="auth-screen" role="dialog" aria-modal="true" aria-label="Giriş" hidden>
   <form class="auth-card" id="auth-login" autocomplete="on" hidden>
     <h1>Bozkır Takımı</h1><h2>Giriş yap</h2>
+    <button type="button" class="google-btn" id="li-google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google ile devam et</span></button>
+    <div class="auth-or"><span>veya e-postayla</span></div>
     <label>E-posta<input type="email" id="li-user" autocomplete="email" maxlength="80" spellcheck="false"></label>
     <label>Şifre<input type="password" id="li-pass" autocomplete="current-password" maxlength="64"></label>
     <label class="check"><input type="checkbox" id="li-remember" checked> Beni bu tarayıcıda hatırla</label>
@@ -1954,6 +1984,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   </form>
   <form class="auth-card" id="auth-reg" autocomplete="on" hidden>
     <h1>Bozkır Takımı</h1><h2>Hesap oluştur</h2>
+    <button type="button" class="google-btn" id="rg-google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google ile devam et</span></button>
+    <div class="auth-or"><span>veya e-postayla</span></div>
     <label>Kullanıcı adı<input type="text" id="rg-user" autocomplete="username" maxlength="20" spellcheck="false"></label>
     <label>E-posta<input type="email" id="rg-mail" autocomplete="email" maxlength="80"></label>
     <label>Şifre (en az 6 karakter)<input type="password" id="rg-pass" autocomplete="new-password" maxlength="64"></label>
@@ -1963,6 +1995,15 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <p class="err" id="rg-err" role="alert"></p>
     <button type="submit" class="main">Kayıt ol</button>
     <button type="button" class="auth-link" id="rg-to-li">Zaten hesabım var</button>
+  </form>
+  <form class="auth-card" id="auth-name" autocomplete="off" hidden>
+    <h1>Bozkır Takımı</h1><h2>Kullanıcı adını seç</h2>
+    <p class="note" id="nm-info">Google hesabınla giriş yaptın. Son bir adım: oyunda görünecek kullanıcı adını seç.</p>
+    <label>Kullanıcı adı<input type="text" id="nm-user" autocomplete="username" maxlength="20" spellcheck="false"></label>
+    <label class="check"><input type="checkbox" id="nm-ok"> <span><a href="kosullar.html" target="_blank" rel="noopener">Kullanım Şartları</a>'nı ve <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik ve Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span></label>
+    <p class="err" id="nm-err" role="alert"></p>
+    <button type="submit" class="main">Devam et</button>
+    <button type="button" class="auth-link" id="nm-back">Vazgeç, çıkış yap</button>
   </form>
   <form class="auth-card" id="auth-ver" autocomplete="off" hidden>
     <h1>Bozkır Takımı</h1><h2>E-postanı doğrula</h2>
@@ -1990,7 +2031,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <form id="acc-del" class="acc-del" hidden autocomplete="off">
       <b>Hesabını kalıcı olarak sil</b>
       <p>Hesabındaki <b>bütün karakterler</b>, eşyalar, ilerleme, sıralama kayıtların, pazar ilanların ve giriş hesabın silinir. Bu işlem <b>geri alınamaz</b>.</p>
-      <label>Şifren<input type="password" id="acc-del-pass" autocomplete="current-password"></label>
+      <label id="acc-del-pass-row">Şifren<input type="password" id="acc-del-pass" autocomplete="current-password"></label>
+      <p id="acc-del-google" hidden>Silmeden önce Google hesabınla bir kez daha onaylaman istenecek.</p>
       <label>Onay için büyük harflerle <b>SİL</b> yaz<input id="acc-del-ok" maxlength="4" autocapitalize="characters"></label>
       <p class="err" id="acc-del-err" role="alert"></p>
       <div class="row"><button type="submit" id="acc-del-go" class="danger">Hesabı kalıcı sil</button><button type="button" id="acc-del-x">Vazgeç</button></div>
@@ -9590,6 +9632,44 @@ async function accLogin(email, pass) {
   if (!a) return { err: 'Hesap bilgisi bulunamadı. Yeniden kayıt ol.' };
   return u.emailVerified ? { ok: true, acc: a } : { needVerify: true, acc: a };
 }
+// ---- Google ile giriş: ilk girişte bir kez kullanıcı adı seçilir; aynı e-postalı şifreli hesap varsa o hesaba girilir
+const isGoogleUser = u => !!u?.providerData?.some(p => p.providerId === 'google.com');
+const hasPassword = u => !!u?.providerData?.some(p => p.providerId === 'password');
+const googleProvider = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
+async function accAfterSocial(u) {
+  let a = null; try { a = await fbLoadProfile(u); } catch (e) { return { err: fbErr(e) }; }
+  return a ? { ok: true, acc: a } : { needName: true, email: u.email || '' };
+}
+async function accGoogle() {
+  try { await FB.auth.signInWithPopup(googleProvider()); }
+  catch (e) {
+    const c = e?.code || '';
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return { cancel: true };
+    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+      try { await FB.auth.signInWithRedirect(googleProvider()); return { cancel: true }; } catch (e2) { return { err: fbErr(e2) }; }
+    }
+    if (c === 'auth/account-exists-with-different-credential') return { err: 'Bu e-postayla şifreli bir hesabın var. E-posta ve şifrenle giriş yap.' };
+    if (c === 'auth/unauthorized-domain') return { err: 'Google girişi bu adreste henüz açılmadı (Firebase izinli alan adı).' };
+    if (c === 'auth/operation-not-allowed') return { err: 'Google girişi henüz açılmadı. Şimdilik e-postayla gir.' };
+    return { err: fbErr(e) };
+  }
+  return accAfterSocial(FB.auth.currentUser);
+}
+async function accClaimName(user, legacyKey = null) {
+  const u = FB.auth.currentUser; if (!u) return { err: 'Önce Google ile giriş yap.' };
+  if (!validUser(user)) return { err: 'Kullanıcı adı 3-20 karakter olmalı (harf, rakam, . _ -).' };
+  if (badName(user)) return { err: 'Bu kullanıcı adı uygun değil, başka bir ad seç.' };
+  const low = user.toLowerCase();
+  try { if ((await FB.fs.collection('kadi').doc(low).get()).exists) return { err: 'Bu kullanıcı adı alınmış.' }; } catch (e) { return { err: fbErr(e) }; }
+  const id = randHex(4), slots = Array.from({ length: SLOTS_MAX }, (_, i) => ({ key: legacyKey && i === 0 ? legacyKey : slotKeyFor(id, i), cloud: slotCloudFor(id, i) }));
+  try {
+    await FB.fs.collection('kadi').doc(low).set({ uid: u.uid });
+    await FB.fs.collection('hesap').doc(u.uid).set({ user, id, slots, created: Date.now() });
+  } catch (e) { return { err: e?.code === 'permission-denied' ? 'Bu kullanıcı adı alınmış.' : fbErr(e) }; }
+  fbAcc = { user, email: u.email || '', id, slots, verified: !!u.emailVerified };
+  await fbLoadSlots();
+  return { ok: true, acc: fbAcc };
+}
 function slotInfo(slot) {
   let g = fbSlotSum[slot.cloud]?.g || null;
   if (!g) { try { g = JSON.parse(authStore.getItem(slot.key) || 'null')?.game || null; } catch {} }
@@ -9617,7 +9697,10 @@ const sessionEnd = () => { try { sessionStorage.removeItem(SLOT_NOW); } catch {}
 async function bozkirDeleteAccount(pass, say = () => {}) {
   const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
   const msg = e => /(wrong-password|invalid-credential|invalid-login)/.test(e?.code || '') ? 'Şifre yanlış.' : e?.code === 'auth/too-many-requests' ? 'Çok fazla deneme. Biraz bekleyip tekrar dene.' : 'Bir sorun çıktı: ' + (e?.code || e?.message || 'bilinmiyor');
-  try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass))); } catch (e) { return { err: msg(e) }; }
+  try {
+    if (hasPassword(u)) await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass)));
+    else if (isGoogleUser(u)) await u.reauthenticateWithPopup(googleProvider());
+  } catch (e) { return { err: /popup-closed|cancelled-popup/.test(e?.code || '') ? 'Google onayı iptal edildi.' : msg(e) }; }
   const fs = FB.fs, uid = u.uid, quiet = p => Promise.resolve(p).catch(() => {}), FV = firebase.firestore.FieldValue, FP = firebase.firestore.FieldPath;
   say('Karakterler okunuyor…');
   let docs = [], prof = null; const chars = [];
@@ -18044,7 +18127,7 @@ function boot(saved) {
     }
   }
 
-  const mapRect = w => { const mw = w >= 600 ? 170 : 104; return { x: w - mw - 16, y: 16, w: mw, h: mw }; };
+  const mapRect = w => { const mw = w >= 600 && !(document.documentElement.classList.contains('touch') && innerHeight < 450) ? 170 : 110; return { x: w - mw - 16, y: 16, w: mw, h: mw }; };
   const MM_LEVELS = [1.5, 2.5, 4, 6, 9]; let mmI = 2, mmRects = [];
   try { const v = Number(localStorage.getItem('bozkir-mm')); if (Number.isInteger(v) && v >= 0 && v < MM_LEVELS.length) mmI = v; } catch {}
   const mmStep = d => { mmI = Math.max(0, Math.min(MM_LEVELS.length - 1, mmI + d)); try { localStorage.setItem('bozkir-mm', String(mmI)); } catch {} };
@@ -18162,7 +18245,7 @@ function boot(saved) {
     return { ratio: Math.max(0, Math.min(1, ratio)), name: destan ? 'Destan' : 'XP', level: destan ? g.par : g.level };
   };
   // Telefonu yan tutunca can çerçevesi sol üstte durur (görev yazıları altında açılır-kapanır sekmede)
-  const frameLeftTouch = () => document.documentElement.classList.contains('touch') && innerWidth > innerHeight;
+  const frameLeftTouch = () => document.documentElement.classList.contains('touch');
   const playerFrameLayout = w => {
     const map = mapRect(w), big = w >= 600, left = w > 760 || frameLeftTouch(), r = left ? 22 : big ? 26 : 19, rh = left ? 12 : big ? 14 : 11, zh = left ? 7 : big ? 9 : 7, x0 = left ? 10 : map.x - 6 - (big ? 0 : 44), fw = left ? 204 : map.w + (big ? 12 : 56), petY = left ? 10 : map.y + map.h + 46, petH = apetActive(game) ? (left ? 25 : big ? 32 : 26) : 0, y0 = petY;
     const bx = x0 + 2 * r + 10, bw = x0 + fw - 7 - bx, yName = y0 + (left ? 11 : big ? 13 : 11), yHp = y0 + (left ? 15 : big ? 18 : 15), yMp = yHp + rh + 3, yZ = yMp + rh + 3, fh = yMp + rh + 9 - y0;
@@ -18206,8 +18289,39 @@ function boot(saved) {
     sl.addEventListener('input', () => { skillAlpha = Number(sl.value) / 100; try { localStorage.setItem(K, sl.value); } catch {} }); }
   // ---- Kısayol çubuğu (Silkroad tarzı): solda seviye, 10 yuva, F1–F4 sayfası, sağda pencere simgeleri, altta tecrübe çubuğu ----
   const BAR_ICONS = [['sheet', 'Karakter (C)'], ['inv', 'Envanter (F)'], ['skills', 'Beceriler (K)'], ['store', 'Mağaza (M)'], ['menu', 'Menü']];
+  // Telefon: Knight Online tarzı halka. Büyük Saldır düğmesi sağ altta, yuvalar çevresinde iki halka;
+  // menü simgeleri, Oto / Zerk / Kaçış bir şeritte, küçük sohbet şeridin üstünde.
+  const radialUI = () => document.documentElement.classList.contains('touch');
+  let safeR = 0, safeKey = '';
+  const safeRight = () => { const k = innerWidth + 'x' + innerHeight; if (k !== safeKey) { safeKey = k; safeR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sar')) || 0; } return safeR; };
+  const radialSlots = (w, h, land) => {
+    const k = land ? 0.87 : 1, size = Math.round(38 * k), R0 = Math.round(34 * k), r1 = 72 * k, r2 = 118 * k, r3 = 162 * k;
+    const cx = w - Math.round(58 * k) - safeRight(), cy = h - 14 - Math.round(44 * k);
+    const pos = [], ring = (r, angs) => angs.forEach(a => { const t = a * Math.PI / 180; pos.push([cx + Math.cos(t) * r, cy - Math.sin(t) * r]); });
+    ring(r1, [180, 135, 90]); ring(r2, [180, 157.5, 135, 112.5, 90]); ring(r3, [180, 158]);
+    const slots = pos.slice(0, BAR_N).map(([x, y]) => ({ x: x - size / 2, y: y - size / 2, cx: x, cy: y }));
+    const pager = { x: cx + r1 * 0.5 - 14, y: cy - r1 * 0.87 - 14, w: 28, h: 28 };
+    const left = cx - r3 - size / 2 - 6, top = cy - r2 - size / 2 - 6;
+    const iconS = 36, step = 40, n = BAR_ICONS.length + 3;   // 5 simge + Oto, Zerk, Kaçış
+    let sx0, sy0, chat;
+    if (land) {
+      sx0 = 118; sy0 = h - 56;
+      const cw = Math.max(160, left - 8 - sx0);
+      chat = { x: sx0, y: sy0 - 8 - 64, w: cw, h: 64 };
+    } else {
+      sx0 = Math.max(8, Math.round((w - n * step) / 2)); sy0 = top - 8 - 40;
+      chat = { x: 8, y: sy0 - 8 - 58, w: w - 16, h: 58 };
+    }
+    const icons = BAR_ICONS.map((_, i) => ({ x: sx0 + i * step, y: sy0 + 2, s: iconS }));
+    const acts = [0, 1, 2].map(i => ({ x: sx0 + (BAR_ICONS.length + i) * step, y: sy0, s: 40 }));
+    const rect = { x: left, y: top, w: w - left, h: h - top };
+    const rect2 = { x: sx0 - 2, y: sy0 - 2, w: BAR_ICONS.length * step + 2, h: 44 };
+    const exp = { x: 8, y: h - 12, w: w - 16, h: 10 };
+    return { size, phone: true, land, radial: true, slots, rect, rect2, pager, icons, acts, chat, info: null, exp, main: { cx, cy, r: R0 }, k, ringR: r3 + size / 2 + 6 };
+  };
   const skillSlots = (w, h) => {
     const phone = touchUI(w, h), land = phone && h < 520, gap = 3;
+    if (phone && radialUI()) return radialSlots(w, h, land);
     let size = phone ? (land ? 34 : Math.max(26, Math.min(34, Math.floor((w - 16 - 9 * gap) / 10)))) : (w >= 1500 ? 42 : 38);
     const iconS = phone ? 30 : 30, pagerW = phone ? 30 : 28, infoW = phone ? 0 : 36;
     const fixed = () => 8 + (infoW ? infoW + 6 : 0) + BAR_N * (size + gap) + 4 + pagerW + 6 + BAR_ICONS.length * (iconS + 3) + 4;
@@ -18241,6 +18355,17 @@ function boot(saved) {
   const inR = (r, sx, sy) => r && sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h;
   const skillBarRect = (w, h) => { const t = skillSlots(w, h); return { size: t.size, ...t.rect }; };
   const onBar = (w, h, sx, sy) => { const t = skillSlots(w, h); return inR(t.rect, sx, sy) || inR(t.rect2, sx, sy); };
+  const mainAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return !!t.main && Math.hypot(sx - t.main.cx, sy - t.main.cy) <= t.main.r + 8; };
+  // Büyük Saldır düğmesi: hedef yoksa en yakın canavara, varsa ona saldırır; tekrar basınca sıradakine geçer
+  function mainAttack() {
+    const h = game.members[0]; if (h.down) return;
+    const cur = h.targetId && liveMob(game, h.targetId);
+    if (!cur || !h.targetOnly) targetNext(game);   // hedef yoksa en yakını, zaten saldırıyorsa sıradakini seç
+    const t = h.targetId && liveMob(game, h.targetId);
+    if (t) attack(game, t.id, false);
+    mainPress = performance.now();
+  }
+  let mainPress = 0;
   const skillSlotAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.slots.findIndex(s => sx >= s.x && sx <= s.x + t.size && sy >= s.y && sy <= s.y + t.size); };
   const barIconAt = (w, h, sx, sy) => { const t = skillSlots(w, h); return t.icons.findIndex(r => sx >= r.x && sx <= r.x + r.s && sy >= r.y && sy <= r.y + r.s); };
   const barPagerAt = (w, h, sx, sy) => inR(skillSlots(w, h).pager, sx, sy);
@@ -18307,9 +18432,60 @@ function boot(saved) {
       saver.touch();
     }
   }
+  function drawRadialBar(w, h, T) {
+    const m = selected(), size = T.size, b = barOf(game), M = T.main;
+    const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
+    ctx.save(); ctx.globalAlpha = 0.55 + 0.45 * skillAlpha;
+    // halkaların altına hafif koyu bir yay: yuvalar zeminden ayrılsın
+    ctx.beginPath(); ctx.arc(M.cx, M.cy, T.ringR, Math.PI, Math.PI * 1.5); ctx.lineTo(M.cx, M.cy); ctx.closePath();
+    const g0 = ctx.createRadialGradient(M.cx, M.cy, 30, M.cx, M.cy, T.ringR + 4); g0.addColorStop(0, 'rgba(12,10,16,.42)'); g0.addColorStop(1, 'rgba(12,10,16,0)'); ctx.fillStyle = g0; ctx.fill();
+    ctx.restore();
+    T.slots.forEach((s, i) => {
+      const r = size / 2;
+      ctx.save(); ctx.beginPath(); ctx.arc(s.cx, s.cy, r, 0, TAU); ctx.fillStyle = 'rgba(14,11,18,.7)'; ctx.fill(); ctx.clip();
+      if (!(skillDrag?.moved && skillDrag.slot === i)) drawBarEntry(b.pages[b.p][i], s.x, s.y, size, m);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(s.cx, s.cy, r, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = skillDrag?.moved && skillDrag.slot === i ? '#ffe08a' : '#b09873'; ctx.stroke();
+    });
+    // Saldır düğmesi
+    const hot = performance.now() - mainPress < 160, tgt = game.members[0].targetId && liveMob(game, game.members[0].targetId);
+    const g = ctx.createRadialGradient(M.cx - 8, M.cy - 10, 4, M.cx, M.cy, M.r);
+    g.addColorStop(0, hot ? '#ffcf7a' : '#e0954a'); g.addColorStop(0.55, hot ? '#c0602a' : '#a2441f'); g.addColorStop(1, '#4a1a0c');
+    ctx.beginPath(); ctx.arc(M.cx, M.cy, M.r * (hot ? 0.95 : 1), 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = tgt ? '#ffe08a' : '#d9b46e'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(M.cx, M.cy, M.r + 4, 0, TAU); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,224,138,.35)'; ctx.stroke();
+    ctx.save(); ctx.translate(M.cx, M.cy - 4); ctx.lineCap = 'round';
+    for (const sgn of [-1, 1]) { ctx.save(); ctx.rotate(sgn * Math.PI / 4); ctx.strokeStyle = '#2a1206'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 13); ctx.lineTo(0, -15); ctx.stroke();
+      ctx.strokeStyle = '#fff1d0'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, -14); ctx.stroke();
+      ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, 8); ctx.lineTo(6, 8); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+    label('Saldır', M.cx, M.cy + 22, '#fff4dc', 10);
+    // sayfa seçici
+    const P = T.pager; ctx.beginPath(); ctx.arc(P.x + 14, P.y + 14, 14, 0, TAU); ctx.fillStyle = '#221d18'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#b09873'; ctx.stroke();
+    label('F' + (b.p + 1), P.x + 14, P.y + 18, '#ffe2a0', 11);
+    T.icons.forEach((r, i) => drawBarIcon(ctx, BAR_ICONS[i][0], r.x, r.y, r.s, barIconHot(i)));
+    const E = T.exp; box(ctx, E.x, E.y, E.w, E.h, 3, '#0c0b0f', '#5b5140');
+    const g2 = ctx.createLinearGradient(0, E.y, 0, E.y + E.h); g2.addColorStop(0, '#ffe08a'); g2.addColorStop(1, '#b8812e');
+    ctx.fillStyle = g2; ctx.fillRect(E.x + 1, E.y + 1, Math.max(0, (E.w - 2) * ratio), E.h - 2);
+    label(`${name === 'Destan' ? 'Destan ' + level : 'Sv ' + level} · %${pct}`, E.x + E.w / 2, E.y + E.h - 1.5, '#fff6dc', 8);
+    radialHtml(w, h, T);
+  }
+  // HTML parçaları (Oto, Zerk, Kaçış, küçük sohbet) halka düzenine göre yerleşir
+  let radialKey = '';
+  function radialHtml(w, h, T) {
+    const r = canvas.getBoundingClientRect(), key = [w, h, r.left, r.top, T.acts[0].x, T.acts[0].y, T.chat.y, T.chat.w].join('|');
+    if (key === radialKey) return; radialKey = key;
+    const ta = $('touch-acts'), dg = $('dodge-btn'), cm = $('chat-mini');
+    const at = (el, x, y) => { if (!el) return; el.style.left = Math.round(r.left + x) + 'px'; el.style.top = Math.round(r.top + y) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
+    at(ta, T.acts[0].x, T.acts[0].y); at(dg, T.acts[2].x, T.acts[2].y);
+    if (cm) { at(cm, T.chat.x, T.chat.y); cm.style.width = Math.round(T.chat.w) + 'px'; cm.style.height = Math.round(T.chat.h) + 'px'; }
+    document.documentElement.style.setProperty('--ui-top', Math.round(r.top + T.chat.y) + 'px');
+  }
   function drawSkillBar(w, h) {
     placeNewSkills();
     const T = skillSlots(w, h), area = T.rect, m = selected(), size = T.size, b = barOf(game);
+    document.documentElement.classList.toggle('radial', !!T.radial);
+    if (T.radial) { drawRadialBar(w, h, T); return; }
     const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
     ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
     for (const r of [area, T.rect2]) if (r) { box(ctx, r.x, r.y, r.w, r.h, 6, '#17161c', '#b09873'); box(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 5, null, '#4a4238'); }
@@ -21982,6 +22158,7 @@ function boot(saved) {
       // yetenek yuvası: bırakınca kullanılır; parmak/fare kayarsa sürükleyip başka yuvaya taşınır
       if (k >= 0) { const en = barEntry(k); if (en) { skillDrag = { slot: k, entry: en, id: e.pointerId, x0: sx, y0: sy, x: sx, y: sy, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch {} } }
       else if (barPagerAt(canvas.clientWidth, canvas.clientHeight, sx, sy)) { const b = barOf(game); b.p = (b.p + 1) % BAR_PAGES; aimingSkillSlot = -1; saver.touch(); }
+      else if (mainAt(canvas.clientWidth, canvas.clientHeight, sx, sy)) { mainAttack(); updatePanel(); }
       else { const ic = barIconAt(canvas.clientWidth, canvas.clientHeight, sx, sy); if (ic >= 0) barIconOpen(ic); }
       return;
     }
@@ -23225,6 +23402,25 @@ function boot(saved) {
     }
     chatLog.scrollTop = chatLog.scrollHeight;
   }
+  // Telefonda küçük sohbet şeridi: son mesajlar; dokununca tam sohbet açılır
+  const chatMini = document.createElement('button'); chatMini.type = 'button'; chatMini.id = 'chat-mini'; chatMini.hidden = true;
+  chatMini.setAttribute('aria-label', 'Sohbeti aç'); document.body.append(chatMini);
+  chatMini.addEventListener('click', () => { if ($('chat-box').hidden) $('chat-fab').click(); setTimeout(() => chatInput.focus(), 50); });
+  let chatMiniSig = '';
+  setInterval(() => {
+    const busy = !$('arena-win').hidden || invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden;
+    const show = document.documentElement.classList.contains('radial') && !loading && !naming && $('chat-box').hidden && !busy;
+    if (chatMini.hidden === show) chatMini.hidden = !show;
+    if (!show) return;
+    const pmN = [...chat.unread.values()].reduce((a, b) => a + b, 0), last = chat.all.slice(-3);
+    const sig = last.map(m => m.name + m.text).join('|') + pmN + net.peers.length;
+    if (sig === chatMiniSig) return; chatMiniSig = sig;
+    chatMini.textContent = '';
+    const head = document.createElement('div'); head.className = 'cm-head';
+    head.textContent = `💬 Genel · ${net.peers.length + 1} çevrimiçi${pmN ? ` · Özel ${pmN} yeni` : ''}`; chatMini.append(head);
+    if (!last.length) { const d = document.createElement('div'); d.className = 'cm-sys'; d.textContent = 'Henüz mesaj yok. Yazmak için dokun.'; chatMini.append(d); }
+    for (const m of last) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = (m.me ? 'Sen' : m.name) + ': '; d.append(b, document.createTextNode(m.text)); chatMini.append(d); }
+  }, 400);
   function chatSync() {
     if (chat.tab === 'pm' && chat.to) chat.unread.delete(chat.to);
     if (chat.tab === 'all') chat.unreadAll = 0;
@@ -24627,7 +24823,7 @@ function boot(saved) {
   // ---- Hesap ekranı: giriş / kayıt / doğrulama / karakter seçimi ----
   function authGate() {
     return new Promise(done => {
-      const A = $('auth-screen'), views = ['auth-login', 'auth-reg', 'auth-ver', 'auth-chars'];
+      const A = $('auth-screen'), views = ['auth-login', 'auth-reg', 'auth-name', 'auth-ver', 'auth-chars'];
       let acc = null, pendingUser = '';
       const show = id => { views.forEach(v => { $(v).hidden = v !== id; }); A.hidden = false; document.querySelector('main').inert = true; setTimeout(() => $(id).querySelector('input, button')?.focus(), 0); };
       const hasLegacy = () => { try { return !!authStore.getItem(LEGACY_KEY) && !Object.values(accRead().accounts).some(a => a.slots.some(s => s.key === LEGACY_KEY)); } catch { return false; } };
@@ -24837,7 +25033,26 @@ function boot(saved) {
       }
       function pick(slot) { document.documentElement.classList.add('oyunda'); useSlot(slot); A.hidden = true; document.querySelector('main').inert = false; done(); }
       const known = sessionOpen() || sessionGet();
-      if (known) showChars(known); else { $('rg-legacy').hidden = !hasLegacy(); show('auth-login'); }
+      const startName = email => { $('nm-info').textContent = `${email || 'Google hesabın'} ile giriş yaptın. Son bir adım: oyunda görünecek kullanıcı adını seç.`; $('nm-user').value = ''; sayErr('nm-err', ''); show('auth-name'); };
+      if (known) showChars(known);
+      else if (FB.auth.currentUser && isGoogleUser(FB.auth.currentUser) && !fbAcc) startName(FB.auth.currentUser.email);
+      else { $('rg-legacy').hidden = !hasLegacy(); show('auth-login'); }
+      for (const [btn, err] of [['li-google', 'li-err'], ['rg-google', 'rg-err']]) $(btn).addEventListener('click', async () => {
+        sayErr(err, ''); $(btn).disabled = true;
+        const r = await accGoogle(); $(btn).disabled = false;
+        if (r.cancel) return;
+        if (r.err) { sayErr(err, r.err); return; }
+        if (r.needName) { startName(r.email); return; }
+        sessionSet(r.acc.user, true); showChars(r.acc);
+      });
+      $('auth-name').addEventListener('submit', async e => {
+        e.preventDefault(); sayErr('nm-err', '');
+        if (!$('nm-ok').checked) { sayErr('nm-err', 'Devam etmek için şartları kabul et.'); return; }
+        const r = await accClaimName($('nm-user').value.trim(), hasLegacy() ? LEGACY_KEY : null);
+        if (r.err) { sayErr('nm-err', r.err); return; }
+        sessionSet(r.acc.user, true); showChars(r.acc);
+      });
+      $('nm-back').addEventListener('click', () => { sessionEnd(); show('auth-login'); });
       $('li-to-reg').addEventListener('click', () => { $('rg-legacy').hidden = !hasLegacy(); sayErr('rg-err', ''); show('auth-reg'); });
       $('rg-to-li').addEventListener('click', () => { sayErr('li-err', ''); show('auth-login'); });
       $('auth-login').addEventListener('submit', async e => {
@@ -24867,12 +25082,16 @@ function boot(saved) {
       $('vf-resend').addEventListener('click', () => { const r = accNewCode(pendingUser); if (r.err) { sayErr('vf-err', r.err); return; } sayErr('vf-err', 'Doğrulama e-postası yeniden gönderildi.'); });
       $('vf-back').addEventListener('click', () => show('auth-login'));
       $('ch-logout').addEventListener('click', () => { sessionEnd(); show('auth-login'); });
-      $('acc-del-open').addEventListener('click', () => { $('acc-del').hidden = false; $('acc-del-pass').value = ''; $('acc-del-ok').value = ''; sayErr('acc-del-err', ''); $('acc-del-pass').focus(); });
+      $('acc-del-open').addEventListener('click', () => {
+        const pw = hasPassword(FB.auth.currentUser);
+        $('acc-del').hidden = false; $('acc-del-pass').value = ''; $('acc-del-ok').value = ''; sayErr('acc-del-err', '');
+        $('acc-del-pass-row').hidden = !pw; $('acc-del-google').hidden = pw; (pw ? $('acc-del-pass') : $('acc-del-ok')).focus();
+      });
       $('acc-del-x').addEventListener('click', () => { $('acc-del').hidden = true; });
       $('acc-del').addEventListener('submit', async e => {
         e.preventDefault();
         if ($('acc-del-ok').value.trim().toLocaleUpperCase('tr') !== 'SİL') { sayErr('acc-del-err', 'Onaylamak için SİL yaz.'); return; }
-        if (!$('acc-del-pass').value) { sayErr('acc-del-err', 'Şifreni yaz.'); return; }
+        if (hasPassword(FB.auth.currentUser) && !$('acc-del-pass').value) { sayErr('acc-del-err', 'Şifreni yaz.'); return; }
         $('acc-del-go').disabled = true;
         const r = await bozkirDeleteAccount($('acc-del-pass').value, t => sayErr('acc-del-err', t));
         $('acc-del-go').disabled = false;

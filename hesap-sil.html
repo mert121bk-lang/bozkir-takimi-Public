@@ -14,11 +14,13 @@ button:disabled{opacity:.5}#msg{min-height:1.4em;font-weight:700;color:var(--red
 <h1>Bozkır Takımı · Hesap Silme</h1>
 <p>Bu sayfadan Bozkır Takımı hesabını ve ona bağlı bütün verileri kalıcı olarak silebilirsin. Aynı işlemi oyunda <b>Karakter Seç</b> ekranındaki <b>Hesabı sil</b> bağlantısıyla da yapabilirsin.</p>
 <h2>Neler silinir?</h2>
-<ul><li>Giriş hesabın (e-posta ve şifre) ve kullanıcı adın</li><li>Bütün karakterlerin, eşyaların, altın, elmas ve ilerlemen</li><li>Onur, arena, lig ve genel sıralama kayıtların</li><li>Pazar ilanların, takas teklifleri ve posta kutun; lonca üyeliğin</li></ul>
+<ul><li>Giriş hesabın (e-posta ve şifre ya da Google girişi) ve kullanıcı adın</li><li>Bütün karakterlerin, eşyaların, altın, elmas ve ilerlemen</li><li>Onur, arena, lig ve genel sıralama kayıtların</li><li>Pazar ilanların, takas teklifleri ve posta kutun; lonca üyeliğin</li></ul>
 <p>Silme hemen yapılır ve <b>geri alınamaz</b>. Sohbet mesajları zaten sunucuda yalnızca yaklaşık 20 saniye tutulur. Başka oyuncuların senin hakkında yaptığı şikâyet kayıtları, topluluğun güvenliği için silinmeyebilir.</p>
 <form id="f" autocomplete="on">
-  <label>E-posta<input type="email" id="mail" autocomplete="email" required></label>
-  <label>Şifre<input type="password" id="pass" autocomplete="current-password" required></label>
+  <button type="button" id="gdel" style="background:#fff;color:#1f1f1f;border:1px solid #dadce0">Google hesabımla giriş yapıp sil</button>
+  <p style="margin:0;text-align:center;font-size:13px">ya da e-posta ve şifrenle:</p>
+  <label>E-posta<input type="email" id="mail" autocomplete="email"></label>
+  <label>Şifre<input type="password" id="pass" autocomplete="current-password"></label>
   <label>Onay için büyük harflerle SİL yaz<input id="ok" maxlength="4" autocapitalize="characters" required></label>
   <p id="msg" role="alert"></p>
   <button type="submit" id="go">Hesabımı ve verilerimi kalıcı sil</button>
@@ -40,11 +42,17 @@ window.FB_CONFIG = {
 };
 firebase.initializeApp(window.FB_CONFIG);
 window.FB = { auth: firebase.auth(), fs: firebase.firestore() };
+const isGoogleUser = u => !!u?.providerData?.some(p => p.providerId === 'google.com');
+const hasPassword = u => !!u?.providerData?.some(p => p.providerId === 'password');
+const googleProvider = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
 // ---- Hesap silme (Google Play şartı): hesabın bütün karakterleri, kayıtları, sıralama satırları, ilanları ve giriş hesabı silinir ----
 async function bozkirDeleteAccount(pass, say = () => {}) {
   const u = FB.auth.currentUser; if (!u) return { err: 'Önce giriş yap.' };
   const msg = e => /(wrong-password|invalid-credential|invalid-login)/.test(e?.code || '') ? 'Şifre yanlış.' : e?.code === 'auth/too-many-requests' ? 'Çok fazla deneme. Biraz bekleyip tekrar dene.' : 'Bir sorun çıktı: ' + (e?.code || e?.message || 'bilinmiyor');
-  try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass))); } catch (e) { return { err: msg(e) }; }
+  try {
+    if (hasPassword(u)) await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, String(pass)));
+    else if (isGoogleUser(u)) await u.reauthenticateWithPopup(googleProvider());
+  } catch (e) { return { err: /popup-closed|cancelled-popup/.test(e?.code || '') ? 'Google onayı iptal edildi.' : msg(e) }; }
   const fs = FB.fs, uid = u.uid, quiet = p => Promise.resolve(p).catch(() => {}), FV = firebase.firestore.FieldValue, FP = firebase.firestore.FieldPath;
   say('Karakterler okunuyor…');
   let docs = [], prof = null; const chars = [];
@@ -78,6 +86,14 @@ async function bozkirDeleteAccount(pass, say = () => {}) {
 }
 
 const $ = id => document.getElementById(id), say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : ''; };
+$('gdel').addEventListener('click', async () => {
+  if ($('ok').value.trim().toLocaleUpperCase('tr') !== 'SİL') return say('Önce onay kutusuna SİL yaz.');
+  $('gdel').disabled = true; say('Google ile giriş yapılıyor…', true);
+  try { await FB.auth.signInWithPopup(googleProvider()); } catch (err) { $('gdel').disabled = false; return say(/popup-closed|cancelled/.test(err?.code || '') ? 'Google girişi iptal edildi.' : 'Giriş yapılamadı: ' + (err?.code || 'bilinmiyor')); }
+  const r = await bozkirDeleteAccount('', t => say(t, true));
+  if (r.err) { $('gdel').disabled = false; return say(r.err); }
+  $('f').innerHTML = '<p style="color:#8fe08a;font-weight:700;margin:0">Hesabın ve bütün verilerin silindi. Bozkır Takımı\'nı oynadığın için teşekkürler.</p>';
+});
 $('reset').addEventListener('click', async e => {
   e.preventDefault(); const m = $('mail').value.trim(); if (!m) return say('Önce e-postanı yaz.');
   try { await FB.auth.sendPasswordResetEmail(m); say('Şifre sıfırlama e-postası gönderildi.', true); } catch (err) { say('Gönderilemedi: ' + (err?.code || 'bilinmiyor')); }
@@ -85,6 +101,7 @@ $('reset').addEventListener('click', async e => {
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   if ($('ok').value.trim().toLocaleUpperCase('tr') !== 'SİL') return say('Onaylamak için SİL yaz.');
+  if (!$('mail').value.trim() || !$('pass').value) return say('E-posta ve şifreni yaz ya da Google ile sil.');
   $('go').disabled = true; say('Giriş yapılıyor…', true);
   try { await FB.auth.signInWithEmailAndPassword($('mail').value.trim(), $('pass').value); }
   catch (err) { $('go').disabled = false; return say(/(wrong-password|user-not-found|invalid-credential|invalid-login)/.test(err?.code || '') ? 'E-posta ya da şifre yanlış.' : 'Giriş yapılamadı: ' + (err?.code || 'bilinmiyor')); }
