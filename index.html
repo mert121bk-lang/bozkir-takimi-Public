@@ -2961,7 +2961,9 @@ const KINDS = {
   tepegoz:  { name: 'Tepegöz',  hp: 700, dmg: 19, speed: 72,  xp: 120, size: 27, color: '#c99a6c', rate: 1.35 },
   albasti:  { name: 'Albastı',  hp: 620, dmg: 18, speed: 105, xp: 115, size: 19, color: '#ff6a8a', rate: 1.4, reach: 140 },
   yeriyesi: { name: 'Yer İyesi', hp: 860, dmg: 19, speed: 64, xp: 135, size: 25, color: '#8ad85a' },
-  karakus:  { name: 'Karakuş',  hp: 720, dmg: 21, speed: 130, xp: 142, size: 23, color: '#8a8ab0', rate: 1.1 }
+  karakus:  { name: 'Karakuş',  hp: 720, dmg: 21, speed: 130, xp: 142, size: 23, color: '#8a8ab0', rate: 1.1 },
+  // Av alanlarında hazine sandığı kılığında bekler (bkz. chestTick)
+  mimik:    { name: 'Mimik',    hp: 820, dmg: 21, speed: 118, xp: 150, size: 24, color: '#c8913e', rate: 1.05 }
 };
 
 // Her seviyenin kendi bossu. 10. seviyeden sonra liste daha güçlü "Kadim" halleriyle devam eder.
@@ -4066,7 +4068,7 @@ function setLook(m, field, i) {
 const START_GOLD = 150, START_POTIONS = 10;
 const GOLD = { kurt: [3, 6], orumcek: [3, 7], iskelet: [5, 9], akrep: [6, 10], golem: [7, 12], yeti: [9, 15],
   domuz: [4, 7], haydut: [10, 15], mantar: [11, 17], hayalet: [12, 18], ifrit: [15, 22], drake: [19, 28],
-  kaktus: [5, 8], ayi: [7, 11], harpi: [10, 15], kristal: [16, 24], tepegoz: [13, 20], albasti: [12, 19], yeriyesi: [15, 23], karakus: [15, 23] };
+  kaktus: [5, 8], ayi: [7, 11], harpi: [10, 15], kristal: [16, 24], tepegoz: [13, 20], mimik: [30, 45], albasti: [12, 19], yeriyesi: [15, 23], karakus: [15, 23] };
 const POTIONS = {
   hp: { name: 'HP iksiri', price: 12, auto: 0.45, restore: 0.4 }, // auto: bu oranın altında kendiliğinden içilir
   mp: { name: 'MP iksiri', price: 8, auto: 0.2, restore: 0.35 }
@@ -4354,7 +4356,7 @@ const RARITIES = [
 const KADIM = 6;
 // Düşme oranları: canavar türüne göre eşya düşme ihtimali, ardından nadirlik dağılımı
 const DROP_CHANCE = { kurt: 0.17, orumcek: 0.18, iskelet: 0.21, akrep: 0.22, golem: 0.27, yeti: 0.3,
-  domuz: 0.18, haydut: 0.26, mantar: 0.27, hayalet: 0.28, ifrit: 0.3, drake: 0.32, kaktus: 0.23, ayi: 0.27, harpi: 0.27, kristal: 0.31, tepegoz: 0.3, albasti: 0.29, yeriyesi: 0.31, karakus: 0.31 };
+  domuz: 0.18, haydut: 0.26, mantar: 0.27, hayalet: 0.28, ifrit: 0.3, drake: 0.32, kaktus: 0.23, ayi: 0.27, harpi: 0.27, kristal: 0.31, tepegoz: 0.3, mimik: 1, albasti: 0.29, yeriyesi: 0.31, karakus: 0.31 };
 const RARITY_ODDS = [0.86, 0.135, 0.005, 0];
 const BOSS_ODDS = [0.5, 0.47, 0.028, 0.002];
 const BOSS_DROPS = 2;
@@ -4565,11 +4567,11 @@ function dropLoot(g, mob, random = Math.random, box = null) {
 
 // ---- Taşlar: canavarlardan düşer, takımın ortak kesesinde durur, Demircide eşyaya basılır ----
 const STONE_CHANCE = { kurt: 0.05, orumcek: 0.055, iskelet: 0.065, akrep: 0.07, golem: 0.09, yeti: 0.1,
-  domuz: 0.055, haydut: 0.095, mantar: 0.1, hayalet: 0.1, ifrit: 0.11, drake: 0.12, kaktus: 0.075, ayi: 0.09, harpi: 0.1, kristal: 0.115, tepegoz: 0.11, albasti: 0.105, yeriyesi: 0.115, karakus: 0.115 };
+  domuz: 0.055, haydut: 0.095, mantar: 0.1, hayalet: 0.1, ifrit: 0.11, drake: 0.12, kaktus: 0.075, ayi: 0.09, harpi: 0.1, kristal: 0.115, tepegoz: 0.11, mimik: 0.5, albasti: 0.105, yeriyesi: 0.115, karakus: 0.115 };
 const BOSS_STONES = 2, STONE_MAX = 999;
 const NEAR_STONES = [0.78, 0.18, 0.04], FAR_STONES = [0.65, 0.28, 0.07], DEEP_STONES = [0.52, 0.37, 0.11];
 const STONE_GRADE_ODDS = { kurt: NEAR_STONES, domuz: NEAR_STONES, orumcek: NEAR_STONES, iskelet: FAR_STONES, akrep: FAR_STONES, golem: FAR_STONES, yeti: FAR_STONES,
-  haydut: FAR_STONES, mantar: FAR_STONES, hayalet: FAR_STONES, ifrit: DEEP_STONES, drake: DEEP_STONES, kaktus: NEAR_STONES, ayi: FAR_STONES, harpi: FAR_STONES, kristal: DEEP_STONES, boss: [0.2, 0.55, 0.25] };
+  haydut: FAR_STONES, mantar: FAR_STONES, hayalet: FAR_STONES, ifrit: DEEP_STONES, drake: DEEP_STONES, kaktus: NEAR_STONES, ayi: FAR_STONES, harpi: FAR_STONES, kristal: DEEP_STONES, tepegoz: DEEP_STONES, albasti: DEEP_STONES, yeriyesi: DEEP_STONES, karakus: DEEP_STONES, mimik: DEEP_STONES, boss: [0.2, 0.55, 0.25] };
 const STONE_SUCCESS = [0.9, 0.7, 0.5], LUCK_BONUS = 0.2;
 const stoneId = (key, grade) => key + ':' + grade;
 const stoneName = (key, grade) => `${GRADES[grade - 1].name} ${ATTRS[key].stone}`;
@@ -4691,7 +4693,7 @@ const PLUS_ORES = [1, 1, 2, 2, 3, 5, 8, 12];
 const PLUS_GOLD = [0.6, 0.8, 1.2, 1.6, 2.2, 3.5, 5, 7.5];
 const ORE_MAX = 999, TALISMAN_MAX = 99, BOSS_ORES = 3;
 const ORE_CHANCE = { kurt: 0.025, domuz: 0.03, orumcek: 0.03, iskelet: 0.035, akrep: 0.04, golem: 0.06, yeti: 0.06,
-  haydut: 0.06, mantar: 0.065, hayalet: 0.065, ifrit: 0.075, drake: 0.085, kaktus: 0.045, ayi: 0.055, harpi: 0.065, kristal: 0.08, tepegoz: 0.07, albasti: 0.068, yeriyesi: 0.085, karakus: 0.075 };
+  haydut: 0.06, mantar: 0.065, hayalet: 0.065, ifrit: 0.075, drake: 0.085, kaktus: 0.045, ayi: 0.055, harpi: 0.065, kristal: 0.08, tepegoz: 0.07, mimik: 0.4, albasti: 0.068, yeriyesi: 0.085, karakus: 0.075 };
 const plusCost = it => {
   const next = it.plus || 0;
   return next >= PLUS_MAX ? null : { gold: Math.max(20, Math.round(itemValue(it) * PLUS_GOLD[next])), ore: PLUS_ORES[next], chance: PLUS_CHANCE[next], risk: next + 1 >= PLUS_RISK, burn: next >= PLUS_BURN };
@@ -6978,6 +6980,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   if (member && isBroken(member.gear?.weapon)) return; // kırık silahla hiç hasar verilmez
   if (mob.pvp) return pvpHit(g, member, mob, raw, color, size);
   if (mob.dead) return;
+  if (mob.sleep && mob.chest) return openChest(g, member, mob);
   if (mob.siege) {   // Kale Kristali: ölmez, vuruşlar ulusun ortak hanesine yazılır
     const why = siegeBlock(g);
     if (why) { if (!g.fx.some(f => f.siegeNote)) g.fx.push({ type: 'text', siegeNote: true, x: mob.x, y: mob.y - 110, text: why, color: '#ffd0a8', size: 15, t: 1.6 }); return; }
@@ -8024,6 +8027,7 @@ function kill(g, mob) {
   if (mob.uniq) uniqFalls(g, mob);
   g.kills++; if (mob.rift && g.rift && !mob.boss) { g.rift.kills++; if (!g.rift.tower) { leagueScore(g, 1); riftDrop(g, 0.004 * g.rift.tier); } }
   banditKill(g, mob);
+  mimicKill(g, mob);
   xmasDrop(g, mob);
   if (!mob.boss && mob.kind) g.book[mob.kind] = Math.min(1e6, (g.book[mob.kind] || 0) + 1);
   else if (mob.boss && mob.stats?.name && Object.keys(g.bossBook).length < 400) g.bossBook[mob.stats.name] = true;
@@ -8439,6 +8443,7 @@ function stepMobCore(g, dt, mob) {
   const k = kindOf(mob);
   if (mob.flash > 0) mob.flash -= dt;
   if (mob.siege) return;   // kristal yerinden kıpırdamaz, saldırmaz
+  if (mob.sleep) { mob.aggro = null; return; }   // uyuyan sandık beklenir
   const home = { x: mob.homeX, y: mob.homeY };
   if (mob.dead) {
     if (mob.fall > 0) mob.fall -= dt;
@@ -8606,6 +8611,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   BOND = g.petKills; BAG_SIZE = BAG_BASE + bagPlusOf(g);
   riftTick(g, dt);
   dpsTick(g, dt);
+  chestTick(g, dt);
   wildTick(g, dt);
   contactTick(g, dt);
   if (!g.startDone) { g.startDone = true; offlineReward(g); claimStreak(g); }
@@ -8781,6 +8787,61 @@ function banditTick(g, dt) {
   for (let i = 0; i < count; i++) banditSpawn(g, k0, 1 + 0.15 * t.i, 'Bozkır Haydudu');
   if (last && t.i >= 1) banditSpawn(g, k0, 6 + 2 * t.i, 'Haydut Başı', { banditBoss: true });
   g.fx.push({ type: 'banner', text: `⚔ Bozkır Haydutları pusu kurdu! (${t.amb.n}/${BANDIT_WAVES[t.i]})${last && t.i >= 1 ? ' · Haydut Başı geliyor' : ''}`, color: '#ffab6a', size: 22, t: 3 });
+}
+// ---- Hazine Sandığı ve Mimik (KO'daki sandık canavarı gibi): av alanlarında ara ara sandık belirir ----
+// Vurunca açılır: çoğu gerçek ganimet verir, bazısı Mimik çıkar, ısırıp saldırır; Mimiği kesmek daha büyük ödül verir.
+const CHEST_EVERY = [70, 150], CHEST_LIFE = 150, CHEST_MIMIC = 0.35, CHEST_MIN_LV = 5;
+function chestTick(g, dt) {
+  const h = g.members[0];
+  let gone = false;
+  for (const m of g.mobs) if (m.chest && m.sleep && (m.life -= dt) <= 0) { m.gone = true; gone = true; }
+  if (gone) g.mobs = g.mobs.filter(m => !m.gone);
+  if ((g.chestT = (g.chestT ?? 45) - dt) > 0) return;
+  g.chestT = CHEST_EVERY[0] + Math.random() * (CHEST_EVERY[1] - CHEST_EVERY[0]);
+  if (!h || h.down || g.rift || g.arena || g.duel || g.level < CHEST_MIN_LV || inTown(h) || inHub(h, 200) || g.mobs.some(m => m.chest && !m.dead)) return;
+  for (let tries = 0; tries < 10; tries++) {
+    const a = Math.random() * TAU, r = 260 + Math.random() * 180, e = { x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.75 };
+    if (e.x < 80 || e.y < 80 || e.x > WORLD.w - 80 || e.y > WORLD.h - 80) continue;
+    keepOutOfTown(e);
+    if (inTown(e) || inHub(e, 120) || Math.hypot(e.x - h.x, e.y - h.y) < 180) continue;
+    const mimic = Math.random() < CHEST_MIMIC, k0 = scaledKind('mimik', g.level);
+    const k = { ...k0, name: 'Hazine Sandığı', hp: Math.round(k0.hp * 3), dmg: Math.round(k0.dmg * 1.3), xp: Math.round(k0.xp * 4) };
+    g.mobs.push({ id: g.nextId++, kind: 'mimik', lv: g.level, k, x: e.x, y: e.y, homeX: e.x, homeY: e.y, hp: k.hp, cd: 1, dead: 0, aggro: null, temp: true, chest: { mimic }, sleep: true, life: CHEST_LIFE });
+    g.fx.push({ type: 'ring', x: e.x, y: e.y, r: 34, color: '#ffd873', t: 0.8 }, { type: 'text', x: h.x, y: h.y - 80, text: '✨ Yakında bir hazine sandığı belirdi!', color: '#ffe08a', size: 15, t: 2.4 });
+    return;
+  }
+}
+// Uyuyan sandığa ilk vuruş: gerçekse açılır, Mimikse uyanır ve ısırır
+function openChest(g, member, mob) {
+  mob.sleep = false;
+  if (mob.chest.mimic) {
+    mob.k = { ...mob.k, name: 'Mimik' }; mob.aggro = member.id; mob.cd = 0.7; mob.mimic = true;
+    if (!member.down) hurtMember(g, member, Math.round(mob.k.dmg * 1.5));
+    g.fx.push({ type: 'banner', text: '😱 Bu bir Mimik! Sandık seni ısırdı', color: '#ff8a7a', size: 22, t: 2.6 }, { type: 'ring', x: mob.x, y: mob.y, r: 48, heavy: true, color: '#ff6a5a', t: 0.5 });
+    return;
+  }
+  g.mobs = g.mobs.filter(m => m !== mob);
+  const gold = Math.round((180 + 45 * g.level) * (0.8 + Math.random() * 0.6) * eventMult('gold'));
+  g.gold += gold; g.stat.chest = (g.stat.chest || 0) + 1;
+  const got = [`+${fmtN(gold)} altın`];
+  if (Math.random() < 0.12) { g.gems += 1; got.push('+1 elmas'); }
+  if (Math.random() < 0.5) { const n = 1 + Math.floor(Math.random() * 2); g.ores = Math.min(ORE_MAX, g.ores + n); got.push(`+${n} cevher`); }
+  if (Math.random() < 0.45) {
+    const types = Object.keys(ITEM_TYPES).filter(t => !GLOVES[t] && t !== 'kurtbaslik' && !ITEM_TYPES[t].starter);
+    const it = rollLines(makeItem(g, types[Math.floor(Math.random() * types.length)], Math.random() < 0.15 ? 2 : 1, g.level, Math.random), Math.random);
+    if (giveLoot(g, it)) got.push(itemName(it));
+  }
+  g.fx.push({ type: 'loot', x: mob.x, y: mob.y, color: '#ffd873', t: 1.6 }, { type: 'ring', x: mob.x, y: mob.y, r: 40, color: '#ffe08a', t: 0.6 },
+    { type: 'banner', text: '🎁 Hazine Sandığı: ' + got.join(' · '), color: '#ffe08a', size: 21, t: 3.2 });
+}
+function mimicKill(g, mob) {
+  if (!mob.mimic) return;
+  g.stat.mimic = (g.stat.mimic || 0) + 1;
+  const gold = Math.round((400 + 90 * g.level) * eventMult('gold')), types = Object.keys(ITEM_TYPES).filter(t => !GLOVES[t] && t !== 'kurtbaslik' && !ITEM_TYPES[t].starter);
+  g.gold += gold; g.gems += 1;
+  const it = rollLines(makeItem(g, types[Math.floor(Math.random() * types.length)], rollRarity(BOSS_ODDS, Math.random), g.level, Math.random), Math.random);
+  const owner = giveLoot(g, it);
+  g.fx.push({ type: 'banner', text: `Mimik devrildi! +${fmtN(gold)} altın, +1 elmas${owner ? ', ' + itemName(it) : ''}`, color: '#ffd873', size: 22, t: 3.4 });
 }
 function banditKill(g, mob) {
   if (!mob.banditBoss || !g.trade) return;
@@ -13929,6 +13990,52 @@ function drawDrake(c, o) {
 
 // ---- Türk mitolojisi canavarları (kendi çizimimiz): Tepegöz, Albastı, Yer İyesi, Karakuş ----
 // Tepegöz: Dede Korkut'un tek gözlü devi. İri gövde, alnında tek kocaman göz, tepede perçem, kürk peştamal, ağaç gövdesinden gürz.
+// Mimik: uyurken sıradan bir hazine sandığı (ara sıra kapağı aralanıp göz kırpar); uyanınca dişli ağız, dil ve bacaklar
+function drawMimik(c, o) {
+  const t = o.t || 0, sleep = !!o.sleep, { step, bob } = mobGait(o), sw = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
+  const wood = '#9a6332', woodD = '#5d3819', band = '#e3b64c', bandD = '#8a6118';
+  const by = sleep ? 0 : bob * 2 - Math.abs(step) * 3;   // uyanıkken zıplayarak yürür
+  // Bacaklar (yalnızca uyanıkken)
+  if (!sleep) for (const [x, s, dim] of [[-10, step, -0.25], [10, -step, 0], [-4, -step, -0.25], [4, step, 0]]) {
+    const fy = 15 - Math.max(0, s) * 4;
+    limb(c, [[x, 9 + by], [x + s * 3, 13], [x + s * 4, fy]], tone('#6a3f22', dim), 3.4);
+    oval(c, x + s * 4 + 1, fy + 1, 3, 1.6, tone('#3a2412', dim));
+  }
+  // Gövde (alt kutu)
+  box(c, -17, -3 + by, 34, 17, 3, blend(c, 0, -3 + by, 0, 14 + by, tone(wood, 0.12), woodD), OUT);
+  for (const x of [-8.5, 8.5]) stroke(c, [[x, -2 + by], [x, 13 + by]], 'rgba(0,0,0,.22)', 1);
+  for (const x of [-15, 13]) box(c, x, -3 + by, 2.6, 17, 1, blend(c, x, 0, x + 3, 0, band, bandD), OUT);
+  box(c, -17, 9.5 + by, 34, 3, 1, blend(c, 0, 9 + by, 0, 13 + by, band, bandD), OUT);
+  // Kapak açıklığı: uyurken kapalı (ara sıra aralanır), uyanıkken ağız açık; ısırırken daha da açılır
+  const peek = sleep ? Math.max(0, Math.sin(t * 0.9) - 0.93) * 40 : 0;
+  const open = sleep ? Math.min(0.32, peek * 0.3) : 0.95 + 0.08 * Math.sin(t * 6) + sw * 0.5;
+  if (!sleep || peek > 0.05) {
+    // Ağız içi
+    curve(c, [-15, -3 + by], [[-15, -3 - open * 17 + by], [15, -3 - open * 17 + by], [15, -3 + by]], '#3a0d14', OUT, 1.2);
+    if (!sleep) {
+      // Dil
+      const lick = Math.sin(t * 4) * 3;
+      curve(c, [-5, -3 + by], [[-6, 6 + by, 2 + lick, 12 + by, 6 + lick, 8 + by], [9, 2 + by, 5, -3 + by]], '#e0506a', OUT, 1.1);
+      stroke(c, [[0, -1 + by], [2 + lick * 0.6, 7 + by]], '#a8304a', 1);
+      // Alt dişler
+      for (let i = 0; i < 7; i++) { const x = -13 + i * 4.3; shape(c, [[x - 1.6, -3 + by], [x, -6.2 + by], [x + 1.6, -3 + by]], '#fff6e4', OUT, 0.7); }
+    }
+    // İçeride parlayan gözler
+    const ey = -3 - open * 8.6 + by, blink = sleep ? 1 : (Math.sin(t * 1.7) > 0.96 ? 0.2 : 1);
+    for (const x of [-5, 5]) { glow(c, x, ey, 6, '255,200,60', 0.6); oval(c, x, ey, 2.4, 2.4 * blink, '#ffd84a'); oval(c, x + 0.5, ey, 0.9, 1.6 * blink, '#2a0a08'); }
+  }
+  // Kapak: alt kenar menteşede (arkada) döner
+  c.save(); c.translate(0, -3 + by - open * 17); c.scale(1, 1 - Math.min(0.45, open * 0.35));
+  curve(c, [-17, 0], [[-17, -9, -10, -13, 0, -13], [10, -13, 17, -9, 17, 0]], blend(c, 0, -13, 0, 0, tone(wood, 0.28), tone(wood, -0.1)), OUT, 1.4);
+  for (const x of [-15, 13]) curve(c, [x, 0], [[x, -8], [x + 2.6, -9], [x + 2.6, 0]], band, OUT, 0.9);
+  stroke(c, [[-17, 0], [17, 0]], bandD, 2);
+  if (!sleep) for (let i = 0; i < 7; i++) { const x = -13 + i * 4.3; shape(c, [[x - 1.6, 0], [x, 3.4], [x + 1.6, 0]], '#fff6e4', OUT, 0.7); }   // üst dişler
+  c.restore();
+  // Kilit
+  if (sleep || open < 0.4) { box(c, -3, -5.5 + by, 6, 7, 1.6, blend(c, 0, -6, 0, 2, band, bandD), OUT); oval(c, 0, -2.6 + by, 1, 1.4, '#3a2412'); }
+  // Uyurken çekici parıltı
+  if (sleep) for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; star(c, -12 + i * 12, -14 - q * 10, 2.4 * Math.sin(q * Math.PI), 0.7, 4, '#fff1b0', null, t + i); }
+}
 function drawTepegoz(c, o) {
   const { step, bob } = mobGait(o), sw = o.swing, hy = -40 + bob;
   const skin = '#c99a6c', skinD = '#7a5636';
@@ -14075,7 +14182,8 @@ const MOB_ART = {
   tepegoz:  { draw: drawTepegoz,  shadow: [30, 9],   top: 66, ring: 38, dot: '#c99a6c' },
   albasti:  { draw: drawAlbasti,  shadow: [17, 5],   top: 60, ring: 28, dot: '#ff6a8a' },
   yeriyesi: { draw: drawYerIyesi, shadow: [28, 8],   top: 62, ring: 36, dot: '#8ad85a' },
-  karakus:  { draw: drawKarakus,  shadow: [24, 6],   top: 50, ring: 32, dot: '#8a8ab0' }
+  karakus:  { draw: drawKarakus,  shadow: [24, 6],   top: 50, ring: 32, dot: '#8a8ab0' },
+  mimik:    { draw: drawMimik,    shadow: [24, 7],   top: 44, ring: 32, dot: '#ffcf4a' }
 };
 
 // ---- Vurulunca parlama: şekil ayrı bir tuvale çizilir, yalnızca dolu pikseller boyanır ----
@@ -18369,11 +18477,11 @@ function boot(saved) {
     golem: 1, yeti: 1, domuz: .93, haydut: .96,
     mantar: .94, hayalet: .95, ifrit: .96, drake: 1,
     kaktus: .95, ayi: .98, harpi: .95, kristal: .98,
-    tepegoz: .98, albasti: .95, yeriyesi: .96, karakus: .96
+    tepegoz: .98, albasti: .95, yeriyesi: .96, karakus: .96, mimik: 1
   };
   // ---- Canavar güç kademesi (KO'daki "b" sürümleri gibi): seviye arttıkça aynı tür daha iri, gözleri yanar, etrafında öfke halesi olur ----
   // 0: <35, 1: 35-64 (kızgın gözler), 2: 65-94 (yanan gözler, koyu hale, iri), 3: 95+ (elit: kor kıvılcımları, kızıl halka, en iri)
-  const MOB_EYE = { kurt: [19.5, -11], orumcek: [16, -4], iskelet: [2.5, -20], akrep: [14, 2.5], golem: [6, -24], yeti: [7.5, -22.5], domuz: [22, -5], haydut: [5, -17.5], mantar: [7.5, -2.5], hayalet: [5, -21], ifrit: [10, -21], drake: [27.5, -24], kaktus: [0, -12], ayi: [26, -9], harpi: [16, -20], kristal: [0, -16], tepegoz: [3, -42], albasti: [0.5, -40], yeriyesi: [0, -22], karakus: [13, -39] };
+  const MOB_EYE = { mimik: [6, -10], kurt: [19.5, -11], orumcek: [16, -4], iskelet: [2.5, -20], akrep: [14, 2.5], golem: [6, -24], yeti: [7.5, -22.5], domuz: [22, -5], haydut: [5, -17.5], mantar: [7.5, -2.5], hayalet: [5, -21], ifrit: [10, -21], drake: [27.5, -24], kaktus: [0, -12], ayi: [26, -9], harpi: [16, -20], kristal: [0, -16], tepegoz: [3, -42], albasti: [0.5, -40], yeriyesi: [0, -22], karakus: [13, -39] };
   const mobTier = mob => mob.boss || mob.dungeon || mob.siege || mob.totem ? 0 : (mob.lv || 1) >= 95 ? 3 : (mob.lv || 1) >= 65 ? 2 : (mob.lv || 1) >= 35 ? 1 : 0;
   const TIER_GROW = [1, 1.04, 1.1, 1.17];
   function drawTierEyes(c, kind, tier, t) {
@@ -18543,8 +18651,8 @@ function boot(saved) {
         drawWolf(c, stance, { color: coat[0], dark: coat[1], belly: coat[2], stripe: coat[3] });
         drawTierEyes(c, 'kurt', tier, stance.t);
       } else {
-        art.draw(c, stance);
-        drawTierEyes(c, mob.kind, tier, stance.t);
+        art.draw(c, mob.sleep ? { ...stance, sleep: true, moving: false } : stance);
+        if (!mob.sleep) drawTierEyes(c, mob.kind, tier, stance.t);
         if (tier >= 3 && !calmMotion && !slow) for (let i = 0; i < 4; i++) { const q = (stance.t * 0.6 + i / 4) % 1; oval(c, -14 + i * 9 + Math.sin(stance.t * 2 + i) * 3, 4 - q * 40, 1.1, 1.4, `rgba(255,${140 + i * 20},60,${Math.sin(q * Math.PI) * 0.8})`, 0); }
         if (guard) {
           const swing = stance.swing == null ? 0 : Math.sin(Math.PI * stance.swing);
@@ -23857,7 +23965,7 @@ function boot(saved) {
       o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
     }
     const clicks = (t, n, gap, v, f) => { for (let i = 0; i < n; i++) burst(t + i * gap, 0.025, v * (0.7 + Math.random() * 0.5), f * (0.85 + Math.random() * 0.3)); };
-    const MOB_FAMILY = { kurt: 'beast', ayi: 'beast', domuz: 'beast', yeti: 'beast', orumcek: 'bug', akrep: 'bug', iskelet: 'bone', hayalet: 'ghost', golem: 'rock', kristal: 'rock', kaktus: 'rock', ifrit: 'fire', drake: 'fire', haydut: 'man', harpi: 'bird', mantar: 'squish', boss: 'boss', tepegoz: 'beast', albasti: 'ghost', yeriyesi: 'rock', karakus: 'bird' };
+    const MOB_FAMILY = { mimik: 'beast', kurt: 'beast', ayi: 'beast', domuz: 'beast', yeti: 'beast', orumcek: 'bug', akrep: 'bug', iskelet: 'bone', hayalet: 'ghost', golem: 'rock', kristal: 'rock', kaktus: 'rock', ifrit: 'fire', drake: 'fire', haydut: 'man', harpi: 'bird', mantar: 'squish', boss: 'boss', tepegoz: 'beast', albasti: 'ghost', yeriyesi: 'rock', karakus: 'bird' };
     const MOB_SFX = {
       beast: t => { growl(t, 120 + Math.random() * 30, 80, 0.32, 0.22, 650, 'sawtooth', 28); burst(t, 0.12, 0.08, 500); },
       beast_d: t => { growl(t, 150, 55, 0.7, 0.24, 600, 'sawtooth', 18); burst(t + 0.05, 0.3, 0.08, 400); },
