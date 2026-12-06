@@ -278,6 +278,55 @@ html.touch.frame-left.hud-min #hud > #boss,html.touch.frame-left.hud-min #hud > 
 #quest-panel button:not(.panel-x):hover,#ach-panel button:not(.panel-x):hover,#book-panel button:not(.panel-x):hover,#adv-panel button:not(.panel-x):hover,#guild-panel button:not(.panel-x):hover,#rift-panel button:not(.panel-x):hover,#honor-panel button:not(.panel-x):hover,#tour button:hover {filter:brightness(1.14);border-color:var(--hub-accent,#c5d5f0);transform:translateY(-1px)}
 #quest-panel button:disabled,#ach-panel button:disabled,#book-panel button:disabled,#adv-panel button:disabled,#guild-panel button:disabled,#rift-panel button:disabled,#honor-panel button:disabled {opacity:.45;filter:saturate(.55);cursor:not-allowed}
 /* ---- Dereceli Arena sayfası ve maç göstergesi ---- */
+.kwin.xmas{background:radial-gradient(130% 60% at 50% 0%,#2a4f7a 0%,#15243a 60%,#0f1622 100%);border-color:#bfe2ff}
+#ayaz-btn[hidden]{display:none!important}
+#ayaz-btn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);transform:translateX(-50%);z-index:31;appearance:none;border:1px solid #bfe2ff;background:linear-gradient(#3a6fb4,#1f3f6e);color:#fff;font:700 14px system-ui;padding:9px 16px;border-radius:999px;box-shadow:0 4px 14px #0008;cursor:pointer}
+html.touch #ayaz-btn{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
+.pb-form{display:grid;gap:8px;padding:10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14;margin-bottom:10px}
+.pb-form select,.pb-form input{width:100%;padding:8px;border-radius:9px;border:1px solid #ffffff2a;background:#0d1018;color:#eef;font:14px system-ui}
+.pb-roles{display:flex;gap:6px;flex-wrap:wrap}.pb-roles label{display:flex;gap:5px;align-items:center;padding:6px 10px;border-radius:999px;background:#ffffff0c;border:1px solid #ffffff1a;font-size:13px;cursor:pointer}
+.pb-go{appearance:none;border:1px solid #9fc2ff;background:linear-gradient(#3e66b0,#24407a);color:#fff;font:700 13px system-ui;padding:9px 12px;border-radius:10px;cursor:pointer}
+.pb-go.off{border-color:#e0a080;background:linear-gradient(#6a3a2a,#3a2018)}
+.pb-go:disabled{opacity:.45;cursor:not-allowed}
+.pb-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;margin-bottom:6px}
+.pb-item b{color:#fff}.pb-item small{display:block;color:#aab4c8;font-size:12px}.pb-item .pb-need{color:#ffd58a}
+.npc-say{display:block;margin-top:4px;color:#d9c9a8;font:italic 13px/1.35 Georgia,serif}
+.npc-window .npc-head{grid-template-columns:72px minmax(0,1fr)!important;align-items:start!important}
+.npc-head img{width:72px!important;height:72px!important;flex:none;border-radius:14px;box-shadow:0 4px 12px #0007}
+.bo-tabs{display:flex;gap:6px;margin-bottom:10px}.bo-tabs button{flex:1;appearance:none;padding:8px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff08;color:#dfe6f5;font:700 13px system-ui;cursor:pointer}.bo-tabs button[aria-pressed="true"]{background:#3e66b0;border-color:#9fc2ff;color:#fff}
+.bo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bo-grid label{display:grid;gap:4px;font-size:12px;color:#aab4c8}
+.kg-king{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(135deg,#4a3a12,#221a0a);border:1px solid #e9c46a;margin-bottom:8px}
+.kg-king .cr{font-size:34px;text-align:center}.kg-king b{color:#ffe7a5;font-size:15px}.kg-king small{display:block;color:#e0d2a8;font-size:12px}
+.kg-bar{height:6px;border-radius:4px;background:#0006;margin-top:5px;overflow:hidden}.kg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a35a,#ffe08a)}
+.kwin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:radial-gradient(130% 55% at 50% 0%,#24304a 0%,#171a24 60%,#121219 100%);border:1px solid #8fa8d8;border-radius:18px;box-shadow:0 24px 70px #000d;color:#e6e9f2;padding:16px;font:14px/1.42 system-ui,sans-serif}
+.kwin[hidden],#dead-win[hidden],#help-call[hidden],#emote-bar[hidden]{display:none!important}
+.kwin .ar-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:10px;border:1px solid #ffffff22;background:#00000055;color:#f3e3d0;font-size:16px;cursor:pointer}
+.kwin h3{margin:0 44px 10px 0;font:700 21px/1.15 "Alegreya SC",Georgia,serif;color:#cfe0ff}
+.kwin h4{margin:14px 0 6px;font:700 13px system-ui;color:#9fb6e0;letter-spacing:.06em;text-transform:uppercase}
+.cal-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12;margin-bottom:6px}
+.cal-row .ci{font-size:22px;text-align:center}.cal-row b{display:block;color:#fff;font-size:14px}.cal-row small{display:block;color:#aab4c8;font-size:12px}
+.cal-row .ct{font:700 13px system-ui;color:#ffe08a;white-space:nowrap;text-align:right}.cal-row .ct.on{color:#8dffb0}
+.tarot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(135deg,#3b2a55,#1f1830);border:1px solid #b99be8}
+.tarot .card{width:96px;height:140px;border-radius:12px;display:grid;place-items:center;align-content:center;gap:6px;background:linear-gradient(160deg,#f6e3b4,#c99a4f);border:3px solid #6b4a1e;box-shadow:0 6px 18px #0008;color:#3a2410;font:700 13px/1.1 "Alegreya SC",Georgia,serif;text-align:center;padding:6px}
+.tarot .card i{font-style:normal;font-size:40px}
+.tarot .card.back{background:repeating-linear-gradient(45deg,#3a2a6a 0 8px,#2b1f52 8px 16px);border-color:#c9a8ff;color:#e9dcff;cursor:pointer}
+.tarot .card.flip{animation:tflip .7s ease}
+@keyframes tflip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
+.tarot b{color:#ffe7b5;font-size:16px}.tarot small{display:block;color:#d8c8f0;font-size:12.5px;margin-top:4px}
+.tarot button{margin-top:8px;appearance:none;border:1px solid #d8b8ff;background:linear-gradient(#7a4fc0,#4a2c80);color:#fff;font:700 13px system-ui;padding:8px 12px;border-radius:10px;cursor:pointer}
+#dead-win{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:61;width:min(380px,calc(100vw - 24px));padding:16px;border-radius:16px;background:#1a0f12ee;border:1px solid #c45a4a;box-shadow:0 20px 60px #000c;color:#f2e0dc;text-align:center;font:14px/1.4 system-ui}
+#dead-win b{display:block;font:700 26px "Alegreya SC",Georgia,serif;color:#ff8a7a;letter-spacing:.06em}
+#dead-win small{display:block;color:#d9b8b0;font-size:12.5px;margin-top:4px}
+#dead-win .dw-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#dead-win button{appearance:none;border:1px solid #e0a080;background:linear-gradient(#5a2a22,#3a1814);color:#fff1e6;font:700 13px/1.25 system-ui;padding:10px 8px;border-radius:11px;cursor:pointer}
+#dead-win button#dead-here{border-color:#ffd86a;background:linear-gradient(#8a6a1e,#5a4210)}
+#dead-win button:disabled{opacity:.45;cursor:not-allowed}
+#help-call{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);transform:translateX(-50%);z-index:31;appearance:none;border:1px solid #ff9a7a;background:linear-gradient(#a33a26,#6a1e14);color:#fff;font:700 13px system-ui;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px #0008;cursor:pointer}
+#help-call:disabled{opacity:.5}
+html.touch #help-call{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
+#emote-bar{position:fixed;z-index:70;display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-radius:12px;background:#1b2233f2;border:1px solid #8fa8d8;box-shadow:0 8px 24px #000a;max-width:260px}
+#emote-bar button{appearance:none;width:40px;height:40px;border-radius:9px;border:1px solid #ffffff22;background:#ffffff0c;font-size:22px;cursor:pointer}
+#emote-open{min-width:36px;padding:0 6px}
 #caravan-win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:radial-gradient(130% 55% at 50% 0%,#3d2c14 0%,#1c1714 55%,#141119 100%);border:1px solid #c9a35a;border-radius:18px;box-shadow:0 24px 70px #000d;color:#ecdfd1;padding:16px;font:14px/1.42 system-ui,sans-serif}
 #caravan-win[hidden],#caravan-hud[hidden]{display:none!important}
 #caravan-win .ar-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:10px;border:1px solid #ffffff22;background:#00000055;color:#f3e3d0;font-size:16px;cursor:pointer}
@@ -2169,6 +2218,10 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <button id="honor-open" aria-pressed="false" aria-controls="honor-panel" title="Düello onur puanınla süreli buf al (şehirde)">Onur</button>
     <button id="arena-open" aria-pressed="false" aria-controls="arena-win" title="Dereceli Arena: eşya gücü yakın rakiple 1'e 1 sıralı PvP">Arena</button>
     <button id="caravan-open" aria-pressed="false" aria-controls="caravan-win" title="Ticaret Kervanı: şehirde mal al, Savaş Diyarı'ndan geçirip kârla sat">Kervan</button>
+    <button id="cal-open" aria-pressed="false" aria-controls="cal-win" title="Etkinlik takvimi ve günlük fal kartı">Takvim</button>
+    <button id="pb-open" aria-pressed="false" aria-controls="pb-win" title="Parti ilan panosu: parti ara ya da ilan ver">İlanlar</button>
+    <button id="bo-open" aria-pressed="false" aria-controls="bo-win" title="Alım Tezgahı: istediğin eşya için alım ilanı ver ya da ilanlara sat">Alım</button>
+    <button id="king-open" aria-pressed="false" aria-controls="king-win" title="Ulus Hanı: haftalık Han seçimi ve ferman">Han</button>
     <button id="music-toggle" class="sk" aria-pressed="true" title="Oyun müziği: Açık, Kısık, Kapalı">Müzik: Açık</button>
     <button id="rift-open" class="sk" hidden aria-pressed="false" aria-controls="rift-panel" title="Gök Yarığı: anahtarla girilen 110. seviye meydan okuma haritası">Yarık</button>
     <button id="guild-open" class="sk" aria-pressed="false" aria-controls="lonca-win" title="Lonca penceresi">Lonca</button>
@@ -2196,6 +2249,15 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
   <div id="caravan-win" hidden role="dialog" aria-label="Ticaret Kervanı"><button type="button" class="ar-x" data-cv="close" aria-label="Kapat">✕</button><div id="caravan-body"></div></div>
   <div id="caravan-hud" hidden></div>
+  <div id="cal-win" class="kwin" hidden role="dialog" aria-label="Etkinlik takvimi"><button type="button" class="ar-x" data-cal="close" aria-label="Kapat">✕</button><div id="cal-body"></div></div>
+  <div id="pb-win" class="kwin" hidden role="dialog" aria-label="Parti ilan panosu"><button type="button" class="ar-x" data-pb="close" aria-label="Kapat">✕</button><div id="pb-body"></div></div>
+  <div id="bo-win" class="kwin" hidden role="dialog" aria-label="Alım Tezgahı"><button type="button" class="ar-x" data-bo="close" aria-label="Kapat">✕</button><div id="bo-body"></div></div>
+  <div id="king-win" class="kwin" hidden role="dialog" aria-label="Ulus Hanı"><button type="button" class="ar-x" data-kg="close" aria-label="Kapat">✕</button><div id="king-body"></div></div>
+  <div id="xmas-win" class="kwin xmas" hidden role="dialog" aria-label="Ayaz Ata"><button type="button" class="ar-x" data-xm="close" aria-label="Kapat">✕</button><div id="xmas-body"></div></div>
+  <button type="button" id="ayaz-btn" hidden>🎁 Ayaz Ata ile konuş</button>
+  <div id="dead-win" hidden role="dialog" aria-label="Öldün"><b>Öldün</b><small id="dead-why"></small><div class="dw-row"><button type="button" id="dead-town"></button><button type="button" id="dead-here"></button></div><small id="dead-note"></small></div>
+  <button type="button" id="help-call" hidden title="Kendi ulusundan oyunculara yardım çağrısı gönder">📯 Yardım çağır</button>
+  <div id="emote-bar" hidden></div>
   <div id="arena-win" hidden role="dialog" aria-label="Dereceli Arena"><button type="button" class="ar-x" data-ar="close" aria-label="Kapat">✕</button><div id="arena-body"></div></div>
   <div id="ar-hud" hidden></div>
   <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
@@ -2434,6 +2496,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
       </div>
       <form id="chat-form" autocomplete="off">
         <input id="chat-input" maxlength="140" placeholder="Herkese yaz…" aria-label="Mesaj">
+        <button type="button" id="emote-open" title="İfade" aria-label="İfade gönder">😊</button>
         <button type="submit" class="main">Gönder</button>
       </form>
       <small id="chat-note"></small>
@@ -2989,7 +3052,7 @@ let BOND = {};
 const bondLv = n => Math.min(10, Math.floor((n || 0) / 100));
 // ---- Şenlikler: belirli tarihlerde deneyim ve altın artar ----
 const EVENTS = [
-  { name: 'Kış Şenliği', from: [11, 15], to: [0, 5], xp: 1.25, gold: 1.25 },
+  { name: 'Ayaz Ata Şenliği', from: [11, 1], to: [0, 10], xp: 1.25, gold: 1.25, info: 'deneyim ve altın +%25 · kar taneleri düşer, Ayaz Ata hediye dağıtır' },
   { name: 'Bahar Şenliği', from: [2, 18], to: [2, 25], xp: 1.25, gold: 1.25 },
   { name: 'Hasat Şenliği', from: [8, 20], to: [9, 5], xp: 1.25, gold: 1.25 }
 ];
@@ -3342,7 +3405,7 @@ function scrollPerk(g, key) {
   for (const name in g.effects) if (g.effects[name] > 0) sum += SCROLLS[name].perks?.[key] || 0;
   return sum;
 }
-const fortune = (g, key) => active(g, key) ? FORTUNE : 1;
+const fortune = (g, key) => (active(g, key) ? FORTUNE : 1) * (key === 'servet' ? tarotMult(g, 'drop') : 1);
 
 function buyScroll(g, key, count) {
   if (!Object.hasOwn(SCROLLS, key)) return 0;
@@ -4140,7 +4203,7 @@ const canSellAt = service => service === 'merchant' || service === 'smith';
 const VENDOR_TRAY_SIZE = 16;
 function vendorItem(m, id, slot = null) {
   const it = slot ? m.gear[slot] : m.bag.find(x => x.id === id);
-  return it?.id === id && sellPrice(it) > 0 ? it : null;
+  return it?.id === id && sellPrice(it) > 0 && !it.lock ? it : null;
 }
 function sellItem(g, m, id, slot = null) {
   const it = vendorItem(m, id, slot);
@@ -4177,7 +4240,7 @@ const sellGroup = it => it.starter ? 'acemi' : String(it.rarity);
 const isKeeper = (g, it) => linesOf(it).some(l => l.grade >= 2) || g.members.some(a => isUpgrade(a, it));
 // Yalnızca çantadakiler satılır; üstte giyilen eşyalar listeye girmez
 const bulkList = (g, pick = SELL_DEFAULT, keep = true) => g.members.flatMap(m => m.bag
-  .filter(it => !it.exp && pick[sellGroup(it)] && !(keep && isKeeper(g, it)))
+  .filter(it => !it.exp && !it.lock && pick[sellGroup(it)] && !(keep && isKeeper(g, it)))
   .map(it => ({ m, it })));
 
 function sellBulk(g, pick = SELL_DEFAULT, keep = true) {
@@ -4836,7 +4899,7 @@ function transferItem(from, to, id) {
 }
 
 function discardItem(m, id) {
-  m.bag = m.bag.filter(it => it.id !== id);
+  m.bag = m.bag.filter(it => it.id !== id || it.lock);
 }
 
 // En yüksek can/MP değişirken doluluk oranını korur (puanı geri alıp vererek can kazanılamaz)
@@ -4932,7 +4995,7 @@ const emptyGame = () => ({
   waiting: false, auto: false, autoPoints: false, alphaReward: 0, nextBoss: 1, nextId: 1, members: [], mobs: [], fx: [],
   ores: 0, fineOres: 0, talismans: 0, stones: {}, sstones: {}, scrolls: Object.fromEntries(Object.keys(SCROLLS).map(key => [key, 0])), effects: {}, lucky: false,
   bags: [], wardrobe: [], wardExp: {}, appearancePerks: {}, spirit:null, deals: { day: '', bought: [] }, wish: [], wishNote: '', visit: { day: '', n: 0 }, wk: { key: '', bought: false }, dyes: [], banners: [], banner: null, sandik: { n: 0, last: '' }, buyback: [], gq: { k: 0, b: 0 }, modeTry: { day: '', hiz: 0, rush: 0 }, wkb: { wk: '', hp: 1, tries: 0, done: false }, stock: [], stockLevel: 0, fxSeq: 0, pace: 1,
-  pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, pending: {}, mail: [],
+  pid: newPid(), wb: null, wbClaimed: -1, uq: null, medal: null, gifts: [], escrow: {}, bord: {}, pending: {}, mail: [],
   chests: [], chestId: 1, openId: null, instantLoot: false,
   par: 0, parXp: 0, han: [], petKills: {}, riftKeys: 1, rift: null, towerTry: { day: '', n: 0 }, guild: null, dailyDay: '', parena: { day: '', stage: 0, tries: 0 }, sn: { id: -1, pts: 0, claimed: 0 }, story: 0, streak: { day: '', n: 0 }, seenAt: 0, away: null, book: {}, bossBook: {}, title: '', lg: { key: weekKey(), n: 0, pk: '', pn: 0 }, lgClaim: prevWeekKey(), pvp: { w: 0, l: 0, honor: 0, spent: 0, wk: { key: weekKey(), n: 0, pk: '', pn: 0 }, mo: { key: monthKey(), n: 0, pk: '', pn: 0 } }, wkClaim: prevWeekKey(), quest: null, dungeonQ: [false,false,false,false], ach: {}, stat: { bosses: 0, war: 0, world: 0, questAll: 0, rift: 0, riftBest: 0, riftSet: 0, towerBest: 0, hizBest: 0, rushBest: 0, wkBoss: 0, rare: 0, uniq: 0, daily: 0 }, honorKing: false, flag: false, duel: null, challenge: null, out: [], duelSeen: {}, recallTo: null, parGiven: 0, depot: [], vault: 0, friends: [], capes: [], capeExp: {}, itemExp: {}, capeKey: null, apets: {}, apet: null, hide: {}, dbags: [], sTitles: [], sTitle: '', contact: new Map(), clk: DAY_LEN * 0.2, hid: { day: '', got: [] }, mats: { ot: 0, cevher: 0, kristal: 0, deri: 0, ruh: 0 }, gxp: 0, cxp: 0, nodeT: {}
 });
@@ -7891,11 +7954,12 @@ function kill(g, mob) {
   if (mob.uniq) uniqFalls(g, mob);
   g.kills++; if (mob.rift && g.rift && !mob.boss) { g.rift.kills++; if (!g.rift.tower) { leagueScore(g, 1); riftDrop(g, 0.004 * g.rift.tier); } }
   banditKill(g, mob);
+  xmasDrop(g, mob);
   if (!mob.boss && mob.kind) g.book[mob.kind] = Math.min(1e6, (g.book[mob.kind] || 0) + 1);
   else if (mob.boss && mob.stats?.name && Object.keys(g.bossBook).length < 400) g.bossBook[mob.stats.name] = true;
-  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); mqKill(g, mob); matDrop(g, mob); wskinDrop(g, mob); evKill(g, mob); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
+  if (mob.boss) { g.stat.bosses++; if (mob.war) { g.stat.war++; if (Math.random() < 0.25) { addRiftKey(g, 1); g.fx.push({ type: 'text', x: mob.x, y: mob.y - 50, text: '+1 Yarık Anahtarı', color: '#d9b8ff', size: 16, t: 2 }); } } if (mob.rift && g.rift) { if (g.rift.tower) towerBossKilled(g); else riftBossKilled(g); } } questKill(g, !!mob.boss); mqKill(g, mob); matDrop(g, mob); wskinDrop(g, mob); evKill(g, mob); zerkFill(g, mob.boss ? ZERK_BOSS : ZERK_KILL); const xpB = g.xp; g.xp += Math.round(kindOf(mob).xp * gapXp(g.level, typeof mob.boss === 'number' ? mob.boss : mob.lv || 1) * (inWar(mob.homeX, mob.homeY) ? WAR_XP : 1) * (g.honorKing ? 1.1 : 1) * siegeBonus(g) * (g.honorLead ? LEADER_XP : 1) * eventMult('xp') * tarotMult(g, 'xp') * nightMult(g) * guildXpMult(g) * fortune(g, 'tecrube') * (1 + PARTY_XP * Math.min(3, g.partyNear || 0))); apetXp(g, g.xp - xpB);
   for (const k of new Set(g.members.map(m => m.look?.pet).filter(Boolean))) g.petKills[k] = Math.min(1e6, (g.petKills[k] || 0) + 1);
-  const gold = Math.round(goldDrop(g, mob) * siegeBonus(g) * fortune(g, 'servet') * eventMult('gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
+  const gold = Math.round(goldDrop(g, mob) * siegeBonus(g) * fortune(g, 'servet') * eventMult('gold') * tarotMult(g, 'gold') * nightMult(g) * (mob.rare ? 6 : 1) * (1 + Math.min(60, attr(g.members[0], 'ganim')) / 100));
   if (mob.rare) { g.gems += 1; g.stat.rare = (g.stat.rare || 0) + 1; g.fx.push({ type: 'banner', text: kindOf(mob).name + ' yenildi: +1 elmas', color: '#ffe08a', size: 22, t: 2.6 }); }
   const drops = { gold, items: [], stones: [], ores: 0 };
   dropLoot(g, mob, Math.random, drops);
@@ -8541,7 +8605,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   arTick(g, dt);
   g.members.forEach((m, i) => {
     if (!m.down && m.hp <= 0) {
-      m.hp = 0; m.down = i === 0 ? 4 : 8; m.state = 'Yerde';
+      m.hp = 0; m.down = i === 0 ? (g.rift || g.arena || g.duel ? 4 : DEATH_WAIT) : 8; m.state = 'Yerde';
       m.buffs = {}; m.shield = null;
       if (i === 0) {
         if (g.trade) tradeLose(g, g.pvpLastHit?.t > 0 ? '📦 Malın yağmalandı!' : g.mobs.some(x => x.bandit && !x.dead) ? '📦 Malın haydutlara gitti!' : '📦 Malın yolda kaldı · bozuldu');
@@ -8654,6 +8718,102 @@ function banditKill(g, mob) {
   g.fx.push({ type: 'banner', text: `Haydut Başı devrildi! +${fmtN(gold)} altın`, color: '#ffd58a', size: 22, t: 3 });
 }
 
+// ---- Alım Tezgahı (KO'daki alıcı tezgahı): "şu eşyayı şu fiyata alırım" ilanı. Altın ilan sahibinin kaydında emanette durur ----
+const BORD_MAX = 5, BORD_PRICE_MAX = 5000000;
+function bordBlock(g, type, ra, pl, price) {
+  if (!inMarket(g.members[0])) return 'Alım ilanı Pazar meydanında verilir';
+  if (!Object.hasOwn(ITEM_TYPES, type) || ITEM_TYPES[type].starter) return 'Eşya türünü seç';
+  if (!Number.isInteger(ra) || ra < 0 || ra >= RARITIES.length || !Number.isInteger(pl) || pl < 0 || pl > PLUS_MAX) return 'Geçersiz seçim';
+  if (!Number.isInteger(price) || price < 1 || price > BORD_PRICE_MAX) return `Fiyat 1 ile ${BORD_PRICE_MAX.toLocaleString('tr-TR')} arasında olmalı`;
+  if (Object.keys(g.bord || {}).length >= BORD_MAX) return `En fazla ${BORD_MAX} alım ilanın olabilir`;
+  if (g.gold < price) return 'Altının yetmiyor';
+  return '';
+}
+const bordFits = (it, o) => !!it && !it.starter && !it.exp && !it.lock && !it.rs && it.type === o.type && it.rarity >= o.ra && (it.plus || 0) >= o.pl;
+// ---- Ulus Hanı (KO'daki kral seçimi): her hafta iki ulus da Han seçer; seçilen Han ertesi hafta ulusuna bir bereket fermanı verir ----
+const KING_LV = 70, KING_FEE = 100000, KING_VOTE_LV = 30;
+const KING_BLESS = { xp: 'Deneyim +%5', gold: 'Altın +%5', drop: 'Eşya düşme şansı +%5' };
+const kingMult = (g, key) => g.kingBless && g.kingBless.k === key && g.kingBless.na === g.nation && g.kingBless.w === weekKey() ? 1.05 : 1;
+
+// ---- Diriliş Parşömeni: İksirci'de altınla satılır ----
+const revivePrice = g => 2000 + g.level * 250;
+function buyRevive(g, n) {
+  if (serviceAt(g) !== 'potion') return 0;
+  let k = 0;
+  while (k < n && g.gold >= revivePrice(g) && (g.revScroll || 0) < 99) { g.gold -= revivePrice(g); g.revScroll = (g.revScroll || 0) + 1; k++; }
+  return k;
+}
+// ---- Ayaz Ata Şenliği (1 Aralık - 10 Ocak): kar yağar, şehirlerde Ayaz Ata ve süslü çam durur ----
+// Canavarlardan Kar Tanesi düşer. Ayaz Ata günde bir hediye verir; 10 Kar Tanesi bir hediye kutusu, 60 Kar Tanesi bir Yılbaşı Sandığı eder.
+const xmasOn = (d = new Date()) => { const v = d.getMonth() * 100 + d.getDate(); return v >= 1101 || v <= 10; };
+const AYAZ_SPOTS = () => [{ x: TOWN.x + 150, y: TOWN.y - 120 }, { x: TOWN2.x - 150, y: TOWN2.y - 120 }];
+const ayazNear = (g, k = 110) => { const h = g.members[0]; return AYAZ_SPOTS().find(p => Math.hypot(h.x - p.x, h.y - p.y) < k) || null; };
+const XMAS_BOX = 10, XMAS_CHEST = 60, XMAS_DROP = 0.04;
+function xmasDrop(g, mob) {
+  if (!xmasOn() || mob.siege || mob.totem) return;
+  const n = mob.boss ? 5 : Math.random() < XMAS_DROP ? 1 : 0;
+  if (!n) return;
+  g.snow = Math.min(9999, (g.snow || 0) + n);
+  g.fx.push({ type: 'text', x: mob.x, y: mob.y - 40, text: `❄ +${n} Kar Tanesi`, color: '#cfe8ff', size: 14, t: 1.2 });
+}
+function xmasGift(g, kind) {
+  if (!xmasOn()) return 'Şenlik bitti';
+  if (!ayazNear(g, 160)) return 'Ayaz Ata’nın yanına git';
+  const big = kind === 'chest', day = siegeDay();
+  if (kind === 'daily') { if (g.xmasDay === day) return 'Bugünkü hediyeni aldın, yarın yine gel'; g.xmasDay = day; }
+  else { const need = big ? XMAS_CHEST : XMAS_BOX; if ((g.snow || 0) < need) return `${need} Kar Tanesi gerekiyor`; g.snow -= need; }
+  const gold = Math.round((big ? 40 : 8) * (300 + g.level * 60) * (0.7 + Math.random() * 0.6));
+  const gems = big ? 3 + Math.floor(Math.random() * 6) : Math.random() < 0.25 ? 1 : 0;
+  const tal = big ? 2 : Math.random() < 0.3 ? 1 : 0, rev = big ? 2 : Math.random() < 0.35 ? 1 : 0;
+  g.gold += gold; g.gems += gems; g.talismans = Math.min(TALISMAN_MAX, g.talismans + tal); g.revScroll = Math.min(99, (g.revScroll || 0) + rev);
+  const parts = [`+${fmtN(gold)} altın`, gems ? `${gems} elmas` : '', tal ? `${tal} tılsım` : '', rev ? `${rev} Diriliş Parşömeni` : ''].filter(Boolean).join(', ');
+  g.fx.push({ type: 'banner', text: `🎁 ${big ? 'Yılbaşı Sandığı' : kind === 'daily' ? 'Ayaz Ata’nın hediyesi' : 'Hediye kutusu'}: ${parts}`, color: '#cfe8ff', size: 21, t: 4 });
+  return '';
+}
+
+// ---- Ölüm penceresi (KO usulü): açık dünyada ölen 30 sn yerde kalır; "diril" der ya da Diriliş Parşömeniyle yerinde kalkar ----
+const DEATH_WAIT = 30, REVIVE_GEMS = 3, REVIVE_MIN = 3;
+function reviveTown(g) { const h = g.members[0]; if (h.down > 0.05) h.down = 0.05; }
+function reviveHere(g, buy = false) {
+  const h = g.members[0];
+  if (!(h.down > 0) || g.rift || g.arena) return 'Şu an kullanılamaz';
+  if (DEATH_WAIT - h.down < REVIVE_MIN) return `Biraz bekle (${Math.ceil(REVIVE_MIN - (DEATH_WAIT - h.down))} sn)`;
+  if ((g.revScroll || 0) < 1) {
+    if (!buy) return 'Diriliş Parşömenin yok';
+    if (g.gems < REVIVE_GEMS) return `Elmasın yetmiyor (${REVIVE_GEMS} elmas)`;
+    g.gems -= REVIVE_GEMS;
+  } else g.revScroll--;
+  revive(g, h, 0.6);
+  g.fx.push({ type: 'revive', x: h.x, y: h.y, t: 0.9 }, { type: 'text', x: h.x, y: h.y - 70, text: 'Yerinde dirildin', color: '#ffe08a', size: 16, t: 1.4 });
+  return '';
+}
+// ---- Günlük fal kartı (KO'daki tarot): günde bir kart çekilir, gece yarısına kadar küçük bir bonus verir ----
+const TAROT = [
+  { k: 'kurt', name: 'Gök Kurt', icon: '🐺', text: 'Deneyim +%10', xp: 1.1 },
+  { k: 'kartal', name: 'Altın Kartal', icon: '🦅', text: 'Altın +%10', gold: 1.1 },
+  { k: 'bereket', name: 'Bereket Ağacı', icon: '🌳', text: 'Eşya düşme şansı +%10', drop: 1.1 },
+  { k: 'tengri', name: 'Tengri’nin Gözü', icon: '☀', text: 'Deneyim +%5, altın +%5', xp: 1.05, gold: 1.05 },
+  { k: 'ay', name: 'Ay Ana', icon: '🌙', text: 'Deneyim +%15 (gece kartı)', xp: 1.15 },
+  { k: 'yol', name: 'Kervan Yolu', icon: '🐫', text: 'Altın +%15', gold: 1.15 },
+  { k: 'kam', name: 'Kam’ın Davulu', icon: '🥁', text: 'Eşya düşme şansı +%5, deneyim +%5', drop: 1.05, xp: 1.05 },
+  { k: 'bulut', name: 'Kara Bulut', icon: '☁', text: 'Bugün kartlar suskun… yarın yeniden dene' }
+];
+function tarotDraw(g) {
+  const d = siegeDay();
+  if (g.tarot?.day === d) return null;
+  const c = TAROT[Math.floor(Math.random() * TAROT.length)];
+  g.tarot = { day: d, k: c.k };
+  return c;
+}
+const tarotCard = g => g.tarot?.day === siegeDay() ? TAROT.find(c => c.k === g.tarot.k) || null : null;
+const tarotMult = (g, key) => (tarotCard(g)?.[key] || 1) * kingMult(g, key);
+function toggleLock(g, m, id) {
+  const it = m.bag.find(x => x.id === id) || Object.values(m.gear).find(x => x?.id === id);
+  if (!it) return false;
+  if (it.lock) delete it.lock; else it.lock = true;
+  return true;
+}
+
 // ---- Açık alan PvP (Savaş Diyarı, Knight Online usulü) ----
 // Düello yok: karşı ulustan, partinde olmayan her oyuncu Savaş Diyarı'nda (Savaş Merkezi dışında) hedef alınıp vurulabilir.
 // Her oyuncu kendi canının sahibidir: vuran hasarı yollar, vurulan kendi zırhı ve savunmasıyla canından düşer.
@@ -8710,6 +8870,7 @@ function pvpReportDeath(g) {
   g.out.push(tv ? { t: 'kd', to: killer, tv } : { t: 'kd', to: killer });
   for (const pid in g.pvpIn || {}) if (pid !== killer && g.pvpIn[pid].dmg > 0) g.out.push({ t: 'ka', to: pid });
   if (!isBotPid(killer)) g.pvp.l++;
+  g.lastKiller = { name: g.pvpLastHit.name || 'Bir düşman', at: Date.now() };
   duelBanner(g, (g.pvpLastHit.name || 'Bir düşman') + ' seni öldürdü', '#ff9d8a', 26, 3);
   g.pvpIn = {}; g.pvpLastHit = null;
 }
@@ -9338,6 +9499,7 @@ function listBlock(g, m, it, price) {
   if (!inMarket(g.members[0])) return 'Pazar meydanına git';
   if (!it || !m.bag.includes(it)) return 'Eşya çantada değil';
   if (it.starter) return 'Acemi eşyası satılamaz';
+  if (it.lock) return 'Kilitli eşya satılamaz · önce kilidi aç';
   if (it.exp) return 'Süreli eşya satılamaz';
   if (Object.keys(g.escrow).length >= MARKET_MAX) return `En fazla ${MARKET_MAX} eşya satışa konabilir`;
   if (!Number.isInteger(price) || price < 1 || price > PRICE_MAX) return 'Fiyat 1 ile 999.999 arasında olmalı';
@@ -9425,6 +9587,8 @@ function serialize(g) {
     stones: { ...g.stones }, sstones: { ...g.sstones }, scrolls: { ...g.scrolls }, effects: Object.fromEntries(Object.entries(g.effects).map(([k, v]) => [k, round1(v)])),
     lucky: g.lucky, bags: [...g.bags], wardrobe: [...g.wardrobe], wardExp: { ...g.wardExp }, appearancePerks: { ...g.appearancePerks }, spirit:g.spirit ? { ...g.spirit } : null, deals: { day: g.deals.day, bought: [...g.deals.bought] }, wish: [...g.wish], wishNote: g.wishNote, visit: { ...g.visit }, wk: { ...g.wk }, dyes: [...g.dyes], banners: [...g.banners], banner: g.banner, sandik: { ...g.sandik }, buyback: g.buyback.map(e => ({ it: e.it, gold: e.gold })), gq: { ...g.gq }, modeTry: { ...g.modeTry }, wkb: { ...g.wkb }, stock: g.stock, stockLevel: g.stockLevel,
     pid: g.pid, wb: g.wb ? { cycle: g.wb.cycle, dmg: Math.round(g.wb.dmg) } : null, wbClaimed: g.wbClaimed, uq: g.uq ? { cycle: g.uq.cycle, done: g.uq.done } : null, medal: g.medal ? { day: g.medal.day, n: g.medal.n, rank: g.medal.rank } : null, gifts: g.gifts, escrow: g.escrow, pending: g.pending, mail: g.mail,
+    bord: JSON.parse(JSON.stringify(g.bord || {})),
+    snow: g.snow || 0, xmasDay: g.xmasDay || '', revScroll: g.revScroll || 0, tarot: g.tarot ? { ...g.tarot } : null,
     trade: g.trade ? { ...g.trade } : null, tradeD: g.tradeD ? { ...g.tradeD } : null,
     pvp: { w: g.pvp.w, l: g.pvp.l, honor: g.pvp.honor, spent: Math.min(g.pvp.honor, g.pvp.spent || 0), wk: { ...g.pvp.wk }, mo: { ...g.pvp.mo } }, wkClaim: g.wkClaim, ar: saveAr(g.ar),
     mq: g.mq ? { i: g.mq.i, n: g.mq.n, seen: g.mq.seen } : null,
@@ -9450,6 +9614,7 @@ function cleanItem(d) {
   for (const key of Object.keys(d.bonus || {})) if (Object.hasOwn(BONUS_NAMES, key) && Number.isFinite(d.bonus[key])) it.bonus[key] = d.bonus[key];
   if (hasDur(it)) { it.maxDur = DURABILITY[it.rarity]; it.dur = num(d.dur, 0, it.maxDur, it.maxDur); }
   if (d.starter) { it.starter = true; it.dur = it.maxDur; }
+  if (d.lock === true) it.lock = true;
   if (d.rr > 0) it.rr = int(d.rr, 0, REROLL_MAX, 0);
   if (d.tk > 0) it.tk = Math.min(TK_MAX, Math.floor(int(d.tk, 0, TK_MAX, 0) / TK_STEP) * TK_STEP) || undefined;
   if (Array.isArray(d.sk)) { const a = skOf(it).map((_, i) => { const x = d.sk[i]; return x && POOLS[it.type].includes(x.key) && [1, 2, 3].includes(x.lv) ? { key: x.key, lv: x.lv } : null; }); if (a.some(Boolean)) it.sk = a; }
@@ -9536,6 +9701,9 @@ function restore(data, random = Math.random) {
   g.uq = data.uq && Number.isInteger(data.uq.cycle) ? { cycle: data.uq.cycle, done: data.uq.done === true } : null;
   g.medal = data.medal && typeof data.medal.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(data.medal.day) ? { day: data.medal.day, n: int(data.medal.n, 0, MEDALS.length, 0), rank: int(data.medal.rank, 0, 1e6, 0) } : null;
   g.gifts = (Array.isArray(data.gifts) ? data.gifts : []).filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)).slice(-1000);
+  g.bord = {}; for (const [oid, o] of Object.entries(data.bord && typeof data.bord === 'object' ? data.bord : {}).slice(0, BORD_MAX)) if (isLid(oid) && o && Object.hasOwn(ITEM_TYPES, o.type)) g.bord[oid] = { type: o.type, ra: int(o.ra, 0, RARITIES.length - 1, 0), pl: int(o.pl, 0, PLUS_MAX, 0), price: int(o.price, 1, BORD_PRICE_MAX, 1), at: num(o.at, 0, 1e15, 0) };
+  g.revScroll = int(data.revScroll, 0, 999, 0); g.snow = int(data.snow, 0, 9999, 0); g.xmasDay = typeof data.xmasDay === 'string' ? data.xmasDay.slice(0, 10) : '';
+  g.tarot = data.tarot && typeof data.tarot.day === 'string' && TAROT.some(c => c.k === data.tarot.k) ? { day: data.tarot.day.slice(0, 10), k: data.tarot.k } : null;
   { const t = data.trade; g.trade = t && TRADE_TIERS[t.i] && (t.from === 'kasgar' || t.from === 'otuken') ? { i: t.i, cost: TRADE_TIERS[t.i].cost, from: t.from, t: num(t.t, 0, TRADE_TIME, 0) } : null; if (g.trade && g.trade.t <= 0) g.trade = null;
     const d = data.tradeD; g.tradeD = d && typeof d.day === 'string' ? { day: d.day.slice(0, 10), n: int(d.n, 0, 99, 0), loot: int(d.loot, 0, 99, 0) } : null; }
   g.pvp = { w: int(data.pvp?.w, 0, 1e6, 0), l: int(data.pvp?.l, 0, 1e6, 0), honor: int(data.pvp?.honor, 0, 1e9, 0), spent: 0 };
@@ -10100,7 +10268,7 @@ async function bozkirDeleteAccount(pass, say = () => {}) {
   const drop = async q => { try { const s = await q.get(); await Promise.all(s.docs.map(x => quiet(x.ref.delete()))); } catch {} };
   for (const c of chars) {
     await Promise.all(['onur', 'arena', 'sira', 'lig'].map(k => quiet(fs.collection(k).doc(c.pid).delete())));
-    await Promise.all([drop(fs.collection('pazar').where('s', '==', c.pid)), drop(fs.collection('dev').where('pid', '==', c.pid)),
+    await Promise.all([drop(fs.collection('pazar').where('s', '==', c.pid)), drop(fs.collection('alim').where('s', '==', c.pid)), drop(fs.collection('dev').where('pid', '==', c.pid)),
       drop(fs.collection('posta').where('to', '==', c.pid)), drop(fs.collection('takas').where('from', '==', c.pid)), drop(fs.collection('takas').where('to', '==', c.pid))]);
     if (c.guild) try {
       const ref = fs.collection('lonca').doc(String(c.guild)), gd = (await ref.get()).data();
@@ -17913,7 +18081,7 @@ function boot(saved) {
         const bounce = calmMotion ? 0 : Math.sin(clock * 4) * 2;
         shape(ctx, [[m.x - 6, y - 15 + bounce], [m.x + 6, y - 15 + bounce], [m.x, y - 6 + bounce]], '#ffd15c', OUT);
         label((game.nation ? (NATIONS[game.nation].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + (game.heroName || 'SEN'), m.x, y - 19 + bounce, game.nation ? NATIONS[game.nation].color : '#ffe39a', 13);
-        let ly = 35; if (isGM(game)) { label(game.gmHide ? '‹Game Master› · görünmez' : '‹Game Master›', m.x, y - ly + bounce, game.gmHide ? '#9fd8ff' : '#ffd84a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.arKing) { label('👑 PvP Kralı 👑', m.x, y - ly + bounce, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
+        let ly = 35; if (isGM(game)) { label(game.gmHide ? '‹Game Master› · görünmez' : '‹Game Master›', m.x, y - ly + bounce, game.gmHide ? '#9fd8ff' : '#ffd84a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.arKing) { label('👑 PvP Kralı 👑', m.x, y - ly + bounce, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (net.kingPids?.has(game.pid) && game.nation) { label(`👑 ${NATIONS[game.nation].name} Hanı`, m.x, y - ly + bounce, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
         if (game.guild) label('[' + game.guild.tag + '] ' + game.guild.name + (game.guild.al ? ' ⚑' : ''), m.x, y - ly + bounce, '#9be0a8', 11);
       }
     });
@@ -18597,6 +18765,11 @@ function boot(saved) {
       if (!guideBox.hidden && !guideCollapsed) mark(guideWaypoint,'#ffc579','star');
       if (game.ev && !game.ev.done && onMap(game.ev)) mark(game.ev, EV_TYPES[game.ev.type].color, 'star');
       net.peers.filter(p=>samePvpParty(game,p)).forEach(p=>mark(p,'#99e1b6'));
+      for (const hp of net.helps || []) {
+        if (hp.until < Date.now()) continue;
+        let [x,y]=at(hp); const dx=x-cx, dy=y-cy, dd=Math.hypot(dx,dy); if (dd>R-9) { x=cx+dx/dd*(R-9); y=cy+dy/dd*(R-9); }
+        const pulse=0.5+0.5*Math.sin(performance.now()/150); c.save(); c.globalAlpha=0.5+0.5*pulse; oval(c,x,y,7+3*pulse,7+3*pulse,'#ff4a3a',0); c.restore(); drawGlyph(c,'bolt',x,y,10,'#fff');
+      }
     }
     for (const ally of game.members.slice(1)) mark(ally,'#a5d7ff');
     const target=liveMob(game,hero.targetId);
@@ -18925,7 +19098,7 @@ function boot(saved) {
   // Silkroad tarzı MENÜ: çubuğun sağ ucunun üstünde açılan simgeli liste; her satır oyundaki ilgili düğmeye basar
   const BAR_MENU = [['👤', 'Karakter', 'sheet-open', 'C'], ['🎒', 'Envanter', 'inv-open', 'F'], ['⚡', 'Beceriler', '#skills', 'K'], ['💎', 'Mağaza', 'store-open', 'M'],
     ['🔥', 'Ocak', 'forge-open'], ['🌀', 'Yarık', 'rift-open'], ['🛡', 'Lonca', 'guild-open'], ['⇄', 'Takas', 'trade-open'], ['📜', 'Görev', 'quest-open'], ['🧭', 'Macera', 'adv-open'],
-    ['🏅', 'Onur', 'honor-open'], ['⚔', 'Arena', 'arena-open'], ['🐫', 'Kervan', 'caravan-open'], ['📖', 'Defter', 'book-open'], ['🏆', 'Başarım', 'ach-open'], ['🗺', 'Büyük harita', 'map-open', 'H'], ['🏰', 'Şehre dön', 'recall', 'T'],
+    ['🏅', 'Onur', 'honor-open'], ['⚔', 'Arena', 'arena-open'], ['🐫', 'Kervan', 'caravan-open'], ['📅', 'Takvim', 'cal-open'], ['📋', 'Parti ilanları', 'pb-open'], ['🛒', 'Alım Tezgahı', 'bo-open'], ['👑', 'Ulus Hanı', 'king-open'], ['📖', 'Defter', 'book-open'], ['🏆', 'Başarım', 'ach-open'], ['🗺', 'Büyük harita', 'map-open', 'H'], ['🏰', 'Şehre dön', 'recall', 'T'],
     ['🐎', 'Bin / in', 'mount', 'B'], ['⚙', 'Ayarlar', 'set-open'], ['❔', 'Rehber', 'tour-open'], ['🚪', 'Karakter seçimi · Çıkış', 'menu-open']];
   const barMenu = document.createElement('div'); barMenu.id = 'bar-menu'; barMenu.hidden = true; barMenu.setAttribute('role', 'menu'); document.body.append(barMenu);
   function toggleBarMenu(i) {
@@ -19090,9 +19263,66 @@ function boot(saved) {
   $('insp-x').addEventListener('click', () => { $('insp-win').hidden = true; game.inspectAsk = null; });
   $('target-card-insp').addEventListener('click', () => { const p = cardSelection?.type === 'peer' && net.peers.find(x => x.id === cardSelection.id); if (p) inspectPeer(p); });
   setInterval(() => { if (!$('insp-win').hidden) { inspSig = inspSig; updateInspect(); } }, 400);
+
+  // ---- Ayaz Ata ve yılbaşı çamı (kendi çizimimiz: mavi-ak kürklü kaftan, uzun ak sakal, kar taneli asa) ----
+  function drawAyazAta(c, x, y, t) {
+    c.save(); c.translate(x, y); c.scale(1.25, 1.25);
+    oval(c, 0, 2, 20, 6, 'rgba(0,0,0,.28)', 0);
+    const sway = Math.sin(t * 1.6) * 1.2;
+    // asa
+    stroke(c, [[15, 2], [17, -62]], '#6a4a2e', 2.4);
+    glow(c, 17, -66, 12, '190,230,255', .55 + .2 * Math.sin(t * 3));
+    for (const a of [0, Math.PI / 3, 2 * Math.PI / 3]) stroke(c, [[17 + Math.cos(a) * 5, -66 + Math.sin(a) * 5], [17 - Math.cos(a) * 5, -66 - Math.sin(a) * 5]], '#e8f6ff', 1.6);
+    // kaftan
+    c.beginPath(); c.moveTo(-10, -40); c.lineTo(10, -40); c.lineTo(15, 0); c.lineTo(-15, 0); c.closePath();
+    c.fillStyle = '#2f62b8'; c.fill(); c.strokeStyle = '#162c56'; c.lineWidth = 1.2; c.stroke();
+    box(c, -15.5, -4, 31, 5, 2.5, '#f4f8ff', '#b9cde6');
+    box(c, -2.2, -40, 4.4, 37, 2, '#f4f8ff', '#b9cde6');
+    for (let i = 0; i < 5; i++) oval(c, -9 + i * 4.5, -20 + (i % 2) * 6, 0.9, 0.9, '#cfe8ff', 0);
+    // kollar
+    stroke(c, [[-9, -36], [-14, -20 + sway]], '#2f62b8', 5); oval(c, -14, -19 + sway, 2.6, 2.6, '#f1c9a5', '#8a5a3a');
+    stroke(c, [[9, -36], [15, -26]], '#2f62b8', 5); oval(c, 15.5, -26, 2.6, 2.6, '#f1c9a5', '#8a5a3a');
+    // baş, sakal
+    oval(c, 0, -48, 8, 8.5, '#f1c9a5', '#8a5a3a');
+    c.beginPath(); c.moveTo(-8, -48); c.quadraticCurveTo(-9, -30, 0, -24); c.quadraticCurveTo(9, -30, 8, -48); c.quadraticCurveTo(0, -42, -8, -48); c.fillStyle = '#f8fbff'; c.fill(); c.strokeStyle = '#c5d4e6'; c.lineWidth = .8; c.stroke();
+    stroke(c, [[-4, -44], [0, -45.5], [4, -44]], '#e8eef6', 2.2);
+    oval(c, -3, -50, 1, 1.1, '#2a2a3a', 0); oval(c, 3, -50, 1, 1.1, '#2a2a3a', 0); oval(c, 0, -47.5, 1.6, 1.2, '#e8a888', 0);
+    // börk (kürklü külah)
+    c.beginPath(); c.moveTo(-8.5, -54); c.quadraticCurveTo(0, -78, 10, -70); c.quadraticCurveTo(4, -66, 8.5, -54); c.closePath(); c.fillStyle = '#2f62b8'; c.fill(); c.strokeStyle = '#162c56'; c.stroke();
+    box(c, -9.5, -57, 19, 5, 2.5, '#f4f8ff', '#b9cde6'); oval(c, 10.5, -70, 2.8, 2.8, '#f4f8ff', '#b9cde6');
+    // hediye çuvalı
+    c.beginPath(); c.ellipse(-20, -8, 8, 9, -.2, 0, TAU); c.fillStyle = '#b8323a'; c.fill(); c.strokeStyle = '#5a1418'; c.stroke();
+    stroke(c, [[-22, -17], [-18, -16]], '#ffd86a', 2);
+    c.restore();
+  }
+  function drawXmasTree(c, x, y, t) {
+    c.save(); c.translate(x, y);
+    oval(c, 0, 4, 26, 7, 'rgba(0,0,0,.25)', 0);
+    box(c, -4, -10, 8, 13, 2, '#6a4628', '#3a2412');
+    const tiers = [[0, 30, -10], [-16, 24, -32], [-32, 18, -52]];
+    for (const [, w, top] of tiers) { c.beginPath(); c.moveTo(-w, top + 22); c.lineTo(w, top + 22); c.lineTo(0, top - 6); c.closePath(); c.fillStyle = '#2e7a46'; c.fill(); c.strokeStyle = '#174a28'; c.lineWidth = 1.2; c.stroke(); }
+    const balls = [[-14, -6, '#ff5a5a'], [12, -10, '#ffd34a'], [-6, -26, '#6ac8ff'], [9, -30, '#ff8ad8'], [-3, -46, '#ffd34a'], [17, 2, '#6ac8ff'], [-20, 4, '#ffd34a']];
+    balls.forEach(([bx, by, col], i) => { const on = Math.sin(t * 3 + i * 1.7) > -0.3; oval(c, bx, by, 2.6, 2.6, on ? col : '#5a5a6a', 0); if (on) glow(c, bx, by, 6, '255,240,200', .25); });
+    // yıldız
+    c.save(); c.translate(0, -60); c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fillStyle = '#ffe066'; c.fill(); c.restore();
+    glow(c, 0, -60, 14, '255,230,120', .45 + .15 * Math.sin(t * 2));
+    c.restore();
+  }
+  function emoteBubble(x, y, em) {
+    if (!em) return;
+    ctx.save(); box(ctx, x - 20, y - 34, 40, 34, 12, 'rgba(255,255,255,.95)', '#3a3a48');
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x, y + 8); ctx.lineTo(x + 6, y); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
+    ctx.font = '22px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(em, x, y - 16); ctx.restore();
+  }
   let hudFrameBottomPx = -1;
   function drawHud(w, h) {
     updateTargetCard();
+    if (xmasOn() && !game.rift && !game.arena && !calmMotion) {
+      const tt = performance.now() / 1000; ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.75)';
+      for (let i = 0; i < 70; i++) { const sp = 18 + (i % 5) * 9, x = ((i * 137.3 + Math.sin(tt * 0.7 + i) * 18 + tt * 9) % (w + 20) + w + 20) % (w + 20) - 10, y = (i * 71.7 + tt * sp) % (h + 20) - 10; ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.6, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    }
+    { const me = game.members[0]; if (game.emote && game.emote.until > Date.now() && !me.down) emoteBubble((me.x - cam.x) * zoom, (me.y - cam.y) * zoom - 150 * zoom, EMOTES[game.emote.i - 1]); }
     { const me = game.members[0], c = me.casting;
       if (c) {
         const sx = (me.x - cam.x) * zoom, sy = (me.y - cam.y) * zoom + 34, k = 1 - Math.max(0, c.t) / c.max, bw = 120;
@@ -19785,6 +20015,11 @@ function boot(saved) {
         layers.push([a.y, () => { ctx.save(); ctx.translate(a.x, a.y); ctx.scale(1.12, 1.12); a.draw(ctx); ctx.restore(); }]);
         if (a.say && dist(a, h) < 95 && (!talker || dist(a, h) < dist(talker, h))) talker = a;
       }
+    }
+    if (xmasOn() && !den && !arena && !pvpA) for (const sp of AYAZ_SPOTS()) {
+      if (Math.abs(sp.x - (cam.x + cam.w / 2)) > cam.w || Math.abs(sp.y - (cam.y + cam.h / 2)) > cam.h) continue;
+      layers.push([sp.y - 2, () => drawXmasTree(ctx, sp.x - 70, sp.y - 6, calmMotion ? 0 : clock)]);
+      layers.push([sp.y, () => { drawAyazAta(ctx, sp.x, sp.y, calmMotion ? 0 : clock); label('🎅 Ayaz Ata', sp.x, sp.y - 92, '#cfe8ff', 13); }]);
     }
     if (Math.abs(WAR_HUB.x - (cam.x + cam.w / 2)) < WAR_HUB.r + 200 + cam.w && Math.abs(WAR_HUB.y - (cam.y + cam.h / 2)) < WAR_HUB.r + 200 + cam.h) {
       for (const a of hubActors(calmMotion ? 0 : clock)) {
@@ -20752,10 +20987,10 @@ function boot(saved) {
       const detailsNav = [['info', 'Bilgi'], ['upgrade', 'Geliştir'], ['actions', 'İşlemler']];
       $('item').innerHTML = `<div class="item-nav"><button type="button" data-item-back>‹ Çantaya dön</button>${detailsNav.map(([key, name]) =>
         `<button type="button" data-item-page="${key}" aria-pressed="${itemPage === key}">${name}</button>`).join('')}</div>
-        <b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${itemName(it)}</b>
+        <b style="color:${RARITIES[it.rarity].color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="" width="40" height="40">${it.lock ? '🔒 ' : ''}${itemName(it)}</b>
         <div class="item-page"${itemPage !== 'info' ? ' hidden' : ''}><p>${bonusText(it)}. Eşya seviyesi ${it.level}.</p>${statBlockHTML(it)}${durability}<p>${compare}</p>${!p.worn && canWear(m, it) ? itemComparison(m, it, main) : ''}</div>
         <div class="item-page"${itemPage !== 'upgrade' ? ' hidden' : ''}>${ocakRow(it)}${socketsHTML(it, false)}${skHTML(it, serviceAt(game) === 'smith')}</div>
-        <div class="item-page"${itemPage !== 'actions' ? ' hidden' : ''}><div class="row">${p.worn
+        <div class="item-page"${itemPage !== 'actions' ? ' hidden' : ''}><div class="row"><button type="button" data-act="lock" title="Kilitli eşya satılamaz, atılamaz, pazara konamaz">${it.lock ? '🔓 Kilidi aç' : '🔒 Kilitle'}</button>${p.worn
           ? `<button type="button" data-act="off"${m.bag.length >= BAG_SIZE ? ' disabled' : ''}>Çıkar</button>${canSell && vendorOpen && sellPrice(it) ? '<button type="button" data-act="vendor">Satışa ekle</button>' : ''}`
           : `${wearButtons}
              ${it.exp ? '<button type="button" disabled>Süreli eşya satılamaz</button>' : `<button type="button" data-act="vendor"${canSell && vendorOpen ? '' : ' disabled'}>Satışa ekle (+${sellPrice(it)} altın)</button>`}
@@ -20851,6 +21086,8 @@ function boot(saved) {
       return;
     }
     // Değerli eşyayı (epik üstü ya da Parlak üstü özellikli) satmak ya da atmak ikinci tıklama ister
+    if (act === 'lock') { toggleLock(game, m, p.item.id); saver.touch(); bagView = ''; return; }
+    if (p.item.lock && ['vendor', 'sell', 'drop', 'list'].includes(act)) { game.fx.push({ type: 'banner', text: '🔒 Kilitli eşya · önce kilidi aç', color: '#ffd9a0', size: 19, t: 2 }); return; }
     if (act === 'vendor') { queueVendor(m, p.item.id, p.worn ? p.slot : null); return; }
     if ((act === 'sell' || act === 'drop') && isPrecious(p.item) && !isArmed(p.item, act)) {
       armed = { id: p.item.id, act };
@@ -20908,7 +21145,10 @@ function boot(saved) {
       const price = zerkPotionPrice(game), can = game.gold >= price && game.zerkPots < POTION_MAX;
       return `<div class="deal"><span title="${esc(`Zerk barını %${ZERK_POTION_FILL} doldurur. Bar dolunca ${ZERK_TIME} saniye saldırı gücü +%${Math.round((ZERK_POWER - 1) * 100)}.`)}"><b>🔥 Zerk iksiri</b><small>${fmt(price)} altın · sende ${game.zerkPots}</small></span>
         <button type="button" data-zbuy="1"${can ? '' : ' disabled'}>1</button>
-        <button type="button" data-zbuy="10" title="Altının yettiği kadar, en fazla 10"${can ? '' : ' disabled'}>10</button></div>`;
+        <button type="button" data-zbuy="10" title="Altının yettiği kadar, en fazla 10"${can ? '' : ' disabled'}>10</button></div>
+        <div class="deal"><span title="Ölünce Ölüm penceresinden yerinde, canının %60'ıyla dirilirsin."><b>✚ Diriliş Parşömeni</b><small>${fmt(revivePrice(game))} altın · sende ${game.revScroll || 0}</small></span>
+        <button type="button" data-rbuy="1"${game.gold >= revivePrice(game) ? '' : ' disabled'}>1</button>
+        <button type="button" data-rbuy="5"${game.gold >= revivePrice(game) ? '' : ' disabled'}>5</button></div>`;
     })();
     return tabs + Object.entries(POTION_VARIANTS).filter(([,p]) => p.factor && p.kind === townTabs.potion).map(([key, p]) => {
       const price = potionPrice(game,key), can = game.gold >= price && potionCount(game,key) < POTION_MAX;
@@ -21053,7 +21293,7 @@ function boot(saved) {
     if (game.rift || h.down) return;
     const service = inTown(h) || inHub(h) ? serviceAt(game) : null;
     if (service === key) {
-      stopAttack(game); npcPending = null; npcOpen = key;
+      stopAttack(game); npcPending = null; npcOpen = key; npcVisit++;
     } else if (approach) {
       const at = npcLocation(key);
       moveTo(game, at.x, at.y);
@@ -21065,6 +21305,16 @@ function boot(saved) {
     updateShop(); fsLayout();
   }
 
+  let npcVisit = Math.floor(Math.random() * 9);
+  const NPC_LINES = {
+    smith: ['Ocak sıcak, çekiç hazır. Ne dövelim yolcu?', 'İyi demir sabır ister; acele eden eşyasını yakar.', 'Kırık kılıçla savaşa gidilmez, getir onarayım.'],
+    potion: ['Kökler, çiçekler, biraz da kam duası… İksirlerim taze.', 'Savaş Diyarı’na iksirsiz gidenin cenazesi kalkar.', 'Kırmızısı cana, mavisi manaya. Karıştırma sakın!'],
+    merchant: ['Kervanlar Kaşgar’dan yeni geldi, mallar taze!', 'Al gülüm ver gülüm; fazlalıkları bana sat.', 'Pazarlık mı? Ben bozkırın en dürüst tüccarıyım!'],
+    depot: ['Emanetin bende güvende, kimse dokunamaz.', 'Çantan dolduysa yükünü bana bırak.', 'Depoya koyduğunu bütün karakterlerin görür.'],
+    inn: ['Ateşin başına otur, kımızın taze.', 'Yorgun savaşçıya sıcak çorba, bir de güzel bir hikâye.', 'Hanımda her gece başka bir kahraman konaklar.'],
+    tele: ['Boyut Kapısı açık. Nereye gidiyoruz?', 'Gözünü kapa, adım at… işte geldin bile.', 'Savaş Merkezi’ne mi? Yanına iksir almayı unutma.'],
+    repair: ['Zırhın paramparça olmuş, gel elden geçireyim.', 'Dayanıklılık biterse eşya bonus vermez, ihmal etme.']
+  };
   function updateShop() {
     const h = game.members[0], service = (inTown(h) || inHub(h)) && !game.rift ? serviceAt(game) : null;
     if (npcPending) {
@@ -21086,13 +21336,21 @@ function boot(saved) {
     $(`npc-${key}-gold`).textContent = `${fmt(game.gold)} altın`;
     const face = $(`npc-${key}-face`);
     if (!face.dataset.ready) {
-      face.src = toImage('npc-shop-' + key, 48, c => {
+      // KO usulü büyük NPC portresi: belden yukarısı, arkada sıcak ışık
+      face.src = toImage('npc-shop-big2-' + key, 96, c => {
         const color = SHOP_COLORS[key] || '#d9b58b';
-        box(c,0,0,48,48,8,blend(c,8,3,42,48,tone(color,-.28),'#2b2932'));
-        c.save(); c.translate(20,42); c.scale(1.40,1.40); drawShopNpc(c,key,.25); c.restore();
+        box(c,0,0,96,96,14,blend(c,16,6,84,96,tone(color,-.2),'#221f29'));
+        glow(c,48,40,46,'255,220,160',.22);
+        c.save(); c.translate(44,116); c.scale(2.6,2.6); drawShopNpc(c,key,.25); c.restore();
+        c.save(); c.globalAlpha=.55; box(c,0,0,96,96,14,null,tone(color,.25)); c.restore();
       });
+      face.width = face.height = 72;
       face.dataset.ready = '1';
+      const head = face.parentElement, say = document.createElement('small'); say.className = 'npc-say'; say.id = `npc-${key}-say`;
+      head.querySelector('div')?.append(say);
     }
+    const sayEl = $(`npc-${key}-say`);
+    if (sayEl && sayEl.dataset.k !== String(npcVisit)) { const L = NPC_LINES[key] || ['Hoş geldin yolcu.']; sayEl.textContent = '“' + L[npcVisit % L.length] + '”'; sayEl.dataset.k = String(npcVisit); }
     const html = shopHTML(key), view = key + '|' + html;
     if (view === shopView) return;
     shopView = view;
@@ -22741,7 +22999,7 @@ function boot(saved) {
   // Bölge müzikleri çevrimdışı da çalabilsin diye oyun dosyasına gömülür.
   const Music = (() => {
     // Müzikler ayrı dosyalarda (muzik/*.mp3); yalnızca o bölgeye girilince indirilir, bir kez çözülüp saklanır
-    const TRACKS = {"town": "muzik/town.mp3", "steppe": "muzik/steppe.mp3", "wild": "muzik/wild.mp3", "war": "muzik/war.mp3", "den": "muzik/den.mp3", "rift": "muzik/rift.mp3", "boss": "muzik/boss.mp3"}, trackCache = {};
+    const TRACKS = {"town": "muzik/town.mp3", "steppe": "muzik/steppe.mp3", "wild": "muzik/wild.mp3", "war": "muzik/war.mp3", "den": "muzik/den.mp3", "rift": "muzik/rift.mp3", "boss": "muzik/boss.mp3", "login": "muzik/login.mp3", "arena": "muzik/arena.mp3", "siege": "muzik/siege.mp3", "hub": "muzik/hub.mp3", "xmas": "muzik/xmas.mp3"}, trackCache = {};
     const SAMPLES = {'forgeSuccess':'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','forgeFailure':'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/p////0//////TVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5Jkbw/xcwbBg/zQgAAADSAAAAEFwBsID/MCQAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMNWEgzLR/Y09QQb9MOfCADwjxOZ043UPTJoYJ0odgQFHqDno//+n//////////SYQoIRmJr/GJq9g3mYMaD5HUfpxsebQwmGlRYOnkLBT6vcTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZGkP8XkGwYP8wJAAAA0gAAABBDwdCg/vAmAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUwO4N5MIa4TTMMRjcwIwGwMd0zVis1lNMGJjPEHLGgL3smBdhsZkKXkWdKiNOmFFA3RutZmtLIaTFJjoVHC+YpIOAVPAnK+QYCIWGjin/1////93//6kxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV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','voiceFemale':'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ZDoQtiG60VsrS/4fCJEI2Dkg6YOJFzB0InAORE+qdetbK//hsxUDLwssMbC3hl0lQ1aKQDLoyglIdQau61+pX//8S8QsNcR7/+slTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZKcABmdowiZygAAAAA0gwAAAAAABpBwAACAAADSDgAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmRAj/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=','voiceMale':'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5NmIy1pq5XQa/apKS9EX5hqVxxMJKlRR/FYpXT25RSRKpTWq2T+vrDkDu1ANinp6ekpJnu5bZpffSdh6Ix2QSLC3n2xhzd6m+tWqWs4aj8Ylsakt2dl3f/8/5hzL6XeNnHHLeFbOxS1q/bOVbPPPuGHM8+4crayy12736XHHmPL1W5X7jc13lWGEqgEFJAAJAADeFNNzLUKgRSf+cAh5gkaPxV/zLaINMnKVQT/gGOQOxbJk9gaxuBgTAGbMLW3AzqYAgWBihIGMKpKd//uSZCCABb1oQkZygAAAAA0gwAAAAAABpBwAACAAADSDgAAEHwDQwGDAAYUcGXRcK2Ur8ORNxAUTqJ6Btb/8LhhCEG1QbChswNg4AEF//hsoNg0AAGGzA3EAKAD9QudBuT//+KSEpBl4gJOjkuTJVI4Vt///4oIY0NWhkUUkGKgtCE2hikLQRNwYqC34UiIK/////hiEY4WUIDVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmRAj/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU='};
     const LV = [0.64, 0.27, 0], NAMES = ['Müzik: Açık', 'Müzik: Kısık', 'Müzik: Kapalı'];
     let ctx, master, musicGain, noise, active, desired, timer, sampleBuffers = {}, samplePromises = {};
@@ -22753,13 +23011,16 @@ function boot(saved) {
 
     function pickMood() {
       const hero = game.members[0];
-      if (loading || naming) return 'town';
+      if (loading || naming) return 'login';
+      if (game.arena) return 'arena';
       const nearbyBoss = game.mobs.some(m => m.boss && !m.dead
         && (game.rift ? m.rift : !m.rift)
         && Math.hypot(m.x - hero.x, m.y - hero.y) < (active?.mood === 'boss' ? 570 : 420));
       if (game.rift) return nearbyBoss ? 'boss' : game.rift.den ? 'den' : 'rift';
-      if (inTown(hero)) return 'town';
+      if (inTown(hero)) return xmasOn() ? 'xmas' : 'town';
       if (nearbyBoss) return 'boss';
+      if (inHub(hero)) return 'hub';
+      if (siegeOpen() && Math.hypot(hero.x - CASTLE.x, hero.y - CASTLE.y) < CASTLE.r + 900) return 'siege';
       if (inWar(hero.x, hero.y)) return 'war';
       return zoneOf(zoneLevel(hero.x, hero.y)) >= 4 ? 'wild' : 'steppe';
     }
@@ -22995,6 +23256,48 @@ function boot(saved) {
         else SFX[name](t + 0.005);
       } catch {}
     }
+
+    // ---- Canavar sesleri (KO'daki gibi her türün kendi vurma ve ölme sesi; hepsi burada üretilir) ----
+    function growl(t, f0, f1, dur, v, cut = 700, type = 'sawtooth', trem = 0) {
+      const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      fl.type = 'lowpass'; fl.frequency.value = cut; fl.Q.value = 3;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.06, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (trem) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = trem; lg.gain.value = v * 0.6; l.connect(lg); lg.connect(g.gain); l.start(t); l.stop(t + dur + 0.05); }
+      o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+    }
+    const clicks = (t, n, gap, v, f) => { for (let i = 0; i < n; i++) burst(t + i * gap, 0.025, v * (0.7 + Math.random() * 0.5), f * (0.85 + Math.random() * 0.3)); };
+    const MOB_FAMILY = { kurt: 'beast', ayi: 'beast', domuz: 'beast', yeti: 'beast', orumcek: 'bug', akrep: 'bug', iskelet: 'bone', hayalet: 'ghost', golem: 'rock', kristal: 'rock', kaktus: 'rock', ifrit: 'fire', drake: 'fire', haydut: 'man', harpi: 'bird', mantar: 'squish', boss: 'boss' };
+    const MOB_SFX = {
+      beast: t => { growl(t, 120 + Math.random() * 30, 80, 0.32, 0.22, 650, 'sawtooth', 28); burst(t, 0.12, 0.08, 500); },
+      beast_d: t => { growl(t, 150, 55, 0.7, 0.24, 600, 'sawtooth', 18); burst(t + 0.05, 0.3, 0.08, 400); },
+      bug: t => clicks(t, 5, 0.035, 0.14, 4200),
+      bug_d: t => { clicks(t, 9, 0.03, 0.16, 3800); tone(900, 300, t, 0.25, 0.05, 'square'); },
+      bone: t => clicks(t, 4, 0.05, 0.16, 2400),
+      bone_d: t => { clicks(t, 10, 0.045, 0.2, 2000); burst(t + 0.35, 0.15, 0.12, 900); },
+      ghost: t => { growl(t, 520, 380, 0.45, 0.07, 2200, 'triangle', 6); },
+      ghost_d: t => { growl(t, 700, 180, 1.0, 0.09, 2500, 'triangle', 7); burst(t, 0.6, 0.04, 3000); },
+      rock: t => { burst(t, 0.16, 0.24, 420); tone(80, 45, t, 0.2, 0.18, 'triangle'); },
+      rock_d: t => { for (let i = 0; i < 4; i++) burst(t + i * 0.07, 0.18, 0.22, 300 + i * 120); tone(70, 35, t, 0.5, 0.2, 'triangle'); },
+      fire: t => { growl(t, 95, 70, 0.4, 0.2, 900, 'sawtooth', 35); burst(t, 0.3, 0.1, 2600); },
+      fire_d: t => { growl(t, 110, 40, 0.9, 0.26, 800, 'sawtooth', 25); burst(t, 0.6, 0.14, 1800); },
+      man: t => { growl(t, 150, 110, 0.18, 0.12, 1100, 'sawtooth'); burst(t + 0.02, 0.08, 0.1, 1400); },
+      man_d: t => { growl(t, 170, 75, 0.5, 0.14, 1000, 'sawtooth'); },
+      bird: t => { tone(1900, 1300, t, 0.16, 0.07, 'sawtooth'); tone(2300, 1500, t + 0.05, 0.12, 0.04, 'square'); },
+      bird_d: t => { tone(2200, 600, t, 0.5, 0.08, 'sawtooth'); },
+      squish: t => { tone(260, 120, t, 0.12, 0.12); burst(t, 0.08, 0.1, 700); },
+      squish_d: t => { tone(300, 70, t, 0.3, 0.14); burst(t, 0.18, 0.12, 600); },
+      boss: t => { growl(t, 85, 60, 0.6, 0.3, 500, 'sawtooth', 22); burst(t, 0.3, 0.14, 350); },
+      boss_d: t => { growl(t, 95, 30, 1.6, 0.34, 450, 'sawtooth', 14); burst(t, 0.8, 0.16, 300); }
+    };
+    let mobSfxAt = 0;
+    function mobSound(look, die) {
+      if (!ctx || ctx.state !== 'running' || !SET.sfx) return;
+      const fam = MOB_FAMILY[look] || 'beast', t = ctx.currentTime;
+      if (!die && t - mobSfxAt < 0.55) return;
+      if (!die) mobSfxAt = t;
+      try { MOB_SFX[fam + (die ? '_d' : '')]?.(t + 0.01); } catch {}
+    }
     const FXMAP = { mobhit: 'hit', levelup: 'levelup', center: 'gong', notice: 'bell', loot: 'coin', specfx: 'cast', nova: 'boom', meteor: 'boom', quake: 'boom', blast: 'boom', storm: 'zap', chain: 'zap', bolt: 'zap', smite: 'zap', dash: 'whoosh', crescent: 'whoosh', 'shadow-awaken': 'awaken', portal: 'portal', 'recall-portal': 'portal', heal: 'heal', groupheal: 'heal', tele: 'cast', teleHit: 'boom' };
     function scan(list) {
       if (!ctx || ctx.state !== 'running' || document.hidden) { lastWalk = null; return; }
@@ -23003,7 +23306,8 @@ function boot(saved) {
       for (const f of list) {
         if (seen.has(f)) continue; seen.add(f);
         if (f.type === 'debuff' && f.x === game.members[0].x) { if (SET.vib) try { navigator.vibrate?.(70); } catch {} }
-        if (f.type === 'shatter') play(f.big ? 'bosskill' : 'kill');
+        if (f.type === 'shatter') { play(f.big ? 'bosskill' : 'kill'); if (Math.hypot(f.x - hero.x, f.y - hero.y) < 700) mobSound(f.look, true); }
+        else if (f.type === 'mobhit') { play('hit'); if (Math.random() < 0.6) mobSound(f.look, false); }
         else if (f.type === 'impact') play(f.crystal ? 'crystal' : f.crit ? 'crit' : 'slash');
         else if (f.type === 'banner' && /KUŞATMA|ulusuna katıldın|Kale el değiştirdi/.test(f.text || '')) play('war');
         else if (f.type === 'banner') { if (/Görev (tamamlandı|ödülü)/.test(f.text || '')) play('chime'); }
@@ -23043,7 +23347,7 @@ function boot(saved) {
     $('set-zoom').addEventListener('input', e => { setUserZoom(+e.target.value / 100); });
     $('settings-shortcuts').addEventListener('click', e => {
       const id = e.target.closest('button')?.id;
-      if (!id || !['attack','stop','recall','warp','mount','store-open','honor-open','arena-open','caravan-open','rift-open','guild-open',
+      if (!id || !['attack','stop','recall','warp','mount','store-open','honor-open','arena-open','caravan-open','cal-open','pb-open','bo-open','king-open','rift-open','guild-open',
         'adv-open','book-open','ach-open','backup-open','tour-open','quest-open','gm-open','map-open',
         'sheet-open','inv-open','forge-open','menu-open'].includes(id)) return;
       P.hidden = true;
@@ -23364,6 +23668,7 @@ function boot(saved) {
     }
     else if (data.buy) buyPotion(game, data.buy, Number(data.count));
     else if (data.zbuy) buyZerkPotion(game, Number(data.zbuy));
+    else if (data.rbuy) { const n = buyRevive(game, Number(data.rbuy)); if (n) { game.fx.push({ type: 'banner', text: `${n} Diriliş Parşömeni alındı`, color: '#ffe08a', size: 20, t: 2 }); saver.touch(); } }
     else if (data.repair) {
       const entry = repairList(game).find(x => x.it.id === Number(data.repair));
       if (entry) repairItem(game, entry.it);
@@ -23800,7 +24105,7 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), hm: int(v.hm, 0, 1e9, 0), cs: int(v.cs, 0, 10, 0), tr: v.tr === 1, statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), hm: int(v.hm, 0, 1e9, 0), cs: int(v.cs, 0, 10, 0), tr: v.tr === 1, em: int(v.em, 0, 12, 0), pb: readPb(v.pb), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -24043,6 +24348,10 @@ function boot(saved) {
       if (!m || m.isMe || !m.data || loading) return;
       const from = net.peers.find(p => p.id === String(m.peer)), d = m.data;
       if (!from || typeof d !== 'object' || d.to !== game.pid || from.pid === game.pid) return;
+      if (d.t === 'jr') { pbJoinRequest(from); return; }
+      if (d.t === 'inv' && party.reqTo === from.pid && !game.party) {   // ilandan istek gönderdiğin liderin daveti: kendiliğinden kabul
+        party.reqTo = ''; party.accepting = from.pid; partyOut({ t: 'acc', to: from.pid }); return;
+      }
       if (d.t === 'inv') {
         if (game.party || party.invites.length >= 5) return;
         party.invites = party.invites.filter(i => i.pid !== from.pid); party.invites.push({ pid: from.pid, name: from.name, t: performance.now() }); party.key = '';
@@ -24391,6 +24700,385 @@ function boot(saved) {
     arHud(); updateArena(true); keepFocus?.();
   });
 
+  // ---- Alım Tezgahı ----
+  const bo = { tab: 'list', open: [], mine: {}, unsub: null, mineUnsub: null, busy: new Set(), form: { type: 'kilic', ra: 2, pl: 0, price: 50000 } };
+  const BO_TYPES = Object.entries(ITEM_TYPES).filter(([, d]) => d.slot !== 'gloves');
+  const readBo = d => { const v = d.data(); if (!v || !isLid(d.id) || !isPid(v.s) || !Object.hasOwn(ITEM_TYPES, v.type)) return null; return { id: d.id, s: v.s, sn: cleanName(v.sn) || 'Oyuncu', type: v.type, ra: int(v.ra, 0, RARITIES.length - 1, 0), pl: int(v.pl, 0, PLUS_MAX, 0), price: int(v.price, 1, BORD_PRICE_MAX, 1), st: ['open', 'sold', 'cancel'].includes(v.st) ? v.st : 'open', b: isPid(v.b) ? v.b : null, bn: cleanName(v.bn) || 'Oyuncu', item: v.item || null, at: num(v.at, 0, 1e15, 0) }; };
+  function boNet() {
+    if (!net.db || loading || naming) return;
+    if (bo.pid && bo.pid !== game.pid) { bo.unsub?.(); bo.mineUnsub?.(); bo.unsub = bo.mineUnsub = null; bo.mine = {}; }
+    if (bo.unsub) return;
+    bo.pid = game.pid;
+    bo.unsub = net.db.collection('alim').where('st', '==', 'open').limit(300).onSnapshot(snap => { bo.open = snap.docs.map(readBo).filter(Boolean); }, () => {});
+    bo.mineUnsub = net.db.collection('alim').where('s', '==', game.pid).limit(20).onSnapshot(snap => { bo.mine = {}; for (const d of snap.docs) { const x = readBo(d); if (x) bo.mine[x.id] = x; } boSettle(); }, () => {});
+  }
+  // Kendi ilanlarım: satılan ilanın eşyasını al, kaybolan ilanın altınını geri ver
+  function boSettle() {
+    for (const [oid, o] of Object.entries(game.bord || {})) {
+      const d = bo.mine[oid];
+      if (d && d.st === 'sold' && !bo.busy.has(oid)) {
+        const it = cleanItem(d.item), m = game.members[0];
+        if (it && m.bag.length < BAG_SIZE) {
+          it.id = game.nextId++;
+          m.bag.push(it); delete game.bord[oid]; saver.touch();
+          net.db.collection('alim').doc(oid).delete().catch(() => {});
+          game.fx.push({ type: 'banner', text: `🛒 Alım ilanın doldu: ${itemName(it)} (${d.bn} sattı)`, color: '#8dffb0', size: 20, t: 3.5 });
+        } else if (it && !game.fx.some(f => f.bagNote)) game.fx.push({ type: 'notice', bagNote: true, text: 'Alım ilanından eşya geldi ama çantan dolu. Yer aç.', t: 4 });
+      } else if (d && d.st === 'cancel') { game.gold += o.price; delete game.bord[oid]; saver.touch(); net.db.collection('alim').doc(oid).delete().catch(() => {}); }
+    }
+  }
+  async function boCreate() {
+    const f = bo.form, why = bordBlock(game, f.type, f.ra, f.pl, f.price);
+    if (why) { marketNote(why); return; }
+    if (!canTrade()) { marketNote('Pazar şu an kullanılamıyor'); return; }
+    const oid = newPid() + Date.now().toString(36);
+    game.gold -= f.price; game.bord[oid] = { type: f.type, ra: f.ra, pl: f.pl, price: f.price, at: Date.now() }; await durable();
+    try {
+      await net.db.collection('alim').doc(oid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', type: f.type, ra: f.ra, pl: f.pl, price: f.price, st: 'open', at: Date.now() });
+      marketNote(`🛒 Alım ilanı verildi: ${ITEM_TYPES[f.type].name} · ${fmt(f.price)} altın`);
+    } catch { game.gold += f.price; delete game.bord[oid]; await durable(); marketNote('İlan verilemedi; altının geri döndü.'); }
+    updateBo(true);
+  }
+  async function boCancel(oid) {
+    if (bo.busy.has(oid) || !game.bord[oid]) return;
+    bo.busy.add(oid);
+    const ref = net.db.collection('alim').doc(oid);
+    try {
+      const lease = await ref.acquire({ holder: game.pid, ttlMs: 8000 });
+      if (!lease.acquired) throw new Error('busy');
+      const snap = await ref.get(), v = snap.exists ? snap.data() : null;
+      if (!v || v.st === 'open') { if (v) await ref.update({ st: 'cancel' }); game.gold += game.bord[oid].price; delete game.bord[oid]; await durable(); ref.delete().catch(() => {}); marketNote('Alım ilanı kaldırıldı, altının geri döndü.'); }
+    } catch (e) { marketNote(e?.message === 'busy' ? 'Biri şu an bu ilana satıyor olabilir; az sonra dene.' : 'Bağlantı sorunu.'); }
+    bo.busy.delete(oid); updateBo(true);
+  }
+  async function boSell(o, itemId) {
+    const m = game.members[0], it = m.bag.find(x => x.id === itemId);
+    if (!inMarket(m)) { marketNote('Satmak için Pazar meydanına git'); return; }
+    if (!bordFits(it, o) || o.s === game.pid || bo.busy.has(o.id)) return;
+    bo.busy.add(o.id);
+    const ref = net.db.collection('alim').doc(o.id);
+    let written = false;
+    try {
+      const lease = await ref.acquire({ holder: game.pid, ttlMs: 8000 });
+      if (!lease.acquired) throw new Error('busy');
+      const snap = await ref.get(), v = snap.exists ? snap.data() : null;
+      if (!v || v.st !== 'open' || v.price !== o.price || v.type !== o.type) throw new Error('gone');
+      m.bag = m.bag.filter(x => x !== it); await durable();
+      written = true;
+      await ref.update({ st: 'sold', b: game.pid, bn: game.heroName || 'Oyuncu', item: JSON.parse(JSON.stringify(it)), sat: Date.now() });
+      game.gold += o.price; saver.touch();
+      marketNote(`🛒 ${itemName(it)} satıldı: +${fmt(o.price)} altın`);
+    } catch (e) {
+      if (written) { m.bag.push(it); saver.touch(); }
+      marketNote(e?.message === 'busy' ? 'Başka biri şu an bu ilana satıyor.' : e?.message === 'gone' ? 'Bu alım ilanı artık yok.' : 'Bağlantı sorunu; eşyan çantanda.');
+    }
+    bo.busy.delete(o.id); updateBo(true);
+  }
+  const boLabel = o => `${o.ra > 0 ? RARITIES[o.ra].name + ' ve üstü ' : ''}${ITEM_TYPES[o.type].name}${o.pl ? ' +' + o.pl + ' ve üstü' : ''}`;
+  function boHTML() {
+    if (!net.db) return '<h3>🛒 Alım Tezgahı</h3><p class="cv-info">Ortak veriye bağlanılamadı (çevrimdışı olabilirsin).</p>';
+    const atM = inMarket(game.members[0]), m = game.members[0], tabs = `<div class="bo-tabs"><button type="button" data-bo="t-list" aria-pressed="${bo.tab === 'list'}">Alım ilanları</button><button type="button" data-bo="t-mine" aria-pressed="${bo.tab === 'mine'}">İlan ver / benimkiler</button></div>`;
+    let html = `<h3>🛒 Alım Tezgahı</h3><p class="cv-info">Oyuncular “şu eşyayı şu fiyata alırım” diye ilan verir. Çantanda uyan eşya varsa tek tıkla satarsın, altın anında gelir. ${atM ? '' : '<b>Satmak ve ilan vermek için şehirdeki Pazar meydanına git.</b>'}</p>` + tabs;
+    if (bo.tab === 'list') {
+      const list = bo.open.filter(o => o.s !== game.pid).sort((a, b) => b.price - a.price);
+      html += list.map(o => {
+        const fit = m.bag.filter(it => bordFits(it, o));
+        return `<div class="pb-item" style="border-color:${RARITIES[o.ra].color}55"><div><b style="color:${RARITIES[o.ra].color}">${esc(boLabel(o))}</b><small>${esc(o.sn)} alıyor · <span class="pb-need">${fmt(o.price)} altın</span></small>${fit.length ? `<small>Çantanda uyan: ${fit.slice(0, 3).map(it => esc(itemName(it))).join(', ')}</small>` : '<small>Çantanda uyan eşya yok.</small>'}</div>
+          ${fit.length ? `<button type="button" class="pb-go" data-bo="sell" data-oid="${o.id}" data-it="${fit[0].id}"${atM && !bo.busy.has(o.id) ? '' : ' disabled'}>Sat</button>` : '<span></span>'}</div>`;
+      }).join('') || '<p class="cv-info">Şu an açık alım ilanı yok.</p>';
+    } else {
+      const f = bo.form;
+      html += `<div class="pb-form"><b>Yeni alım ilanı</b><div class="bo-grid">
+        <label>Eşya<select id="bo-type">${BO_TYPES.map(([k, d]) => `<option value="${k}"${f.type === k ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>
+        <label>En az nadirlik<select id="bo-ra">${RARITIES.map((r, i) => `<option value="${i}"${f.ra === i ? ' selected' : ''}>${r.name}</option>`).join('')}</select></label>
+        <label>En az artı<select id="bo-pl">${Array.from({ length: PLUS_MAX + 1 }, (_, i) => `<option value="${i}"${f.pl === i ? ' selected' : ''}>+${i}</option>`).join('')}</select></label>
+        <label>Fiyat (altın)<input id="bo-price" type="number" min="1" max="${BORD_PRICE_MAX}" value="${f.price}"></label></div>
+        <button type="button" class="pb-go" data-bo="create"${atM ? '' : ' disabled'}>İlanı ver (altın emanete alınır)</button></div>
+        <h4>İlanlarım (${Object.keys(game.bord).length}/${BORD_MAX})</h4>` +
+        (Object.entries(game.bord).map(([oid, o]) => `<div class="pb-item"><div><b>${esc(boLabel(o))}</b><small>${fmt(o.price)} altın · ${bo.mine[oid]?.st === 'sold' ? 'satıldı, eşya geliyor…' : 'bekliyor'}</small></div><button type="button" class="pb-go off" data-bo="cancel" data-oid="${oid}"${bo.busy.has(oid) ? ' disabled' : ''}>Kaldır</button></div>`).join('') || '<p class="cv-info">Alım ilanın yok.</p>');
+    }
+    return html;
+  }
+  let boSig = '';
+  function updateBo(force) {
+    if (net.db) boNet();
+    const W = $('bo-win'); if (W.hidden) return;
+    if (!force && W.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+    const html = boHTML(); if (force || html !== boSig) { boSig = html; $('bo-body').innerHTML = html; }
+  }
+  $('bo-open').addEventListener('click', () => { const W = $('bo-win'); W.hidden = !W.hidden; $('bo-open').setAttribute('aria-pressed', String(!W.hidden)); updateBo(true); });
+  $('bo-win').addEventListener('change', e => { const f = bo.form; if (e.target.id === 'bo-type') f.type = e.target.value; if (e.target.id === 'bo-ra') f.ra = +e.target.value; if (e.target.id === 'bo-pl') f.pl = +e.target.value; if (e.target.id === 'bo-price') f.price = Math.floor(+e.target.value || 0); });
+  $('bo-win').addEventListener('click', e => {
+    const b = e.target.closest('[data-bo]'); if (!b) return;
+    const k = b.dataset.bo;
+    if (k === 'close') { $('bo-win').hidden = true; $('bo-open').setAttribute('aria-pressed', 'false'); return; }
+    if (k === 't-list' || k === 't-mine') { bo.tab = k.slice(2); updateBo(true); return; }
+    if (k === 'create') { const pr = $('bo-price'); if (pr) bo.form.price = Math.floor(+pr.value || 0); boCreate(); }
+    if (k === 'cancel') boCancel(b.dataset.oid);
+    if (k === 'sell') { const o = bo.open.find(x => x.id === b.dataset.oid); if (o) boSell(o, +b.dataset.it); }
+  });
+  setInterval(() => { updateBo(false); if (bo.mineUnsub) boSettle(); }, 1500);
+  // ---- Ulus Hanı: haftalık seçim, Han unvanı ve bereket fermanı ----
+  const kg = { tab: 'han', cands: [], votes: [], prevCands: [], prevVotes: [], decree: {}, loadedAt: 0, kings: {}, loading: false };
+  const prevWeek = () => weekKey(new Date(Date.now() - 7 * 864e5));
+  async function kingLoad(force) {
+    if (!net.db || kg.loading || (!force && performance.now() - kg.loadedAt < 60000)) return;
+    kg.loading = true;
+    try {
+      const w = weekKey(), pw = prevWeek(), get = async (col, wk) => (await net.db.collection(col).where('w', '==', wk).limit(800).get()).docs.map(d => ({ id: d.id, ...d.data() }));
+      const [c, v, pc, pv, dc] = await Promise.all([get('kral', w), get('kraloy', w), get('kral', pw), get('kraloy', pw), get('kralfer', w)]);
+      kg.cands = c; kg.votes = v; kg.prevCands = pc; kg.prevVotes = pv;
+      kg.kings = {};
+      for (const na of Object.keys(NATIONS)) { const r = kingTally(pc, pv, na)[0]; if (r && r.n > 0) kg.kings[na] = r; }
+      kg.decree = {};
+      for (const d of dc.sort((a, b) => (a.at || 0) - (b.at || 0))) { const K = kg.kings[d.na]; if (K && d._u === K._u && Object.hasOwn(KING_BLESS, d.bless)) kg.decree[d.na] = { bless: d.bless, msg: chatClean(d.msg || '').slice(0, 120) }; }
+      const my = game.nation && kg.decree[game.nation];
+      game.kingBless = my ? { w, na: game.nation, k: my.bless } : null;
+      net.kingPids = new Set(Object.values(kg.kings).map(k => k.pid));
+      kg.loadedAt = performance.now();
+    } catch {}
+    kg.loading = false;
+  }
+  // Oylar hesap başına tek sayılır (aynı hesabın karakterleri tek oy)
+  function kingTally(cands, votes, na) {
+    const seen = new Set(), count = {};
+    for (const v of votes.filter(v => v.na === na && typeof v._u === 'string').sort((a, b) => (b.at || 0) - (a.at || 0))) { if (seen.has(v._u)) continue; seen.add(v._u); count[v.c] = (count[v.c] || 0) + 1; }
+    return cands.filter(c => c.na === na && isPid(c.pid) && typeof c._u === 'string').map(c => ({ pid: c.pid, _u: c._u, name: cleanName(c.n) || 'Oyuncu', lv: int(c.lv, 1, 999, 1), msg: chatClean(c.msg || '').slice(0, 80), n: count[c.pid] || 0 })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  }
+  async function kingRegister() {
+    const msg = chatClean($('kg-msg')?.value || '').slice(0, 80);
+    if (!game.nation) return marketNote('Önce bir ulusa katıl');
+    if (game.level < KING_LV) return marketNote(`Han adayı olmak için ${KING_LV}. seviye gerekli`);
+    if (game.gold < KING_FEE) return marketNote(`Adaylık ücreti ${fmt(KING_FEE)} altın`);
+    if (badName(msg)) return marketNote('Seçim sözünde uygunsuz kelime var');
+    if (kg.cands.some(c => c.pid === game.pid)) return marketNote('Zaten adaysın');
+    game.gold -= KING_FEE; await durable();
+    try { await net.db.collection('kral').doc(`${weekKey()}-${game.pid}`).set({ w: weekKey(), na: game.nation, pid: game.pid, n: game.heroName || 'Oyuncu', lv: game.level, msg, at: Date.now() }); marketNote('👑 Han adaylığın kaydedildi'); }
+    catch { game.gold += KING_FEE; await durable(); marketNote('Adaylık kaydedilemedi; altının geri döndü.'); }
+    kingLoad(true).then(() => updateKing(true));
+  }
+  async function kingVote(pid) {
+    if (!game.nation || game.level < KING_VOTE_LV) return marketNote(`Oy vermek için ${KING_VOTE_LV}. seviye ve bir ulus gerekli`);
+    try { await net.db.collection('kraloy').doc(`${weekKey()}-${newPid()}`).set({ w: weekKey(), na: game.nation, c: pid, at: Date.now() }); game.kingVote = { w: weekKey(), c: pid }; marketNote('Oyun kaydedildi'); }
+    catch { marketNote('Oy kaydedilemedi'); }
+    kingLoad(true).then(() => updateKing(true));
+  }
+  async function kingDecree() {
+    const K = kg.kings[game.nation]; if (!K || K.pid !== game.pid) return;
+    const bless = $('kg-bless')?.value, msg = chatClean($('kg-dmsg')?.value || '').slice(0, 120);
+    if (!Object.hasOwn(KING_BLESS, bless) || badName(msg)) return marketNote('Fermanda uygunsuz kelime var');
+    try { await net.db.collection('kralfer').doc(`${weekKey()}-${game.nation}-${newPid()}`).set({ w: weekKey(), na: game.nation, bless, msg, at: Date.now() }); marketNote('📜 Fermanın ulusuna duyuruldu'); }
+    catch { marketNote('Ferman yazılamadı'); }
+    kingLoad(true).then(() => updateKing(true));
+  }
+  function kingHTML() {
+    if (!net.db) return '<h3>👑 Ulus Hanı</h3><p class="cv-info">Ortak veriye bağlanılamadı.</p>';
+    const tabs = `<div class="bo-tabs"><button type="button" data-kg="t-han" aria-pressed="${kg.tab === 'han'}">Hanlar</button><button type="button" data-kg="t-sec" aria-pressed="${kg.tab === 'sec'}">Bu haftanın seçimi</button></div>`;
+    let html = `<h3>👑 Ulus Hanı</h3><p class="cv-info">Her hafta iki ulus da kendi Hanını seçer (pazartesi–pazar). Seçimi kazanan ertesi hafta Han olur: başında 👑 Han unvanı taşır ve ulusuna bir <b>bereket fermanı</b> verir (deneyim, altın ya da eşya şansı +%5). Oylar hesap başına tek sayılır.</p>` + tabs;
+    if (kg.tab === 'han') {
+      for (const [na, N] of Object.entries(NATIONS)) {
+        const K = kg.kings[na], d = kg.decree[na];
+        html += K ? `<div class="kg-king"><span class="cr">👑</span><div><b>${esc(K.name)} · ${N.name} Hanı</b><small>Sv ${K.lv} · geçen hafta ${K.n} oyla seçildi</small><small>${d ? `📜 Ferman: <b>${KING_BLESS[d.bless]}</b>${d.msg ? ' · “' + esc(d.msg) + '”' : ''}` : 'Henüz ferman vermedi.'}</small></div></div>`
+          : `<div class="pb-item"><div><b>${N.name}</b><small>Bu hafta Han yok. Geçen hafta seçim yapılmadı.</small></div><span></span></div>`;
+      }
+      const mine = kg.kings[game.nation];
+      if (mine && mine.pid === game.pid) html += `<div class="pb-form"><b>📜 Hanın fermanı</b><select id="kg-bless">${Object.entries(KING_BLESS).map(([k, t]) => `<option value="${k}"${kg.decree[game.nation]?.bless === k ? ' selected' : ''}>${t}</option>`).join('')}</select><input id="kg-dmsg" maxlength="120" placeholder="Ulusuna sözün (isteğe bağlı)"><button type="button" class="pb-go" data-kg="decree">Fermanı duyur</button></div>`;
+    } else {
+      if (!game.nation) html += '<p class="cv-info">Seçime katılmak için önce bir ulusa katıl.</p>';
+      else {
+        const list = kingTally(kg.cands, kg.votes, game.nation), total = list.reduce((a, c) => a + c.n, 0), mv = game.kingVote?.w === weekKey() ? game.kingVote.c : null;
+        html += `<h4>${NATIONS[game.nation].name} adayları</h4>` + (list.map(c => `<div class="pb-item"><div><b>${esc(c.name)} · Sv ${c.lv}</b>${c.msg ? `<small>“${esc(c.msg)}”</small>` : ''}<small>${c.n} oy</small><div class="kg-bar"><i style="width:${total ? Math.round(100 * c.n / total) : 0}%"></i></div></div><button type="button" class="pb-go" data-kg="vote" data-pid="${esc(c.pid)}"${mv === c.pid || game.level < KING_VOTE_LV ? ' disabled' : ''}>${mv === c.pid ? 'Oyun burada' : 'Oy ver'}</button></div>`).join('') || '<p class="cv-info">Bu hafta henüz aday yok.</p>');
+        if (!kg.cands.some(c => c.pid === game.pid)) html += `<div class="pb-form"><b>Han adayı ol</b><small class="cv-info">${KING_LV}. seviye ve ${fmt(KING_FEE)} altın gerekir (ücret geri verilmez).</small><input id="kg-msg" maxlength="80" placeholder="Seçim sözün · ör. Kale bizim olacak!"><button type="button" class="pb-go" data-kg="reg"${game.level >= KING_LV && game.gold >= KING_FEE ? '' : ' disabled'}>Aday ol (${fmt(KING_FEE)} altın)</button></div>`;
+      }
+    }
+    return html;
+  }
+  let kgSig = '';
+  function updateKing(force) {
+    const W = $('king-win'); if (W.hidden) return;
+    if (!force && W.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+    const html = kingHTML(); if (force || html !== kgSig) { kgSig = html; $('king-body').innerHTML = html; }
+  }
+  $('king-open').addEventListener('click', () => { const W = $('king-win'); W.hidden = !W.hidden; $('king-open').setAttribute('aria-pressed', String(!W.hidden)); updateKing(true); kingLoad(true).then(() => updateKing(true)); });
+  $('king-win').addEventListener('click', e => {
+    const b = e.target.closest('[data-kg]'); if (!b) return;
+    const k = b.dataset.kg;
+    if (k === 'close') { $('king-win').hidden = true; $('king-open').setAttribute('aria-pressed', 'false'); return; }
+    if (k === 't-han' || k === 't-sec') { kg.tab = k.slice(2); updateKing(true); return; }
+    if (k === 'reg') kingRegister(); if (k === 'vote') kingVote(b.dataset.pid); if (k === 'decree') kingDecree();
+  });
+  setInterval(() => { if (net.db && !loading && !naming) kingLoad(false); updateKing(false); }, 5000);
+
+  // ---- Parti ilan panosu (KO usulü): ilan oyuncunun durumunda durur; çıkınca kendiliğinden kalkar ----
+  const PB_TARGETS = { cult: 'Tutulma Mabedi (rol zindanı)', forge: 'Kızıl Ocak', frost: 'Ayaz Mabedi', den: 'Kurt İni', rift: 'Gök Yarığı', war: 'Savaş Diyarı', wb: 'Dünya Bossu', kervan: 'Kervan koruması', av: 'Birlikte av' };
+  const PB_ROLES = { t: 'Tank', h: 'Şifacı', d: 'Hasarcı' };
+  var pbMine = null;
+  function readPb(v) {
+    if (!v || typeof v !== 'object' || !Object.hasOwn(PB_TARGETS, v.k)) return null;
+    const r = typeof v.r === 'string' ? [...new Set(v.r.split('').filter(c => Object.hasOwn(PB_ROLES, c)))].join('') : '';
+    const n = chatClean(v.n).slice(0, 40);
+    return { k: v.k, r, n: badName(n) ? '' : n };
+  }
+  const pbAsked = new Map();
+  function pbHTML() {
+    const inP = !!game.party, lead = amLeader(), size = partyMembers().length + 1;
+    const mine = pbMine ? `<div class="pb-item"><div><b>İlanın yayında: ${esc(PB_TARGETS[pbMine.k])}</b><small>Aranan: <span class="pb-need">${pbMine.r ? pbMine.r.split('').map(c => PB_ROLES[c]).join(', ') : 'herkes'}</span>${pbMine.n ? ' · ' + esc(pbMine.n) : ''}</small><small>Katılmak isteyenler parti dolana kadar kendiliğinden kabul edilir (${size}/${PARTY_MAX}).</small></div><button type="button" class="pb-go off" data-pb="off">İlanı kaldır</button></div>` : '';
+    const form = !pbMine && lead ? `<div class="pb-form"><b>İlan ver</b><select id="pb-k">${Object.entries(PB_TARGETS).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>
+      <div class="pb-roles">${Object.entries(PB_ROLES).map(([c, n]) => `<label><input type="checkbox" value="${c}" class="pb-r"> ${n}</label>`).join('')}</div>
+      <input id="pb-n" maxlength="40" placeholder="Kısa not (isteğe bağlı) · ör. 21.00'de giriyoruz">
+      <button type="button" class="pb-go" data-pb="post">İlanı yayınla</button></div>` : !pbMine && !lead ? '<p class="cv-info">Partidesin. İlanı parti lideri verebilir.</p>' : '';
+    const list = net.peers.filter(p => p.pb && p.pid !== game.pid);
+    const items = list.map(p => {
+      const cnt = net.peers.filter(x => x.pt === p.pid).length + 1, asked = Date.now() - (pbAsked.get(p.pid) || 0) < 20000;
+      const myRole = ROLE_OF[game.members[0].role], fit = !p.pb.r || p.pb.r.includes({ tank: 't', heal: 'h', dps: 'd' }[myRole]);
+      return `<div class="pb-item"><div><b>${esc(p.name)} · Sv ${p.lv} · ${ROLES[p.role]?.name || ''}</b><small>${esc(PB_TARGETS[p.pb.k])} · ${cnt}/${PARTY_MAX} kişi</small><small>Aranan: <span class="pb-need">${p.pb.r ? p.pb.r.split('').map(c => PB_ROLES[c]).join(', ') : 'herkes'}</span>${p.pb.n ? ' · ' + esc(p.pb.n) : ''}</small>${fit ? '' : '<small>Sınıfın aranan rollerden değil.</small>'}</div>
+        <button type="button" class="pb-go" data-pb="join" data-pid="${esc(p.pid)}"${inP || asked || cnt >= PARTY_MAX ? ' disabled' : ''}>${asked ? 'İstek gitti' : cnt >= PARTY_MAX ? 'Dolu' : 'Katıl'}</button></div>`;
+    }).join('');
+    return `<h3>📋 Parti İlanları</h3>${mine}${form}<h4>Açık ilanlar (${list.length})</h4>${items || '<p class="cv-info">Şu an açık ilan yok. İlk ilanı sen ver!</p>'}`;
+  }
+  let pbSig = '';
+  function updatePb(force) {
+    const W = $('pb-win'); if (W.hidden) return;
+    if (!force && W.contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+    const html = pbHTML(); if (force || html !== pbSig) { pbSig = html; $('pb-body').innerHTML = html; }
+  }
+  $('pb-open').addEventListener('click', () => { const W = $('pb-win'); W.hidden = !W.hidden; $('pb-open').setAttribute('aria-pressed', String(!W.hidden)); updatePb(true); });
+  $('pb-win').addEventListener('click', e => {
+    const b = e.target.closest('[data-pb]'); if (!b) return;
+    const k = b.dataset.pb;
+    if (k === 'close') { $('pb-win').hidden = true; $('pb-open').setAttribute('aria-pressed', 'false'); return; }
+    if (k === 'post') {
+      const r = [...document.querySelectorAll('.pb-r:checked')].map(x => x.value).join('');
+      const n = chatClean($('pb-n').value).slice(0, 40);
+      if (badName(n)) { duelBanner(game, 'Notta uygunsuz kelime var', '#ffd9a0', 18); return; }
+      pbMine = { k: $('pb-k').value, r, n };
+      duelBanner(game, '📋 İlanın yayında', '#cfe0ff', 18);
+    } else if (k === 'off') pbMine = null;
+    else if (k === 'join') {
+      const pid = b.dataset.pid; pbAsked.set(pid, Date.now()); party.reqTo = pid;
+      partyOut({ t: 'jr', to: pid, r: ROLE_OF[game.members[0].role] || '' });
+      duelBanner(game, 'Katılma isteği gönderildi', '#cfe0ff', 18);
+    }
+    updatePb(true);
+  });
+  // Lider: ilan açıkken gelen katılma isteğini kendiliğinden kabul eder (davet gönderir); isteyen davete otomatik evet der
+  function pbJoinRequest(from) {
+    if (!pbMine || !amLeader() || partyMembers().length + 1 >= PARTY_MAX) { partyOut({ t: 'full', to: from.pid }); return; }
+    party.sent.set(from.pid, performance.now()); partyOut({ t: 'inv', to: from.pid });
+    partySay(`${from.name} ilanına katılıyor…`);
+  }
+  setInterval(() => { updatePb(false); if (pbMine && (game.party && game.party.id !== game.pid)) pbMine = null; if (pbMine && partyMembers().length + 1 >= PARTY_MAX) { pbMine = null; partySay('Parti doldu, ilan kaldırıldı.'); } }, 700);
+  // ---- Ayaz Ata ----
+  function xmasHTML() {
+    const day = siegeDay(), got = game.xmasDay === day, sn = game.snow || 0;
+    const row = (ic, name, info, btn, kind, ok) => `<div class="cal-row"><span class="ci">${ic}</span><div><b>${name}</b><small>${info}</small></div><button type="button" class="pb-go" data-xm="${kind}"${ok ? '' : ' disabled'}>${btn}</button></div>`;
+    return `<h3>🎅 Ayaz Ata</h3><p class="cv-info">“Hoş geldin yolcu! Bozkırın en soğuk gecelerinde bile hediyem hazır. Canavarlardan topladığın kar tanelerini getir, sana güzel şeyler vereyim.” · Şenlik 10 Ocak’a kadar sürer, bu sürede deneyim ve altın +%25.</p>
+      <h4>Kar Tanesi: ❄ ${sn}</h4>
+      ${row('🎁', 'Günlük hediye', got ? 'Bugünkü hediyeni aldın, yarın yine gel.' : 'Her gün bir kez ücretsiz.', got ? 'Alındı' : 'Al', 'daily', !got)}
+      ${row('📦', 'Hediye kutusu', `${XMAS_BOX} Kar Tanesi · altın, şansla elmas, tılsım, parşömen`, 'Aç', 'box', sn >= XMAS_BOX)}
+      ${row('🎄', 'Yılbaşı Sandığı', `${XMAS_CHEST} Kar Tanesi · bol altın, 3-8 elmas, 2 tılsım, 2 parşömen`, 'Aç', 'chest', sn >= XMAS_CHEST)}`;
+  }
+  function updateXmas() {
+    const near = xmasOn() && !loading && !naming && !game.rift && !game.members[0].down && ayazNear(game);
+    const B = $('ayaz-btn'); if (B.hidden !== !near) B.hidden = !near;
+    const W = $('xmas-win'); if (W.hidden) return;
+    if (!ayazNear(game, 220)) { W.hidden = true; return; }
+    const html = xmasHTML(); if ($('xmas-body').innerHTML !== html) $('xmas-body').innerHTML = html;
+  }
+  $('ayaz-btn').addEventListener('click', () => { $('xmas-win').hidden = false; updateXmas(); });
+  $('xmas-win').addEventListener('click', e => {
+    const b = e.target.closest('[data-xm]'); if (!b) return;
+    if (b.dataset.xm === 'close') { $('xmas-win').hidden = true; return; }
+    const err = xmasGift(game, b.dataset.xm); if (err) duelBanner(game, err, '#ffd9a0', 18); else saver.touch();
+    updateXmas();
+  });
+  setInterval(updateXmas, 300);
+
+  // ---- Etkinlik takvimi ve günlük fal ----
+  const hm = sec => { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60; return h ? `${h} sa ${m} dk` : m ? `${m} dk ${String(s2).padStart(2, '0')} sn` : `${s2} sn`; };
+  let tarotFlip = false;
+  function calHTML() {
+    const now = eventNowMs(), rows = [];
+    const row = (ic, name, info, t, on) => rows.push(`<div class="cal-row"><span class="ci">${ic}</span><div><b>${name}</b><small>${info}</small></div><span class="ct${on ? ' on' : ''}">${t}</span></div>`);
+    { const cyc = wbCycle(now), cur = wbDef(cyc), nxt = wbDef(cyc + 1); row('🐉', 'Dünya Bossu', `Şu an: ${esc(cur.name)} (${esc(cur.region)}) · Sıradaki: ${esc(nxt.name)}`, 'sıradaki ' + hm(wbLeftMs(now) / 1000), false); }
+    { const ph = now % RAID_PERIOD, on = ph < RAID_LENGTH; row('🐺', 'Kapı Baskını', 'Kaşgar kapısına sürüler iner · herkes birlikte savunur · 20 dakikada bir', on ? 'AÇIK · ' + hm((RAID_LENGTH - ph) / 1000) : hm((RAID_PERIOD - ph) / 1000) + ' sonra', on); }
+    { const left = evLeft(now), on = left > 0; row('⚡', 'Dinamik Olay', 'Ötüken ve Kaşgar diyarlarında kervan, sürü ya da kara kristal · 6 dakikada bir', on ? 'AÇIK · ' + hm(left) : hm(EV_PERIOD - (now / 1000) % EV_PERIOD) + ' sonra', on); }
+    { const m = siegeMinute(now), st = SIEGE_HOUR * 60, on = siegeOpen(now); const wait = on ? st + SIEGE_MIN - m : m < st ? st - m : 1440 - m + st; row('🏰', 'Bozkır Kalesi Kuşatması', `Her gün ${SIEGE_HOUR}.00–${SIEGE_HOUR}.${SIEGE_MIN} · iki ulus kristale vurur`, on ? 'AÇIK · ' + hm(wait * 60) : hm(wait * 60) + ' sonra', on); }
+    { const ev = eventNow(); row('🎉', 'Haftanın Etkinliği', ev ? `${esc(ev.name)} · ${esc(eventInfo(ev))}` : 'Şu an etkinlik yok', ev ? 'AÇIK' : '—', !!ev); }
+    row('⚔', 'Dereceli Arena', 'Her zaman açık · haftalık ve aylık ilk 50 ödül alır', 'AÇIK', true);
+    { const D = tradeDayOf(game); row('🐫', 'Ticaret Kervanı', `Günlük sefer hakkı · ${game.level >= WAR_LEVEL ? 'şehirde mal al' : WAR_LEVEL + '. seviyede açılır'}`, `${D.n}/${TRADE_DAY}`, D.n < TRADE_DAY && game.level >= WAR_LEVEL); }
+    const c = tarotCard(game);
+    const tarot = c ? `<div class="tarot"><div class="card${tarotFlip ? ' flip' : ''}"><i>${c.icon}</i>${esc(c.name)}</div><div><b>Günün kartı: ${esc(c.name)}</b><small>${esc(c.text)}${c.k === 'bulut' ? '' : ' · gece yarısına kadar geçerli'}</small><small>Yeni kart yarın.</small></div></div>`
+      : `<div class="tarot"><div class="card back" data-cal="draw"><i>✦</i>Kart çek</div><div><b>Günün falı</b><small>Günde bir kart çek. Kart o gün sana küçük bir bonus verir (deneyim, altın ya da eşya şansı).</small><button type="button" data-cal="draw">Kartı çevir</button></div></div>`;
+    tarotFlip = false;
+    return `<h3>📅 Etkinlik Takvimi</h3>${tarot}<h4>Bugün</h4>${rows.join('')}`;
+  }
+  function updateCal() { const W = $('cal-win'); if (W.hidden) return; const html = calHTML(); if ($('cal-body').innerHTML !== html) $('cal-body').innerHTML = html; }
+  $('cal-open').addEventListener('click', () => { const W = $('cal-win'); W.hidden = !W.hidden; $('cal-open').setAttribute('aria-pressed', String(!W.hidden)); updateCal(); });
+  $('cal-win').addEventListener('click', e => {
+    const b = e.target.closest('[data-cal]'); if (!b) return;
+    if (b.dataset.cal === 'close') { $('cal-win').hidden = true; $('cal-open').setAttribute('aria-pressed', 'false'); return; }
+    if (b.dataset.cal === 'draw') { const c = tarotDraw(game); if (c) { tarotFlip = true; saver.touch(); duelBanner(game, `${c.icon} ${c.name} · ${c.text}`, '#e9d4ff', 22, 3); } updateCal(); }
+  });
+  addEventListener('keydown', e => { if (e.code === 'Escape' && !$('cal-win').hidden) { $('cal-win').hidden = true; $('cal-open').setAttribute('aria-pressed', 'false'); } });
+  // ---- Ölüm penceresi ----
+  function updateDead() {
+    const h = game.members[0], W = $('dead-win');
+    const show = !loading && !naming && h.down > 0 && !game.rift && !game.arena && !game.duel && h.down > 0.06;
+    if (W.hidden !== !show) W.hidden = !show;
+    if (!show) return;
+    const lk = game.lastKiller && Date.now() - game.lastKiller.at < 40000 ? game.lastKiller.name : '';
+    const why = lk ? `${lk} seni öldürdü.` : 'Yere serildin.';
+    if ($('dead-why').textContent !== why) $('dead-why').textContent = why;
+    const war = pvpWar(h.x, h.y) && game.level >= WAR_LEVEL, wait = REVIVE_MIN - (DEATH_WAIT - h.down);
+    const t1 = `${war ? 'Savaş Merkezi’nde' : 'Şehirde'} diril (${Math.ceil(h.down)})`;
+    const n = game.revScroll || 0, t2 = wait > 0 ? `Yerinde diril (${Math.ceil(wait)})` : n ? `Yerinde diril · Parşömen ×${n}` : `Yerinde diril · ${REVIVE_GEMS} elmas`;
+    if ($('dead-town').textContent !== t1) $('dead-town').textContent = t1;
+    if ($('dead-here').textContent !== t2) $('dead-here').textContent = t2;
+    $('dead-here').disabled = wait > 0 || (!n && game.gems < REVIVE_GEMS);
+    const note = !n && game.gems < REVIVE_GEMS ? 'Diriliş Parşömenin yok, elmasın da yetmiyor.' : 'Yerinde dirilince canının %60’ıyla kalkarsın.';
+    if ($('dead-note').textContent !== note) $('dead-note').textContent = note;
+  }
+  $('dead-town').addEventListener('click', () => { reviveTown(game); });
+  $('dead-here').addEventListener('click', () => { const err = reviveHere(game, true); if (err) duelBanner(game, err, '#ffd9a0', 18); else saver.touch(); updateDead(); });
+  // ---- Yardım çağır (Savaş Diyarı) ----
+  let helpAt = 0; net.helps = []; const helpSeen = new Map();
+  $('help-call').addEventListener('click', () => {
+    const h = game.members[0], now = Date.now();
+    if (now - helpAt < 60000 || !net.room) return;
+    helpAt = now;
+    Promise.resolve(net.room.emit('pvp', { t: 'help', x: Math.round(h.x), y: Math.round(h.y), na: game.nation })).catch(() => {});
+    duelBanner(game, '📯 Yardım çağrısı ulusuna gitti', '#ffd58a', 18);
+  });
+  function helpHear(peer, d) {
+    const now = Date.now();
+    if (!peer || !game.nation || peer.na !== game.nation || d.na !== game.nation || game.level < WAR_LEVEL || !Number.isFinite(d.x) || !Number.isFinite(d.y) || !pvpWar(d.x, d.y)) return;
+    if (now - (helpSeen.get(peer.pid) || 0) < 30000) return;
+    helpSeen.set(peer.pid, now);
+    net.helps = net.helps.filter(x => x.until > now && x.pid !== peer.pid).concat({ pid: peer.pid, name: peer.name, x: d.x, y: d.y, until: now + 25000 });
+    game.fx.push({ type: 'notice', text: `📯 ${peer.name} Savaş Diyarı’nda yardım istiyor! Haritada kırmızı işaret.`, t: 6 });
+  }
+  function updateHelpBtn() {
+    const h = game.members[0], b = $('help-call');
+    const show = !loading && !naming && !!game.nation && !h.down && pvpWar(h.x, h.y) && !game.arena && !game.rift;
+    if (b.hidden !== !show) b.hidden = !show;
+    if (show) { const left = 60 - (Date.now() - helpAt) / 1000; b.disabled = left > 0; const t = left > 0 ? `📯 Yardım (${Math.ceil(left)})` : '📯 Yardım çağır'; if (b.textContent !== t) b.textContent = t; }
+  }
+  // ---- Sohbet ifadeleri ----
+  const EMOTES = ['😀', '😂', '😢', '😡', '👍', '👋', '❤️', '⚔️', '🙏', '😎', '🎉', '💤'];
+  $('emote-bar').innerHTML = EMOTES.map((e, i) => `<button type="button" data-em="${i + 1}" aria-label="İfade ${e}">${e}</button>`).join('');
+  $('emote-open').addEventListener('click', e => {
+    const B = $('emote-bar'), r = e.currentTarget.getBoundingClientRect();
+    B.hidden = !B.hidden;
+    if (!B.hidden) { B.style.left = Math.max(6, Math.min(innerWidth - 270, r.left - 120)) + 'px'; B.style.top = Math.max(6, r.top - 110) + 'px'; }
+  });
+  $('emote-bar').addEventListener('click', e => {
+    const b = e.target.closest('[data-em]'); if (!b) return;
+    game.emote = { i: +b.dataset.em, until: Date.now() + 4000 };
+    $('emote-bar').hidden = true;
+  });
+  setInterval(() => { updateCal(); updateDead(); updateHelpBtn(); }, 250);
+
   // ---- Ticaret Kervanı penceresi ----
   let cvSig = '';
   function caravanHTML() {
@@ -24658,6 +25346,7 @@ function boot(saved) {
     room.on('pvp', m => {
       if (!m || m.isMe || !m.data || loading) return;
       const peer = net.peers.find(p => p.id === String(m.peer));
+      if (m.data.t === 'help') { helpHear(peer, m.data); return; }
       if (peer) pvpMessage(game, peer, m.data);
     });
   }
@@ -24771,7 +25460,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, zi: game.rift?.zi || game.arena?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level, na: game.nation || '',
-      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), tr: game.trade ? 1 : 0, hm: Math.round(teamHp(game).max), cs: h.casting ? Math.max(1, Math.round(10 * (1 - h.casting.t / h.casting.max))) : 0, bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
+      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), pb: pbMine && (!game.party || game.party.id === game.pid) ? pbMine : null, tr: game.trade ? 1 : 0, em: game.emote && game.emote.until > Date.now() ? game.emote.i : 0, hm: Math.round(teamHp(game).max), cs: h.casting ? Math.max(1, Math.round(10 * (1 - h.casting.t / h.casting.max))) : 0, bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -25298,9 +25987,11 @@ function boot(saved) {
     let ly = (activeTarget ? 101 : 84) + BODY_LIFT * HERO_SCALE;
     if (net.gmPids?.has(p.pid)) { label('‹Game Master›', s.x, s.y - ly, '#ffd84a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (net.arKing?.pid === p.pid) { label('👑 PvP Kralı 👑', s.x, s.y - ly, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
+    if (net.kingPids?.has(p.pid) && p.na) { label(`👑 ${NATIONS[p.na].name} Hanı`, s.x, s.y - ly, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (lead) { label('★ Onur Lideri ★', s.x, s.y - ly, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
     if (zk) label('ZERK', s.x, s.y - ly, '#ff6a4a', 13, '"Alegreya SC", Georgia, serif');
+    if (p.em && !p.down) emoteBubble(s.x, s.y - ly - 22, EMOTES[p.em - 1]);
     const du = game.duel;
     const of = game.pvpFoes?.find(f => f.pid === p.pid);
     if (of || (du && du.pid === p.pid && du.phase !== 'over')) {
