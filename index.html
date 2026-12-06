@@ -2182,7 +2182,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
   <div id="arena-win" hidden role="dialog" aria-label="Dereceli Arena"><button type="button" class="ar-x" data-ar="close" aria-label="Kapat">✕</button><div id="arena-body"></div></div>
   <div id="ar-hud" hidden></div>
-  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="war">Savaş botu (karşı ulus)</button><button type="button" data-bot="off">Botu kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
+  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
     <button id="set-open" type="button" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
   <p id="effects" class="effects" hidden></p>
 
@@ -5104,7 +5104,7 @@ function fillMobs(g, random = Math.random) {
 }
 
 
-const liveMob = (g, id) => id === DUEL_FOE ? (g.duel?.phase === 'fight' ? g.duel.foe : null) : g.mobs.find(m => m.id === id && !m.dead) || null;
+const liveMob = (g, id) => id === DUEL_FOE ? (g.duel?.phase === 'fight' ? g.duel.foe : null) : typeof id === 'number' && id <= -1000 ? (g.pvpFoes || []).find(f => f.id === id) || null : g.mobs.find(m => m.id === id && !m.dead) || null;
 
 // Şehir suru: hedefe giden düz çizgi suru kapı dışından kesiyorsa en uygun kapıdan dolaşan ara noktalar
 const TOWN_GATES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -5153,6 +5153,8 @@ function attackNearest(g) {
   const h = g.members[0];
   const selected = liveMob(g, h.targetId);
   if (selected && h.targetOnly) { attack(g, selected.id); return; }
+  const pf = (g.pvpFoes || []).filter(f => dist(h, f) < 800).sort((a, b) => dist(h, a) - dist(h, b));
+  if (pf.length) { attack(g, pf[0].id); return; }   // Savaş Diyarı'nda önce düşman oyuncu
   let best = null;
   for (const m of g.mobs) {
     if (!m.dead && dist(h, m) < 800 && (!best || dist(h, m) < dist(h, best))) best = m;
@@ -5164,7 +5166,8 @@ function attackNearest(g) {
 function targetNext(g) {
   const h = g.members[0];
   if (h.down) return false;
-  const list = g.mobs.filter(m => !m.dead && dist(h, m) < 800).sort((a, b) => dist(h, a) - dist(h, b));
+  const byD = (a, b) => dist(h, a) - dist(h, b);
+  const list = (g.pvpFoes || []).filter(f => dist(h, f) < 800).sort(byD).concat(g.mobs.filter(m => !m.dead && dist(h, m) < 800).sort(byD));
   if (!list.length) return false;
   const i = list.findIndex(m => m.id === h.targetId);
   attack(g, list[(i + 1) % list.length].id, true);
@@ -5849,7 +5852,7 @@ const STORY = [
   { name: 'İlk Yürüyüş', text: 'Kam, yıldızların yer değiştirdiğini söylüyor. Kuzeyde bir şey kıpırdıyor; sen güçlenmeden oraya gidemezsin.', need: 30, info: '30. seviyeye ulaş', val: g => g.level, rew: { gems: 2 } },
   { name: 'Boz Kurdun İzi', text: 'Sürü başı kurtlar eski yeminini bozdu. Onları dize getirmeden bozkırın kuzeyi açılmayacak.', need: 5, info: '5 boss kes', val: g => g.stat.bosses, rew: { gems: 3, tal: 1 } },
   { name: 'Demir Kapılar', text: 'Savaş Diyarı’nın kapıları açılıyor. Orada yalnız güçlüler konuşuyor; kılıçların dili hiç yalan söylemez.', need: 60, info: '60. seviyeye ulaş', val: g => g.level, rew: { gems: 4 } },
-  { name: 'Savaşın Tadı', text: 'Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”', need: 1, info: 'Bir düello kazan', val: g => g.pvp.w, rew: { gems: 4, tal: 1 } },
+  { name: 'Savaşın Tadı', text: 'Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”', need: 1, info: 'Savaş Diyarı’nda bir düşman öldür', val: g => g.pvp.w, rew: { gems: 4, tal: 1 } },
   { name: 'Zirveye Yürüyüş', text: 'Gök yarılıyor gibi. Seviye 110’a ulaşan, göğün çatlağını görebilecek.', need: 110, info: '110. seviyeye ulaş', val: g => g.level, rew: { gems: 8, key: 1 } },
   { name: 'Gök Yarığı', text: 'Kırık Geçit’i aş ve Tutulma Tahtı’na ulaş. Göğün Son Muhafızı seni bekliyor.', need: 1, info: 'Göğün Son Muhafızı’nı yen', val: g => g.stat.rift, rew: { gems: 10, tal: 2 } },
   { name: 'Sonsuz Merdiven', text: 'Yarığın içinden bir kule yükseliyor; katları ve muhafızları var. Tırmanan, göğün sırrını duyacak.', need: 10, info: 'Sonsuz Kule’de 10. kata çık', val: g => g.stat.towerBest, rew: { gems: 12, tal: 2 } },
@@ -6779,7 +6782,8 @@ const mobsNear = (g, at, radius) => g.mobs.filter(x => !x.dead && dist(at, x) <=
 const skillTargetAllowed = (g, mob) => !mob.dead && (!g.rift || (g.rift.den ? mob.den : mob.rift));
 function skillTargets(g) {
   const foe = liveMob(g, DUEL_FOE);
-  return foe ? (foe.dead ? [] : [foe]) : g.mobs.filter(mob => skillTargetAllowed(g, mob));
+  const pf = g.pvpFoes?.length ? g.pvpFoes : null;
+  return foe ? (foe.dead ? [] : [foe]) : pf ? g.mobs.filter(mob => skillTargetAllowed(g, mob)).concat(pf) : g.mobs.filter(mob => skillTargetAllowed(g, mob));
 }
 const skillTargetsNear = (g, at, radius) => skillTargets(g).filter(mob => dist(at, mob) <= radius);
 // Elle kullanım gerekirse menzildeki en yakın hedefi seçer. Oto kullanım mevcut hedefi izler.
@@ -7934,7 +7938,7 @@ function stepHero(g, dt, input) {
     else {
       h.state = 'Saldırıyor';
       h.engagedId = target.id;
-      if (h.cd <= 0 && (!g.manualSkill || g.auto || h.basicAttackId === target.id || g.duel?.phase === 'fight')) strike(g, h, target);   // elle modda oto saldırı kapalıysa skile basmadan vurmaz
+      if (h.cd <= 0 && (!g.manualSkill || g.auto || h.basicAttackId === target.id || g.duel?.phase === 'fight' || target.open)) strike(g, h, target);   // elle modda oto saldırı kapalıysa skile basmadan vurmaz
     }
   } else if (h.dest) {
     moveToward(h, h.dest, r.speed * g.pace * dt); h.state = 'Yürüyor';
@@ -8423,6 +8427,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   if (g.pvpPending && ((g.pvpPending.t -= dt) <= 0 || h.down || !pvpWar(h.x, h.y))) g.pvpPending = null;
   for (const pid in g.duelSeen) if ((g.duelSeen[pid] -= dt) <= 0) delete g.duelSeen[pid];
   stepDuel(g, dt, input);
+  pvpOpenTick(g, dt, input);
   arTick(g, dt);
   g.members.forEach((m, i) => {
     if (!m.down && m.hp <= 0) {
@@ -8454,13 +8459,105 @@ const duelBanner = (g, text, color = '#ffb39c', size = 26, t = 2.6) => g.fx.push
 
 const samePvpParty = (g, peer) => !!g.party?.id && g.party.id === peer?.pt;
 
+// ---- Açık alan PvP (Savaş Diyarı, Knight Online usulü) ----
+// Düello yok: karşı ulustan, partinde olmayan her oyuncu Savaş Diyarı'nda (Savaş Merkezi dışında) hedef alınıp vurulabilir.
+// Her oyuncu kendi canının sahibidir: vuran hasarı yollar, vurulan kendi zırhı ve savunmasıyla canından düşer.
+// Ölen, öldüreni bildirir: öldüren onur kazanır, son 15 saniyede hasar verenler de destek onuru alır.
+const PVP_FOE0 = -1000, PVP_OPEN_RANGE = 1300, PVP_KILL_HONOR = 6, PVP_ASSIST_HONOR = 2, PVP_KILL_REPEAT = 300;
+const pvpOpenOk = (g, p) => {
+  const h = g.members[0];
+  return !!p && !g.arena && !g.rift && !h.down && pvpWar(h.x, h.y) && p.pid !== g.pid && !p.down && pvpWar(p.x, p.y)
+    && !!p.na && !!g.nation && p.na !== g.nation && !samePvpParty(g, p) && dist(p, h) < PVP_OPEN_RANGE;
+};
+// Yakındaki düşman oyuncular canavar gibi hedeflenebilen "hayalet" nesnelere dönüşür (ağ katmanı her karede günceller)
+function pvpSync(g, peers) {
+  const old = g.pvpFoes || [], next = [];
+  g.pvpIds ||= {}; g.pvpSeq ||= 0;
+  for (const p of peers) {
+    if (!pvpOpenOk(g, p)) continue;
+    let f = old.find(x => x.pid === p.pid);
+    if (!f) { g.pvpIds[p.pid] ??= PVP_FOE0 - ++g.pvpSeq; f = { id: g.pvpIds[p.pid], pvp: true, open: true, pid: p.pid, hp: 1, max: 1, dead: 0, flash: 0, boss: 0, predT: 0 }; }
+    f.x = p.x; f.y = p.y; f.name = p.name; f.lv = p.lv; f.role = p.role;
+    if (p.hm > 0) f.max = p.hm;
+    const real = f.max * (Number.isFinite(p.hp) ? p.hp : 100) / 100;
+    f.hp = f.predT > 0 ? Math.min(f.hp, real) : real;
+    next.push(f);
+  }
+  g.pvpFoes = next;
+}
+function pvpOpenTick(g, dt, input) {
+  const h = g.members[0];
+  if (!g.pvpFoes) return;
+  if (g.arena || g.rift || !pvpWar(h.x, h.y)) g.pvpFoes = [];
+  for (const f of g.pvpFoes) { if (f.predT > 0) f.predT -= dt; if (f.flash > 0) f.flash -= dt; }
+  if (g.pvpOut && (g.pvpOutT = (g.pvpOutT || 0) - dt) <= 0) {
+    g.pvpOutT = 0.25;
+    for (const pid in g.pvpOut) if (g.pvpOut[pid] > 0) g.out.push({ t: 'oh', to: pid, d: Math.round(g.pvpOut[pid]) });
+    g.pvpOut = null;
+  }
+  if (g.pvpIn) for (const pid in g.pvpIn) { const b = g.pvpIn[pid]; b.budget = Math.min(12, b.budget + dt * 8); if ((b.t -= dt) <= 0) delete g.pvpIn[pid]; }
+  if (g.pvpDealt) for (const pid in g.pvpDealt) if ((g.pvpDealt[pid] -= dt) <= 0) delete g.pvpDealt[pid];
+  if (h.down) { if (!g.pvpDeadSent && g.pvpLastHit?.t > 0) pvpReportDeath(g); return; }
+  g.pvpDeadSent = false;
+  // Vurulunca boştaysan karşılık verirsin (telefonda hedef seçmeden de savaşılsın)
+  if (g.pvpLastHit && (g.pvpLastHit.t -= dt) > 0 && !(input.dx || input.dy) && !h.dest && !liveMob(g, h.targetId)) {
+    const f = g.pvpFoes.find(x => x.pid === g.pvpLastHit.pid);
+    if (f && dist(f, h) < 520) attack(g, f.id);
+  }
+}
+function pvpReportDeath(g) {
+  g.pvpDeadSent = true;
+  const killer = g.pvpLastHit?.pid;
+  if (!killer) return;
+  g.out.push({ t: 'kd', to: killer });
+  for (const pid in g.pvpIn || {}) if (pid !== killer && g.pvpIn[pid].dmg > 0) g.out.push({ t: 'ka', to: pid });
+  if (!isBotPid(killer)) g.pvp.l++;
+  duelBanner(g, (g.pvpLastHit.name || 'Bir düşman') + ' seni öldürdü', '#ff9d8a', 26, 3);
+  g.pvpIn = {}; g.pvpLastHit = null;
+}
+// Gelen açık savaş mesajları: 'oh' hasar, 'kd' öldürdün, 'ka' destek
+function pvpOpenMessage(g, from, d) {
+  const h = g.members[0];
+  if (d.t === 'oh') {
+    if (!pvpOpenOk(g, from) || !Number.isFinite(d.d) || d.d <= 0) return;
+    g.pvpIn ||= {};
+    const b = g.pvpIn[from.pid] ||= { budget: 4, t: 0, dmg: 0 };
+    if (b.budget < 1) return;
+    b.budget -= 1; b.t = 15;
+    const alive = g.members.filter(m => !m.down);
+    if (!alive.length) return;
+    const v = alive[0], before = Math.max(0, v.hp);
+    hurtMember(g, v, Math.min(d.d, teamHp(g).max * 0.4));
+    b.dmg += before - Math.max(0, v.hp);
+    g.fx.push({ type: 'burst', x: v.x, y: v.y - 6, t: 0.3 });
+    g.pvpLastHit = { pid: from.pid, name: from.name, t: 15 };
+    if (h.hp <= 0 && !g.pvpDeadSent) pvpReportDeath(g);
+    return;
+  }
+  if (d.t !== 'kd' && d.t !== 'ka') return;
+  if (!g.pvpDealt?.[from.pid] || !from.na || from.na === g.nation) return;   // yalnız son 20 saniyede vurduğun düşmandan
+  delete g.pvpDealt[from.pid];
+  if (isBotPid(from.pid)) { duelBanner(g, (d.t === 'kd' ? from.name + ' öldürüldü' : from.name + ' öldürüldü · destek') + ' (bot, puan yok)', '#ffe08a', 22, 2.4); return; }
+  let honor;
+  if (d.t === 'kd') { g.pvp.w++; honor = g.duelSeen[from.pid] > 0 ? 1 : PVP_KILL_HONOR; g.duelSeen[from.pid] = PVP_KILL_REPEAT; }
+  else honor = PVP_ASSIST_HONOR;
+  honor = addDuelHonor(g, honor);
+  duelBanner(g, (d.t === 'kd' ? from.name + ' öldürüldü!' : from.name + ' düşürüldü · destek') + (honor ? ` +${honor} onur` : ''), '#ffe08a', d.t === 'kd' ? 26 : 20, 2.6);
+}
+
 function attackPeer(g, peer) {
   const h = g.members[0];
-  if (inDuel(g) || h.down || !pvpWar(h.x, h.y)) return 'Saldırmak için Savaş Diyarı’nda ayakta ve boşta olmalısın.';
+  if (inDuel(g) || h.down || !pvpWar(h.x, h.y)) return 'Saldırmak için Savaş Diyarı’nda ayakta olmalısın.';
   if (g.pvpPending) return 'Çatışma bağlantısı kuruluyor…';
   if (!peer || peer.pid === g.pid || !pvpWar(peer.x, peer.y) || peer.down) return 'Bu oyuncuya şu an saldırılamıyor.';
   if (g.nation && peer.na && peer.na === g.nation) return 'Kendi ulusundan birine saldıramazsın.';
   if (samePvpParty(g, peer)) return 'Parti arkadaşına saldıramazsın.';
+  // Savaş Diyarı'nda açık savaş: düello kurulmaz, doğrudan hedef alınıp vurulur
+  if (!g.arena && !g.arQ) {
+    const f = (g.pvpFoes || []).find(x => x.pid === peer.pid);
+    if (!f) return dist(peer, h) > PVP_OPEN_RANGE ? 'Biraz yaklaş, bu oyuncu çok uzakta.' : 'Bu oyuncuya şu an saldırılamıyor.';
+    attack(g, f.id); return '';
+  }
   if (peer.du) return 'Bu oyuncu şu an savaşıyor.';
   if (dist(peer, h) > DUEL_RANGE) return 'Biraz yaklaş, bu oyuncu çok uzakta.';
   g.pvpPending = { pid: peer.pid, t: PVP_CONNECT_TIMEOUT };
@@ -8503,6 +8600,8 @@ function pvpMessage(g, from, d) {
     return;
   }
   if (d.t === 'ai' || d.t === 'aa' || d.t === 'ax') { arMessage(g, from, d); return; }
+  if (d.t === 'oh' || d.t === 'kd' || d.t === 'ka') { pvpOpenMessage(g, from, d); return; }
+  if (d.t === 'ch' && !g.arena) { g.out.push({ t: 'no', to: from.pid }); return; }   // Savaş Diyarı'nda düello yok, açık savaş var
   if (d.t === 'ch') {
     const canStart = !h.down && !inDuel(g) && (!g.pvpPending || g.pvpPending.pid === from.pid)
       && pvpWar(h.x, h.y) && pvpWar(from.x, from.y) && dist(from, h) <= DUEL_RANGE * 1.3;
@@ -8541,6 +8640,16 @@ function duelHurt(g, amount) {
 
 // Takımımın rakibe vuruşu (damageMob buraya yönlenir): hasar rakibe iletilir, ekranda tahmini can düşer
 function pvpHit(g, member, foe, raw, color, size) {
+  if (foe.open) {
+    const crit = rollCrit(g, member);
+    const dmg = Math.max(1, Math.round(raw * damageBoost(member) * PVP_DMG * (crit ? critMultiplier(g, member) : 1)));
+    (g.pvpOut ||= {})[foe.pid] = (g.pvpOut[foe.pid] || 0) + dmg;
+    (g.pvpDealt ||= {})[foe.pid] = 20;
+    foe.hp = Math.max(0, foe.hp - dmg); foe.flash = HIT_FLASH; foe.predT = 0.8;
+    g.fx.push({ type: 'burst', x: foe.x, y: foe.y - 6, t: 0.3 });
+    g.fx.push({ type: 'text', x: foe.x, y: foe.y - 24, text: crit ? dmg + '!' : String(dmg), color: crit ? '#ffcf3d' : color, size: crit ? size + 6 : size, t: crit ? 0.9 : 0.7 });
+    return;
+  }
   const d = g.duel;
   if (!d || d.phase !== 'fight') return;
   const crit = rollCrit(g, member);
@@ -21028,7 +21137,7 @@ function boot(saved) {
       ${rankingHtml()}
       ${game.honorLead ? `<small style="color:#ffd24a">Onur Lideri ödülü: saldırı ve büyü +%8, savunma +%6, kritik şansı +%4, kritik hasarı +%15, saldırı hızı +%5, can +%8, deneyim +%15.</small>` : ''}
       ${game.honorKing ? '<small style="color:#ffd873">Onur sıralamasında birincisin: tüm deneyim kazancın +%10.</small>' : ''}
-      <small>${town ? 'Onur puanı Savaş Diyarı’nda düello kazanıp oynayarak birikir; harcamak sıralamadaki puanını düşürmez.' : 'Satın almak için şehirde ol. Süre şehir dışında işler.'}</small>`;
+      <small>${town ? 'Onur puanı Savaş Diyarı’nda düşman öldürüp savaşa destek vererek birikir; harcamak sıralamadaki puanını düşürmez.' : 'Satın almak için şehirde ol. Süre şehir dışında işler.'}</small>`;
 
   }
   // Onur sıralaması: Haftalık / Aylık / Genel sekmeleri, ilk 10 ve kendi sıran
@@ -22841,8 +22950,15 @@ function boot(saved) {
   $('gm-panel').addEventListener('click', e => {
     const bb = e.target.closest('[data-bot]');
     if (bb && isGM(game)) {
-      if (bot) { net.peers = net.peers.filter(p => p.pid !== bot.g.pid); if (game.duel?.pid === bot.g.pid) { game.duel = null; if (game.arena) arReturn(game); } bot = null; }
-      if (bb.dataset.bot !== 'off') botSpawn(bb.dataset.bot); else game.fx.push({ type: 'notice', text: 'Test botu kaldırıldı.', t: 3 });
+      const k = bb.dataset.bot;
+      if (k === 'off') { botClear(); game.fx.push({ type: 'notice', text: 'Botlar kaldırıldı.', t: 3 }); return; }
+      if (k === 'arena') { botClear(); botSpawn('arena'); game.fx.push({ type: 'notice', text: 'Arena botu sıraya girdi. Sen de Arena sayfasından sıraya gir.', t: 6 }); return; }
+      bots.filter(x => x.kind === 'arena').length && botClear();
+      if (k === 'war') { for (let i = 0; i < 3; i++) botSpawn('war'); }
+      else if (k === 'ally') { for (let i = 0; i < 3; i++) botSpawn('war', { ally: true }); }
+      else if (k === 'squad') { botClear(); for (let i = 0; i < 6; i++) botSpawn('war'); for (let i = 0; i < 5; i++) botSpawn('war', { ally: true }); }
+      const foe = bots.filter(x => x.kind === 'war' && !x.ally).length, al = bots.filter(x => x.ally).length;
+      game.fx.push({ type: 'notice', text: `Savaş botları: ${foe} düşman, ${al} dost. Savaş Diyarı’nda kapışırlar.`, t: 6 });
       return;
     }
     const b = e.target.closest('[data-gm]'); if (!b || !gmGrant(game, b.dataset.gm)) return;
@@ -23426,7 +23542,7 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), hm: int(v.hm, 0, 1e9, 0), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -24124,52 +24240,120 @@ function boot(saved) {
 
   // ---- Test botu (yalnız GM): aynı sayfada ikinci bir oyuncu gibi çalışan gerçek oyun kopyası ----
   // Bot kendi oyun döngüsünü çalıştırır; düello, arena ve Savaş Diyarı mesajları gerçek oyuncudaki kodla işlenir.
-  let bot = null;
+  // Birden çok bot olabilir: arena botu tek başına; Savaş Diyarı'nda iki ulustan bot takımları birbirleriyle ve seninle kapışır.
+  let bots = [];
+  const BOT_MAX = 16;
   const botHex = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
-  function botSpawn(kind) {
-    const me = game.members[0], war = kind === 'war';
-    const role = war ? (Object.keys(ROLES).filter(r => r !== me.role)[Math.floor(Math.random() * (Object.keys(ROLES).length - 1))] || 'savasci') : me.role;
-    const g = createGame(Math.random, role, 'm');
-    g.pid = 'zzbot' + botHex(); g.heroName = war ? 'Savaş Botu' : 'Arena Botu';
-    g.level = Math.max(game.level, war ? WAR_LEVEL : AR_MIN_LV);
-    g.nation = war ? (game.nation === 'kartal' ? 'bori' : 'kartal') : game.nation;
+  const botNames = { bori: ['Asena', 'Kökbörü', 'Tonga', 'Alpagu', 'Bilge', 'Kaya', 'Tuğrul', 'Ertuğ'], kartal: ['Şahin', 'Doğan', 'Tolga', 'Arslan', 'Yağız', 'Atilla', 'Cengiz', 'Oktay'] };
+  function botSpawn(kind, opt = {}) {
+    if (bots.length >= BOT_MAX) { game.fx.push({ type: 'notice', text: `En fazla ${BOT_MAX} bot olabilir.`, t: 3 }); return null; }
+    const me = game.members[0], war = kind === 'war', roles = Object.keys(ROLES);
+    const myNation = game.nation || 'bori', foeNation = myNation === 'kartal' ? 'bori' : 'kartal';
+    const nation = war ? (opt.ally ? myNation : foeNation) : game.nation;
+    const role = war ? roles[Math.floor(Math.random() * roles.length)] : me.role;
+    const g = createGame(Math.random, role, Math.random() < 0.3 ? 'f' : 'm');
+    const used = new Set(bots.map(b => b.g.heroName)), pool = botNames[nation] || botNames.bori;
+    g.pid = 'zzbot' + botHex();
+    g.heroName = war ? (pool.find(n => !used.has(n + ' (bot)')) || pool[0] + bots.length) + ' (bot)' : 'Arena Botu';
+    g.level = Math.max(game.level, war ? WAR_LEVEL : AR_MIN_LV) + (war ? Math.floor(Math.random() * 4) : 0);
+    g.nation = nation;
     const h = g.members[0];
     if (!war) h.gear = JSON.parse(JSON.stringify(me.gear));   // aynı sınıf, aynı eşya: eşya gücü eşleşir
-    else { for (const type of [WEAPON_OF[role], ARMOR_OF[role]]) { const it = makeItem(g, type, 3, g.level); if (it) { it.plus = 6; giveLoot(g, it); } } equipBest(g, h); }
+    else {
+      // botun eşyası seninkine yakın olur: ortalama nadirlik ve artı senin giydiklerinden alınır (±1)
+      const mine = Object.values(me.gear).filter(Boolean), avg = k => mine.length ? mine.reduce((t, it) => t + (it[k] || 0), 0) / mine.length : 0;
+      const rar = Math.max(0, Math.min(4, Math.round(avg('rarity') + (Math.random() - 0.5) * 2)));
+      const plus = Math.max(0, Math.min(9, Math.round(avg('plus') + (Math.random() - 0.5) * 2)));
+      for (const type of [WEAPON_OF[role], ARMOR_OF[role], 'baslik', 'pantolon', 'bot', 'kolluk']) { const it = makeItem(g, type, rar, g.level); if (it) { it.plus = plus; giveLoot(g, it); } }
+      equipBest(g, h);
+    }
     g.members.splice(1);
+    g.mobs = [];
     h.hp = maxHp(g, h); h.mp = maxMp(g, h);
-    h.x = me.x + 110; h.y = me.y + 30; h.dest = null;
+    // dostlar yanında, düşmanlar biraz ileride belirir
+    const ang = Math.random() * TAU, far = war && !opt.ally ? 520 + Math.random() * 200 : 90 + Math.random() * 80;
+    const side = war && !opt.ally ? (myNation === 'kartal' ? -1 : 1) : 0;
+    h.x = me.x + (side ? side * far : Math.cos(ang) * far); h.y = me.y + (side ? (Math.random() - 0.5) * 360 : Math.sin(ang) * far * 0.7); h.dest = null;
     g.auto = false; g.mq = { i: 999, n: 0, seen: 999 };
-    bot = { g, kind, id: 'bot-' + g.pid, chT: 2, peer: null };
+    const b = { g, kind, ally: !!opt.ally, id: 'bot-' + g.pid, chT: 1 + Math.random() * 2, peer: null, wob: Math.random() * TAU, acc: Math.random() / 12 };
+    bots.push(b);
     if (!war) { const err = arJoin(g); if (err) game.fx.push({ type: 'notice', text: 'Bot sıraya giremedi: ' + err, t: 4 }); }
-    game.fx.push({ type: 'notice', text: war ? `Savaş botu (${ROLES[role].name}, ${NATIONS[g.nation].name}) yanında. Savaş Diyarı’na geç, seni takip eder ve saldırır.` : 'Arena botu sıraya girdi. Sen de Arena sayfasından sıraya gir.', t: 6 });
-    botPeer(); botInject();
+    botPeer(b); botInject();
+    return b;
   }
-  function botPeer() {
-    const g = bot.g, h = g.members[0], look = shownLook(g, h);
+  const botFront = () => { for (const k of [1, -1]) { const x = WAR_HUB.x + k * (WAR_HUB.r + 420); if (pvpWar(x, WAR_HUB.y)) return { x, y: WAR_HUB.y }; } return game.members[0]; };
+  function botClear() {
+    const ids = new Set(bots.map(b => b.g.pid));
+    net.peers = net.peers.filter(p => !ids.has(p.pid));
+    if (game.duel && ids.has(game.duel.pid)) { game.duel = null; if (game.arena) arReturn(game); }
+    if (game.pvpPending && ids.has(game.pvpPending.pid)) game.pvpPending = null;
+    bots = [];
+  }
+  function botPeer(b) {
+    const g = b.g, h = g.members[0], look = shownLook(g, h);
     const v = { pid: g.pid, zi: g.rift?.zi || g.arena?.zi || '', n: g.heroName, x: Math.round(h.x), y: Math.round(h.y), lv: g.level, na: g.nation || '', r: h.role, sx: h.gender,
       ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h),
-      d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(g) ? 1 : 0, zk: 0, sp: 0, ti: '', pt: '', hp: Math.round(100 * teamHp(g).hp / Math.max(1, teamHp(g).max)), bs: [], aq: g.arQ && !g.arena ? g.arQ.gs : 0, ar: g.ar ? g.ar.r : 0 };
-    bot.peer = readPeer({ peer: bot.id, presence: v, updatedAt: Date.now() });
-    return bot.peer;
+      d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(g) ? 1 : 0, zk: 0, sp: 0, ti: '', pt: '', hp: Math.round(100 * teamHp(g).hp / Math.max(1, teamHp(g).max)), hm: Math.round(teamHp(g).max), bs: [], aq: g.arQ && !g.arena ? g.arQ.gs : 0, ar: g.ar ? g.ar.r : 0 };
+    b.peer = readPeer({ peer: b.id, presence: v, updatedAt: Date.now() });
+    return b.peer;
   }
-  function botInject() { if (!bot?.peer) return; net.peers = net.peers.filter(p => p.pid !== bot.g.pid); net.peers.push(bot.peer); }
-  const myPeerInfo = () => { const h = game.members[0]; return { pid: game.pid, name: game.heroName || 'Oyuncu', lv: game.level, x: h.x, y: h.y, na: game.nation || '', du: inDuel(game) ? 1 : 0, down: h.down > 0, pt: game.party?.id || '' }; };
-  function botTick(dt) {
-    if (!bot || loading || naming) return;
-    const g = bot.g, h = g.members[0], me = game.members[0];
-    // düelloda rakibin (senin) konumu
-    if (g.duel?.foe) { g.duel.foe.x = me.x; g.duel.foe.y = me.y; }
-    if (bot.kind === 'war' && !inDuel(g) && !g.arena) {
-      const d = Math.hypot(me.x - h.x, me.y - h.y);
-      if (d > 140 && !h.down) h.dest = { x: me.x - 60, y: me.y + 20 };
-      if (pvpWar(h.x, h.y) && pvpWar(me.x, me.y) && !h.down && (bot.chT -= dt) <= 0) { bot.chT = 3; attackPeer(g, myPeerInfo()); }
-      if (h.down) { h.down = 0; h.hp = maxHp(g, h); }   // savaş botu ölünce ayağa kalkar, yeniden gelir
+  function botInject() {
+    if (!bots.length) return;
+    const ids = new Set(bots.map(b => b.g.pid));
+    net.peers = net.peers.filter(p => !ids.has(p.pid));
+    for (const b of bots) if (b.peer) net.peers.push(b.peer);
+  }
+  const myPeerInfo = () => { const h = game.members[0], t = teamHp(game); return { pid: game.pid, name: game.heroName || 'Oyuncu', lv: game.level, x: h.x, y: h.y, na: game.nation || '', du: inDuel(game) ? 1 : 0, down: h.down > 0, pt: game.party?.id || '', role: h.role, hp: Math.round(100 * t.hp / Math.max(1, t.max)), hm: Math.round(t.max) }; };
+  // pid'e göre kişinin ağ bilgisi ve konumu (sen ya da bir bot)
+  const botWho = pid => pid === game.pid ? myPeerInfo() : bots.find(b => b.g.pid === pid)?.peer || null;
+  // Bir botun mesajını alıcısına ulaştırır: sana ya da başka bir bota
+  function botRoute(b, list) {
+    for (const m of list) {
+      if (m.to === game.pid) pvpMessage(game, botPeer(b), m);
+      else { const t = bots.find(x => x.g.pid === m.to); if (t) pvpMessage(t.g, botPeer(b), m); }
     }
-    if (bot.kind === 'arena' && !g.arQ && !g.arena && !inDuel(g)) { h.hp = maxHp(g, h); arJoin(g); }   // maç bitince yeniden sıraya
-    step(g, dt, { dx: 0, dy: 0 });
-    for (const m of g.out.splice(0)) if (m.to === game.pid) pvpMessage(game, botPeer(), m);
-    botPeer(); botInject();
+  }
+  function botTick(dt) {
+    if (!bots.length || loading || naming) return;
+    const me = game.members[0];
+    for (const b of bots) {
+      const g = b.g, h = g.members[0];
+      if (g.duel?.foe) { const f = botWho(g.duel.pid); if (f) { g.duel.foe.x = f.x; g.duel.foe.y = f.y; } }
+      if (b.kind === 'war' && !g.arena && !h.down) {
+        // açık savaş: hayalet hedefler sen ve diğer botlardan kurulur
+        pvpSync(g, [myPeerInfo(), ...bots.filter(x => x !== b).map(x => x.peer).filter(Boolean)]);
+        const cur = liveMob(g, h.targetId);
+        if (!cur) {
+          // yakındaki 3 hedeften en az kişinin vurduğunu seç: herkes tek kişiye yığılmasın
+          const near3 = (g.pvpFoes || []).slice().sort((p, q) => dist(p, h) - dist(q, h)).slice(0, 3);
+          const load = f => bots.filter(x => x !== b && x.g.pvpFoes?.find(y => y.id === x.g.members[0].targetId)?.pid === f.pid).length + Math.random() * 0.8;
+          const tgt = near3.sort((p, q) => load(p) - load(q))[0];
+          if (tgt && dist(tgt, h) < 1000 && (b.chT -= dt) <= 0) { b.chT = 0.6 + Math.random(); attack(g, tgt.id); }
+          else if (!tgt || dist(tgt, h) >= 1000) {
+            // hedef yoksa: dost bot seni takip eder, düşman bot sana doğru gelir
+            // sen Savaş Merkezi'ndeysen ya da öldüysen cephe merkezin hemen dışıdır: botlar orada kapışmaya devam eder
+            const front = pvpWar(me.x, me.y) && !me.down ? me : botFront();
+            const d = Math.hypot(front.x - h.x, front.y - h.y);
+            if (d > (b.ally ? 160 : 220)) h.dest = { x: front.x + Math.cos(b.wob) * 150, y: front.y + Math.sin(b.wob) * 110 };
+          }
+        } else if ((b.sw = (b.sw || 0) - dt) <= 0) {
+          // ara sıra skil basar
+          b.sw = 1.2 + Math.random() * 1.5;
+          const i = Math.floor(Math.random() * 5);
+          try { castSkillNow(g, h, i); } catch {}
+        }
+      }
+      if (b.kind === 'arena' && !g.arQ && !g.arena && !inDuel(g)) { h.hp = maxHp(g, h); arJoin(g); }   // maç bitince yeniden sıraya
+      // Bot oyunları saniyede ~12 kez, sırayla adım atar: çok bot sayfayı yavaşlatmasın
+      b.acc = (b.acc || 0) + dt;
+      if (b.acc < 1 / 12 && bots.length > 2) continue;
+      const bd = Math.min(0.2, b.acc); b.acc = 0;
+      step(g, bd, { dx: 0, dy: 0 });
+      if (g.mobs.length) g.mobs = [];
+      botRoute(b, g.out.splice(0));
+      botPeer(b);
+    }
+    botInject();
   }
   // ---- PvP arayüzü: Savaş Diyarı paneli, meydan okuma listesi, düello durumu ----
   let wasWar = false;
@@ -24184,11 +24368,13 @@ function boot(saved) {
   // Her karede: oyunun biriktirdiği düello mesajları gönderilir; rakip bağlantıdan düşerse düello biter
   function pvpPump(dt) {
     if (loading || naming) return;
+    // Açık savaş: yakındaki düşman oyuncular ekranda göründükleri yerde hedeflenir
+    { const h = game.members[0]; if (pvpWar(h.x, h.y) && !game.arena && !game.rift) pvpSync(game, net.peers.map(p => { const v = net.seen.get(p.id); return v ? { ...p, x: v.x, y: v.y } : p; })); else if (game.pvpFoes?.length) game.pvpFoes = []; }
     if (inDuel(game) && net.peers.some(peer => peer.pid === game.duel.pid && samePvpParty(game, peer))) endDuel(game, 'draw', true, false);
     if (game.out.length) {
       const list = game.out.splice(0).filter(message => message.t !== 'hit' ||
         !net.peers.some(peer => peer.pid === message.to && samePvpParty(game, peer)));
-      if (bot) for (const m of list) if (m.to === bot.g.pid) pvpMessage(bot.g, myPeerInfo(), m);
+      for (const m of list) { const t = bots.find(x => x.g.pid === m.to); if (t) pvpMessage(t.g, myPeerInfo(), m); }
       if (net.room) for (const m of list) Promise.resolve(net.room.emit('pvp', m)).catch(err => { if (err?.code === 'not_permitted') pvpSay('Bu hesap düello mesajı gönderemiyor.'); });
     }
     botTick(dt);
@@ -24289,7 +24475,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, zi: game.rift?.zi || game.arena?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level, na: game.nation || '',
-      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
+      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), hm: Math.round(teamHp(game).max), bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -24782,7 +24968,9 @@ function boot(saved) {
   function pvpAppearance(peer) {
     if (samePvpParty(game, peer)) return PVP_APPEARANCE.ally;
     if (game.duel?.pid === peer.pid && inDuel(game)) return PVP_APPEARANCE.target;
-    const h = game.members[0];
+    const h = game.members[0], tf = liveMob(game, h.targetId);
+    if (tf?.open && tf.pid === peer.pid) return PVP_APPEARANCE.target;
+    if (game.nation && peer.na === game.nation) return PVP_APPEARANCE.neutral;
     if (!peer.down && pvpWar(h.x, h.y) && pvpWar(peer.x, peer.y)) return PVP_APPEARANCE.hostile;
     return PVP_APPEARANCE.neutral;
   }
@@ -24818,8 +25006,9 @@ function boot(saved) {
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
     if (zk) label('ZERK', s.x, s.y - ly, '#ff6a4a', 13, '"Alegreya SC", Georgia, serif');
     const du = game.duel;
-    if (du && du.pid === p.pid && du.phase !== 'over') {
-      const k = Math.max(0, Math.min(1, du.foe.hp / Math.max(1, du.foe.max)));
+    const of = game.pvpFoes?.find(f => f.pid === p.pid);
+    if (of || (du && du.pid === p.pid && du.phase !== 'over')) {
+      const F = of || du.foe, k = Math.max(0, Math.min(1, F.hp / Math.max(1, F.max)));
       const by = s.y - ly - 14; box(ctx, s.x - 26, by, 52, 7, 3, 'rgba(0,0,0,.6)', null); box(ctx, s.x - 25, by + 1, 50 * k, 5, 2, '#e0684f', null);
     }
   }
