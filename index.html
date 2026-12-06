@@ -17702,6 +17702,8 @@ const SKILL_ART = {
     star(c,5,15,5,1.6,4,'#fff2bd',col);
   },
   execute(c,col) { skillBlade(c,1,0,0.68,16,col); skillBlade(c,-2,-1,-0.73,15,'#ff89b0'); star(c,0,0,6,1.6,4,'#fff5d8'); },
+  // Bin Kesik / Ölüm Gölgesi: çapraz yağan üç kesik izi ve ortada parlayan yıldız
+  slashes(c,col) { for (const [dx,dy,w,l] of [[-6.5,5.2,3,8],[0,0,4,11],[6.5,-5.2,3,8]]) { const p=[[dx-l*0.63,dy-l*0.78],[dx+l*0.63,dy+l*0.78]]; stroke(c,p,'#160f23',w+2.6); stroke(c,p,col,w); stroke(c,[[p[0][0]*0.6+dx*0.4,p[0][1]*0.6+dy*0.4],[dx+l*0.3,dy+l*0.37]],'#fff4e8',w*0.4); } star(c,9,-10,4.2,1.2,4,'#fff5d8'); star(c,-9,10,2.6,0.8,4,'#ffe0f0'); },
   snipe(c,col) {
     hoop(c,0,0,13,13,'#2b203b',4.5); hoop(c,0,0,13,13,col,2);
     for(let i=0;i<4;i++) {c.save();c.rotate(i*TAU/4);stroke(c,[[0,10],[0,18]],'#fff2cd',1.7);c.restore();}
@@ -18051,7 +18053,7 @@ function paintSkillIcon(c, skill) {
   for (const [x,y,r] of [[9,14,2.4],[37,14,2.6],[9,34,2],[38,32,2.8]]) star(c,x,y,r,r/3,4,col+'b8');
   c.save(); c.translate(24, 23); c.lineCap = 'round'; c.lineJoin = 'round';
   if (skill.mageArt) drawMageIcon(c, skill.mageArt, col);
-  else SKILL_ART[skill.icon](c, col);
+  else (SKILL_ART[skill.icon] || SKILL_ART.execute)(c, col);   // çizimi olmayan ikon oyunu durdurmasın
   c.restore();
   if (skill.spec) shape(c, [[20,42],[24,38],[28,42],[24,45]], '#fff1c2', '#644422', 1);
   else stroke(c, [[17,42],[24,43],[31,42]], col, 1);
