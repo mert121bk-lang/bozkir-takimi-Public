@@ -12998,8 +12998,9 @@ function drawHumanRaw(c, variant, o) {
     hand(0, 0);
   } else if (role === 'okcu') {
     const kick = sw == null ? 0 : Math.sin(sw * Math.PI) * 3;
-    limb(c, [[5.4, -4 + bob], [10 + kick, -0.4 + bob]], sleeve, 3.8);
-    c.translate(10 + kick, bob);
+    // Yay yüzden uzakta tutulur: el biraz dışarıda ve aşağıda (okçu ve suikastçı)
+    limb(c, [[5.4, -4 + bob], [12.6 + kick, 2 + bob]], sleeve, 3.8);
+    c.translate(12.6 + kick, 2.6 + bob);
     const pull = sw == null ? -0.6 : -7.6 * (1 - sw);
     if (variant === 'suikastci') {
       c.rotate(sw == null ? 0.7 : -0.8 + 2.6 * easeOut(sw)); c.scale(0.62, 0.62); if (wskin === 'kanca') drawHookDagger(c, o.t); else drawSword(c, wp, o.t, null);
