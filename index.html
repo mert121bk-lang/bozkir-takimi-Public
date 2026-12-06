@@ -298,6 +298,17 @@ html.touch #ayaz-btn{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
 .kg-king{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:14px;background:linear-gradient(135deg,#4a3a12,#221a0a);border:1px solid #e9c46a;margin-bottom:8px}
 .kg-king .cr{font-size:34px;text-align:center}.kg-king b{color:#ffe7a5;font-size:15px}.kg-king small{display:block;color:#e0d2a8;font-size:12px}
 .kg-bar{height:6px;border-radius:4px;background:#0006;margin-top:5px;overflow:hidden}.kg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a35a,#ffe08a)}
+#mascot[hidden]{display:none!important}
+#mascot{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:45;display:flex;align-items:flex-end;gap:4px;max-width:min(380px,calc(100vw - 20px));pointer-events:auto;animation:msIn .35s ease-out}
+#mascot canvas{position:static;inset:auto;z-index:auto;border:0;border-radius:0;box-shadow:none;cursor:default;width:84px;height:84px;flex:none;filter:drop-shadow(0 4px 8px #0008);animation:msBob 2.4s ease-in-out infinite}
+#mascot .ms-bub{position:relative;margin-bottom:34px;padding:8px 12px 9px;border-radius:14px;background:#fffaf0f2;color:#2a2018;font:600 13.5px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px #0007;border:2px solid #c9a35a}
+#mascot .ms-bub::before{content:"";position:absolute;left:-9px;bottom:10px;border:8px solid transparent;border-right-color:#c9a35a;border-left:0}
+#mascot .ms-bub b{display:block;font:700 12px "Alegreya SC",Georgia,serif;color:#8a5a1e;letter-spacing:.04em}
+#mascot-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid #c9a35a;background:#2a2018;color:#fff;font-size:11px;cursor:pointer}
+@keyframes msIn{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes msBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+html.touch #mascot{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 120px)}
+html.touch #mascot canvas{width:64px;height:64px}
 .kwin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:radial-gradient(130% 55% at 50% 0%,#24304a 0%,#171a24 60%,#121219 100%);border:1px solid #8fa8d8;border-radius:18px;box-shadow:0 24px 70px #000d;color:#e6e9f2;padding:16px;font:14px/1.42 system-ui,sans-serif}
 .kwin[hidden],#dead-win[hidden],#help-call[hidden],#emote-bar[hidden]{display:none!important}
 .kwin .ar-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:10px;border:1px solid #ffffff22;background:#00000055;color:#f3e3d0;font-size:16px;cursor:pointer}
@@ -339,6 +350,23 @@ html.touch #help-call{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
 #caravan-win .cv-note{display:block;color:#ffcf9a;font-size:12.5px;margin-top:4px}
 #caravan-win .cv-now small{display:block;color:#c9b8a8;font-size:12px;margin-top:3px}
 #caravan-win .cv-now{padding:12px;border-radius:12px;background:#2a2212;border:1px solid #c9a35a;margin-bottom:12px}
+#dps-win[hidden]{display:none!important}
+#dps-win{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:31;width:min(250px,calc(100vw - 20px));padding:8px 9px 7px;border-radius:12px;background:linear-gradient(#211a14ee,#120e0bee);border:1px solid #8a6a3a;box-shadow:0 8px 24px #0009;color:#f1e4cf;font:12px/1.25 system-ui;pointer-events:auto}
+#dps-win.end{border-color:#e0b25a;box-shadow:0 0 0 1px #e0b25a55,0 10px 30px #000b}
+#dps-win .dh{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+#dps-win .dh b{flex:1;min-width:0;font-size:12.5px;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dps-win .dh span{color:#cbb89a;font-variant-numeric:tabular-nums}
+#dps-win .dx{width:22px;height:22px;border-radius:6px;border:1px solid #ffffff22;background:#0005;color:#e8d8c0;cursor:pointer;font-size:12px;line-height:1;padding:0}
+#dps-win .dr{position:relative;height:19px;margin-top:3px;border-radius:5px;background:#ffffff0d;overflow:hidden}
+#dps-win .dr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));opacity:.85;transition:width .25s}
+#dps-win .dr.me{outline:1px solid #ffe7a0aa}
+#dps-win .dr em{position:relative;display:flex;align-items:center;gap:4px;height:100%;padding:0 6px;font-style:normal;text-shadow:0 1px 2px #000}
+#dps-win .dr em b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dps-win .dr em small{font-size:11px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dps-win .df{display:flex;justify-content:space-between;margin-top:6px;color:#bfae92;font-size:11px;font-variant-numeric:tabular-nums}
+#dps-win .mvp{margin:2px 0 4px;text-align:center;color:#ffe08a;font-weight:800;font-size:12px}
+html.touch #dps-win{top:calc(env(safe-area-inset-top,0px) + 70px);width:min(200px,calc(100vw - 20px));font-size:11px;padding:6px 7px 5px}
+html.touch #dps-win .dr{height:17px}
 #caravan-hud{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 44px);transform:translateX(-50%);z-index:30;padding:5px 12px;border-radius:999px;background:#1d1710e6;border:1px solid #c9a35a;color:#ffe7b5;font:700 12.5px system-ui;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis}
 #arena-win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
   background:radial-gradient(130% 55% at 50% 0%,#40201a 0%,#1c1620 55%,#141119 100%);border:1px solid #c8794a;border-radius:18px;box-shadow:0 24px 70px #000d,inset 0 0 0 1px #ffffff0c;color:#ecdfd1;padding:16px;font:14px/1.42 system-ui,sans-serif}
@@ -2222,6 +2250,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <button id="pb-open" aria-pressed="false" aria-controls="pb-win" title="Parti ilan panosu: parti ara ya da ilan ver">İlanlar</button>
     <button id="bo-open" aria-pressed="false" aria-controls="bo-win" title="Alım Tezgahı: istediğin eşya için alım ilanı ver ya da ilanlara sat">Alım</button>
     <button id="king-open" aria-pressed="false" aria-controls="king-win" title="Ulus Hanı: haftalık Han seçimi ve ferman">Han</button>
+    <button id="guide-toggle" class="sk" aria-pressed="true" title="Rehber maskot: ipuçları ve tepkiler">Rehber: Açık</button>
     <button id="music-toggle" class="sk" aria-pressed="true" title="Oyun müziği: Açık, Kısık, Kapalı">Müzik: Açık</button>
     <button id="rift-open" class="sk" hidden aria-pressed="false" aria-controls="rift-panel" title="Gök Yarığı: anahtarla girilen 110. seviye meydan okuma haritası">Yarık</button>
     <button id="guild-open" class="sk" aria-pressed="false" aria-controls="lonca-win" title="Lonca penceresi">Lonca</button>
@@ -2249,6 +2278,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
   <div id="caravan-win" hidden role="dialog" aria-label="Ticaret Kervanı"><button type="button" class="ar-x" data-cv="close" aria-label="Kapat">✕</button><div id="caravan-body"></div></div>
   <div id="caravan-hud" hidden></div>
+  <div id="dps-win" hidden role="status" aria-label="Hasar ölçer"></div>
+  <div id="mascot" hidden role="status" aria-live="polite"><canvas id="mascot-img" width="168" height="168" aria-hidden="true"></canvas><div class="ms-bub"><b id="mascot-name"></b><span id="mascot-text"></span></div><button type="button" id="mascot-x" aria-label="Kapat">✕</button></div>
   <div id="cal-win" class="kwin" hidden role="dialog" aria-label="Etkinlik takvimi"><button type="button" class="ar-x" data-cal="close" aria-label="Kapat">✕</button><div id="cal-body"></div></div>
   <div id="pb-win" class="kwin" hidden role="dialog" aria-label="Parti ilan panosu"><button type="button" class="ar-x" data-pb="close" aria-label="Kapat">✕</button><div id="pb-body"></div></div>
   <div id="bo-win" class="kwin" hidden role="dialog" aria-label="Alım Tezgahı"><button type="button" class="ar-x" data-bo="close" aria-label="Kapat">✕</button><div id="bo-body"></div></div>
@@ -2662,7 +2693,9 @@ const ARENAS = [ARENA,
   { x: TOWN.x - 1800 * MAPK, y: TOWN.y + 3600 * MAPK, r: 330 },
   // Savaş Diyarı'ndaki üç dünya bossu meydanı (yalnız 91. seviyeden sonra girilir)
   { x: 32000, y: 4300, r: 360 }, { x: 32300, y: 14200, r: 360 }, { x: 29200, y: 22200, r: 420 },
-  { x: 5250, y: 21800, r: 360 }, { x: 10400, y: 24100, r: 380 }];
+  { x: 5250, y: 21800, r: 360 }, { x: 10400, y: 24100, r: 380 },
+  // Yılan Mağarası: Şahmeran'ın meydanı (Kaşgar diyarı)
+  { x: TOWN.x + 2600 * MAPK, y: TOWN.y - 2700 * MAPK, r: 330 }];
 const WAR_ARENA_GUARDS = {
   4: { title:'Kül Tahtı', kinds:['ifrit','drake','kristal'], glow:'#e89a64', rgb:'235,144,86', shade:'#694040' },
   5: { title:'Karanlık Kürsü', kinds:['hayalet','harpi','haydut'], glow:'#aaa3ed', rgb:'147,132,220', shade:'#433657' },
@@ -6923,6 +6956,24 @@ const lookOf = mob => mob.boss ? { look: 'boss', tint: mob.stats.color } : { loo
 const nextSeed = g => (g.fxSeq = (g.fxSeq || 0) + 1);
 
 // Tüm hasar buradan geçer: güçlendirme, zırh, can çalma ve ölüm
+// ---- Hasar ölçer (Diablo/WoW usulü): boss savaşında kim ne kadar vurdu, saniyede kaç hasar ----
+// by: anahtar → hasar (üye id'si ya da ortak zindandaki parti üyesinin vekil id'si). t: savaş süresi (boss canlıyken)
+const DPS_SHOW = 15, DPS_IDLE = 20;
+const dpsBoss = mob => !!(mob && (mob.boss || mob.world || mob.uniq) && !mob.siege && !mob.raid && !mob.pvp);
+function dpsAdd(g, mob, key, dmg, role) {
+  if (!dpsBoss(mob) || !(dmg > 0) || key == null) return;
+  let d = g.dps;
+  if (!d || d.id !== mob.id || d.end) d = g.dps = { id: mob.id, name: mob.stats?.name || 'Boss', world: mob.world != null, t: 0, idle: 0, by: {}, roles: {}, end: false, show: 0, won: false };
+  d.by[key] = (d.by[key] || 0) + dmg; if (role) d.roles[key] = role; d.idle = 0;
+}
+function dpsTick(g, dt) {
+  const d = g.dps; if (!d) return;
+  if (d.end) { if ((d.show -= dt) <= 0) g.dps = null; return; }
+  const mob = g.mobs.find(m => m.id === d.id);
+  if (!mob || mob.dead || mob.hp <= 0 || (d.idle += dt) > DPS_IDLE) { d.end = true; d.show = DPS_SHOW; if (mob && mob.dead) d.won = true; return; }
+  d.t += dt;
+}
+const dpsTotal = d => Object.values(d?.by || {}).reduce((a, b) => a + b, 0);
 function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   if (member && isBroken(member.gear?.weapon)) return; // kırık silahla hiç hasar verilmez
   if (mob.pvp) return pvpHit(g, member, mob, raw, color, size);
@@ -6953,6 +7004,7 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
     raid.mine += dmg;
   } else if (mob.world) g.wb.dmg += Math.min(dmg, Math.max(0, mob.hp));
   if (mob.rift && mob.rs && g.rift?.zi && !g.coopApplying) (g.coopOut ||= []).push([mob.rs, Math.min(dmg, Math.max(0, mob.hp))]);
+  if (!mob.raid) dpsAdd(g, mob, member.id, Math.min(dmg, Math.max(0, mob.hp)), member.role);
   mob.hp -= dmg;
   mob.flash = HIT_FLASH; mob.hitAng = Math.atan2(mob.y - member.y, mob.x - member.x);
   if (!mob.boss && !mob.world && !(mob.rift && g.rift?.zi) && !(mob.stagGap > 0) && mob.hp > 0) {
@@ -7933,6 +7985,7 @@ function applyCoopHits(g, list, dt = 0) {
     if (mob.dead || mob.hp <= 0) continue;
     g.coopApplying = true;
     try {
+      dpsAdd(g, mob, by ?? -1, Math.min(dmg, Math.max(0, mob.hp)));
       mob.hp -= Math.min(dmg, 1e12); mob.flash = HIT_FLASH;
       if (by != null) { const pr = g.coopProxies?.find(p => p.id === by); addThreat(g, mob, by, dmg, pr?.role, false); }
       g.fx.push({ type: 'text', x: mob.x + 10, y: mob.y - 34, text: String(Math.round(dmg)), color: '#9fd8ff', size: 11, t: 0.7 });
@@ -7954,6 +8007,7 @@ function applyCoopPos(g, list) {
 }
 function kill(g, mob) {
   if (mob.raid) return;
+  if (g.dps && g.dps.id === mob.id && !g.dps.end) { g.dps.won = true; g.dps.end = true; g.dps.show = DPS_SHOW; }
   if (mob.den) {
     mob.dead = 9; mob.hp = 0;
     g.mobs = g.mobs.filter(m => m !== mob);
@@ -8551,6 +8605,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   }
   BOND = g.petKills; BAG_SIZE = BAG_BASE + bagPlusOf(g);
   riftTick(g, dt);
+  dpsTick(g, dt);
   wildTick(g, dt);
   contactTick(g, dt);
   if (!g.startDone) { g.startDone = true; offlineReward(g); claimStreak(g); }
@@ -9329,7 +9384,9 @@ const WBOSSES = [
   { key: 'cehennem', name: 'Cehennem Efendisi', color: '#8a0f1c', art: 9, arena: 6, region: 'Cehennem Çukuru', war: true, hpK: 4, spikes: 14, skills: ['alan', 'ofke', 'zirh', 'emme'], dmgK: 4.2, speed: 100, rate: 1.0, reach: 190,
     info: 'Savaş Diyarı’nın en güçlü bossu: zırhlıdır, alana vurur, can emer ve öfkelenir', legends: ['asa', 'sifaasa', 'kupe', 'baslik'] },
   { key: 'kral', name: 'Lanetli Kral', color: '#8a52c8', art: 12, arena: 3, region: 'Lanet Salonu', spikes: 7, skills: ['emme', 'alan'], dmgK: 1.65, speed: 85, rate: 1.4,
-    info: 'Vurdukça can emer, çevresine lanet dalgası yayar', legends: ['kilic', 'yuzuk', 'baslik'] }
+    info: 'Vurdukça can emer, çevresine lanet dalgası yayar', legends: ['kilic', 'yuzuk', 'baslik'] },
+  { key: 'sahmeran', name: 'Şahmeran', color: '#3fbf7f', art: 13, arena: 9, region: 'Yılan Mağarası', hpK: 1.2, spikes: 8, skills: ['emme', 'alan'], dmgK: 1.8, speed: 85, rate: 1.3, reach: 160,
+    info: 'Yılanların kraliçesi: zehirli asasıyla uzaktan vurur, yanındaki yılanlar can emer', legends: ['asa', 'sifaasa', 'kolye', 'kupe'] }
 ];
 const wbHp = cycle => Math.round(WB_HP * (wbDef(cycle).hpK || 1));
 const WB_WINDOWS = WBOSSES.map(b => (b.war ? 12 : 30) * 60 * 1000);
@@ -11297,6 +11354,89 @@ function plusFx(c, sp, pts, t, front) {
   c.restore();
 }
 
+// +3 ve üstü silahta savuruş izi: renkli geniş şerit ve izden kopan kıvılcımlar
+function swingRibbon(c, wp, sw, t) {
+  const n = Math.min(8, wp.plus || 0), T = wp.tier >= 0 ? WTIER[wp.tier] : null;
+  if (n < 3 && (wp.tier || 0) < 2) return;
+  const rgb = n >= 3 ? PLUS_FX[n].rgb : T.rgb, core = n >= 3 ? PLUS_FX[n].core : T.core, fade = 1 - sw, end = -Math.PI / 2, span = 1.5 + n * 0.06;
+  c.save(); c.lineCap = 'round';
+  c.globalAlpha *= fade;
+  for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, 21 + i * 3.4, end - span, end); c.strokeStyle = `rgba(${rgb},${0.5 - i * 0.14})`; c.lineWidth = 9 - i * 2; c.stroke(); }
+  c.beginPath(); c.arc(0, 0, 25, end - span * 0.8, end); c.strokeStyle = core; c.lineWidth = 1.6; c.stroke();
+  for (let i = 0; i < 3 + Math.floor(n / 2); i++) {
+    const a = end - span * (i + 0.5) / (3 + Math.floor(n / 2)), r = 24 + Math.sin(i * 3.1 + t * 9) * 4 + sw * 8;
+    star(c, Math.cos(a) * r, Math.sin(a) * r, 2.2 + n * 0.2, 0.6, 4, core, null, t * 4 + i);
+  }
+  c.restore();
+}
+// ---- Zırh parıltısı: ayak altında ışık halkası, yükselen pırıltılar, zırhın üstünde kayan ışık ----
+// Renk basamağı silah +'sıyla aynı: +1-2 buz mavisi, +3-4 yeşim, +5-6 mor, +7-8 altın
+function shineRing(c, n, t) {
+  const F = PLUS_FX[n], k = n / 8, y = FOOT_Y + 1.5, rx = 17 + n * 0.9, ry = 5.2 + n * 0.25, pulse = 0.82 + 0.18 * Math.sin(t * 3.2);
+  c.save(); c.lineCap = 'round';
+  // Yerde yumuşak ışık lekesi
+  c.save(); c.translate(0, y); c.scale(1, ry / rx); glow(c, 0, 0, rx * 1.35, F.rgb, (0.22 + k * 0.35) * pulse); c.restore();
+  // Dış halka
+  c.beginPath(); c.ellipse(0, y, rx, ry, 0, 0, TAU); c.strokeStyle = `rgba(${F.rgb},${0.45 + k * 0.4})`; c.lineWidth = 1.6 + k; c.stroke();
+  // Dönen yaylar
+  const arcs = n >= 5 ? 4 : n >= 3 ? 3 : 2;
+  for (let i = 0; i < arcs; i++) {
+    const a0 = t * (0.9 + k) + i / arcs * TAU;
+    c.beginPath(); c.ellipse(0, y, rx + 2.4, ry + 1, 0, a0, a0 + 0.9); c.strokeStyle = F.core; c.lineWidth = 1.5; c.stroke();
+  }
+  if (n >= 3) {
+    // İç halka ve ters dönen işaretler
+    c.beginPath(); c.ellipse(0, y, rx * 0.62, ry * 0.62, 0, 0, TAU); c.strokeStyle = `rgba(${F.rgb},${0.35 + k * 0.3})`; c.lineWidth = 1.1; c.stroke();
+    const marks = n >= 5 ? 8 : 6;
+    for (let i = 0; i < marks; i++) {
+      const a = -t * 0.7 + i / marks * TAU, x = Math.cos(a) * rx * 0.8, yy = y + Math.sin(a) * ry * 0.8;
+      shape(c, [[x, yy - 1.7], [x + 1.1, yy], [x, yy + 1.7], [x - 1.1, yy]], F.core, null);
+    }
+  }
+  if (n >= 5) {
+    // Yukarı doğru silik ışık sütunu
+    const g = c.createLinearGradient(0, y, 0, y - 46 - n * 4);
+    g.addColorStop(0, `rgba(${F.rgb},${0.16 + k * 0.12})`); g.addColorStop(1, `rgba(${F.rgb},0)`);
+    c.fillStyle = g; c.beginPath(); c.moveTo(-rx * 0.9, y); c.lineTo(-rx * 0.55, y - 46 - n * 4); c.lineTo(rx * 0.55, y - 46 - n * 4); c.lineTo(rx * 0.9, y); c.closePath(); c.fill();
+  }
+  if (n >= 7) {
+    // Altın: ikinci dış halka, dört yönde ışık dikeni
+    c.beginPath(); c.ellipse(0, y, rx + 5, ry + 2, 0, 0, TAU); c.strokeStyle = `rgba(${F.rgb},${0.3 * pulse})`; c.lineWidth = 1; c.stroke();
+    for (let i = 0; i < 4; i++) { const a = t * 0.5 + i * TAU / 4, x = Math.cos(a) * (rx + 5), yy = y + Math.sin(a) * (ry + 2); star(c, x, yy, 3.2, 0.9, 4, '#fff6d0', null, t); }
+  }
+  c.restore();
+}
+function shineMotes(c, n, t) {
+  const F = PLUS_FX[n], k = n / 8, count = 2 + Math.round(n * 1.4);
+  c.save();
+  for (let i = 0; i < count; i++) {
+    const q = (t * (0.32 + k * 0.25) + i / count) % 1, a = i * 2.39996 + t * 0.6;
+    const x = Math.cos(a) * (10 + (i % 3) * 5), y = FOOT_Y - q * (52 + n * 3), r = (0.9 + k * 1.3) * Math.sin(q * Math.PI);
+    if (r <= 0.05) continue;
+    glow(c, x, y, r * 4.2, F.rgb, 0.5 * Math.sin(q * Math.PI));
+    if (i % 3 === 0) star(c, x, y, r * 2.1, r * 0.55, 4, F.core, null, t * 2 + i); else oval(c, x, y, r, r, F.core);
+  }
+  if (n >= 7) for (let i = 0; i < 3; i++) {
+    // Gövde çevresinde dönen altın yapraklar
+    const a = t * 1.4 + i * TAU / 3, x = Math.cos(a) * 21, y = -14 + Math.sin(a) * 6 + Math.sin(t * 2 + i) * 4;
+    if (Math.sin(a) < 0) continue;   // arkaya geçen yaprak gövdenin arkasında kalır (önde çizilmez)
+    glow(c, x, y, 7, F.rgb, 0.55); shape(c, [[x, y - 3.4], [x + 2, y], [x, y + 3.4], [x - 2, y]], '#fff3c4', null);
+  }
+  c.restore();
+}
+// Yalnızca karakterin kendi pikselleri üstünde: çapraz kayan parlak şerit (drawLit'in ayrı tuvalinde)
+function shineSheen(c, n, t) {
+  const F = PLUS_FX[n], k = n / 8, cyc = 2.6 - k * 0.8, q = (t % cyc) / cyc * 1.6 - 0.3;
+  c.save(); c.globalCompositeOperation = 'source-atop';
+  if (n >= 6) { c.globalAlpha = 0.035 + 0.025 * Math.sin(t * 2.5); c.fillStyle = `rgb(${F.rgb})`; c.fillRect(-80, -110, 160, 150); c.globalAlpha = 1; }
+  if (q > -0.2 && q < 1.2) {
+    const x = -34 + q * 68, g = c.createLinearGradient(x - 7, -5, x + 7, 5);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(${F.rgb},${0.2 + k * 0.2})`); g.addColorStop(0.56, `rgba(255,255,255,${0.16 + k * 0.18})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(-80, -110, 160, 150);
+  }
+  c.restore();
+}
+
 // Silahın kendi çevresinde ışık: back = silahın arkasında hale, front = üstünde kıvılcım, alev ve yörünge parçaları
 function weaponAura(c, sp, pts, t, front) {
   if (sp.tier < 0 || sp.broken) return;
@@ -11899,6 +12039,22 @@ function capeFront(c, o, worn, bob) {
 // İki üç bitlik kademe: zırh ve başlık. Sıfır boş/acemi, 7 kırık görünümüdür.
 const equipmentArtCode = item => item && !item.starter ? (isBroken(item) ? 7 : Math.min(6, item.rarity + 1)) : 0;
 const equipmentArtOf = m => equipmentArtCode(m.gear.armor) * 8 + equipmentArtCode(m.gear.helmet) + (m.gear.helmet?.type === 'kurtbaslik' ? 64 : 0) + (m.gear.armor?.rarity === KADIM && !isBroken(m.gear.armor) ? 128 : 0) + (m.gear.helmet?.rarity === KADIM && !isBroken(m.gear.helmet) ? 256 : 0);
+// Zırh parıltısı (0..8): zırh parçalarının ortalama +'sı; beşi de epik ve üstüyse +1. Silahın +'sı ayrı (plusFx).
+const SHINE_SLOTS = ['helmet', 'armor', 'legs', 'hands', 'boots'];
+const gearShine = m => {
+  if (!m?.gear) return 0;
+  let sum = 0, fine = 0;
+  for (const k of SHINE_SLOTS) { const it = m.gear[k]; if (!it || it.starter || isBroken(it)) continue; sum += Math.min(PLUS_MAX, it.plus || 0); if (it.rarity >= 2) fine++; }
+  return Math.min(8, Math.floor(sum / SHINE_SLOTS.length) + (fine === SHINE_SLOTS.length ? 1 : 0));
+};
+// Ağdan gelen silah: [nadirlik+1, +, görünüm]; oyuncu seviyesine göre parlama gücü
+const weaponWire = it => !it || it.starter || isBroken(it) ? 0 : [it.rarity + 1, Math.min(PLUS_MAX, it.plus || 0), lookCode(it)];
+const weaponFromWire = (w, lv) => {
+  if (!Array.isArray(w) || w.length !== 3 || !w.every(Number.isInteger)) return undefined;
+  const tier = w[0] - 1, plus = w[1];
+  if (tier < 0 || tier >= WTIER.length || plus < 0 || plus > PLUS_MAX || w[2] < 0 || w[2] > 99) return undefined;
+  return { tier, power: Math.min(1, 0.06 + tier * 0.17 + Math.min(lv || 1, 80) / 80 * 0.36 + plus * 0.045), plus, broken: false, look: w[2] };
+};
 const validEquipmentArt = value => Number.isInteger(value) && value >= 0 && value <= 511 ? value : 0;
 const EQUIPMENT_TONES = [
   ['#b9bbbe', '#6d7581'], ['#a5b5c1', '#586777'], ['#9fc8df', '#426783'],
@@ -12380,6 +12536,17 @@ const BODY_STRETCH = 1.4, NECK_Y = -4.6, FOOT_Y = 18;
 const BODY_LIFT = (FOOT_Y - NECK_Y) * (BODY_STRETCH - 1);
 function drawHuman(c, variant, o) {
   if (o.portrait || o.flat) return drawHumanRaw(c, variant, o);
+  const sh = !o.fallen && !o.look?.spirit ? Math.min(8, Math.max(0, o.look?.shine | 0)) : 0;
+  if (sh && !o.lit) shineRing(c, sh, o.t || 0);
+  drawHumanBody(c, variant, o);
+  if (!sh) return;
+  if (o.lit) {
+    if (!ART_LITE) shineSheen(c, sh, o.t || 0);
+    c.save(); c.globalCompositeOperation = 'destination-over'; shineRing(c, sh, o.t || 0); c.restore();
+  }
+  if (!ART_LITE || sh >= 5) shineMotes(c, sh, o.t || 0);
+}
+function drawHumanBody(c, variant, o) {
   // El parıltısı iki geçişin birleşim çizgisinde kesilmesin diye en sonda, kesilmeden çizilir
   o._gl = []; o._pass = 1;
   c.save();
@@ -12723,7 +12890,7 @@ function drawHumanRaw(c, variant, o) {
     c.translate(10.6, 1.4 + bob);
     c.rotate(sw == null ? 0.5 : -1.2 + 3.1 * easeOut(sw));
     // Savurma izi
-    if (sw != null) { c.save(); c.globalAlpha *= 0.55 * (1 - sw); c.beginPath(); c.arc(0, 0, 23, -Math.PI / 2 - 1.5, -Math.PI / 2); c.strokeStyle = glowKey ? GLOWS[glowKey].core : wp.tier >= 1 ? WTIER[wp.tier].core : '#ffffff'; c.lineWidth = 8; c.lineCap = 'round'; c.stroke(); c.restore(); }
+    if (sw != null) { c.save(); c.globalAlpha *= 0.55 * (1 - sw); c.beginPath(); c.arc(0, 0, 23, -Math.PI / 2 - 1.5, -Math.PI / 2); c.strokeStyle = glowKey ? GLOWS[glowKey].core : wp.tier >= 1 ? WTIER[wp.tier].core : '#ffffff'; c.lineWidth = 8; c.lineCap = 'round'; c.stroke(); c.restore(); if (alive && !wp.broken) swingRibbon(c, wp, sw, o.t); }
     if (variant === 'mizrakli') { if (wskin === 'ejder') drawDragonGlaive(c, o.t); else drawSpear(c, wp, o.t, sw); } else if (wskin === 'tirpan') { c.save(); c.scale(0.82, 0.82); drawScythe(c, o.t); c.restore(); } else drawSword(c, wp, o.t, sw);
     weaponGlow(c, glowKey, [[0, -10], [0, -18], [0, -29]], o.t);
     hand(0, 0);
@@ -14315,7 +14482,53 @@ BOSS_FLAIR.forEach((fx, i) => {
   const base = BOSS_ART[i];
   BOSS_ART[i] = (c, o) => { fx.back?.(c, o); base(c, o); fx.front?.(c, o); };
 });
-BOSS_ART.push(drawIceQueen, drawSandKing, drawBoneKing); // dünya bossları: indeks 10, 11, 12
+
+// Şahmeran (kendi çizimimiz): yılanların kraliçesi. Altta halka halka zümrüt yılan gövdesi, üstte taçlı kadın gövdesi; iki yanında tıslayan yılanlar.
+function drawSahmeran(c, o) {
+  const t = o.t || 0, sw = o.swing, hiss = sw == null ? 0 : Math.sin(sw * Math.PI), sway = Math.sin(t * 1.8) * 1.6;
+  const scale = blend(c, -20, -6, 20, 16, '#5fd89a', '#1f7a4c', '#0f3a26');
+  glow(c, 0, 4, 34, '90,255,170', 0.25);
+  // halkalar
+  oval(c, 0, 12, 22, 7, OUT); oval(c, 0, 12, 20.6, 5.8, scale);
+  oval(c, -2, 6, 17, 6, OUT); oval(c, -2, 6, 15.6, 4.8, scale);
+  for (let i = -3; i <= 3; i++) { stroke(c, [[i * 5, 9], [i * 5 + 2, 15]], 'rgba(220,255,200,.35)', 0.8); stroke(c, [[i * 4 - 2, 3], [i * 4, 8]], 'rgba(220,255,200,.3)', 0.8); }
+  // kuyruk ucu
+  curve(c, [16, 10], [[24, 8, 26 + sway, 0], [27 + sway, -4, 24, -6], [24, -1, 18, 6]], scale, OUT, 1.2);
+  // yan yılanlar
+  for (const sd of [-1, 1]) {
+    const lift = (sd < 0 ? hiss : 0) * 6 + Math.sin(t * 3 + sd) * 1.5, bx = sd * 18, by = 4;
+    curve(c, [bx, by], [[bx + sd * 4, by - 10, bx + sd * 2, by - 18 - lift], [bx + sd * 6, by - 20 - lift, bx + sd * 9, by - 18 - lift], [bx + sd * 6, by - 14 - lift, bx + sd * 4, by - 8], [bx + sd * 6, by - 2, bx, by]], scale, OUT, 1.1);
+    oval(c, bx + sd * 8, by - 19 - lift, 4.2, 3, '#2f9a62', OUT);
+    oval(c, bx + sd * 9.4, by - 20 - lift, 1, 0.9, '#ffe14a', 0);
+    if (sd < 0 && hiss > 0.3 || Math.sin(t * 5 + sd) > 0.7) stroke(c, [[bx + sd * 12, by - 18 - lift], [bx + sd * 15, by - 17 - lift], [bx + sd * 16, by - 19 - lift]], '#e8323a', 0.9);
+  }
+  // gövde (üst)
+  curve(c, [-7, 2], [[-8, -10, -6, -18], [0, -21, 6, -18], [8, -10, 7, 2], [0, 4, -7, 2]], blend(c, 0, -20, 0, 2, '#e6f2d8', '#9ac89a'), OUT, 1.3);
+  // zümrüt göğüslük ve kemer
+  shape(c, [[-6, -16], [6, -16], [5, -10], [0, -8], [-5, -10]], blend(c, 0, -16, 0, -8, '#7affc0', '#1f8a5a'), OUT, 1);
+  box(c, -7, -3, 14, 3, 1.2, '#d9a93f', OUT); oval(c, 0, -1.6, 1.6, 1.6, '#5affb0', 0);
+  // kollar
+  limb(c, [[-6, -15], [-11 - hiss * 2, -8], [-13 - hiss * 4, -14 - hiss * 4]], '#cfe6c4', 2.6);
+  limb(c, [[6, -15], [12, -7], [15, -2]], '#cfe6c4', 2.6);
+  // asa
+  c.save(); c.translate(15, -2); c.rotate(sw == null ? -0.15 : -1 + 2.4 * easeOut(sw));
+  stroke(c, [[0, 10], [0, -26]], OUT, 3.2); stroke(c, [[0, 10], [0, -26]], '#6a4a2a', 1.8);
+  curve(c, [0, -26], [[-6, -30, -3, -36], [2, -38, 4, -32], [2, -30, 0, -26]], '#2f9a62', OUT, 1);
+  glow(c, 0, -31, 6, '90,255,170', 0.6); oval(c, 0.4, -31, 1.6, 1.6, '#c8ffe0', 0);
+  c.restore();
+  // baş ve saç
+  curve(c, [-7, -24], [[-10, -16, -9, -6], [-6, -10, -5, -18]], '#0e1a14', OUT, 1);
+  curve(c, [7, -24], [[10, -16, 9, -6], [6, -10, 5, -18]], '#0e1a14', OUT, 1);
+  oval(c, 0, -25, 6.4, 7, OUT); oval(c, 0, -25, 5.4, 6, blend(c, 0, -31, 0, -19, '#f2fae8', '#b8dab0'));
+  curve(c, [-6, -26], [[-6, -33, 0, -33], [6, -33, 6, -26], [3, -30, 0, -30], [-3, -30, -6, -26]], '#0e1a14', OUT, 1);
+  // taç
+  for (const [x, h] of [[-4, 4], [0, 6.4], [4, 4]]) shape(c, [[x - 2, -31], [x, -31 - h], [x + 2, -31]], blend(c, 0, -38, 0, -31, '#fff3b0', '#c08a1e'), OUT, 0.9);
+  box(c, -5.4, -32, 10.8, 2.2, 1, '#d9a93f', OUT); oval(c, 0, -31, 1.2, 1.2, '#5affb0', 0);
+  // yılan gözleri
+  for (const x of [-2.2, 2.2]) { glow(c, x, -25, 3, '255,230,80', 0.6); oval(c, x, -25, 1.4, 1, '#ffe14a', 0); stroke(c, [[x, -25.8], [x, -24.2]], '#1a1a0a', 0.6); }
+  stroke(c, [[-1.2, -21.6], [1.2, -21.6]], '#5a2a3a', 0.8);
+}
+BOSS_ART.push(drawIceQueen, drawSandKing, drawBoneKing, drawSahmeran); // dünya bossları: indeks 10, 11, 12, 13 (Şahmeran)
 
 
 // ---- Skill efektleri (her tür için: c, f, p; p 0'dan 1'e ilerler) ----
@@ -15163,7 +15376,7 @@ function biomeAt(x, y, k = 0.86) {
   return 'meadow';
 }
 // Meydan görünümleri (sırası ARENAS ile aynı)
-const WB_GLOW = ['255,120,60', '140,215,255', '255,200,90', '190,110,255', '255,110,40', '110,120,255', '255,50,60'];
+const WB_GLOW = ['255,120,60', '140,215,255', '255,200,90', '190,110,255', '255,110,40', '110,120,255', '255,50,60', '90,255,170'];
 const ARENA_THEMES = [
   { haze: '58,40,38',  rim: '#2c2024', floor: '#6a5a58', inner: '#54464a', glow: '255,90,40',  lines: ['rgba(255,128,60,.55)', 'rgba(255,214,130,.6)', 'rgba(255,140,70,.35)'], tiles: ['#8d7c76', '#7c6c68'], edge: 'rgba(25,14,14,.7)', gem: '#ffd28a', crack: 'rgba(22,10,10,.6)', ring: '#ff8a4a', disc: '#4a2c2c', torch: 'rgba(255,150,70,1)' },
   { haze: '200,225,245', rim: '#7ea8c8', floor: '#c6def0', inner: '#a9c9e2', glow: '140,215,255', lines: ['rgba(120,200,255,.6)', 'rgba(255,255,255,.75)', 'rgba(150,215,255,.4)'], tiles: ['#dcebf7', '#bfd8ec'], edge: 'rgba(40,80,120,.55)', gem: '#eafcff', crack: 'rgba(60,110,160,.5)', ring: '#9fdcff', disc: '#8fb8d8', torch: 'rgba(150,225,255,1)' },
@@ -15176,7 +15389,8 @@ ARENA_THEMES.push(
   { ...ARENA_THEMES[3], rim: '#10143a', floor: '#3a3e78', inner: '#2a2e5c', glow: '110,120,255', ring: '#7f88ff', disc: '#222657', torch: 'rgba(130,140,255,1)' },
   { ...ARENA_THEMES[0], rim: '#2a0608', floor: '#5a2428', inner: '#42181c', glow: '255,40,50', ring: '#ff3a46', disc: '#3a0e12', torch: 'rgba(255,70,80,1)' },
   { ...ARENA_THEMES[2], haze:'89,58,48', rim:'#3d2b2e', floor:'#82684e', inner:'#543c36', glow:'237,170,90', ring:'#e0ac71', disc:'#71523e' },
-  { ...ARENA_THEMES[3], haze:'41,71,63', rim:'#253a3a', floor:'#5a7b6d', inner:'#354f4a', glow:'119,217,175', ring:'#8aceaf', disc:'#36534b', torch:'rgba(140,231,190,1)' });
+  { ...ARENA_THEMES[3], haze:'41,71,63', rim:'#253a3a', floor:'#5a7b6d', inner:'#354f4a', glow:'119,217,175', ring:'#8aceaf', disc:'#36534b', torch:'rgba(140,231,190,1)' },
+  { ...ARENA_THEMES[3], haze:'24,60,40', rim:'#123020', floor:'#3e6a50', inner:'#24483a', glow:'90,255,170', ring:'#5affb0', disc:'#1a3a2a', torch:'rgba(90,255,170,1)' });
 function regionAt(x, y) {
   for (const T of TOWNS) if (townBox(x, y, T) < T.r) return T.name;
   if (inHub({ x, y }, 40)) return WAR_HUB.name;
@@ -17104,6 +17318,7 @@ function characterAppearance(g, m) {
     ...shownLook(g, m),
     gender: m?.gender || m?.look?.gender || 'm',
     equipmentArt: m?.gear ? equipmentArtOf(m) : 0,
+    shine: m?.gear ? gearShine(m) : 0,
     gloves: hide.gloves ? null : m?.gear?.gloves?.type || null,
     cape: hero && !hide.cape && Array.isArray(g.capes) ? capeWorn(g) : null,
     lead: Boolean(hero && !hide.cape && g.honorLead)
@@ -18118,7 +18333,7 @@ function boot(saved) {
     const stance = m.down ? { t: 0, walk: 0, moving: false, swing: null, look: look.look, fallen: true, weapon: look.weapon } : { ...pose(a, swing), ...look };
     // Vurulunca kısa süre kızarır
     if (m.down) drawHuman(ctx, m.role, stance);
-    else drawLit(ctx, m.role === 'buyucu' ? 172 : 140, '#ff2e2e', Math.max(zk ? zerkPulse() : 0, m.flash > 0 ? 0.6 * Math.min(1, m.flash / HURT_FLASH) : 0), c => drawHuman(c, m.role, stance));
+    else drawLit(ctx, m.role === 'buyucu' ? 172 : 140, '#ff2e2e', Math.max(zk ? zerkPulse() : 0, m.flash > 0 ? 0.6 * Math.min(1, m.flash / HURT_FLASH) : 0), c => drawHuman(c, m.role, { ...stance, lit: true }));
     ctx.restore();
     if (m.shield) {
       const breathe = calmMotion ? 0 : Math.sin(clock * 5) * 1.2;
@@ -21398,6 +21613,7 @@ function boot(saved) {
       const text = ok ? `Başarılı! Eşya artık +${plus}.` : guarded ? `Tutmadı. Koruma Tılsımı eşyayı korudu, +${from} kaldı.`
         : burned ? `Tutmadı ve eşya yandı.` : plus < from ? `Tutmadı ve eşya +${plus} seviyesine düştü.` : `Tutmadı. Eşya +${from} olarak kaldı.`;
       plusNote = { id: it.id, ok, text, at: dealtAt }; fgNote = { ok, text };
+      mascotSay(ok ? (plus >= 7 ? 'wow' : 'happy') : burned ? 'cry' : 'worry', ok ? (plus >= 7 ? `+${plus}! İnanılmaz! Herkes bunu konuşacak!` : `+${plus} oldu! Ocak bugün bizden yana.`) : burned ? 'Eşya yandı… Bir dahaki sefere Koruma Tılsımı kullan.' : 'Tutmadı. Sabır, ocak yarın daha cömert olabilir.');
       Music.play(ok ? 'forgeSuccess' : 'forgeFailure');
       if (ok && plus >= NOTICE_PLUS) {
         game.fx.push({ type: 'notice', text: plusNoticeText(game.heroName || 'Oyuncu', it), t: 7 });
@@ -24479,7 +24695,9 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), hm: int(v.hm, 0, 1e9, 0), cs: int(v.cs, 0, 10, 0), tr: v.tr === 1, em: int(v.em, 0, 12, 0), pb: readPb(v.pb), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    look.shine = int(v.sh, 0, 8, 0);
+    const dp = Array.isArray(v.dp) && v.dp.length === 3 && typeof v.dp[0] === 'string' ? { name: v.dp[0].slice(0, 40), dmg: num(v.dp[1], 0, 1e13, 0), t: num(v.dp[2], 0, 36000, 0) } : null;
+    return { dp, weapon: weaponFromWire(v.wv, int(v.lv, 1, 999, 1)), id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), hm: int(v.hm, 0, 1e9, 0), cs: int(v.cs, 0, 10, 0), tr: v.tr === 1, em: int(v.em, 0, 12, 0), pb: readPb(v.pb), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -25074,6 +25292,108 @@ function boot(saved) {
     arHud(); updateArena(true); keepFocus?.();
   });
 
+  // ---- Rehber maskot (KO'daki Seed/Misel gibi ama bizim): Kök Börü'ye kurt yavrusu Böke, Kızıl Kartal'a kartal yavrusu Çağrı ----
+  // Duygular: basic, happy, cry, angry, worry, proud, wow. Seviye, görev, savaş, ölüm, + basma gibi anlarda köşede çıkıp konuşur.
+  function drawMascot(c, sp, ex, t) {
+    c.save(); c.translate(50, 60);
+    const eagle = sp === 'kartal';
+    oval(c, 0, 30, 22, 5, 'rgba(0,0,0,.25)', 0);
+    const fur = eagle ? ['#b8854a', '#6a4422'] : ['#9aa8b8', '#4e5a6a'], belly = eagle ? '#f4e8d0' : '#e8eef4';
+    // gövde
+    oval(c, 0, 18, 15, 13, OUT); oval(c, 0, 18, 13.6, 11.6, blend(c, 0, 6, 0, 30, fur[0], fur[1]));
+    oval(c, 0, 20, 8, 8, belly, 0);
+    if (eagle) { for (const sd of [-1, 1]) { c.save(); c.translate(sd * 12, 14); c.rotate(sd * (ex === 'happy' ? -0.8 + Math.sin(t * 10) * 0.3 : 0.3)); oval(c, sd * 3, 4, 5, 9, OUT); oval(c, sd * 3, 4, 3.8, 7.8, fur[1], 0); c.restore(); } }
+    else { c.save(); c.translate(12, 22); c.rotate(-0.6 + Math.sin(t * (ex === 'happy' ? 14 : 3)) * 0.35); oval(c, 6, 0, 8, 3.6, OUT); oval(c, 6, 0, 7, 2.6, fur[0], 0); oval(c, 11, 0, 2.4, 2.2, '#fff', 0); c.restore(); }
+    // ayaklar
+    for (const x of [-6, 6]) oval(c, x, 30, 4.4, 2.6, eagle ? '#e8a83a' : fur[1], OUT);
+    // baş
+    oval(c, 0, -6, 21, 19, OUT); oval(c, 0, -6, 19.6, 17.6, blend(c, 0, -24, 0, 10, eagle ? '#f4ecdc' : fur[0], eagle ? '#d8c8a8' : fur[1]));
+    if (eagle) { tufts(c, [[-10, -22], [-4, -25], [2, -25.6], [8, -23], [12, -20]], 2.2, '#fffaf0', OUT, 1); }
+    else for (const sd of [-1, 1]) { shape(c, [[sd * 8, -20], [sd * 16, -32], [sd * 18, -14]], fur[0], OUT, 1.4); shape(c, [[sd * 10, -20], [sd * 15.4, -28], [sd * 16, -16]], '#f0b8b8', 0); }
+    if (!eagle) { oval(c, 0, 2, 9, 6.4, belly, 0); }
+    // gözler
+    const eye = (x) => {
+      if (ex === 'happy') { c.beginPath(); c.arc(x, -6, 3.6, Math.PI * 1.1, Math.PI * 1.9); c.strokeStyle = OUT; c.lineWidth = 2.2; c.stroke(); return; }
+      const r = ex === 'wow' ? 4.6 : 4;
+      oval(c, x, -6, r, r + 0.6, '#fff', OUT); oval(c, x + 0.6, -5.4, r * 0.62, r * 0.7, '#2a1a10', 0); oval(c, x - 0.6, -7, 1.2, 1.2, '#fff', 0);
+      if (ex === 'proud') { c.save(); c.beginPath(); c.rect(x - 6, -12, 12, 5); c.fillStyle = eagle ? '#e8dcc0' : fur[0]; c.fill(); c.restore(); stroke(c, [[x - 4.4, -7], [x + 4.4, -7]], OUT, 1.6); }
+    };
+    eye(-7); eye(7);
+    // kaşlar
+    if (ex === 'angry') { stroke(c, [[-11, -13], [-3, -10.4]], OUT, 2.4); stroke(c, [[11, -13], [3, -10.4]], OUT, 2.4); }
+    if (ex === 'worry' || ex === 'cry') { stroke(c, [[-10, -11], [-4, -13]], OUT, 2); stroke(c, [[10, -11], [4, -13]], OUT, 2); }
+    // burun / gaga ve ağız
+    if (eagle) { shape(c, [[-4, 0], [4, 0], [0, 7]], '#f2b83a', OUT, 1.2); if (ex === 'happy' || ex === 'wow' || ex === 'angry') shape(c, [[-3, 4], [3, 4], [0, 8]], '#c8682a', 0); }
+    else { oval(c, 0, 0, 2.6, 2, '#2a1a10', 0);
+      if (ex === 'happy') { c.beginPath(); c.arc(0, 2.4, 4.4, 0.15, Math.PI - 0.15); c.fillStyle = '#c8424a'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke(); }
+      else if (ex === 'cry' || ex === 'worry') { c.beginPath(); c.arc(0, 8, 3.6, Math.PI + 0.4, -0.4); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke(); }
+      else if (ex === 'wow') oval(c, 0, 6, 2.4, 3, '#5a1a1a', OUT);
+      else if (ex === 'angry') { stroke(c, [[-4, 5.4], [4, 5.4]], OUT, 1.6); shape(c, [[-3, 5.4], [-2, 7.4], [-1, 5.4]], '#fff', 0); shape(c, [[1, 5.4], [2, 7.4], [3, 5.4]], '#fff', 0); }
+      else { c.beginPath(); c.arc(-2, 3, 2, 0.2, Math.PI - 0.6); c.arc(2, 3, 2, 0.6, Math.PI - 0.2); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); } }
+    // yanaklar ve ekler
+    oval(c, -12, 0, 2.8, 1.8, 'rgba(255,120,120,.45)', 0); oval(c, 12, 0, 2.8, 1.8, 'rgba(255,120,120,.45)', 0);
+    if (ex === 'cry') for (const sd of [-1, 1]) { const q = (t * 1.6) % 1; oval(c, sd * 8, -1 + q * 10, 1.6, 2.4, '#8ad0ff', 0); }
+    if (ex === 'worry') { shape(c, [[16, -16], [19, -10], [16, -8], [13, -10]], '#8ad0ff', OUT, 0.8); }
+    if (ex === 'angry') { box(c, -18, -18, 36, 4, 2, '#c8322a', OUT); }
+    if (ex === 'happy') for (let i = 0; i < 5; i++) { const a = t * 2 + i * 1.3; star(c, Math.cos(a) * 30, -10 + Math.sin(a * 1.3) * 18, 2.2, 1, 4, ['#ffe08a', '#ff8ab0', '#8ad0ff', '#9aff8a', '#ffb070'][i]); }
+    if (ex === 'proud') star(c, 20, -22, 3, 1.2, 4, '#ffe08a');
+    if (ex === 'wow') { stroke(c, [[-24, -28], [-20, -22]], '#ffe08a', 2); stroke(c, [[24, -28], [20, -22]], '#ffe08a', 2); stroke(c, [[0, -34], [0, -28]], '#ffe08a', 2); }
+    c.restore();
+  }
+  const MASCOT = { bori: 'Böke', kartal: 'Çağrı' };
+  let mascotOn = true; try { mascotOn = localStorage.getItem('bozkir-rehber') !== '0'; } catch {}
+  const ms = { q: [], until: 0, lastAt: 0, ex: 'basic', seen: new WeakSet(), lowAt: 0, welcomed: false, xmasSaid: false, warSaid: false, img: null };
+  function mascotSay(ex, text, prio = 0) {
+    if (!mascotOn || loading || naming || !text) return;
+    if (ms.q.length >= 3) ms.q.shift();
+    ms.q.push({ ex, text, prio });
+    if (prio > 0 && performance.now() < ms.until) ms.until = 0;
+  }
+  function mascotTick() {
+    const W = $('mascot'), now = performance.now();
+    if (!mascotOn || loading || naming) { if (!W.hidden) W.hidden = true; return; }
+    if (!W.hidden && now > ms.until) W.hidden = true;
+    if (W.hidden && ms.q.length && now - ms.lastAt > 1200) {
+      const m = ms.q.shift(), sp = game.nation === 'kartal' ? 'kartal' : 'bori';
+      ms.ex = m.ex; ms.sp = sp; ms.lastAt = now; ms.until = now + Math.max(4200, m.text.length * 60);
+      $('mascot-name').textContent = MASCOT[sp] + (sp === 'kartal' ? ' · kartal yavrusu' : ' · kurt yavrusu');
+      $('mascot-text').textContent = m.text;
+      W.hidden = false;
+    }
+    if (!W.hidden) { const c = $('mascot-img').getContext('2d'); c.setTransform(1.68, 0, 0, 1.68, 0, 0); c.clearRect(0, 0, 100, 100); drawMascot(c, ms.sp, ms.ex, now / 1000); }
+  }
+  // Oyundaki olaylardan tepkiler
+  function mascotScan() {
+    if (!mascotOn || loading || naming) return;
+    const h = game.members[0], me = game.heroName || 'yolcu';
+    if (!ms.welcomed) { ms.welcomed = true; mascotSay('happy', `Hoş geldin ${me}! Bugün neler var merak ediyorsan menüden 📅 Takvim'e bak. Ben hep buradayım!`); }
+    for (const f of game.fx) {
+      if (ms.seen.has(f)) continue; ms.seen.add(f);
+      const tx = f.text || '';
+      if (f.type === 'levelup') mascotSay('happy', `Seviye ${game.level}! Harikasın ${me}! Stat ve skil puanlarını dağıtmayı unutma.`, 1);
+      else if (f.type !== 'banner' && f.type !== 'notice') continue;
+      else if (/Görev (tamamlandı|ödülü)/.test(tx)) mascotSay('happy', 'Görev tamam! Ödülünü almayı unutma, sıradaki görev seni bekliyor.');
+      else if (/^Savaş Diyarı · PvP Açık/.test(tx) && !ms.warSaid) { ms.warSaid = true; mascotSay('angry', 'Dikkat! Savaş Diyarı’ndayız. Düşman ulus sana her an saldırabilir. Sıkışırsan 📯 Yardım çağır!', 1); }
+      else if (/öldürüldü!/.test(tx)) mascotSay('proud', 'Hah! Gördün mü? Bozkırın en iyisi sensin!');
+      else if (/seni öldürdü/.test(tx)) mascotSay('cry', 'Of be… Canın sağ olsun. Daha iyi eşyayla döner, hesabını sorarız!', 1);
+      else if (/Boss geldi|belirdi/.test(tx)) mascotSay('wow', 'Bir boss belirdi! Yalnız gitme, parti kurmak iyi olur.');
+      else if (/Mal satıldı/.test(tx)) mascotSay('proud', 'Kervan yerine ulaştı! Ceplerimiz doldu!');
+      else if (/yağmalandı|haydutlara gitti/.test(tx)) mascotSay('cry', 'Malımızı kaptırdık… Bir dahaki sefere yanına bir arkadaş al.', 1);
+      else if (/pusu kurdu/.test(tx)) mascotSay('angry', 'Haydutlar! Malı koru, kaçma!');
+      else if (/ulusuna katıldın/.test(tx)) mascotSay('proud', `${NATIONS[game.nation]?.name || 'Ulusun'} seni bağrına bastı! Birlikte güçlüyüz.`);
+      else if (/ZİNCİR 4|KOMBO!/.test(tx)) mascotSay('wow', 'Vay! Ne kombo ama!');
+    }
+    if (!h.down && h.hp < maxHp(game, h) * 0.22 && game.mobs.some(m => m.aggro === h.id) && performance.now() - ms.lowAt > 45000) { ms.lowAt = performance.now(); mascotSay('worry', 'Canın çok azaldı! İksir iç ya da geri çekil!', 1); }
+    if (h.down > 0 && !ms.deadSaid) { ms.deadSaid = true; if (!game.lastKiller || Date.now() - game.lastKiller.at > 5000) mascotSay('cry', 'Düştün… Ama bozkır kurdu yenilse de pes etmez. Kalk!', 1); }
+    if (!h.down) ms.deadSaid = false;
+    if (xmasOn() && !ms.xmasSaid && inTown(h)) { ms.xmasSaid = true; mascotSay('happy', 'Şehirde Ayaz Ata var! Yanına git, sana her gün hediye veriyor 🎁'); }
+  }
+  $('mascot-x').addEventListener('click', () => { ms.until = 0; ms.q = []; $('mascot').hidden = true; });
+  const guideBtn = () => { $('guide-toggle').textContent = mascotOn ? 'Rehber: Açık' : 'Rehber: Kapalı'; $('guide-toggle').setAttribute('aria-pressed', String(mascotOn)); };
+  $('guide-toggle').addEventListener('click', () => { mascotOn = !mascotOn; try { localStorage.setItem('bozkir-rehber', mascotOn ? '1' : '0'); } catch {} guideBtn(); if (!mascotOn) { ms.q = []; $('mascot').hidden = true; } else mascotSay('happy', 'Yine buradayım!'); });
+  guideBtn();
+  setInterval(() => { mascotScan(); mascotTick(); }, 250);
+
   // ---- Alım Tezgahı ----
   const bo = { tab: 'list', open: [], mine: {}, unsub: null, mineUnsub: null, busy: new Set(), form: { type: 'kilic', ra: 2, pl: 0, price: 50000 } };
   const BO_TYPES = Object.entries(ITEM_TYPES).filter(([, d]) => d.slot !== 'gloves');
@@ -25490,6 +25810,48 @@ function boot(saved) {
   });
   addEventListener('keydown', e => { if (e.code === 'Escape' && !$('caravan-win').hidden) { $('caravan-win').hidden = true; $('caravan-open').setAttribute('aria-pressed', 'false'); } });
   setInterval(() => updateCaravan(false), 500);
+  // ---- Hasar ölçer ekranı: boss savaşında sağda; boss ölünce 15 sn "Hasar Raporu" olarak kalır ----
+  let dpsHideId = null, dpsSig = '';
+  function dpsWire() {
+    const d = game.dps, h = game.members[0];
+    if (!d || d.end || d.world || game.rift?.zi || !h) return 0;
+    return [d.name.slice(0, 40), Math.round(d.by[h.id] || 0), Math.round(d.t)];
+  }
+  const shortN = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' Mr' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mn' : n >= 1e4 ? (n / 1e3).toFixed(1).replace('.', ',') + ' B' : fmt(n);
+  function dpsRows(d) {
+    const rows = [];
+    for (const [k, dmg] of Object.entries(d.by)) {
+      const key = +k, m = game.members.find(x => x.id === key);
+      if (m) { rows.push({ name: memberLabel(m), role: m.role, dmg, me: m === game.members[0], dps: dmg / Math.max(1, d.t) }); continue; }
+      const p = net.peers.find(x => coopProxyIdUi(x.pid) === key);
+      rows.push({ name: p ? p.name : 'Parti üyesi', role: p?.role || d.roles[k] || 'savasci', dmg, dps: dmg / Math.max(1, d.t) });
+    }
+    if (d.world) {
+      // Dünya bossu: diğer oyuncuların toplamı sunucudan (ilk 5); kendi hasarın canlı
+      for (const e of net.wbTop) if (!e.me) rows.push({ name: e.name, role: null, dmg: e.dmg, dps: null });
+    } else if (!game.rift?.zi && game.party) {
+      for (const p of net.peers) if (p.pt === game.party.id && p.dp && p.dp.name === d.name && p.dp.dmg > 0) rows.push({ name: p.name, role: p.role, dmg: p.dp.dmg, dps: p.dp.dmg / Math.max(1, p.dp.t) });
+    }
+    return rows.sort((a, b) => b.dmg - a.dmg).slice(0, 8);
+  }
+  function updateDps() {
+    const W = $('dps-win'), d = game.dps;
+    if (!d || loading || naming || dpsHideId === d.id || !Object.keys(d.by).length) { if (!W.hidden) W.hidden = true; dpsSig = ''; return; }
+    const rows = dpsRows(d), total = rows.reduce((a, r) => a + r.dmg, 0) || 1, top = rows[0]?.dmg || 1;
+    const mine = rows.filter(r => r.dps != null).reduce((a, r) => a + r.dps, 0);
+    let html = `<div class="dh"><b>${d.end ? '📜 Hasar Raporu · ' : '⚔ '}${esc(d.name)}</b><span>${mmss(d.t)}</span><button type="button" class="dx" data-dps-x aria-label="Hasar ölçeri kapat">✕</button></div>`;
+    if (d.end && rows[0]) html += `<div class="mvp">👑 En çok vuran: ${esc(rows[0].name)}${d.won ? '' : ' · boss kaçtı'}</div>`;
+    html += rows.map((r, i) => {
+      const c = r.role && ROLES[r.role] ? ROLES[r.role].color : '#9a8f80';
+      return `<div class="dr${r.me ? ' me' : ''}" style="--c:${c}"><i style="width:${(r.dmg / top * 100).toFixed(1)}%"></i><em><b>${i + 1}. ${esc(r.name)}</b><small>${shortN(r.dmg)}${r.dps != null ? ' · ' + shortN(r.dps) + '/sn' : ''} · %${Math.round(r.dmg / total * 100)}</small></em></div>`;
+    }).join('');
+    html += `<div class="df"><span>Toplam ${shortN(total)}</span><span>${mine ? 'Takım ' + shortN(mine) + '/sn' : ''}</span></div>`;
+    if (html !== dpsSig) { dpsSig = html; W.innerHTML = html; }
+    W.classList.toggle('end', !!d.end); W.hidden = false;
+  }
+  const coopProxyIdUi = pid => { let h = 0; for (const ch of String(pid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return -(1e6 + h % 1e6); };
+  $('dps-win').addEventListener('click', e => { if (e.target.closest('[data-dps-x]') && game.dps) { dpsHideId = game.dps.id; updateDps(); } });
+  setInterval(updateDps, 250);
   addEventListener('keydown', e => { if (e.code === 'Escape' && !$('arena-win').hidden) { $('arena-win').hidden = true; $('arena-open').setAttribute('aria-pressed', 'false'); } });
   $('arena-open').addEventListener('click', () => { const P = $('arena-win'); P.hidden = !P.hidden; $('arena-open').setAttribute('aria-pressed', String(!P.hidden)); updateArena(true); });
   $('arena-win').addEventListener('click', e => {
@@ -25650,7 +26012,7 @@ function boot(saved) {
   function botPeer(b) {
     const g = b.g, h = g.members[0], look = shownLook(g, h);
     const v = { pid: g.pid, zi: g.rift?.zi || g.arena?.zi || '', n: g.heroName, x: Math.round(h.x), y: Math.round(h.y), lv: g.level, na: g.nation || '', r: h.role, sx: h.gender,
-      ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h),
+      ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), sh: gearShine(h), wv: weaponWire(h.gear.weapon), dp: dpsWire(),
       d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(g) ? 1 : 0, zk: 0, sp: 0, ti: '', pt: '', hp: Math.round(100 * teamHp(g).hp / Math.max(1, teamHp(g).max)), hm: Math.round(teamHp(g).max), cs: h.casting ? Math.max(1, Math.round(10 * (1 - h.casting.t / h.casting.max))) : 0, bs: [], aq: g.arQ && !g.arena ? g.arQ.gs : 0, ar: g.ar ? g.ar.r : 0 };
     b.peer = readPeer({ peer: b.id, presence: v, updatedAt: Date.now() });
     return b.peer;
@@ -25834,7 +26196,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, zi: game.rift?.zi || game.arena?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level, na: game.nation || '',
-      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), pb: pbMine && (!game.party || game.party.id === game.pid) ? pbMine : null, tr: game.trade ? 1 : 0, em: game.emote && game.emote.until > Date.now() ? game.emote.i : 0, hm: Math.round(teamHp(game).max), cs: h.casting ? Math.max(1, Math.round(10 * (1 - h.casting.t / h.casting.max))) : 0, bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
+      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), sh: gearShine(h), wv: weaponWire(h.gear.weapon), dp: dpsWire(), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), pb: pbMine && (!game.party || game.party.id === game.pid) ? pbMine : null, tr: game.trade ? 1 : 0, em: game.emote && game.emote.until > Date.now() ? game.emote.i : 0, hm: Math.round(teamHp(game).max), cs: h.casting ? Math.max(1, Math.round(10 * (1 - h.casting.t / h.casting.max))) : 0, bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -26347,7 +26709,7 @@ function boot(saved) {
     ctx.save(); ctx.translate(s.x,s.y-HERO_GROUND_OFFSET-(transformed ? 16+Math.sin(hoverTime*3)*3.5 : 0));
     if (p.down) { ctx.globalAlpha = 0.55; ctx.translate(0, 9); ctx.rotate(-Math.PI / 2 * s.face); }
     ctx.scale(s.face * HERO_SCALE * (zk ? 1.1 : 1), HERO_SCALE * (zk ? 1.1 : 1));
-    drawLit(ctx, p.role === 'buyucu' ? 172 : 140, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down }));
+    drawLit(ctx, p.role === 'buyucu' ? 172 : 140, '#ff2e2e', zk ? zerkPulse() : 0, c => drawHuman(c, p.role || 'savasci', { ...pose(s, null), look: net.monthLead?.pid === p.pid ? { ...p.look, lead: true } : p.look, fallen: p.down, weapon: p.weapon, lit: true }));
     ctx.restore();
     const name = (p.na ? (NATIONS[p.na].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + appearance.mark + (p.tr ? '📦 ' : '') + p.name + ' · Sv ' + p.lv;
     if (activeTarget) {
