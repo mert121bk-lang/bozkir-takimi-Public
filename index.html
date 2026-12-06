@@ -198,6 +198,7 @@ html.touch.frame-left #hud-tog i{font-style:normal;color:#d9b87d}
 html.touch.frame-left #chat.chat,html.fs.touch.frame-left #chat.chat{left:calc(max(8px,env(safe-area-inset-left,0px)) + 100px)!important;top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 html.touch.frame-left #first-guide{left:calc(max(6px,env(safe-area-inset-left,0px)) + 222px)!important;right:auto!important;transform:none!important;width:min(300px,calc(100vw - 222px - 200px))!important}
 html.touch.frame-left.hud-min #hud > #boss,html.touch.frame-left.hud-min #hud > #ev-line,html.touch.frame-left.hud-min #hud > .dev-row{display:none!important}
+@media (orientation:portrait){html.touch.frame-left.hud-min #hud > #boss:not([hidden]){display:block!important}html.touch.frame-left #hud{flex-direction:column}html.touch.frame-left #hud > #boss{order:-1}}
 
 #nation-pick{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,6,12,.72);padding:16px}
 #nation-pick .np-card{max-width:620px;width:100%;background:linear-gradient(#22202c,#14121a);border:1px solid #8a7a5a;border-radius:10px;padding:20px;color:#efe6d2;box-shadow:0 20px 60px #000c}
@@ -327,6 +328,18 @@ html.touch.frame-left.hud-min #hud > #boss,html.touch.frame-left.hud-min #hud > 
 .ar-tier{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:6px 8px;border-bottom:1px solid #ffffff0e;font-size:12.5px}
 .ar-tier b{color:#ffd58a}
 body.in-arena .dev-row,body.in-arena #ev-line,body.in-arena #boss{display:none!important}
+#target-card-insp{margin-top:6px;width:100%;padding:6px 8px;border-radius:8px;border:1px solid #c9a35a;background:rgba(201,163,90,.18);color:#f3e3c2;font:700 12px var(--body);cursor:pointer;pointer-events:auto}
+#target-card-insp[hidden],#insp-win[hidden]{display:none!important}
+#insp-win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border-radius:16px;border:1px solid #c9a35a;background:linear-gradient(#262333f5,#16141df5);color:#ecdfd1;font:14px/1.4 var(--body);box-shadow:0 20px 60px #000c}
+#insp-win .ar-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:9px;border:1px solid #ffffff22;background:#0005;color:#f3e3d0;cursor:pointer}
+#insp-win h3{margin:0 40px 2px 0;font:700 19px var(--display);color:#ffd58a}
+#insp-win .ins-meta{color:#b9a99a;font-size:12.5px;margin-bottom:10px}
+#insp-win .ins-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:10px;border:1px solid transparent}
+#insp-win .ins-row:nth-of-type(odd){background:#ffffff07}
+#insp-win .ins-row img{width:44px;height:44px;border-radius:9px;border:2px solid var(--r);background:#0006}
+#insp-win .ins-row b{display:block;color:var(--r);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#insp-win .ins-row small{display:block;color:#cbbfb0;font-size:11.5px;line-height:1.35}
+#insp-win .ins-wait{color:#b9a99a;text-align:center;padding:20px 0}
 #ar-hud{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:46;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#120e14e6;border:1px solid #c8794a;color:#f3e6d6;font:13px/1.25 system-ui,sans-serif;max-width:calc(100vw - 16px);box-shadow:0 6px 20px #0008}
 .arh-side{display:grid;gap:2px;width:min(150px,27vw);min-width:0}.arh-side b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.arh-side small{color:#c9b8a8;font-size:11px}
 .arh-side i{display:block;height:8px;border-radius:4px;background:#000a;overflow:hidden}.arh-side em{display:block;height:100%;background:#7fd06a;transition:width .2s}
@@ -2093,7 +2106,9 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <div id="target-card-hp" role="progressbar" aria-label="Can"><i></i></div>
     <small id="target-card-meta"></small>
     <div id="target-card-status" hidden></div>
+    <button type="button" id="target-card-insp" hidden>Eşyalarına bak</button>
   </section>
+  <div id="insp-win" hidden role="dialog" aria-label="Oyuncunun eşyaları"><button type="button" class="ar-x" id="insp-x" aria-label="Kapat">✕</button><div id="insp-body"></div></div>
   <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, hedef seçmek için canavara tıkla."></canvas>
 
   <div id="quest-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6a1;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(320px,calc(100vw - 24px))"><div id="quest-body"></div></div>
@@ -2500,6 +2515,9 @@ const SPAWN = { x: TOWN.x, y: TOWN.y + 70 };
 const spawnOf = e => { const T = townOf(e); return { x: T.x, y: T.y + 70 }; };
 // Dirilme ve şehre dönüş: 60. seviyenin altındakiler Ötüken'e (1-60 diyarı), üstündekiler en yakın şehre döner
 const homeSpawn = (g, e) => g.level < 60 ? spawnOf(TOWN2) : spawnOf(e);
+// Savaş Diyarı'nda ölen, diyarın ortasındaki güvenli Savaş Merkezi'nde dirilir (ulusuna göre merkezin bir yanında)
+const deathSpawn = (g, e) => !g.rift && !g.arena && g.level >= WAR_LEVEL && pvpWar(e.x, e.y)
+  ? { x: WAR_HUB.x + (g.nation === 'kartal' ? 90 : -90), y: WAR_HUB.y + 110 } : homeSpawn(g, e);
 // Savaş Merkezi: Savaş Diyarı'nın tam ortasında, iki şehre eşit uzaklıkta güvenli ordugâh. Depocu, tüccar, iksirci, tamirci ve ışınlayıcı vardır;
 // ocak açılmaz, + basılmaz, düello olmaz, canavar giremez.
 const WAR_HUB = { x: MID_X, y: TOWN.y, r: 470, name: 'Savaş Merkezi' };
@@ -8359,7 +8377,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
     if (m.down) {
       m.down = Math.max(0, m.down - dt);
       if (!m.down) {
-        const at = i === 0 ? homeSpawn(g, h) : h;
+        const at = i === 0 ? deathSpawn(g, h) : h;
         m.x = at.x; m.y = at.y;
         m.hp = Math.round(maxHp(g, m) * (i === 0 ? 1 : 0.6));
         m.mp = Math.round(maxMp(g, m) * (i === 0 ? 1 : 0.6));
@@ -8462,6 +8480,21 @@ function beginDuel(g, from) {
 // Ağdan gelen düello mesajı. from: gönderenin oyuncu bilgisi (ağ katmanı kimliği bağlantıdan alır, mesajdan değil)
 function pvpMessage(g, from, d) {
   if (!d || typeof d !== 'object' || d.to !== g.pid || !from || from.pid === g.pid) return;
+  // Eşya bakma: biri üzerindeki eşyaları sorar, oyun giydiği eşyaları yollar (kişi başı 3 saniyede bir)
+  if (d.t === 'iq') {
+    g.inspT ||= {}; const now = Date.now(); if (now - (g.inspT[from.pid] || 0) < 3000) return; g.inspT[from.pid] = now;
+    const m = g.members[0], gear = {};
+    for (const [slot, it] of Object.entries(m.gear || {})) if (it) gear[slot] = JSON.parse(JSON.stringify(it));
+    g.out.push({ t: 'ia', to: from.pid, gear, role: m.role, lv: g.level });
+    return;
+  }
+  if (d.t === 'ia') {
+    if (g.inspectAsk?.pid !== from.pid) return;
+    const gear = {};
+    for (const [slot, raw] of Object.entries(d.gear && typeof d.gear === 'object' ? d.gear : {}).slice(0, 16)) { const it = cleanItem(raw); if (it && typeof slot === 'string' && slot.length <= 12) gear[slot] = it; }
+    g.inspect = { pid: from.pid, name: from.name, lv: int(d.lv, 1, 999, from.lv || 1), role: Object.hasOwn(ROLES, d.role) ? d.role : 'savasci', gear, at: Date.now() };
+    return;
+  }
   const h = g.members[0], du = g.duel, live = du && du.pid === from.pid && du.phase !== 'over';
   if (samePvpParty(g, from)) {
     if (live) endDuel(g, 'draw', true, false);
@@ -18322,8 +18355,16 @@ function boot(saved) {
       const cw = Math.max(160, left - 8 - sx0);
       chat = { x: sx0, y: sy0 - 8 - 64, w: cw, h: 64 };
     } else {
-      sx0 = Math.max(8, Math.round((w - n * step) / 2)); sy0 = top - 8 - 40;
-      chat = { x: 8, y: sy0 - 8 - 58, w: w - 16, h: 58 };
+      // dikey: menü simgeleri sağ kenarda dikey sütun (haritanın altında), Oto/Zerk/Kaçış joystick'in üstünde,
+      // küçük sohbet onların üstünde (simge sütununa değmez)
+      const M = mapRect(w), colX = w - 8 - safeRight() - iconS, colY = M.y + M.h + 50, accY = h - 40 - 116 - 10 - 40;
+      const icons = BAR_ICONS.map((_, i) => ({ x: colX, y: colY + i * 42, s: iconS }));
+      const acts = [0, 1, 2].map(i => ({ x: 14 + i * 44, y: accY, s: 40 }));
+      chat = { x: 8, y: accY - 8 - 58, w: colX - 8 - 8, h: 58 };
+      const rect = { x: left, y: top, w: w - left, h: h - top };
+      const rect2 = { x: colX - 3, y: colY - 3, w: iconS + 6, h: BAR_ICONS.length * 42 + 2 };
+      const exp = { x: 8, y: h - 12, w: w - 16, h: 10 };
+      return { size, phone: true, land, radial: true, slots, rect, rect2, pager, icons, acts, chat, info: null, exp, main: { cx, cy, r: R0 }, k, ringR: r3 + size / 2 + 6 };
     }
     const icons = BAR_ICONS.map((_, i) => ({ x: sx0 + i * step, y: sy0 + 2, s: iconS }));
     const acts = [0, 1, 2].map(i => ({ x: sx0 + (BAR_ICONS.length + i) * step, y: sy0, s: 40 }));
@@ -18639,6 +18680,7 @@ function boot(saved) {
     if (sig === cardSignature) return;
     cardSignature = sig;
     targetCard.toggleAttribute('data-player', type !== 'mob');
+    $('target-card-insp').hidden = type !== 'peer';
     $('target-card-kind').src = targetBadge(glyph, glyph, color);
     $('target-card-name').textContent = name;
     $('target-card-meta').textContent = `Sv ${level} · ${kind} · Can %${percent}`;
@@ -18658,6 +18700,38 @@ function boot(saved) {
     }
     row.hidden = statuses.length === 0;
   }
+
+  // ---- Oyuncunun eşyalarına bakma: sağ tık (bilgisayar) ya da hedef kartındaki düğme (telefon) ----
+  let inspSig = '';
+  function inspectPeer(peer) {
+    if (!peer?.pid) return;
+    game.inspect = null; game.inspectAsk = { pid: peer.pid, name: peer.name, lv: peer.lv, role: peer.role, at: Date.now() };
+    game.out.push({ t: 'iq', to: peer.pid });
+    inspSig = ''; $('insp-win').hidden = false; updateInspect();
+  }
+  const INSP_ORDER = Object.keys(SLOTS);
+  function updateInspect() {
+    const W = $('insp-win'); if (W.hidden) return;
+    const A = game.inspectAsk, I = game.inspect && game.inspect.pid === A?.pid ? game.inspect : null;
+    const sig = JSON.stringify([A?.pid, I?.at, A && Math.floor((Date.now() - A.at) / 1000) > 5]);
+    if (sig === inspSig) return; inspSig = sig;
+    if (!A) { W.hidden = true; return; }
+    const role = ROLES[(I || A).role] || ROLES.savasci;
+    let html = `<h3>${esc(A.name || 'Oyuncu')}</h3><div class="ins-meta">Sv ${(I || A).lv || '?'} · ${role.name}${net.gmPids?.has(A.pid) ? ' · ‹Game Master›' : ''}</div>`;
+    if (!I) html += `<p class="ins-wait">${Date.now() - A.at > 5000 ? 'Oyuncu cevap vermedi. Uzaklaşmış ya da bağlantısı kopmuş olabilir.' : 'Eşyalar yükleniyor…'}</p>`;
+    else {
+      const slots = Object.keys(I.gear).sort((a, b) => (INSP_ORDER.indexOf(a) + 99) % 99 - (INSP_ORDER.indexOf(b) + 99) % 99);
+      if (!slots.length) html += '<p class="ins-wait">Üzerinde eşya yok.</p>';
+      for (const slot of slots) {
+        const it = I.gear[slot], R = RARITIES[it.rarity] || RARITIES[0];
+        html += `<div class="ins-row" style="--r:${R.color}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt=""><div><b>${esc(itemName(it))}</b><small>${SLOTS[slot] || ''} · ${R.name} · Seviye ${it.level}</small><small>${bonusText(it)}</small>${linesOf(it).map(l => `<small>${lineHTML(l)}</small>`).join('')}</div></div>`;
+      }
+    }
+    $('insp-body').innerHTML = html;
+  }
+  $('insp-x').addEventListener('click', () => { $('insp-win').hidden = true; game.inspectAsk = null; });
+  $('target-card-insp').addEventListener('click', () => { const p = cardSelection?.type === 'peer' && net.peers.find(x => x.id === cardSelection.id); if (p) inspectPeer(p); });
+  setInterval(() => { if (!$('insp-win').hidden) { inspSig = inspSig; updateInspect(); } }, 400);
   let hudFrameBottomPx = -1;
   function drawHud(w, h) {
     updateTargetCard();
@@ -18758,11 +18832,13 @@ function boot(saved) {
         buffLast = list.filter(b => !b.ghost).map(b => ({ ...b }));
         for (const [k, g] of Object.entries(buffGhost)) { if (nowG > g.until || cur.has(k)) delete buffGhost[k]; else list.push({ ...g, ghost: Math.max(0, (g.until - nowG) / 1600) }); } }
       buffRects = [];
+      const under = F.left && map.x - (x0 + fw + 8) < 130;   // dar ekran (telefon dikey): buflar çerçevenin altında yatay sıra
+      const side = F.left && !under;
       const sz = F.left ? 22 : big ? 26 : 22, step = sz + 5, rowH = sz + 14;
-      const buffX = F.left ? x0 + fw + 8 : x0 + 3;
-      const rowWidth = F.left ? map.x - buffX - 8 : fw - 4;
+      const buffX = side ? x0 + fw + 8 : x0 + 3;
+      const rowWidth = side ? map.x - buffX - 8 : under ? map.x - buffX - 8 : fw - 4;
       const perRow = Math.max(1, Math.floor((rowWidth + 5) / step));
-      const top0 = F.left ? y0 + 4 : hudFrameBottom + 8;
+      const top0 = side ? y0 + 4 : hudFrameBottom + (under ? 6 : 8);
       list.forEach((bf, n) => {
         const col = n % perRow, row = Math.floor(n / perRow), bx2 = buffX + col * step, by2 = top0 + row * rowH, frac = bf.max ? Math.max(0, Math.min(1, bf.t / bf.max)) : 1;
         ctx.save(); if (bf.ghost !== undefined) ctx.globalAlpha = 0.25 + 0.5 * bf.ghost * (0.6 + 0.4 * Math.sin(clock * 14));
@@ -18776,7 +18852,7 @@ function boot(saved) {
         ctx.restore();
         buffRects.push({ key: bf.key, x: bx2, y: by2, w: sz, h: sz + (bf.max ? (F.left ? 11 : big ? 13 : 11) : 0), lines: [bf.name, bf.info, bf.medal ? `Yenilenmeye kalan: ${clockText(bf.t)} (her gece 00:00)` : bf.max ? `Kalan: ${clockText(bf.t)}${inTown(game.members[0]) && game.effects[bf.key.slice(1)] !== undefined ? ' (şehirdeyken süre durur)' : ''}` : 'Hazır'] });
       });
-      if (list.length && !F.left) hudFrameBottom = top0 + Math.ceil(list.length / perRow) * rowH - 2;
+      if (list.length && !side) hudFrameBottom = top0 + Math.ceil(list.length / perRow) * rowH - 2;
     }
     { const fl = frameLeftTouch() && w <= 760, fb = Math.round(hudFrameBottom), R = document.documentElement;
       if (R.classList.contains('frame-left') !== fl) R.classList.toggle('frame-left', fl);
@@ -21402,13 +21478,22 @@ function boot(saved) {
       ${ch ? `<div class="deal"><span><b>${esc(ch.name)}</b><small>${esc(ch.text)}</small><small>Hedef: ${ch.info} (${Math.min(Math.floor(ch.val(g)), ch.need)}/${ch.need}) · ödül: ${stepText(ch.rew)}</small></span><button type="button" data-story-claim${ch.val(g) >= ch.need ? '' : ' disabled'}>Tamamla</button></div>` : '<small style="display:block;color:#8dffc8">Hikâyenin sonuna geldin. Yeni bölümler yakında.</small>'}`;
   }
 
-  // Görev sekmesi: telefonda yan tutunca görev / olay / dev yazılarını gizler-gösterir (tercih hatırlanır)
-  { const R = document.documentElement; let min = false; try { min = localStorage.getItem('bozkir-hud-min') === '1'; } catch {}
+  // Görev sekmesi: telefonda görev / olay / dev yazılarını gizler-gösterir. Yatayda hepsini, dikeyde ana görev kalır,
+  // olay ve dev yazıları gizlenir. Tercih yön başına hatırlanır (dikeyde ilk açılışta kapalı).
+  { const R = document.documentElement, port = () => innerHeight > innerWidth, keyOf = () => port() ? 'bozkir-hud-min-p' : 'bozkir-hud-min';
+    const getMin = () => { try { const v = localStorage.getItem(keyOf()); return v === null ? port() : v === '1'; } catch { return port(); } };
+    let min = getMin(), lastPort = port();
     const paint = () => { R.classList.toggle('hud-min', min); $('hud-tog').setAttribute('aria-expanded', String(!min)); $('hud-tog').querySelector('i').textContent = min ? '▾' : '▴'; };
     paint();
-    $('hud-tog').addEventListener('click', e => { e.stopPropagation(); min = !min; try { localStorage.setItem('bozkir-hud-min', min ? '1' : '0'); } catch {} paint(); });
-    setInterval(() => { const n = ['boss', 'ev-line'].filter(id => { const el = $(id); return el && !el.hidden && el.textContent.trim(); }).length + (document.querySelector('#hud .dev-row') && $('dev').textContent.trim() && getComputedStyle(document.querySelector('#hud .dev-row')).display !== 'none' ? 1 : 0);
-      const t = n ? String(n) : ''; if ($('hud-tog-n').textContent !== t) $('hud-tog-n').textContent = t; }, 700); }
+    $('hud-tog').addEventListener('click', e => { e.stopPropagation(); min = !min; try { localStorage.setItem(keyOf(), min ? '1' : '0'); } catch {} paint(); });
+    setInterval(() => {
+      if (port() !== lastPort) { lastPort = port(); min = getMin(); paint(); }
+      const vis = el => el && !el.hidden && el.textContent.trim();
+      const dev = document.querySelector('#hud .dev-row');
+      const n = (port() ? 0 : (vis($('boss')) ? 1 : 0)) + (vis($('ev-line')) ? 1 : 0) + (dev && !dev.hidden && $('dev').textContent.trim() ? 1 : 0);
+      const t = n ? String(n) : ''; if ($('hud-tog-n').textContent !== t) $('hud-tog-n').textContent = t;
+      const lb = $('hud-tog').querySelector('span'), want = port() ? '📜 Diğer' : '📜 Görevler'; if (lb.textContent !== want) lb.textContent = want;
+    }, 700); }
   $('ev-line').addEventListener('click', () => { const ev = game.ev; if (ev && !ev.done) moveTo(game, ev.x, ev.y + 90); });
   $('boss').addEventListener('click', () => { const st = mqStep(game), t = st && mqTarget(st); if (t) moveTo(game, t.x, t.y); else if (st) { const q = mqEnsure(game); if (q.seen >= q.i) q.seen = q.i - 1; } });
   $('adv-open').addEventListener('click', () => { const p = $('adv-panel'); p.hidden = !p.hidden; if (!p.hidden) for (const id of ['quest-panel', 'honor-panel', 'backup-panel', 'ach-panel', 'book-panel', 'rift-panel', 'guild-panel']) $(id).hidden = true; updateAdv(true); });
@@ -22141,6 +22226,10 @@ function boot(saved) {
     if (e.pointerType !== 'touch' && e.button !== 0) {
       if (e.button === 2 && aimingSkillSlot >= 0) { aimingSkillSlot = -1; aimTouchConfirm = false; return; }
       if (e.button === 2 && !bigMap && npc) openNpc(npc, false);
+      else if (e.button === 2 && !bigMap && !game.rift) {
+        const pr = net.peers.map(o => ({ o, s: net.seen.get(o.id) })).filter(v => v.s && hitDistance(v.s) <= reach + 9).sort((a, b) => hitDistance(a.s) - hitDistance(b.s))[0];
+        if (pr) { cardSelection = { type: 'peer', id: pr.o.id }; inspectPeer(pr.o); }
+      }
       return;
     }
     // Şeref madalyasına dokunmak bilgisini açar / kapatır (yürüme komutu sayılmaz)
