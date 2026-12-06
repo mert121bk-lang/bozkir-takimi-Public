@@ -2819,6 +2819,17 @@ for (const list of Object.values(GROUNDS)) list.push(...list.filter(([x, y]) => 
   }
   for (const [to, pt] of moves) GROUNDS[to].push(pt);
 }
+// Türk mitolojisi canavarları: Kaşgar diyarındaki ve Savaş Diyarı'ndaki bazı av alanları (her 3 alandan biri) bu türlere döner.
+// Dönüşüm sıralı ve sabittir: herkes aynı yerde aynı canavarı görür.
+{
+  const MYTH = { yeti: 'tepegoz', hayalet: 'albasti', mantar: 'yeriyesi', harpi: 'karakus' };
+  for (const to of Object.values(MYTH)) GROUNDS[to] ||= [];
+  for (const [from, to] of Object.entries(MYTH)) {
+    const list = GROUNDS[from] || [];
+    let n = 0;
+    for (let i = list.length - 1; i >= 0; i--) { const [x, y] = list[i]; if ((x < MID_X || inWar(x, y)) && n++ % 3 === 1) { GROUNDS[to].push(list[i]); list.splice(i, 1); } }
+  }
+}
 const CALM_SPEED = 1.25;              // kimse savaşmıyorken takım bu kadar hızlı yürür
 const MAX_PARTY = 1;
 // Canavar sayısı: 1. seviyede 2000, her seviyede 40 fazlası, en fazla 3600
@@ -2912,7 +2923,12 @@ const KINDS = {
   kaktus:  { name: 'Dikenli Kaktüs', hp: 300, dmg: 12, speed: 60,  xp: 50,  size: 20, color: '#7fd16a' },
   ayi:     { name: 'Kara Ayı',       hp: 380, dmg: 14, speed: 85,  xp: 62,  size: 23, color: '#8a6a52' },
   harpi:   { name: 'Kaya Harpisi',   hp: 540, dmg: 16, speed: 125, xp: 94,  size: 19, color: '#d6b88a', rate: 1.2 },
-  kristal: { name: 'Kristal Nöbetçi', hp: 900, dmg: 22, speed: 80, xp: 150, size: 24, color: '#7fe0ff', rate: 1.4, reach: 120 }
+  kristal: { name: 'Kristal Nöbetçi', hp: 900, dmg: 22, speed: 80, xp: 150, size: 24, color: '#7fe0ff', rate: 1.4, reach: 120 },
+  // Türk mitolojisinden: yalnız Kaşgar diyarında (60-90) ve Savaş Diyarı'nda görülür
+  tepegoz:  { name: 'Tepegöz',  hp: 700, dmg: 19, speed: 72,  xp: 120, size: 27, color: '#c99a6c', rate: 1.35 },
+  albasti:  { name: 'Albastı',  hp: 620, dmg: 18, speed: 105, xp: 115, size: 19, color: '#ff6a8a', rate: 1.4, reach: 140 },
+  yeriyesi: { name: 'Yer İyesi', hp: 860, dmg: 19, speed: 64, xp: 135, size: 25, color: '#8ad85a' },
+  karakus:  { name: 'Karakuş',  hp: 720, dmg: 21, speed: 130, xp: 142, size: 23, color: '#8a8ab0', rate: 1.1 }
 };
 
 // Her seviyenin kendi bossu. 10. seviyeden sonra liste daha güçlü "Kadim" halleriyle devam eder.
@@ -4017,7 +4033,7 @@ function setLook(m, field, i) {
 const START_GOLD = 150, START_POTIONS = 10;
 const GOLD = { kurt: [3, 6], orumcek: [3, 7], iskelet: [5, 9], akrep: [6, 10], golem: [7, 12], yeti: [9, 15],
   domuz: [4, 7], haydut: [10, 15], mantar: [11, 17], hayalet: [12, 18], ifrit: [15, 22], drake: [19, 28],
-  kaktus: [5, 8], ayi: [7, 11], harpi: [10, 15], kristal: [16, 24] };
+  kaktus: [5, 8], ayi: [7, 11], harpi: [10, 15], kristal: [16, 24], tepegoz: [13, 20], albasti: [12, 19], yeriyesi: [15, 23], karakus: [15, 23] };
 const POTIONS = {
   hp: { name: 'HP iksiri', price: 12, auto: 0.45, restore: 0.4 }, // auto: bu oranın altında kendiliğinden içilir
   mp: { name: 'MP iksiri', price: 8, auto: 0.2, restore: 0.35 }
@@ -4305,7 +4321,7 @@ const RARITIES = [
 const KADIM = 6;
 // Düşme oranları: canavar türüne göre eşya düşme ihtimali, ardından nadirlik dağılımı
 const DROP_CHANCE = { kurt: 0.17, orumcek: 0.18, iskelet: 0.21, akrep: 0.22, golem: 0.27, yeti: 0.3,
-  domuz: 0.18, haydut: 0.26, mantar: 0.27, hayalet: 0.28, ifrit: 0.3, drake: 0.32, kaktus: 0.23, ayi: 0.27, harpi: 0.27, kristal: 0.31 };
+  domuz: 0.18, haydut: 0.26, mantar: 0.27, hayalet: 0.28, ifrit: 0.3, drake: 0.32, kaktus: 0.23, ayi: 0.27, harpi: 0.27, kristal: 0.31, tepegoz: 0.3, albasti: 0.29, yeriyesi: 0.31, karakus: 0.31 };
 const RARITY_ODDS = [0.86, 0.135, 0.005, 0];
 const BOSS_ODDS = [0.5, 0.47, 0.028, 0.002];
 const BOSS_DROPS = 2;
@@ -4516,7 +4532,7 @@ function dropLoot(g, mob, random = Math.random, box = null) {
 
 // ---- Taşlar: canavarlardan düşer, takımın ortak kesesinde durur, Demircide eşyaya basılır ----
 const STONE_CHANCE = { kurt: 0.05, orumcek: 0.055, iskelet: 0.065, akrep: 0.07, golem: 0.09, yeti: 0.1,
-  domuz: 0.055, haydut: 0.095, mantar: 0.1, hayalet: 0.1, ifrit: 0.11, drake: 0.12, kaktus: 0.075, ayi: 0.09, harpi: 0.1, kristal: 0.115 };
+  domuz: 0.055, haydut: 0.095, mantar: 0.1, hayalet: 0.1, ifrit: 0.11, drake: 0.12, kaktus: 0.075, ayi: 0.09, harpi: 0.1, kristal: 0.115, tepegoz: 0.11, albasti: 0.105, yeriyesi: 0.115, karakus: 0.115 };
 const BOSS_STONES = 2, STONE_MAX = 999;
 const NEAR_STONES = [0.78, 0.18, 0.04], FAR_STONES = [0.65, 0.28, 0.07], DEEP_STONES = [0.52, 0.37, 0.11];
 const STONE_GRADE_ODDS = { kurt: NEAR_STONES, domuz: NEAR_STONES, orumcek: NEAR_STONES, iskelet: FAR_STONES, akrep: FAR_STONES, golem: FAR_STONES, yeti: FAR_STONES,
@@ -4642,7 +4658,7 @@ const PLUS_ORES = [1, 1, 2, 2, 3, 5, 8, 12];
 const PLUS_GOLD = [0.6, 0.8, 1.2, 1.6, 2.2, 3.5, 5, 7.5];
 const ORE_MAX = 999, TALISMAN_MAX = 99, BOSS_ORES = 3;
 const ORE_CHANCE = { kurt: 0.025, domuz: 0.03, orumcek: 0.03, iskelet: 0.035, akrep: 0.04, golem: 0.06, yeti: 0.06,
-  haydut: 0.06, mantar: 0.065, hayalet: 0.065, ifrit: 0.075, drake: 0.085, kaktus: 0.045, ayi: 0.055, harpi: 0.065, kristal: 0.08 };
+  haydut: 0.06, mantar: 0.065, hayalet: 0.065, ifrit: 0.075, drake: 0.085, kaktus: 0.045, ayi: 0.055, harpi: 0.065, kristal: 0.08, tepegoz: 0.07, albasti: 0.068, yeriyesi: 0.085, karakus: 0.075 };
 const plusCost = it => {
   const next = it.plus || 0;
   return next >= PLUS_MAX ? null : { gold: Math.max(20, Math.round(itemValue(it) * PLUS_GOLD[next])), ore: PLUS_ORES[next], chance: PLUS_CHANCE[next], risk: next + 1 >= PLUS_RISK, burn: next >= PLUS_BURN };
@@ -11896,7 +11912,7 @@ const EQUIPMENT_CUT = {
 };
 
 function drawEquippedArmor(c, variant, bob, code) {
-  const cut = EQUIPMENT_CUT[variant] || 'plate', [edge, base] = EQUIPMENT_TONES[code];
+  const cut = EQUIPMENT_CUT[variant] || 'plate', [edge, base] = tonesFor(variant, code);
   const torso = blend(c, -8, -9 + bob, 8, 6 + bob, edge, base);
   if (code >= 3 && code !== 7) {
     for (const side of [-1,1]) {
@@ -11930,6 +11946,212 @@ function drawEquippedArmor(c, variant, bob, code) {
   else if (code >= 3) {
     shape(c, [[1,-7+bob],[4,-3+bob],[1,1+bob],[-2,-3+bob]], '#303138', edge,1);
     shape(c, [[1,-6+bob],[2.6,-3+bob],[1,-1+bob],[-.6,-3+bob]], code >= 5 ? '#e2bd9a' : edge);
+  }
+}
+
+
+// ---- Sınıfa özel, seviye seviye gelişen başlık ve zırh görünümü (KO'daki gibi: uzaktan hem sınıf hem eşyanın seviyesi okunur) ----
+// code: 1 Sıradan, 2 Nadir, 3 Epik, 4 Efsane, 5 Destan, 6 üstü, 7 kırık, 8 Kadim. Renkler EQUIPMENT_TONES'tan gelir.
+// Kumaş giyen sınıflarda nadirlik renkleri daha canlı: gri → mavi → mor → kehribar → kızıl → (6) gece mavisi; 7 kırık; 8 Kadim altın
+const CLOTH_TONES = [
+  ['#b9bbbe', '#6d7581'], ['#9aa8b8', '#4f5b6c'], ['#7fb2ff', '#2f5aa8'], ['#c69bff', '#5a2f9c'],
+  ['#ffc272', '#b4621c'], ['#ff8aa8', '#a01f4e'], ['#9ad0ff', '#26306e'], ['#a29387', '#655854'], ['#fff0b0', '#c08a1e']
+];
+// Sınıfa göre seviye renkleri: deri (okçu), gölge (suikastçı), kutsal (şifacı: açık zemin, renkli kenar), tunç (mızraklı), kam (doğa)
+const LEATHER_TONES = [['#c9a37a', '#6e4a2c'], ['#b89a74', '#6a4a30'], ['#9fd28a', '#2f6a3a'], ['#8ad6d0', '#1f5f6a'], ['#ffc272', '#9a541c'], ['#ff8f7a', '#8a1f22'], ['#c8ffb0', '#2a5a2a'], ['#a29387', '#655854'], ['#fff0b0', '#b07a1e']];
+const SHADOW_TONES = [['#8f86a8', '#2c2838'], ['#8a8a96', '#2a2a32'], ['#7f9cd8', '#1c2448'], ['#b48aff', '#2c1650'], ['#d8a86a', '#3a2412'], ['#ff6a6a', '#2a0c10'], ['#9ad0ff', '#101830'], ['#a29387', '#4a403c'], ['#ffe08a', '#2a2010']];
+const HOLY_TONES = [['#e8dcc0', '#ffffff'], ['#c8c0b0', '#f4f0e8'], ['#7fb2ff', '#f2f6ff'], ['#c69bff', '#f6f0ff'], ['#ffc272', '#fff8ec'], ['#ff8aa8', '#fff2f5'], ['#9ad0ff', '#f0f8ff'], ['#a29387', '#d8d0c8'], ['#ffd66a', '#fffbe8']];
+const BRONZE_TONES = [['#e6bb62', '#8a5a22'], ['#d8b070', '#7a5228'], ['#a8c8e8', '#3e5a7a'], ['#c8a8f0', '#4e3878'], ['#ffe08a', '#b07a1e'], ['#ff8a72', '#6a1a1a'], ['#b0e0ff', '#2a3a6a'], ['#a29387', '#655854'], ['#fff3b0', '#c08a1e']];
+const SHAMAN_TONES = [['#a5b795', '#4a513c'], ['#b0a890', '#5a5040'], ['#8fd8c0', '#1f5a4a'], ['#b8a0e8', '#3e2a6a'], ['#ffc27a', '#7a4a1c'], ['#ff8a72', '#6a1e1a'], ['#a8f0ff', '#1a4a5a'], ['#a29387', '#655854'], ['#fff0b0', '#a87a1e']];
+const TONES_OF = { buyucu: CLOTH_TONES, okcu: LEATHER_TONES, suikastci: SHADOW_TONES, sifaci: HOLY_TONES, mizrakli: BRONZE_TONES, kam: SHAMAN_TONES };
+const tonesFor = (variant, code) => (TONES_OF[variant] || EQUIPMENT_TONES)[code];
+const tierOf = code => code === 8 ? 6 : code === 7 ? 1 : Math.min(6, code);
+function crackLines(c, x, y) { stroke(c, [[x - 3, y - 4], [x, y - 1], [x - 2, y + 2], [x + 1, y + 5]], '#2a2220', 1.3); }
+function drawTierHelmet(c, variant, hy, code, o, back) {
+  const t = tierOf(code), [edge, base] = tonesFor(variant, code), gold = code === 8 ? '#fff3b0' : '#f2c14e', T = o.t || 0;
+  if (variant === 'savasci') {
+    const hs = 1 + 0.11 * (t - 1);
+    const horn = code === 8 ? blend(c, 0, hy - 24, 0, hy - 7, '#fffbe0', '#e8b23a') : t >= 5 ? blend(c, 0, hy - 24, 0, hy - 7, '#4a3a3a', '#1e1618') : blend(c, 0, hy - 20, 0, hy - 7, '#fff8e4', '#c2a876');
+    for (const side of [-1, 1]) {
+      curve(c, [side * 8, hy - 7.6], [[side * 18 * hs, hy - 8, side * 16.6 * hs, hy - 20 * hs], [side * 13, hy - 13, side * 5.6, hy - 11.6]], horn, OUT, 1.2);
+      if (t >= 5) oval(c, side * 16.4 * hs, hy - 19.6 * hs, 1.6, 1.6, gold, OUT);
+      if (t >= 6) { shape(c, [[side * 10, hy - 6], [side * 19, hy - 13], [side * 17, hy - 8], [side * 21, hy - 7], [side * 12, hy - 3]], blend(c, 0, hy - 13, 0, hy - 3, '#ffffff', edge), OUT, 1); }
+    }
+    const metal = blend(c, -9, hy - 13, 9, hy - 3, tone(edge, 0.3), edge, base);
+    curve(c, [-10.2, hy - 2], [[-10.6, hy - 14, 0, hy - 13.8], [10.8, hy - 14, 10.6, hy - 3.4], [4, hy - 5.6, -1, hy - 5], [-5.4, hy - 4.4, -10.2, hy - 2]], metal, OUT, 1.3);
+    if (t >= 4) shape(c, [[-1.6, hy - 13.4], [-0.6, hy - 20.5 - t], [1.6, hy - 21 - t], [2.4, hy - 13.4]], blend(c, 0, hy - 22, 0, hy - 13, t >= 5 ? '#ff6a52' : gold, t >= 5 ? '#8a1f1a' : tone(gold, -0.4)), OUT, 1);
+    stroke(c, [[0.4, hy - 13], [0.4, hy - 5.2]], tone(base, -0.25), 2.2);
+    if (t >= 2) stroke(c, [[-9.6, hy - 6.4], [0, hy - 7.6], [10, hy - 6.4]], t >= 3 ? gold : edge, 1.6);
+    if (!back) {
+      if (t >= 3) shape(c, [[3, hy - 6], [6, hy - 6.2], [4.8, hy + 2.4], [3.6, hy + 1]], tone(edge, -0.1), OUT, 1);
+      else shape(c, [[3.4, hy - 5.4], [5.8, hy - 5.6], [4.8, hy + 2]], tone(base, 0.1), OUT, 1);
+      if (t >= 5) { glow(c, 0.4, hy - 9.4, 6, code === 8 ? '255,230,140' : '255,90,70', 0.55 + 0.2 * Math.sin(T * 3)); oval(c, 0.4, hy - 9.4, 1.8, 2.1, code === 8 ? '#fff6c8' : '#ff4a3a', OUT); }
+    }
+    const riv = t >= 3 ? [-6.6, -2.8, 3.8, 7.4] : [-5, 6];
+    for (const x of riv) oval(c, x, hy - 6.4, 0.9, 0.9, t >= 3 ? gold : tone(edge, 0.2));
+    if (code === 7) crackLines(c, -4, hy - 9);
+    return true;
+  }
+  if (variant === 'buyucu') {
+    const tip = Math.sin(T * 3) * 1.4, tall = 1 + 0.06 * (t - 1);
+    const cloth = blend(c, -9, hy - 26 * tall, 8, hy - 6, tone(base, 0.32), tone(base, -0.3));
+    curve(c, [-9.4, hy - 6], [[-6, hy - 16 * tall, -2, hy - 21 * tall], [-6, hy - 24 * tall, -13 + tip, hy - 21 * tall], [-3, hy - 31 * tall, 4, hy - 19 * tall], [8, hy - 13, 9.6, hy - 6]], cloth, OUT, 1.2);
+    if (t >= 3) for (let i = 0; i < t - 1; i++) star(c, -3 + i * 2.6, hy - 11 - i * 2.8, 0.9, 0.4, 4, tone(edge, 0.45));
+    if (code === 8 || t >= 6) { c.save(); c.translate(-13 + tip, hy - 21 * tall); c.beginPath(); c.arc(0, 0, 3.2, 0.6, 5.6); c.arc(1.4, -0.4, 2.4, 5.4, 0.9, true); c.closePath(); c.fillStyle = gold; c.fill(); c.strokeStyle = OUT; c.lineWidth = 0.8; c.stroke(); c.restore(); }
+    else star(c, -13 + tip, hy - 21 * tall, 2.4 + 0.25 * t, 1.1, 4, t >= 4 ? '#fff6c8' : '#ffe27a');
+    if (t >= 4) glow(c, -13 + tip, hy - 21 * tall, 7, '255,236,150', 0.4 + 0.15 * Math.sin(T * 4));
+    oval(c, 0, hy - 6.4, 14 + t * 0.4, 3.9, OUT); oval(c, 0, hy - 6.4, 12.7 + t * 0.4, 2.7, tone(base, -0.12));
+    stroke(c, [[-6.6, hy - 9.2], [0, hy - 8.4], [7, hy - 9.2]], t >= 2 ? gold : tone(edge, 0.1), 2.4);
+    if (t >= 4 && !back) { glow(c, 0.4, hy - 8.8, 6, code === 8 ? '255,230,140' : '150,200,255', 0.6 + 0.2 * Math.sin(T * 3)); shape(c, [[0.4, hy - 11], [2.4, hy - 8.8], [0.4, hy - 6.6], [-1.6, hy - 8.8]], blend(c, -2, hy - 11, 2, hy - 6.6, '#ffffff', code === 8 ? '#ffc83a' : '#6cb6ff'), OUT, 0.8); }
+    else star(c, 3, hy - 14.4, 2.8, 1.2, 5, '#ffe27a');
+    if (t >= 5) for (let i = 0; i < 2; i++) { const a = T * 1.6 + i * Math.PI; star(c, Math.cos(a) * 15, hy - 14 + Math.sin(a) * 4, 1.6, 0.6, 4, code === 8 ? '#fff3b0' : '#cfe8ff'); }
+    if (code === 7) crackLines(c, -2, hy - 14);
+    return true;
+  }
+  const hood = (fill, trim) => {
+    if (back) {
+      curve(c, [-11, hy + 4], [[-12.4, hy - 13.6, 0, hy - 13.8], [12.4, hy - 13.6, 11, hy + 4], [6, hy + 9, 0, hy + 12], [-6, hy + 9, -11, hy + 4]], fill, OUT, 1.4);
+      stroke(c, [[-10.4, hy + 3], [0, hy + 11], [10.4, hy + 3]], trim, 1.3);
+    } else {
+      curve(c, [-10.8, hy + 5], [[-16.4, hy - 13.4, 0.6, hy - 13.4], [8, hy - 13, 12.4, hy - 3.6], [6, hy - 7.4, 1, hy - 5.8], [-4.4, hy - 4, -3.4, hy + 1], [-4.2, hy + 6]], fill, OUT, 1.4);
+      stroke(c, [[11, hy - 4.4], [2, hy - 6.4], [-2.8, hy - 2.4], [-2.8, hy + 4.4]], trim, 1.3);
+    }
+  };
+  const feather = (x0, y0, len, ang, col, vane = '#ffffff') => {
+    const x1 = x0 + Math.sin(ang) * len, y1 = y0 - Math.cos(ang) * len;
+    curve(c, [x0, y0], [[x0 + (x1 - x0) * 0.5 - 2.6, y0 + (y1 - y0) * 0.5, x1, y1], [x0 + (x1 - x0) * 0.5 + 2.6, y0 + (y1 - y0) * 0.5, x0, y0]], col, OUT, 1);
+    stroke(c, [[x0, y0], [x1, y1]], vane, 0.6);
+  };
+  if (variant === 'okcu') {
+    const fill = blend(c, -12, hy - 12, 6, hy + 4, tone(edge, 0.15), base);
+    hood(fill, t >= 2 ? gold : tone(edge, 0.2));
+    if (t >= 3 && !back) { stroke(c, [[-6, hy - 9.6], [2, hy - 10.6], [10, hy - 7.4]], tone(edge, 0.3), 2.2); for (const x of [-3, 3, 8]) oval(c, x, hy - 10 + x * 0.12, 0.8, 0.8, gold); }
+    const sw = Math.sin(T * 4) * 0.08;
+    const fc = code === 8 ? '#ffe9a0' : t >= 5 ? '#ff5a4a' : '#f06a4e';
+    const n = t >= 4 ? 3 : t >= 3 ? 2 : 1;
+    for (let i = 0; i < n; i++) feather(-6 + i * 1.6, hy - 10, 12 + t * 1.6 - i * 1.5, -0.55 + i * 0.32 + sw, i === 1 && t >= 4 ? (code === 8 ? '#fffbe0' : '#f4efe4') : fc, i === 1 && t >= 4 ? '#6a4a2a' : '#ffffff');
+    if (t >= 4 && !back) { glow(c, -5.4, hy - 9.4, 5, code === 8 ? '255,230,140' : '120,255,160', 0.5); oval(c, -5.4, hy - 9.4, 1.6, 1.6, code === 8 ? '#fff6c8' : '#7dff9a', OUT); }
+    if (code === 7) crackLines(c, 2, hy - 8);
+    return true;
+  }
+  if (variant === 'suikastci') {
+    const fill = blend(c, -12, hy - 12, 6, hy + 4, tone(edge, -0.1), base);
+    hood(fill, t >= 3 ? edge : tone(base, 0.3));
+    if (t >= 3) for (const sd of [-1, 1]) shape(c, [[sd * 3 + 1, hy - 12.6], [sd * 6 + 1, hy - 19 - t * 0.6], [sd * 7.4 + 1, hy - 11.6]], blend(c, 0, hy - 20, 0, hy - 11, tone(edge, 0.3), base), OUT, 1);
+    if (!back) {
+      curve(c, [-3.6, hy + 2.6], [[1, hy + 1.4, 6, hy + 1.8], [11.2, hy + 3, 10.6, hy + 8], [5, hy + 13, -2, hy + 10], [-4.4, hy + 7, -3.6, hy + 2.6]], blend(c, 0, hy + 2, 0, hy + 12, tone(base, 0.25), tone(base, -0.2)), OUT, 1.2);
+      stroke(c, [[-2, hy + 4], [9.6, hy + 4.4]], t >= 2 ? edge : '#8a80a8', 1.1);
+      if (t >= 4) { glow(c, 1, hy - 8.6, 5, code === 8 ? '255,230,140' : '190,120,255', 0.55 + 0.2 * Math.sin(T * 3)); shape(c, [[1, hy - 11], [2.6, hy - 8.6], [1, hy - 6.4], [-0.6, hy - 8.6]], code === 8 ? '#fff3b0' : '#c18aff', OUT, 0.8); }
+    }
+    if (t >= 5) for (let i = 0; i < 3; i++) { const q = (T * 0.7 + i / 3) % 1; c.save(); c.globalAlpha = 0.45 * (1 - q); oval(c, -10 + i * 9 + Math.sin(T + i) * 2, hy - 10 - q * 14, 2.6 + q * 2, 2.6 + q * 2, code === 8 ? '#ffe08a' : '#2a1a3a', 0); c.restore(); }
+    if (code === 7) crackLines(c, 4, hy - 8);
+    return true;
+  }
+  if (variant === 'sifaci') {
+    const veil = blend(c, 0, hy - 13, 0, hy + 14, '#ffffff', code === 8 ? '#fff3c0' : tone(base, -0.08));
+    if (back) curve(c, [-10.6, hy - 2], [[-12.4, hy - 13.6, 0, hy - 13.8], [12.4, hy - 13.6, 10.6, hy - 2], [12.4, hy + 9, 9, hy + 15], [0, hy + 17], [-9, hy + 15], [-12.4, hy + 9, -10.6, hy - 2]], veil, OUT, 1.3);
+    else curve(c, [-10, hy - 2], [[-12, hy - 13, 0, hy - 13.4], [12, hy - 12.6, 10.4, hy - 1], [6, hy - 6.4, 0, hy - 6.2], [-5, hy - 6, -10, hy - 2]], veil, OUT, 1.3);
+    stroke(c, [[-9.6, hy - 5.6], [0, hy - 7], [10, hy - 5.6]], t >= 2 ? gold : edge, 2 + (t >= 4 ? 0.6 : 0));
+    if (t >= 4) for (const [x, y] of [[-5, hy - 7.6], [0.4, hy - 9.4], [5.6, hy - 7.6]]) shape(c, [[x - 1.6, y + 1.4], [x, y - 2.6 - (x === 0.4 ? 1.4 : 0)], [x + 1.6, y + 1.4]], gold, OUT, 0.8);
+    if (!back) { if (t >= 3) { glow(c, 0.6, hy - 7.4, 5, code === 8 ? '255,230,140' : '150,200,255', 0.5); oval(c, 0.6, hy - 7.4, 1.6, 1.8, code === 8 ? '#fff' : edge, OUT); } else star(c, 0.6, hy - 7.4, 2.4, 1, 4, '#ffffff', '#f2c14e'); }
+    const hb = Math.sin(T * 2.4) * 1.2, hr = 10 + t * 0.6;
+    glow(c, 0, hy - 17 + hb, 14 + t * 2, '255,240,170', 0.4 + t * 0.05);
+    if (t >= 5) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + T * 0.4; stroke(c, [[Math.cos(a) * (hr + 1), hy - 17 + hb + Math.sin(a) * 3.6], [Math.cos(a) * (hr + 4.4), hy - 17 + hb + Math.sin(a) * 5]], code === 8 ? '#fff3b0' : '#ffe9a0', 1.2); }
+    c.beginPath(); c.ellipse(0, hy - 17 + hb, hr, 3.2, 0, 0, TAU); c.strokeStyle = OUT; c.lineWidth = 4.2; c.stroke(); c.strokeStyle = code === 8 ? '#fff3b0' : t >= 3 ? '#fff4c0' : '#ffe9a0'; c.lineWidth = 2.4; c.stroke();
+    if (code === 7) crackLines(c, -3, hy - 9);
+    return true;
+  }
+  if (variant === 'mizrakli') {
+    const sway = Math.sin(T * 4) * 1.5 + (o.moving ? 2 : 0), ph = 1 + 0.12 * (t - 1);
+    const metal = blend(c, 0, hy - 15, 0, hy - 5, tone(edge, 0.15), base);
+    const plume = code === 8 ? blend(c, 0, hy - 27, -14, hy - 9, '#ffffff', '#e0d8c0') : t >= 5 ? blend(c, 0, hy - 27, -14, hy - 9, '#3a2a2a', '#120a0c') : blend(c, 0, hy - 27, -14, hy - 9, '#ff5a4a', '#8f1a22');
+    if (t >= 4) curve(c, [0.2, hy - 18.2], [[-4, hy - 30 * ph, -12 - sway, hy - 26 * ph], [-9 - sway * 0.5, hy - 20, -10 - sway, hy - 12], [-6, hy - 16, -1.4, hy - 15]], t >= 5 ? blend(c, 0, hy - 30, 0, hy - 12, '#ff5a4a', '#8f1a22') : blend(c, 0, hy - 30, 0, hy - 12, '#ffffff', '#cfc8b8'), OUT, 1);
+    curve(c, [0.2, hy - 18.2], [[-6, hy - 28 * ph, -17 * ph - sway, hy - 21 * ph], [-12 - sway * 0.5, hy - 17, -14 - sway, hy - 9], [-8, hy - 14, -1.4, hy - 15]], plume, OUT, 1);
+    curve(c, [-10, hy - 3], [[-10.4, hy - 15, 0, hy - 15], [10.6, hy - 15, 10.4, hy - 3], [4, hy - 6.4, 0, hy - 6.2], [-5, hy - 6.4, -10, hy - 3]], metal, OUT, 1.3);
+    shape(c, [[-1.4, hy - 15], [1.8, hy - 15], [1.2, hy - 18.4], [-0.8, hy - 18.4]], t >= 3 ? gold : tone(base, 0.2), OUT, 1);
+    for (const side of [-1, 1]) shape(c, [[side * 9.4, hy - 5], [side * 10.8, hy + 3.6], [side * 6.8, hy + 5.6], [side * 6.2, hy - 3.4]], tone(edge, -0.1), OUT, 1);
+    if (t >= 2) stroke(c, [[-9.8, hy - 7], [0, hy - 8.4], [10, hy - 7]], t >= 3 ? gold : edge, 1.5);
+    if (!back) { stroke(c, [[0.4, hy - 6.4], [0.4, hy - 0.4]], tone(base, -0.1), 2); if (t >= 5) { glow(c, 0.4, hy - 10.6, 5, code === 8 ? '255,230,140' : '255,90,70', 0.5); oval(c, 0.4, hy - 10.6, 1.6, 1.8, code === 8 ? '#fff' : '#ff4a3a', OUT); } }
+    if (code === 7) crackLines(c, -4, hy - 10);
+    return true;
+  }
+  if (variant === 'kam') {
+    const sway = Math.sin(T * 4) * 1.5 + (o.moving ? 2 : 0);
+    if (t >= 4) for (const sd of [-1, 1]) { const ac = code === 8 ? '#ffe9a0' : '#d8c8a0'; stroke(c, [[sd * 6, hy - 9], [sd * 11, hy - 20], [sd * 15, hy - 26]], OUT, 3.4); stroke(c, [[sd * 6, hy - 9], [sd * 11, hy - 20], [sd * 15, hy - 26]], ac, 1.8); for (const [a, b] of [[11, -20], [13, -23]]) { stroke(c, [[sd * a, hy + b], [sd * (a + 4), hy + b - 2]], OUT, 3); stroke(c, [[sd * a, hy + b], [sd * (a + 4), hy + b - 2]], ac, 1.5); } }
+    const base5 = code === 8 ? ['#ffe08a', '#fff3b0', '#ffd34a', '#fff3b0', '#ffe08a'] : ['#e0463a', '#f2c14e', edge, '#f2c14e', '#e0463a'];
+    const n = Math.min(4, 1 + Math.floor((t - 1) / 1.5));
+    for (let i = -n; i <= n; i++) { const a = i * (0.84 / Math.max(2, n)) * 2 * 0.5 + sway * 0.02, L = 15 + t * 0.9 - Math.abs(i) * 0.6, x1 = Math.sin(a) * L, y1 = hy - 10 - Math.cos(a) * L;
+      curve(c, [i * 2.1, hy - 9], [[i * 2.1 + x1 * 0.55 - 2.6, hy - 9 + (y1 - hy + 9) * 0.55, x1 + i * 2.1, y1], [i * 2.1 + x1 * 0.55 + 2.6, hy - 9 + (y1 - hy + 9) * 0.55, i * 2.1, hy - 9]], base5[(i + 8) % 5], OUT, 1); }
+    if (t >= 3) curve(c, [-10.4, hy - 3.6], [[-11, hy - 10, 0, hy - 10.6], [11, hy - 10, 10.6, hy - 3.6], [5, hy - 5.4, 0, hy - 5.6], [-5, hy - 5.4, -10.4, hy - 3.6]], blend(c, 0, hy - 10, 0, hy - 4, tone(base, 0.4), base), OUT, 1.1);
+    stroke(c, [[-9.6, hy - 5.4], [0, hy - 7.4], [9.8, hy - 5.4]], t >= 2 ? '#7a4a2a' : tone(base, -0.1), 2.4);
+    [-6, -2, 2, 6].forEach((x, k) => oval(c, x, hy - 6.4 + Math.abs(x) * 0.12, 1.1, 1.1, k % 2 ? (t >= 3 ? edge : '#5bd0b8') : '#efe2b8'));
+    if (t >= 5 && !back) { glow(c, 0.4, hy - 7, 6, code === 8 ? '255,230,140' : '120,255,230', 0.55 + 0.2 * Math.sin(T * 3)); oval(c, 0.4, hy - 7, 1.7, 1.7, code === 8 ? '#fff' : '#8affe8', OUT); }
+    if (!back) { stroke(c, [[-5.4, hy + 1.6], [-2.2, hy + 1.6]], '#d8472f', 1.3); stroke(c, [[2.2, hy + 1.6], [5.4, hy + 1.6]], '#d8472f', 1.3); }
+    if (t >= 5) for (let i = 0; i < 2; i++) { const a = T * 1.3 + i * Math.PI; c.save(); c.globalAlpha = 0.6; oval(c, Math.cos(a) * 15, hy - 12 + Math.sin(a) * 4, 2, 2, code === 8 ? '#fff3b0' : '#8affe8', 0); c.restore(); }
+    if (code === 7) crackLines(c, -2, hy - 8);
+    return true;
+  }
+  return false;
+}
+function drawTierArmor(c, variant, bob, code, o) {
+  const backV = o.view === 'back' || o.view === 'b3';
+  const t = tierOf(code), [edge, base] = tonesFor(variant, code), gold = code === 8 ? '#fff3b0' : '#f2c14e', T = o.t || 0;
+  if (variant === 'savasci') {
+    for (const side of [-1, 1]) {
+      // büyüyen omuzluk
+      const k = 1 + 0.08 * (t - 1);
+      shape(c, [[side * 5, -10 + bob], [side * 12 * k, -13.5 * k + bob], [side * 15.5 * k, -6 + bob], [side * 11, -1.5 + bob], [side * 7, -5 + bob]], blend(c, 0, -14 + bob, 0, -2 + bob, tone(edge, 0.25), base), OUT, 1.2);
+      stroke(c, [[side * 6, -10 + bob], [side * 12 * k, -12.5 * k + bob], [side * 14.6 * k, -7 + bob]], t >= 3 ? gold : edge, 1.4);
+      if (t >= 4) for (const d of [0, 1]) shape(c, [[side * (9 + d * 3.4), -12.6 * k + bob + d * 1.2], [side * (10.4 + d * 3.6), -18 * k + bob + d * 2], [side * (11.6 + d * 3.4), -12.4 * k + bob + d * 1.4]], t >= 5 ? '#2a2224' : tone(edge, 0.3), OUT, 0.9);
+    }
+    if (t >= 3 && !backV) {   // göğüste armağan: kurt başı / güneş
+      const cx = 1, cy = -3 + bob;
+      shape(c, [[cx, cy - 4], [cx + 3.6, cy - 1.4], [cx + 2.4, cy + 3.4], [cx - 2.4, cy + 3.4], [cx - 3.6, cy - 1.4]], blend(c, cx - 3, cy - 4, cx + 3, cy + 3, tone(gold, 0.3), tone(gold, -0.35)), OUT, 0.9);
+      if (t >= 5) { glow(c, cx, cy, 7, code === 8 ? '255,230,140' : '255,110,80', 0.35 + 0.15 * Math.sin(T * 3)); oval(c, cx, cy - 0.2, 1.3, 1.3, code === 8 ? '#fff' : '#ff4a3a'); }
+    }
+    return;
+  }
+  if (variant === 'buyucu') {
+    if (t >= 2) { stroke(c, [[-5, -7 + bob], [5, 2 + bob], [8, 14 + bob]], gold, 1.1); }
+    if (t >= 3) for (const side of [-1, 1]) shape(c, [[side * 4, -10 + bob], [side * 9, -13 + bob], [side * 10, -7 + bob], [side * 6, -6.5 + bob]], blend(c, 0, -13 + bob, 0, -6 + bob, tone(base, 0.35), tone(base, -0.2)), OUT, 1);
+    if (t >= 3) for (let i = 0; i < 3; i++) { const y = 3 + i * 3.6 + bob; stroke(c, [[5.6 + i * 0.8, y], [7.6 + i * 0.8, y + 1.2]], tone(edge, 0.45), 1); }
+    if (t >= 4 && !backV) { glow(c, 5, 1 + bob, 6, code === 8 ? '255,230,140' : '120,190,255', 0.5 + 0.2 * Math.sin(T * 3)); oval(c, 5, 1 + bob, 2, 2, code === 8 ? '#fff3b0' : '#9fd8ff', OUT); }
+    if (t >= 5) for (let i = 0; i < 3; i++) { const a = T * 1.2 + i * TAU / 3; c.save(); c.globalAlpha = 0.75; star(c, Math.cos(a) * 13, 4 + bob + Math.sin(a) * 4, 1.3, 0.5, 4, code === 8 ? '#fff3b0' : '#b8e0ff'); c.restore(); }
+    return;
+  }
+  if (variant === 'okcu') {
+    if (t >= 2) { stroke(c, [[-7, -9 + bob], [7, 6 + bob]], OUT, 3); stroke(c, [[-7, -9 + bob], [7, 6 + bob]], t >= 3 ? gold : tone(edge, 0.2), 1.6); }
+    if (t >= 3) for (let i = 0; i < 5; i++) oval(c, -6 + i * 3, -9.6 + bob + Math.abs(i - 2) * 0.5, 2, 1.6, i % 2 ? '#e8dcc8' : '#8a6a4a', OUT);
+    if (t >= 4) { shape(c, [[-6, -9 + bob], [-13, -12 + bob], [-15, -5 + bob], [-10, -2 + bob]], blend(c, -14, -12 + bob, -6, -2 + bob, tone(edge, 0.25), base), OUT, 1); for (let i = 0; i < 3; i++) stroke(c, [[-8 - i * 2, -9 + bob + i], [-12 - i * 1.2, -6 + bob + i]], tone(edge, 0.4), 0.8); }
+    if (t >= 5 && !backV) { glow(c, 0, -1 + bob, 5, code === 8 ? '255,230,140' : '120,255,160', 0.5); oval(c, 0, -1 + bob, 1.7, 1.7, code === 8 ? '#fff3b0' : '#7dff9a', OUT); }
+    return;
+  }
+  if (variant === 'suikastci') {
+    if (t >= 2) for (const sd of [-1, 1]) { stroke(c, [[sd * -7, -8 + bob], [sd * 6, 5 + bob]], OUT, 2.8); stroke(c, [[sd * -7, -8 + bob], [sd * 6, 5 + bob]], t >= 3 ? edge : '#5a5068', 1.3); }
+    if (t >= 3) for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) shape(c, [[sd * (7 + i * 2.6), -10 + bob + i], [sd * (9 + i * 2.6), -15 + bob + i * 1.4], [sd * (10.2 + i * 2.6), -9.4 + bob + i]], tone(edge, -0.2), OUT, 0.8);
+    if (t >= 4) for (const x of [-4, -1.5, 1]) { shape(c, [[x, 4 + bob], [x + 1, 4 + bob], [x + 0.5, 9 + bob]], '#d8dce8', OUT, 0.6); }
+    if (t >= 5) for (let i = 0; i < 3; i++) { const q = (T * 0.6 + i / 3) % 1; c.save(); c.globalAlpha = 0.4 * (1 - q); oval(c, -8 + i * 8, 10 + bob - q * 16, 3 + q * 2, 3 + q * 2, code === 8 ? '#ffe08a' : '#1a1028', 0); c.restore(); }
+    return;
+  }
+  if (variant === 'sifaci') {
+    if (t >= 2) stroke(c, [[-5, -7 + bob], [5, 2 + bob], [8, 14 + bob]], gold, 1.2);
+    if (t >= 3) for (const sd of [-1, 1]) shape(c, [[sd * 4, -10 + bob], [sd * 10, -12 + bob], [sd * 12, -4 + bob], [sd * 7, -5 + bob]], blend(c, 0, -12 + bob, 0, -4 + bob, '#ffffff', tone(edge, 0.3)), OUT, 1);
+    if (t >= 4 && !backV) { glow(c, 1, -2 + bob, 7, code === 8 ? '255,230,140' : '255,240,170', 0.5 + 0.2 * Math.sin(T * 3)); star(c, 1, -2 + bob, 3, 1.2, 4, code === 8 ? '#fff3b0' : '#fff6d0', '#d8a83a'); }
+    if (t >= 5) for (let i = 0; i < 4; i++) { const q = (T * 0.5 + i / 4) % 1; c.save(); c.globalAlpha = 0.7 * (1 - q); star(c, -10 + i * 7, 12 + bob - q * 26, 1.2, 0.5, 4, '#fff6c8'); c.restore(); }
+    return;
+  }
+  if (variant === 'mizrakli') {
+    if (t >= 2) for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(-5 + k * 3.4 + (r % 2) * 1.7, -6 + r * 3.4 + bob, 1.6, 0, Math.PI); c.strokeStyle = tone(edge, 0.25); c.lineWidth = 0.8; c.stroke(); }
+    if (t >= 3) { stroke(c, [[-8, -8 + bob], [8, 7 + bob]], OUT, 3.6); stroke(c, [[-8, -8 + bob], [8, 7 + bob]], t >= 5 ? '#2a1a1a' : '#c8322a', 2.2); }
+    if (t >= 4) for (const sd of [-1, 1]) { oval(c, sd * 10, -9 + bob, 4.4, 3.6, blend(c, sd * 10, -12 + bob, sd * 10, -6 + bob, tone(edge, 0.3), base), OUT); oval(c, sd * 10, -9.4 + bob, 1.3, 1.3, gold); }
+    if (t >= 5 && !backV) { glow(c, 1, -3 + bob, 6, code === 8 ? '255,230,140' : '255,110,80', 0.45); oval(c, 1, -3 + bob, 1.6, 1.6, code === 8 ? '#fff' : '#ff4a3a', OUT); }
+    return;
+  }
+  if (variant === 'kam') {
+    if (t >= 2 && !backV) { c.beginPath(); c.arc(1, -8 + bob, 6, 0.3, Math.PI - 0.3); c.strokeStyle = '#3a2a1a'; c.lineWidth = 1; c.stroke(); for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.58; oval(c, 1 + Math.cos(a) * 6, -8 + bob + Math.sin(a) * 6, 1.1, 1.1, i % 2 ? edge : '#efe2b8', OUT); } }
+    if (t >= 3) for (const sd of [-1, 1]) shape(c, [[sd * 3, -10 + bob], [sd * 10, -12 + bob], [sd * 13, -6 + bob], [sd * 11, -3 + bob], [sd * 9, -5 + bob], [sd * 7, -3 + bob], [sd * 5, -6 + bob]], blend(c, 0, -12 + bob, 0, -3 + bob, '#d8c0a0', '#6a4a2a'), OUT, 1);
+    if (t >= 4 && !backV) for (const x of [-3, 1, 5]) shape(c, [[x - 0.8, -3 + bob], [x + 0.8, -3 + bob], [x, 1.6 + bob]], '#f4ecd8', OUT, 0.6);
+    if (t >= 5) { glow(c, 1, 0 + bob, 9, code === 8 ? '255,230,140' : '120,255,230', 0.3 + 0.15 * Math.sin(T * 2)); }
   }
 }
 
@@ -12329,7 +12551,7 @@ function drawHumanRaw(c, variant, o) {
   if (outfit) { if (!back) drawOutfitTrim(c, outfit, bob, L, step, female); }
   else {
     classBody(c, role, o, bob, L, variant, female);
-    if (armorArt) drawEquippedArmor(c, variant, bob, armorArt);
+    if (armorArt) { drawEquippedArmor(c, variant, bob, armorArt); drawTierArmor(c, variant, bob, armorArt, o); }
     if (armorArt === 8 && alive) {   // Kadim zırh: göğüste altın güneş taşı ve parıldayan kıvılcımlar
       glow(c, 0, -2 + bob, 9, '255,216,106', 0.35 + 0.15 * Math.sin(o.t * 3));
       shape(c, [[0, -5 + bob], [2.4, -2 + bob], [0, 1 + bob], [-2.4, -2 + bob]], blend(c, -2, -5 + bob, 2, 1 + bob, '#fffbe0', '#ffc83a', '#a8641a'), OUT, 0.8);
@@ -12421,7 +12643,7 @@ function drawHumanRaw(c, variant, o) {
 
   if (!outfit && !helmetArt && !back) classHead(c, role, o, hy, variant, female);
   if (outfit) drawOutfitHead(c, outfit, hy, L, o);
-  if (helmetArt) drawEquippedHelmet(c, variant, hy, helmetArt, !!(gearArt & 64));
+  if (helmetArt) { if (gearArt & 64 || !drawTierHelmet(c, variant, hy, helmetArt, o, back)) drawEquippedHelmet(c, variant, hy, helmetArt, !!(gearArt & 64)); }
   else if (female && outfit) { const bx = -7, by = hy - 8; shape(c, [[bx, by], [bx - 7, by - 4], [bx - 6, by + 3]], L.trim, OUT, 1); shape(c, [[bx, by], [bx + 6, by - 5], [bx + 6, by + 3]], L.trim, OUT, 1); oval(c, bx, by, 1.8, 1.8, tone(L.trim, -0.3), OUT); }
   else if (role === 'hero') {
     // Altın alınlıklı taç miğfer ve kırmızı sorguç
@@ -13537,6 +13759,135 @@ function drawDrake(c, o) {
 }
 
 // Tür başına çizim ve ölçüler: gölge, can çubuğu yüksekliği, hedef halkası, küçük harita noktası
+
+// ---- Türk mitolojisi canavarları (kendi çizimimiz): Tepegöz, Albastı, Yer İyesi, Karakuş ----
+// Tepegöz: Dede Korkut'un tek gözlü devi. İri gövde, alnında tek kocaman göz, tepede perçem, kürk peştamal, ağaç gövdesinden gürz.
+function drawTepegoz(c, o) {
+  const { step, bob } = mobGait(o), sw = o.swing, hy = -40 + bob;
+  const skin = '#c99a6c', skinD = '#7a5636';
+  for (const [x, s, dim] of [[-6, step, -0.22], [6, -step, 0]]) {
+    const fx = x + s * 5, fy = 15 - Math.max(0, s) * 3;
+    limb(c, [[x, 0 + bob], [x + s * 2, 8], [fx, fy]], tone(skin, dim), 7);
+    oval(c, fx + 2, fy + 1.5, 5, 2.8, tone(skinD, dim), OUT);
+  }
+  // gövde
+  curve(c, [-14, -26 + bob], [[0, -32 + bob, 14, -26 + bob], [18, -12 + bob, 13, 2 + bob], [0, 6 + bob, -13, 2 + bob], [-18, -12 + bob, -14, -26 + bob]], blend(c, -14, -30, 14, 4, tone(skin, 0.18), skin, skinD), OUT, 1.8);
+  stroke(c, [[-6, -16 + bob], [0, -13 + bob], [6, -16 + bob]], tone(skinD, 0.1), 1.2);
+  stroke(c, [[-3, -6 + bob], [3, -6 + bob]], tone(skinD, 0.1), 1);
+  // kürk peştamal
+  curve(c, [-13, -2 + bob], [[0, -5 + bob, 13, -2 + bob], [14, 6 + bob, 9, 9 + bob], [3, 7 + bob, 0, 10 + bob], [-4, 7 + bob, -10, 9 + bob], [-15, 5 + bob, -13, -2 + bob]], blend(c, 0, -4, 0, 10, '#9a7048', '#4a3018'), OUT, 1.4);
+  tufts(c, [[-12, 7 + bob], [-6, 9 + bob], [0, 10 + bob], [6, 9 + bob], [11, 7 + bob]], 1.6, '#c8a070', OUT, 1);
+  stroke(c, [[-13, -3 + bob], [13, -3 + bob]], '#3a2414', 2.2);
+  // arka kol
+  limb(c, [[-12, -22 + bob], [-17 - step, -8 + bob], [-15 - step, 2 + bob]], tone(skin, -0.2), 6.4);
+  // baş: kel, iri, tek göz
+  oval(c, 1, hy, 13, 12, OUT); oval(c, 1, hy, 11.8, 10.8, blend(c, -10, hy - 10, 10, hy + 10, tone(skin, 0.2), skin));
+  curve(c, [-2, hy - 10], [[0, hy - 20, 6, hy - 18 + Math.sin(o.t * 3)], [3, hy - 14, 2, hy - 10]], '#3a2616', OUT, 1);
+  // kaş ve tek göz
+  stroke(c, [[-6, hy - 7.6], [1, hy - 9.4], [9, hy - 7]], '#3a2616', 2.6);
+  oval(c, 1.6, hy - 2, 6.4, 5.6, OUT); oval(c, 1.6, hy - 2, 5.4, 4.6, '#fffaf0');
+  oval(c, 3, hy - 1.6, 3, 3, '#c8322a'); oval(c, 3.4, hy - 1.6, 1.5, 1.6, '#1a0a08'); oval(c, 2.2, hy - 2.8, 0.8, 0.8, '#fff');
+  // ağız ve dişler
+  curve(c, [-4, hy + 5], [[1, hy + 9, 8, hy + 5], [3, hy + 6.4, -4, hy + 5]], '#5a1a14', OUT, 1);
+  shape(c, [[-1.4, hy + 5.6], [-0.4, hy + 8.4], [0.6, hy + 5.8]], '#fff', OUT, 0.6); shape(c, [[3.6, hy + 5.8], [4.6, hy + 8.4], [5.6, hy + 5.6]], '#fff', OUT, 0.6);
+  // ön kol ve gürz
+  limb(c, [[11, -22 + bob], [16, -12 + bob]], skin, 6.6);
+  c.save(); c.translate(16.6, -11 + bob); c.rotate(sw == null ? 0.35 + step * 0.06 : -1.4 + 3 * easeOut(sw));
+  if (sw != null) { c.save(); c.globalAlpha *= 0.45 * (1 - sw); c.beginPath(); c.arc(0, 0, 30, -Math.PI / 2 - 1.5, -Math.PI / 2); c.strokeStyle = '#ffe2b0'; c.lineWidth = 8; c.lineCap = 'round'; c.stroke(); c.restore(); }
+  curve(c, [-2.6, 4], [[-4.4, -14, -5.6, -28], [0, -33, 6, -28], [4, -14, 2.6, 4]], blend(c, -5, 0, 6, 0, '#8a6038', '#5a3a1e'), OUT, 1.5);
+  for (const [x, y] of [[-4, -24], [3.6, -18], [-3, -12]]) shape(c, [[x, y], [x + (x < 0 ? -3.4 : 3.4), y - 1.4], [x, y + 2]], '#d8d0c0', OUT, 0.7);
+  oval(c, 0, 2, 4.2, 4.2, OUT); oval(c, 0, 2, 3.4, 3.4, skin);
+  c.restore();
+}
+// Albastı: gece ruhu. Uzun dağınık saçlı, solgun yüzlü, kızıl gözlü, pençeli; eteği sise karışarak süzülür.
+function drawAlbasti(c, o) {
+  const float = Math.sin(o.t * 2.2) * 3 - 6, reach = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
+  const w = i => Math.sin(o.t * 3.6 + i * 1.7) * 2.4;
+  c.save(); c.translate(reach * 6, float);
+  glow(c, 0, -10, 34, '255,90,130', 0.24);
+  // sisli etek
+  c.save(); c.globalAlpha *= 0.88;
+  curve(c, [-10, -18], [[-14, -4, -16 - w(0), 8], [-20 - w(1), 16, -14, 15 + w(2)], [-9, 21 + w(3), -4, 17], [0, 23 + w(0), 4, 17], [9, 21 + w(1), 13, 14], [17 + w(2), 10, 12, -4], [11, -18]], blend(c, 0, -18, 0, 22, '#7a3a5a', 'rgba(60,20,50,.15)'), OUT, 1.2);
+  c.restore();
+  // saç (arkada uçuşan)
+  curve(c, [-8, -38], [[-20, -34, -24 - w(1), -18], [-26 - w(2), -6, -20, 2 + w(0)], [-16, -10, -12, -14], [-14, -2 + w(3), -8, 4], [-6, -14, -4, -22]], blend(c, -24, -38, -4, 4, '#4a2a3a', '#14080e'), OUT, 1.2);
+  // gövde (yırtık elbise)
+  curve(c, [-7, -26], [[0, -29, 7, -26], [10, -12, 8, -2], [0, 2, -8, -2], [-10, -12, -7, -26]], blend(c, -8, -28, 8, 0, '#b86a8a', '#5a2a44'), OUT, 1.3);
+  stroke(c, [[-5, -20], [-2, -6]], 'rgba(255,200,220,.35)', 1);
+  // pençeli kollar
+  const arm = (x0, y0, x1, y1) => { limb(c, [[x0, y0], [x1, y1]], '#e8d8dc', 2.8); for (const [dx, dy] of [[4, -3], [5, 0.6], [3.6, 3.6]]) { stroke(c, [[x1, y1], [x1 + dx, y1 + dy]], OUT, 2.4); stroke(c, [[x1, y1], [x1 + dx, y1 + dy]], '#f4ece8', 1); } };
+  arm(-6, -24, -13 - w(2) * 0.3, -14);
+  arm(6, -24, 13 + reach * 8, -18 - reach * 6);
+  // baş
+  oval(c, 0, -34, 7.8, 8.6, OUT); oval(c, 0, -34, 6.8, 7.6, blend(c, -6, -42, 6, -26, '#fff4f6', '#d8c4cc'));
+  // ön saç perdesi
+  curve(c, [-8, -36], [[-8, -45, 1, -44], [9, -44, 8.6, -34], [9, -24 + w(1) * 0.4, 6, -18], [5, -28, 4, -34], [1, -37, -2, -34], [-4, -28, -6, -20], [-9, -26, -8, -36]], blend(c, 0, -46, 0, -18, '#5a3448', '#1a0a12'), OUT, 1.2);
+  // kızıl gözler
+  for (const x of [-2, 3]) { glow(c, x, -34, 4, '255,60,80', 0.7); oval(c, x, -34, 1.5, 1.1, '#ff3a50'); oval(c, x, -34, 0.5, 0.5, '#fff'); }
+  stroke(c, [[-1.6, -29.6], [2.6, -29.6]], '#6a2a3a', 0.9);
+  c.restore();
+}
+// Yer İyesi: toprağın ruhu. Yosunlu kütük gövde, taş omuzlar, kök bacaklar, kabuğunda yeşil yanan gözler, tepesinde fidan.
+function drawYerIyesi(c, o) {
+  const { step, bob } = mobGait(o), sw = o.swing, reach = sw == null ? 0 : Math.sin(sw * Math.PI);
+  const bark = '#7a5a3a', barkD = '#3e2a18', moss = '#6aa84a';
+  // kök bacaklar
+  for (const [x, s] of [[-6, step], [6, -step]]) {
+    const fx = x + s * 4;
+    limb(c, [[x, 0 + bob], [fx - 2, 8], [fx, 15]], bark, 6);
+    for (const d of [-1, 1]) stroke(c, [[fx, 14], [fx + d * 5, 17]], barkD, 2);
+  }
+  // gövde kütüğü
+  curve(c, [-13, -34 + bob], [[0, -38 + bob, 13, -34 + bob], [15, -16 + bob, 12, 2 + bob], [0, 6 + bob, -12, 2 + bob], [-15, -16 + bob, -13, -34 + bob]], blend(c, -13, -36, 13, 4, tone(bark, 0.2), bark, barkD), OUT, 1.8);
+  for (const x of [-8, -3, 3, 8]) stroke(c, [[x, -32 + bob], [x + (x % 2 ? 1 : -1), -2 + bob]], tone(barkD, 0.1), 1);
+  // yosun ve mantar
+  curve(c, [-13, -30 + bob], [[-8, -36 + bob, 0, -34 + bob], [6, -33 + bob, 12, -34 + bob], [9, -28 + bob, 4, -30 + bob], [-4, -27 + bob, -13, -30 + bob]], blend(c, 0, -36, 0, -26, '#9ad86a', moss), OUT, 1);
+  for (const [x, y, r] of [[-11, -12, 2.4], [-12, -7, 1.8]]) { oval(c, x, y + bob, r, r * 0.6, '#d85a3a', OUT); oval(c, x, y + bob + r * 0.5, r * 0.4, r * 0.8, '#f4e8d0', OUT); }
+  // taş omuzlar
+  for (const sd of [-1, 1]) shape(c, [[sd * 9, -32 + bob], [sd * 17, -34 + bob], [sd * 20, -26 + bob], [sd * 16, -21 + bob], [sd * 10, -24 + bob]], blend(c, 0, -34, 0, -21, '#b8b0a0', '#6a645a'), OUT, 1.3);
+  // dal kollar
+  limb(c, [[-15, -24 + bob], [-19 - step, -12 + bob], [-17 - step, -4 + bob]], bark, 4.6);
+  limb(c, [[15, -24 + bob], [19 + reach * 6, -14 + bob - reach * 4], [22 + reach * 9, -8 + bob - reach * 6]], bark, 4.6);
+  for (const d of [[-3, 3], [3, 2], [0, 4]]) stroke(c, [[22 + reach * 9, -8 + bob - reach * 6], [22 + reach * 9 + d[0], -8 + bob - reach * 6 + d[1]]], barkD, 1.6);
+  // kabuk yüz
+  curve(c, [-6, -24 + bob], [[0, -27 + bob, 6, -24 + bob], [6, -18 + bob, 0, -16 + bob], [-6, -18 + bob, -6, -24 + bob]], tone(barkD, 0.05), null);
+  for (const x of [-3, 3]) { glow(c, x, -22 + bob, 4.4, '140,255,120', 0.75); oval(c, x, -22 + bob, 1.6, 1.3, '#c8ff9a'); }
+  curve(c, [-3, -17 + bob], [[0, -15 + bob, 3, -17 + bob], [0, -16.2 + bob, -3, -17 + bob]], '#1a0e06', null);
+  // tepedeki fidan
+  stroke(c, [[1, -37 + bob], [2, -46 + bob + Math.sin(o.t * 2) * 0.6]], barkD, 1.6);
+  for (const [x, y, a] of [[2, -44, -0.6], [2, -42, 0.7], [2, -46, 0.1]]) { c.save(); c.translate(x, y + bob); c.rotate(a + Math.sin(o.t * 2) * 0.1); oval(c, 0, -3, 2, 3.6, '#8ad85a', OUT); c.restore(); }
+}
+// Karakuş: efsanevi dev kara kartal. Geniş kanatlar, altın gaga ve pençeler, kızıl göz; havada süzülür.
+function drawKarakus(c, o) {
+  const flap = Math.sin(o.t * 6) * 0.5, float = Math.sin(o.t * 3) * 2.4 - 10, reach = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
+  c.save(); c.translate(reach * 7, float - reach * 3);
+  // arka kanat
+  c.save(); c.translate(-2, -24); c.rotate(-0.5 - flap);
+  curve(c, [0, 0], [[-14, -12, -30, -10], [-26, -4, -32, 0], [-24, 2, -28, 6], [-18, 4, -16, 8], [-8, 4, 0, 4]], blend(c, -30, -10, 0, 6, '#3a3a52', '#14141e'), OUT, 1.3);
+  c.restore();
+  // kuyruk
+  shape(c, [[-10, -14], [-24, -8], [-26, -2], [-20, -4], [-22, 2], [-12, -8]], blend(c, -26, -14, -10, 2, '#2a2a3a', '#0e0e16'), OUT, 1.2);
+  // gövde
+  curve(c, [-12, -18], [[-2, -30, 10, -26], [14, -16, 8, -8], [-2, -4, -12, -10], [-15, -14, -12, -18]], blend(c, -12, -30, 12, -6, '#4a4a64', '#1a1a26'), OUT, 1.5);
+  stroke(c, [[-6, -16], [2, -12], [8, -14]], 'rgba(180,180,220,.35)', 1);
+  // pençeler
+  for (const x of [-2, 4]) { const ty = -6 + reach * 6; stroke(c, [[x, -9], [x + 1, ty]], OUT, 3.4); stroke(c, [[x, -9], [x + 1, ty]], '#d8a83a', 1.8); for (const d of [-2, 0, 2]) { stroke(c, [[x + 1, ty], [x + 1 + d, ty + 3]], OUT, 2.2); stroke(c, [[x + 1, ty], [x + 1 + d, ty + 3]], '#f4d88a', 1); } }
+  // baş
+  oval(c, 12, -28, 7, 6.4, OUT); oval(c, 12, -28, 6, 5.4, blend(c, 6, -34, 18, -22, '#5a5a78', '#22222e'));
+  tufts(c, [[7, -32], [10, -34.6], [14, -34.4], [17, -32]], 1.4, '#6a6a8a', OUT, 0.9);
+  // altın gaga
+  curve(c, [16.4, -30], [[22, -30, 24, -26], [21, -27, 18, -25.4], [16, -26, 16.4, -30]], blend(c, 16, -30, 24, -25, '#ffe08a', '#c08a1e'), OUT, 1);
+  // kızıl göz
+  glow(c, 13.4, -29.4, 3.6, '255,70,40', 0.6); oval(c, 13.4, -29.4, 1.4, 1.3, '#ff4a2a'); oval(c, 13.8, -29.6, 0.5, 0.5, '#fff');
+  stroke(c, [[11, -31.6], [15.4, -31]], '#0e0e16', 1.1);
+  // ön kanat
+  c.save(); c.translate(2, -24); c.rotate(-0.25 - flap * 1.2);
+  curve(c, [0, 0], [[-10, -16, -26, -20], [-22, -12, -30, -10], [-22, -6, -27, -2], [-17, -2, -18, 3], [-8, 2, 0, 4]], blend(c, -26, -20, 0, 4, '#5a5a78', '#1e1e2c'), OUT, 1.4);
+  for (let i = 0; i < 4; i++) stroke(c, [[-8 - i * 4, -2 - i * 2.4], [-13 - i * 4, -8 - i * 3]], 'rgba(200,200,240,.3)', 0.9);
+  c.restore();
+  c.restore();
+}
+
 const MOB_ART = {
   kurt:     { draw: drawWolf,     shadow: [23, 6.5], top: 38, ring: 29, dot: '#ff7d6e' },
   orumcek:  { draw: drawSpider,   shadow: [27, 6.5], top: 32, ring: 32, dot: '#b6f05a' },
@@ -13553,7 +13904,11 @@ const MOB_ART = {
   kaktus:   { draw: drawCactus,   shadow: [19, 6],   top: 50, ring: 26, dot: '#6fe05a' },
   ayi:      { draw: drawBear,     shadow: [29, 8],   top: 44, ring: 36, dot: '#c8946a' },
   harpi:    { draw: drawHarpy,    shadow: [22, 6],   top: 52, ring: 30, dot: '#efd28a' },
-  kristal:  { draw: drawCrystal,  shadow: [21, 6],   top: 58, ring: 28, dot: '#6fe6ff' }
+  kristal:  { draw: drawCrystal,  shadow: [21, 6],   top: 58, ring: 28, dot: '#6fe6ff' },
+  tepegoz:  { draw: drawTepegoz,  shadow: [30, 9],   top: 66, ring: 38, dot: '#c99a6c' },
+  albasti:  { draw: drawAlbasti,  shadow: [17, 5],   top: 60, ring: 28, dot: '#ff6a8a' },
+  yeriyesi: { draw: drawYerIyesi, shadow: [28, 8],   top: 62, ring: 36, dot: '#8ad85a' },
+  karakus:  { draw: drawKarakus,  shadow: [24, 6],   top: 50, ring: 32, dot: '#8a8ab0' }
 };
 
 // ---- Vurulunca parlama: şekil ayrı bir tuvale çizilir, yalnızca dolu pikseller boyanır ----
@@ -17798,8 +18153,20 @@ function boot(saved) {
     kurt: .91, orumcek: .92, iskelet: .96, akrep: .92,
     golem: 1, yeti: 1, domuz: .93, haydut: .96,
     mantar: .94, hayalet: .95, ifrit: .96, drake: 1,
-    kaktus: .95, ayi: .98, harpi: .95, kristal: .98
+    kaktus: .95, ayi: .98, harpi: .95, kristal: .98,
+    tepegoz: .98, albasti: .95, yeriyesi: .96, karakus: .96
   };
+  // ---- Canavar güç kademesi (KO'daki "b" sürümleri gibi): seviye arttıkça aynı tür daha iri, gözleri yanar, etrafında öfke halesi olur ----
+  // 0: <35, 1: 35-64 (kızgın gözler), 2: 65-94 (yanan gözler, koyu hale, iri), 3: 95+ (elit: kor kıvılcımları, kızıl halka, en iri)
+  const MOB_EYE = { kurt: [19.5, -11], orumcek: [16, -4], iskelet: [2.5, -20], akrep: [14, 2.5], golem: [6, -24], yeti: [7.5, -22.5], domuz: [22, -5], haydut: [5, -17.5], mantar: [7.5, -2.5], hayalet: [5, -21], ifrit: [10, -21], drake: [27.5, -24], kaktus: [0, -12], ayi: [26, -9], harpi: [16, -20], kristal: [0, -16], tepegoz: [3, -42], albasti: [0.5, -40], yeriyesi: [0, -22], karakus: [13, -39] };
+  const mobTier = mob => mob.boss || mob.dungeon || mob.siege || mob.totem ? 0 : (mob.lv || 1) >= 95 ? 3 : (mob.lv || 1) >= 65 ? 2 : (mob.lv || 1) >= 35 ? 1 : 0;
+  const TIER_GROW = [1, 1.04, 1.1, 1.17];
+  function drawTierEyes(c, kind, tier, t) {
+    const e = MOB_EYE[kind]; if (!e || !tier) return;
+    const rgb = tier >= 3 ? '255,60,40' : tier >= 2 ? '255,110,50' : '255,170,80', pulse = 0.5 + 0.5 * Math.sin(t * 4);
+    glow(c, e[0], e[1], 5 + tier * 2.2, rgb, 0.35 + 0.12 * tier + 0.1 * pulse);
+    if (tier >= 2) oval(c, e[0], e[1], 1.3, 1.3, tier >= 3 ? '#ffe0a0' : '#ffc070', 0);
+  }
   const WOLF_COATS = [
     ['#77828a','#414e54','#c0c6bf','#9ba49b'],
     ['#696978','#383a49','#b7b2bc','#918d9f'],
@@ -17937,9 +18304,13 @@ function boot(saved) {
       shape(ctx, [[mob.x,y-5],[mob.x+5,y],[mob.x,y+5],[mob.x-5,y]], '#ebcc98', '#382d32', 1.4);
     }
     // Her canavar biraz farklı boydadır ve nefes alır
-    const grow = (0.93 + (mob.id * 37 % 13) / 13 * 0.15) * MOB_VISUAL_SCALE[mob.kind];
+    const tier = mobTier(mob), grow = (0.93 + (mob.id * 37 % 13) / 13 * 0.15) * MOB_VISUAL_SCALE[mob.kind] * TIER_GROW[tier];
+    if (tier >= 2 && !die) {   // öfke halesi
+      glow(ctx, mob.x, mob.y + 14, (tier >= 3 ? 40 : 30) * grow, tier >= 3 ? '200,30,30' : '120,30,60', tier >= 3 ? 0.32 : 0.22);
+      if (tier >= 3) ring(mob.x, mob.y + 18, 26 * grow, 9 * grow, 'rgba(255,90,60,.55)', 1.6, [6, 5], -(calmMotion ? 0 : clock) * 20);
+    }
     groundShadow(ctx, mob.x, mob.y + 18, art.shadow[0] * MOB_SCALE * grow * 1.15, art.shadow[1] * MOB_SCALE * grow * 1.2, 0.49);
-    if (mob.kind !== 'hayalet' && mob.kind !== 'harpi' && mob.kind !== 'kristal') {
+    if (!['hayalet', 'harpi', 'kristal', 'albasti', 'karakus'].includes(mob.kind)) {
       oval(ctx, mob.x + a.face * 3, mob.y + 18, art.shadow[0] * grow * 0.69,
         art.shadow[1] * grow * 0.48, 'rgba(27,28,32,.24)');
     }
@@ -17955,11 +18326,14 @@ function boot(saved) {
           : mob.raid ? ['#78616a','#493943','#d5b8a8','#a87577']
           : WOLF_COATS[mob.id % WOLF_COATS.length];
         drawWolf(c, stance, { color: coat[0], dark: coat[1], belly: coat[2], stripe: coat[3] });
+        drawTierEyes(c, 'kurt', tier, stance.t);
       } else {
         art.draw(c, stance);
+        drawTierEyes(c, mob.kind, tier, stance.t);
+        if (tier >= 3 && !calmMotion && !slow) for (let i = 0; i < 4; i++) { const q = (stance.t * 0.6 + i / 4) % 1; oval(c, -14 + i * 9 + Math.sin(stance.t * 2 + i) * 3, 4 - q * 40, 1.1, 1.4, `rgba(255,${140 + i * 20},60,${Math.sin(q * Math.PI) * 0.8})`, 0); }
         if (guard) {
           const swing = stance.swing == null ? 0 : Math.sin(Math.PI * stance.swing);
-          const hover = mob.kind === 'hayalet' || mob.kind === 'harpi';
+          const hover = ['hayalet', 'harpi', 'albasti', 'karakus'].includes(mob.kind);
           const y = hover ? -20 : -4;
           const drift = calmMotion ? 0 : Math.sin(stance.t * 5.3) * 1.3;
           glow(c, 7, y, 10 + swing * 6, guard.rgb, .25 + swing * .24);
@@ -20202,7 +20576,7 @@ function boot(saved) {
   // ---- Dinamik ışık: gece ve zindanlarda karanlık katman; fenerler, ateşler, büyüler, karakterler ve parlayan canavarlar etrafını aydınlatır ----
   const LIGHT_KINDS = { lamp: [230, '255,205,120', -46], lantern: [190, '255,120,80', -30], campfire: [280, '255,150,60', -10], torch: [200, '255,160,70', -40], glowplant: [110, '120,255,200', -8], cinder: [90, '255,120,40', 0] };
   const decorLights = decor.filter(d => LIGHT_KINDS[d.kind]).map(d => ({ x: d.x, y: d.y + LIGHT_KINDS[d.kind][2], r: LIGHT_KINDS[d.kind][0] * (d.s || 1), c: LIGHT_KINDS[d.kind][1], flick: true }));
-  const GLOW_KINDS = { ifrit: '255,130,50', drake: '255,150,70', kristal: '140,230,255', hayalet: '170,200,255' };
+  const GLOW_KINDS = { ifrit: '255,130,50', drake: '255,150,70', kristal: '140,230,255', hayalet: '170,200,255', albasti: '255,100,140', yeriyesi: '140,255,120' };
   const FX_LIGHT = { impact: 80, burst: 120, ring: 1, tele: 1, teleHit: 1, shatter: 150, dodge: 90, quake: 1, slash: 70, dash: 110 };
   let lightCv = null, lightCx = null, colorCv = null, colorCx = null;
   function darknessLevel() {
@@ -23267,7 +23641,7 @@ function boot(saved) {
       o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
     }
     const clicks = (t, n, gap, v, f) => { for (let i = 0; i < n; i++) burst(t + i * gap, 0.025, v * (0.7 + Math.random() * 0.5), f * (0.85 + Math.random() * 0.3)); };
-    const MOB_FAMILY = { kurt: 'beast', ayi: 'beast', domuz: 'beast', yeti: 'beast', orumcek: 'bug', akrep: 'bug', iskelet: 'bone', hayalet: 'ghost', golem: 'rock', kristal: 'rock', kaktus: 'rock', ifrit: 'fire', drake: 'fire', haydut: 'man', harpi: 'bird', mantar: 'squish', boss: 'boss' };
+    const MOB_FAMILY = { kurt: 'beast', ayi: 'beast', domuz: 'beast', yeti: 'beast', orumcek: 'bug', akrep: 'bug', iskelet: 'bone', hayalet: 'ghost', golem: 'rock', kristal: 'rock', kaktus: 'rock', ifrit: 'fire', drake: 'fire', haydut: 'man', harpi: 'bird', mantar: 'squish', boss: 'boss', tepegoz: 'beast', albasti: 'ghost', yeriyesi: 'rock', karakus: 'bird' };
     const MOB_SFX = {
       beast: t => { growl(t, 120 + Math.random() * 30, 80, 0.32, 0.22, 650, 'sawtooth', 28); burst(t, 0.12, 0.08, 500); },
       beast_d: t => { growl(t, 150, 55, 0.7, 0.24, 600, 'sawtooth', 18); burst(t + 0.05, 0.3, 0.08, 400); },
@@ -23694,19 +24068,19 @@ function boot(saved) {
     if (t.matches('[data-mkfilter]')) { mkFilter = MAT_KEYS.includes(t.value) ? t.value : ''; updatePanel(); }
     else if (t.dataset.mk) mkForm[t.dataset.mk] = t.dataset.mk === 'k' ? t.value : t.value;
   });
-  $('market').addEventListener('input', e => { const t = e.target; if (t.dataset.mk && t.dataset.mk !== 'k') mkForm[t.dataset.mk] = t.value; if ('mpin' in t.dataset) { const v = Math.floor(+t.value); if (v >= 1 && v <= PRICE_MAX) sellPrice = v; } });
+  $('market').addEventListener('input', e => { const t = e.target; if (t.dataset.mk && t.dataset.mk !== 'k') mkForm[t.dataset.mk] = t.value; if ('mpin' in t.dataset) { const v = Math.floor(+t.value); if (v >= 1 && v <= PRICE_MAX) mkPrice = v; } });
   $('market').addEventListener('change', e => { if ('mpin' in e.target.dataset) updatePanel(); });
   $('market').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b?.dataset.msel) { mSel = mSel === b.dataset.msel ? '' : b.dataset.msel; updatePanel(); return; }
     if (!b || !canTrade()) return;
     if (b.dataset.mklist !== undefined) { createMatListing(mkForm.k, Math.floor(+mkForm.n), Math.floor(+mkForm.p)); return; }
-    if (b.dataset.msell !== undefined) { const id = +b.dataset.msell; sellSel = sellSel === id ? 0 : id; sellPrice = 0; updatePanel(); return; }
-    if (b.dataset.mprice) { sellPrice = Math.max(1, Math.min(PRICE_MAX, Math.round(sellPrice * +b.dataset.mprice))); updatePanel(); return; }
+    if (b.dataset.msell !== undefined) { const id = +b.dataset.msell; sellSel = sellSel === id ? 0 : id; mkPrice = 0; updatePanel(); return; }
+    if (b.dataset.mprice) { mkPrice = Math.max(1, Math.min(PRICE_MAX, Math.round(mkPrice * +b.dataset.mprice))); updatePanel(); return; }
     if (b.dataset.msellgo !== undefined) {
-      const hm = game.members[0], it = hm.bag.find(x => x.id === sellSel), why = listBlock(game, hm, it, sellPrice);
+      const hm = game.members[0], it = hm.bag.find(x => x.id === sellSel), why = listBlock(game, hm, it, mkPrice);
       if (why) { marketNote(why); return; }
-      createListing(hm, it, sellPrice, null); sellSel = 0; sellPrice = 0; return;
+      createListing(hm, it, mkPrice, null); sellSel = 0; mkPrice = 0; return;
     }
     if (b.dataset.mbuy) { const L = net.open.find(x => x.id === b.dataset.mbuy); if (L) buyListing(L); }
     else if (b.dataset.mcancel) closeListing(b.dataset.mcancel, 'cancel');
@@ -25869,7 +26243,7 @@ function boot(saved) {
     return `<div class="ware" style="--r:${RARITIES[L.item.rarity].color}"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="48" height="48">
       <div><b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small><small>${linesOf(L.item).map(lineHTML).join(' · ')}</small><small>Seviye ${L.item.level} · ${fmt(L.price)} altın</small></div>${button}</div>`;
   }
-  let mSel = '', mkFilter = '', sellSel = 0, sellPrice = 0;
+  let mSel = '', mkFilter = '', sellSel = 0, mkPrice = 0;
   const mkForm = { k: 'cevher', n: 10, p: 500 };
   const tipOf = (L, to) => `<b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small>${linesOf(L.item).map(l => `<small>${lineHTML(l)}</small>`).join('')}<small>Seviye ${L.item.level} · ${fmt(L.price)} altın${L.sn ? ' · ' + esc(L.sn) : ''}${to || ''}</small>`;
   const slotHTML = (L, to) => `<button type="button" class="mslot${mSel === L.id ? ' sel' : ''}" style="--r:${RARITIES[L.item.rarity].color}" data-msel="${L.id}" data-tip="${esc(`<div style="--r:${RARITIES[L.item.rarity].color}">${tipOf(L, to)}</div>`)}" aria-label="${esc(itemName(L.item))}, ${fmt(L.price)} altın"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="44" height="44"><i>${fmt(L.price)}</i></button>`;
@@ -25898,12 +26272,12 @@ function boot(saved) {
     const sItem = sellable.find(it => it.id === sellSel) || null;
     if (!sItem) sellSel = 0;
     const sugg = it => Math.max(1, Math.round(itemValue(it) * 3 / 10) * 10);
-    if (sItem && !sellPrice) sellPrice = sugg(sItem);
+    if (sItem && !mkPrice) mkPrice = sugg(sItem);
     const sellHTML = ro ? '' : `<p><b>Eşya sat</b> · eşyaya dokun, fiyatı onayla</p>
       ${sellable.length ? `<div class="sellgrid">${sellable.map(it => `<button type="button" data-msell="${it.id}" class="${sellSel === it.id ? 'sel' : ''}" style="--r:${RARITIES[it.rarity].color}" title="${esc(itemName(it))}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="${esc(itemName(it))}"></button>`).join('')}</div>` : '<p class="hint">Çantanda satılabilir eşya yok.</p>'}
       ${sItem ? `<div class="sellbox"><b style="color:${RARITIES[sItem.rarity].color}">${esc(itemName(sItem))}</b><small style="display:block">${bonusText(sItem)} · Seviye ${sItem.level} · önerilen ${fmt(sugg(sItem))} altın</small>
-        <div class="row"><button type="button" data-mprice="0.8">−%20</button><button type="button" data-mprice="0.9">−%10</button><input type="number" min="1" max="${PRICE_MAX}" data-mpin value="${sellPrice}"><button type="button" data-mprice="1.1">+%10</button><button type="button" data-mprice="1.25">+%25</button></div>
-        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>Tezgaha koy · ${fmt(sellPrice)} altın</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
+        <div class="row"><button type="button" data-mprice="0.8">−%20</button><button type="button" data-mprice="0.9">−%10</button><input type="number" min="1" max="${PRICE_MAX}" data-mpin value="${mkPrice}"><button type="button" data-mprice="1.1">+%10</button><button type="button" data-mprice="1.25">+%25</button></div>
+        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>Tezgaha koy · ${fmt(mkPrice)} altın</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
     return `${ro ? '<p><strong class="warn">Bu sayfada yazma iznin yok; pazarı yalnızca izleyebilirsin. Sayfa sahibi seni Paylaş menüsünden “Düzenleyici” olarak eklemeli.</strong></p>' : ''}
       ${pending ? `<p>${pending} alışveriş tamamlanıyor…</p>` : ''}
       ${sellHTML}
