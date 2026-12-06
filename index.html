@@ -2167,7 +2167,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="honor-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #ffb06a;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><div id="honor-body"></div></div>
   <div id="arena-win" hidden role="dialog" aria-label="Dereceli Arena"><button type="button" class="ar-x" data-ar="close" aria-label="Kapat">✕</button><div id="arena-body"></div></div>
   <div id="ar-hud" hidden></div>
-  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
+  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="war">Savaş botu (karşı ulus)</button><button type="button" data-bot="off">Botu kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
     <button id="set-open" type="button" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
   <p id="effects" class="effects" hidden></p>
 
@@ -8076,6 +8076,7 @@ function gmGrant(g, what) {
     equipBest(g, h);
   } else if (what === 'god') g.gmGod = !g.gmGod;
   else if (what === 'one') g.gmOne = !g.gmOne;
+  else if (what === 'hide') g.gmHide = !g.gmHide;
   else return false;
   return true;
 }
@@ -8429,6 +8430,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
 const DUEL_FOE = -77, DUEL_MAX = 120, DUEL_RANGE = 2400, PVP_CONNECT_TIMEOUT = 8, DUEL_END = 5, DUEL_SILENT = 12;
 const PVP_DMG = 1, DUEL_WIN = 10, DUEL_PLAY = 2, DUEL_REPEAT = 900;
 const inDuel = g => !!g.duel && g.duel.phase !== 'over';
+const isBotPid = pid => typeof pid === 'string' && pid.startsWith('zzbot');
 const teamHp = g => { let hp = 0, max = 0; for (const m of g.members) { max += maxHp(g, m); if (!m.down) hp += Math.max(0, m.hp); } return { hp, max }; };
 const duelBanner = (g, text, color = '#ffb39c', size = 26, t = 2.6) => g.fx.push({ type: 'banner', text, color, size, t });
 
@@ -8525,6 +8527,11 @@ function endDuel(g, result, send, restore = true) {
   stopAttack(g); g.mobs.forEach(m => { m.aggro = null; });
   if (d.ranked) { arFinish(g, result); for (const m of g.members) { if (m.down) revive(g, m, 1); m.hp = maxHp(g, m); } return; }
   const win = result === 'win' || result === 'left', lose = result === 'lose' || result === 'flee';
+  if (isBotPid(d.pid)) {   // test botuyla düello: onur ve galibiyet sayılmaz
+    for (const m of g.members) { if (m.down) revive(g, m, 0.6); else m.hp = Math.max(m.hp, Math.round(maxHp(g, m) * 0.6)); }
+    duelBanner(g, (win ? 'Test düellosunu kazandın' : lose ? 'Test düellosunu kaybettin' : 'Test düellosu berabere') + ' (puan yok)', win ? '#ffe08a' : '#ffb39c', 24, 3);
+    return;
+  }
   let honor = 0;
   if (win) { g.pvp.w++; honor = g.duelSeen[d.pid] > 0 ? 0 : DUEL_WIN; g.duelSeen[d.pid] = DUEL_REPEAT; }
   else if (lose) { g.pvp.l++; honor = DUEL_PLAY; }
@@ -8686,6 +8693,12 @@ function arTimeout(g) {
 function arFinish(g, result) {
   const A = g.arena; if (!A || A.done) return null;
   const a = arState(g); A.done = true; A.post = AR_POST; a.pend = null;
+  if (isBotPid(A.pid)) {   // test botu: derece, puan ve galibiyet yazılmaz
+    const win = result === 'win' || result === 'left', lose = result === 'lose' || result === 'flee' || result === 'quit';
+    A.res = { win, lose, dr: 0, pts: 0, same: true, league: null };
+    duelBanner(g, (win ? 'Test maçı: KAZANDIN' : lose ? 'Test maçı: YENİLDİN' : 'Test maçı: BERABERE') + ' (puan yok)', win ? '#ffe08a' : '#ffb39c', 26, 4);
+    return A.res;
+  }
   const win = result === 'win' || result === 'left', lose = result === 'lose' || result === 'flee' || result === 'quit';
   const same = (a.vs[A.pid] || 0) >= AR_SAME;
   const exp = 1 / (1 + 10 ** ((A.foeR - a.r) / 400));
@@ -8724,7 +8737,7 @@ function arTick(g, dt) {
     if (c < A.cd && c > 0) { A.cd = c; g.fx.push({ type: 'banner', text: String(c), color: '#ffe3a0', size: 54, t: 0.9 }); }
     if (A.t <= 0) {
       if (d.seen > 3) return arAbort(g, 'Rakibe bağlanılamadı, sıraya geri döndün');
-      d.phase = 'fight'; arState(g).pend = { pid: A.pid, n: String(A.name || 'Oyuncu').slice(0, 24), r: A.foeR };   // sayfa kapatılırsa yenilgi sayılır
+      d.phase = 'fight'; if (!isBotPid(A.pid)) arState(g).pend = { pid: A.pid, n: String(A.name || 'Oyuncu').slice(0, 24), r: A.foeR };   // sayfa kapatılırsa yenilgi sayılır
       g.fx.push({ type: 'banner', text: 'DÖVÜŞ!', color: '#ff8a6a', size: 58, t: 1.4 });
     }
   }
@@ -17524,7 +17537,7 @@ function boot(saved) {
         const bounce = calmMotion ? 0 : Math.sin(clock * 4) * 2;
         shape(ctx, [[m.x - 6, y - 15 + bounce], [m.x + 6, y - 15 + bounce], [m.x, y - 6 + bounce]], '#ffd15c', OUT);
         label((game.nation ? (NATIONS[game.nation].emb === 'kurt' ? '🐺 ' : '🦅 ') : '') + (game.heroName || 'SEN'), m.x, y - 19 + bounce, game.nation ? NATIONS[game.nation].color : '#ffe39a', 13);
-        let ly = 35; if (game.arKing) { label('👑 PvP Kralı 👑', m.x, y - ly + bounce, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
+        let ly = 35; if (isGM(game)) { label(game.gmHide ? '‹Game Master› · görünmez' : '‹Game Master›', m.x, y - ly + bounce, game.gmHide ? '#9fd8ff' : '#ffd84a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.arKing) { label('👑 PvP Kralı 👑', m.x, y - ly + bounce, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } if (game.honorLead) { label('★ Onur Lideri ★', m.x, y - ly + bounce, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 16; } { const ti = titleOf(game); if (ti) { label(ti, m.x, y - ly + bounce, '#e9c8ff', 11); ly += 16; } }
         if (game.guild) label('[' + game.guild.tag + '] ' + game.guild.name + (game.guild.al ? ' ⚑' : ''), m.x, y - ly + bounce, '#9be0a8', 11);
       }
     });
@@ -22737,8 +22750,15 @@ function boot(saved) {
     $('gm-open').focus({ preventScroll: true });
   });
   $('gm-panel').addEventListener('click', e => {
+    const bb = e.target.closest('[data-bot]');
+    if (bb && isGM(game)) {
+      if (bot) { net.peers = net.peers.filter(p => p.pid !== bot.g.pid); if (game.duel?.pid === bot.g.pid) { game.duel = null; if (game.arena) arReturn(game); } bot = null; }
+      if (bb.dataset.bot !== 'off') botSpawn(bb.dataset.bot); else game.fx.push({ type: 'notice', text: 'Test botu kaldırıldı.', t: 3 });
+      return;
+    }
     const b = e.target.closest('[data-gm]'); if (!b || !gmGrant(game, b.dataset.gm)) return;
-    if (b.dataset.gm === 'god' || b.dataset.gm === 'one') b.style.outline = (b.dataset.gm === 'god' ? game.gmGod : game.gmOne) ? '2px solid #7dff9a' : '';
+    if (b.dataset.gm === 'god' || b.dataset.gm === 'one' || b.dataset.gm === 'hide') b.style.outline = (b.dataset.gm === 'god' ? game.gmGod : b.dataset.gm === 'one' ? game.gmOne : game.gmHide) ? '2px solid #7dff9a' : '';
+    if (b.dataset.gm === 'hide') game.fx.push({ type: 'notice', text: game.gmHide ? 'Görünmezsin: diğer oyuncular seni göremez, sen onları görürsün.' : 'Görünmezlik kapandı: artık herkes seni görüyor.', t: 4 });
     saver.touch(); roster = ''; updatePanel();
   });
   on($('warp'), () => startRecall(game, 'war'));
@@ -23317,7 +23337,7 @@ function boot(saved) {
     look.equipmentArt = validEquipmentArt(v.eq);
     look.spirit = v.sp === 1;
     look.gloves = typeof v.gv === 'string' && Object.hasOwn(GLOVES, v.gv) ? v.gv : null;
-    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
+    return { id: String(p.peer), updatedAt: Number.isFinite(p.updatedAt) ? p.updatedAt : 0, na: isNation(v.na) ? v.na : '', pid: v.pid, zi: typeof v.zi === 'string' && v.zi.length <= 40 ? v.zi : '', name: (badName(v.n) ? '' : cleanName(v.n)) || 'Oyuncu', x: num(v.x, 0, WORLD.w, 0), y: num(v.y, 0, WORLD.h, 0), lv: int(v.lv, 1, 999, 1), role: Object.hasOwn(ROLES, v.r) ? v.r : 'savasci', look, down: v.d === true, ti: typeof v.ti === 'string' && (TITLES.some(t => t.name === v.ti) || Object.values(STORE_TITLES).some(t => t.name === v.ti)) ? v.ti : '', pv: v.pv === 1, du: v.du === 1, zk: v.zk === 1, pt: isPid(v.pt) ? v.pt : '', gi: v.gi === 1, aq: int(v.aq, 0, 1e7, 0), ar: int(v.ar, 0, 5000, 0), hp: int(v.hp, 0, 100, 100), statuses: Array.isArray(v.bs) ? [...new Set(v.bs.filter(k => typeof k === 'string' && Object.hasOwn(GLYPH_OF,k)).slice(0,12))] : v.zk === 1 ? ['zerk'] : [] };
   };
   const readListing = d => {
     const v = d.exists === false ? null : d.data();
@@ -24012,6 +24032,56 @@ function boot(saved) {
     label('DERECELİ ARENA', PVP_ARENA.x, PVP_ARENA.y - R - 128, '#ffd58a', 22, '"Alegreya SC", Georgia, serif');
   }
 
+
+  // ---- Test botu (yalnız GM): aynı sayfada ikinci bir oyuncu gibi çalışan gerçek oyun kopyası ----
+  // Bot kendi oyun döngüsünü çalıştırır; düello, arena ve Savaş Diyarı mesajları gerçek oyuncudaki kodla işlenir.
+  let bot = null;
+  const botHex = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+  function botSpawn(kind) {
+    const me = game.members[0], war = kind === 'war';
+    const role = war ? (Object.keys(ROLES).filter(r => r !== me.role)[Math.floor(Math.random() * (Object.keys(ROLES).length - 1))] || 'savasci') : me.role;
+    const g = createGame(Math.random, role, 'm');
+    g.pid = 'zzbot' + botHex(); g.heroName = war ? 'Savaş Botu' : 'Arena Botu';
+    g.level = Math.max(game.level, war ? WAR_LEVEL : AR_MIN_LV);
+    g.nation = war ? (game.nation === 'kartal' ? 'bori' : 'kartal') : game.nation;
+    const h = g.members[0];
+    if (!war) h.gear = JSON.parse(JSON.stringify(me.gear));   // aynı sınıf, aynı eşya: eşya gücü eşleşir
+    else { for (const type of [WEAPON_OF[role], ARMOR_OF[role]]) { const it = makeItem(g, type, 3, g.level); if (it) { it.plus = 6; giveLoot(g, it); } } equipBest(g, h); }
+    g.members.splice(1);
+    h.hp = maxHp(g, h); h.mp = maxMp(g, h);
+    h.x = me.x + 110; h.y = me.y + 30; h.dest = null;
+    g.auto = false; g.mq = { i: 999, n: 0, seen: 999 };
+    bot = { g, kind, id: 'bot-' + g.pid, chT: 2, peer: null };
+    if (!war) { const err = arJoin(g); if (err) game.fx.push({ type: 'notice', text: 'Bot sıraya giremedi: ' + err, t: 4 }); }
+    game.fx.push({ type: 'notice', text: war ? `Savaş botu (${ROLES[role].name}, ${NATIONS[g.nation].name}) yanında. Savaş Diyarı’na geç, seni takip eder ve saldırır.` : 'Arena botu sıraya girdi. Sen de Arena sayfasından sıraya gir.', t: 6 });
+    botPeer(); botInject();
+  }
+  function botPeer() {
+    const g = bot.g, h = g.members[0], look = shownLook(g, h);
+    const v = { pid: g.pid, zi: g.rift?.zi || g.arena?.zi || '', n: g.heroName, x: Math.round(h.x), y: Math.round(h.y), lv: g.level, na: g.nation || '', r: h.role, sx: h.gender,
+      ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h),
+      d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(g) ? 1 : 0, zk: 0, sp: 0, ti: '', pt: '', hp: Math.round(100 * teamHp(g).hp / Math.max(1, teamHp(g).max)), bs: [], aq: g.arQ && !g.arena ? g.arQ.gs : 0, ar: g.ar ? g.ar.r : 0 };
+    bot.peer = readPeer({ peer: bot.id, presence: v, updatedAt: Date.now() });
+    return bot.peer;
+  }
+  function botInject() { if (!bot?.peer) return; net.peers = net.peers.filter(p => p.pid !== bot.g.pid); net.peers.push(bot.peer); }
+  const myPeerInfo = () => { const h = game.members[0]; return { pid: game.pid, name: game.heroName || 'Oyuncu', lv: game.level, x: h.x, y: h.y, na: game.nation || '', du: inDuel(game) ? 1 : 0, down: h.down > 0, pt: game.party?.id || '' }; };
+  function botTick(dt) {
+    if (!bot || loading || naming) return;
+    const g = bot.g, h = g.members[0], me = game.members[0];
+    // düelloda rakibin (senin) konumu
+    if (g.duel?.foe) { g.duel.foe.x = me.x; g.duel.foe.y = me.y; }
+    if (bot.kind === 'war' && !inDuel(g) && !g.arena) {
+      const d = Math.hypot(me.x - h.x, me.y - h.y);
+      if (d > 140 && !h.down) h.dest = { x: me.x - 60, y: me.y + 20 };
+      if (pvpWar(h.x, h.y) && pvpWar(me.x, me.y) && !h.down && (bot.chT -= dt) <= 0) { bot.chT = 3; attackPeer(g, myPeerInfo()); }
+      if (h.down) { h.down = 0; h.hp = maxHp(g, h); }   // savaş botu ölünce ayağa kalkar, yeniden gelir
+    }
+    if (bot.kind === 'arena' && !g.arQ && !g.arena && !inDuel(g)) { h.hp = maxHp(g, h); arJoin(g); }   // maç bitince yeniden sıraya
+    step(g, dt, { dx: 0, dy: 0 });
+    for (const m of g.out.splice(0)) if (m.to === game.pid) pvpMessage(game, botPeer(), m);
+    botPeer(); botInject();
+  }
   // ---- PvP arayüzü: Savaş Diyarı paneli, meydan okuma listesi, düello durumu ----
   let wasWar = false;
   const pvpSay = text => { if (text) duelBanner(game, text, '#ffca9b', 18, 1.8); };
@@ -24029,8 +24099,10 @@ function boot(saved) {
     if (game.out.length) {
       const list = game.out.splice(0).filter(message => message.t !== 'hit' ||
         !net.peers.some(peer => peer.pid === message.to && samePvpParty(game, peer)));
+      if (bot) for (const m of list) if (m.to === bot.g.pid) pvpMessage(bot.g, myPeerInfo(), m);
       if (net.room) for (const m of list) Promise.resolve(net.room.emit('pvp', m)).catch(err => { if (err?.code === 'not_permitted') pvpSay('Bu hesap düello mesajı gönderemiyor.'); });
     }
+    botTick(dt);
     arenaPump(dt);
     const d = game.duel;
     if (d && d.phase !== 'over' && !net.peers.some(p => p.pid === d.pid)) { d.gone = (d.gone || 0) + dt; if (d.gone > 6) endDuel(game, 'left', false); }
@@ -24051,7 +24123,7 @@ function boot(saved) {
     const [db, room, user] = await Promise.all(['db', 'room', 'user'].map(n => Promise.resolve(c.use(n)).catch(() => null)));
     net.db = db; net.room = room;
     net.write = user ? await Promise.resolve(user.can('data.write')).catch(() => null) : null;
-    if (room) { room.onPeers(({ peers }) => { net.peersSeen = true; net.peers = peers.filter(p => !p.isMe && p.kind === 'viewer').map(readPeer).filter(Boolean); if (chat.open) chatSync(); }); chatBind(room); pvpBind(room); partyBind(room); }
+    if (room) { room.onPeers(({ peers }) => { net.peersSeen = true; net.peers = peers.filter(p => !p.isMe && p.kind === 'viewer').map(readPeer).filter(p => p && !(p.gi && net.gmPids?.has(p.pid))); botInject(); if (chat.open) chatSync(); }); chatBind(room); pvpBind(room); partyBind(room); }
     if (db) net.openUnsub = db.collection('pazar').where('st', '==', 'open').limit(300).onSnapshot(s => { net.open = s.docs.map(readListing).filter(Boolean); }, () => { net.open = []; });
   }
 
@@ -24128,7 +24200,7 @@ function boot(saved) {
     if (!net.room || now - net.presAt < 150 || loading) return;
     const h = game.members[0], look = shownLook(game, h);
     const v = { pid: game.pid, zi: game.rift?.zi || game.arena?.zi || '', n: game.heroName || 'Oyuncu', x: Math.round(h.x), y: Math.round(h.y), lv: game.level, na: game.nation || '',
-      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0 };
+      r: h.role, sx: h.gender, ws: look.wskin ?? null, o: look.outfit ?? null, w: look.wings ?? null, a: look.aura ?? null, p: look.pet ?? null, g: look.glow ?? null, cp: game.hide.cape ? '' : capeWorn(game) || '', gv: h.gear.gloves?.type || '', eq: equipmentArtOf(h), d: h.down > 0, pv: pvpWar(h.x, h.y) && !h.down ? 1 : 0, du: inDuel(game) ? 1 : 0, zk: zerkOn(game) ? 1 : 0, sp: spiritActive(game) ? 1 : 0, ti: titleOf(game), pt: game.party?.id || '', hp: partyHp(), bs: targetStatusIds(game,h), aq: game.arQ && !game.arena ? game.arQ.gs : 0, ar: game.ar ? game.ar.r : 0, gi: isGM(game) && game.gmHide ? 1 : 0 };
     const key = JSON.stringify(v);
     if (key === net.presKey && now - net.presAt < 15000) return;
     net.presAt = now; net.presKey = key;
@@ -24317,6 +24389,10 @@ function boot(saved) {
       }
     }
     if (net.db && !net.leadUnsub) net.leadUnsub = net.db.collection('ayarlar').limit(20).onSnapshot(snap => {
+      const gd = snap.docs.find(x => x.id === 'gm')?.data();
+      net.gmPids = new Set(Array.isArray(gd?.pids) ? gd.pids.filter(isPid) : []);
+      // GM hesabındaki karakter kendini listeye yazar: diğer oyuncular etiketini görür (listeye yalnız GM yazabilir)
+      if (isGM(game) && !loading && !net.gmPids.has(game.pid) && !net.gmWrote) { net.gmWrote = true; net.db.collection('ayarlar').doc('gm').set({ pids: [...net.gmPids, game.pid].slice(-40) }).catch(() => { net.gmWrote = false; }); }
       const dd = snap.docs.find(x => x.id === 'onurlider'), v = dd ? dd.data() : null;
       net.leadSet = v && isPid(v.pid) && isMonthKey(v.month) && typeof v.name === 'string' ? { pid: v.pid, name: cleanName(v.name) || 'Oyuncu', month: v.month, n: Number.isInteger(v.n) ? v.n : 0 } : null;
       leaderSync(true);
@@ -24647,6 +24723,7 @@ function boot(saved) {
     } else label(name, s.x, s.y - 70 - BODY_LIFT * HERO_SCALE, appearance.color, 12);
     const lead = net.monthLead?.pid === p.pid;
     let ly = (activeTarget ? 101 : 84) + BODY_LIFT * HERO_SCALE;
+    if (net.gmPids?.has(p.pid)) { label('‹Game Master›', s.x, s.y - ly, '#ffd84a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (net.arKing?.pid === p.pid) { label('👑 PvP Kralı 👑', s.x, s.y - ly, '#ff9a6a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (lead) { label('★ Onur Lideri ★', s.x, s.y - ly, '#ffd24a', 12, '"Alegreya SC", Georgia, serif'); ly += 15; }
     if (p.ti) { label(p.ti, s.x, s.y - ly, '#e9c8ff', 11); ly += 15; }
