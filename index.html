@@ -2321,7 +2321,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="emote-bar" hidden></div>
   <div id="arena-win" hidden role="dialog" aria-label="Dereceli Arena"><button type="button" class="ar-x" data-ar="close" aria-label="Kapat">✕</button><div id="arena-body"></div></div>
   <div id="ar-hud" hidden></div>
-  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small></div>
+  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-level" type="number" min="1" max="110" placeholder="Seviye yap (1-110)" aria-label="Seviye" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><button type="button" id="gift-max">⭐ Bu oyuncuyu 110 seviye yap</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small><b style="color:#ffe08a;margin-top:6px">Boss çıkar</b><select id="gm-boss" aria-label="Boss" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></select><select id="gm-boss-hp" aria-label="Boss canı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="0.25">Can: çok az (test)</option><option value="1" selected>Can: normal</option><option value="3">Can: 3 kat</option><option value="10">Can: 10 kat</option></select><button type="button" id="gm-boss-go">👹 Yanıma çıkar</button><button type="button" id="gm-boss-off">GM bosslarını kaldır</button></div>
     <button id="set-open" type="button" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
   <p id="effects" class="effects" hidden></p>
 
@@ -8328,7 +8328,8 @@ function claimGift(g, id, d) {
   const gems = Number.isInteger(d.gems) ? Math.min(1e8, Math.max(0, d.gems)) : 0, gold = Number.isInteger(d.gold) ? Math.min(1e10, Math.max(0, d.gold)) : 0;
   const w = d.item, wantItem = w && typeof w === 'object' && Object.hasOwn(ITEM_TYPES, w.ty) && Number.isInteger(w.ra) && w.ra >= 0 && w.ra < RARITIES.length && Number.isInteger(w.lv) && w.lv >= 1 && w.lv <= 999;
   const honor = Number.isInteger(d.honor) ? Math.min(1e6, Math.max(0, d.honor)) : 0;
-  if (!gems && !gold && !honor && !wantItem) return null;
+  const lv = Number.isInteger(d.lv) ? Math.min(LEVEL_CAP, Math.max(1, d.lv)) : 0;   // GM seviye verir: yalnızca yükseltir
+  if (!gems && !gold && !honor && !wantItem && !lv) return null;
   let item = null;
   if (wantItem) {
     item = rollLines(makeItem(g, w.ty, w.ra, w.lv), Math.random, 3);
@@ -8337,12 +8338,29 @@ function claimGift(g, id, d) {
   }
   g.gifts.push(id); if (g.gifts.length > 1000) g.gifts.shift();
   g.gems = Math.min(1e9, g.gems + gems); g.gold = Math.min(1e12, g.gold + gold); g.pvp.honor = Math.min(1e9, g.pvp.honor + honor);
-  return { gems, gold, honor, item };
+  const lvUp = lv > g.level ? lv - g.level : 0;
+  if (lvUp) skipLevels(g, lvUp);
+  return { gems, gold, honor, item, lv: lvUp ? g.level : 0 };
 }
 // ---- GM: yalnız listedeki oyuncu kimliği için; sadece kendi kaydını etkiler
 const GM_PIDS = ['if9oa87oiz5cf5'];
 const GM_UIDS = ['z8B6jUoKNLOPlskSyC9VY0De5gp1'];
 const isGM = g => !!g && (GM_PIDS.includes(g.pid) || (typeof window !== 'undefined' && GM_UIDS.includes(window.FB?.auth?.currentUser?.uid)));
+// GM: seçilen dünya ya da eşsiz bossu yanına çıkarır (yalnızca GM'nin kendi dünyasında; kesilince kaybolur)
+function gmBoss(g, key, hpMul = 1) {
+  if (!isGM(g) || typeof key !== 'string') return null;
+  const [kind, n] = key.split(':'), def = kind === 'w' ? WBOSSES[+n] : kind === 'u' ? UNIQS[+n] : null;
+  if (!def) return null;
+  const h = g.members[0], b = bossStats(Math.max(5, g.level)), world = kind === 'w';
+  const stats = { name: def.name, color: def.color, spikes: def.spikes, skills: [...def.skills], info: def.info, art: def.art, reach: def.reach,
+    hp: Math.round(b.hp * (def.hpK || 2) * (world ? 6 : 1) * hpMul), dmg: Math.round(b.dmg * (def.dmgK || 1.5)), speed: def.speed || 90, rate: def.rate || 1.3, xp: Math.round(b.xp * 6), size: world ? 40 : 36 };
+  const at = { x: h.x + 170 * (h.face || 1), y: h.y }; keepOutOfTown(at);   // şehir güvenli bölge: boss kapının dışına çıkar
+  const x = at.x, y = at.y, moved = Math.hypot(x - h.x, y - h.y) > 400;
+  const mob = { id: g.nextId++, boss: 2, gmBoss: true, temp: true, lv: Math.max(5, g.level), stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 2.5, slam: 6, dead: 0, aggro: null };
+  g.mobs.push(mob);
+  g.fx.push({ type: 'ring', x, y, r: 70, heavy: true, color: def.color, t: 0.8 }, { type: 'banner', text: `GM: ${def.name} çağrıldı${moved ? ' · şehirdesin, boss şehrin hemen dışında (haritada ★)' : ''}`, color: '#ffd873', size: 22, t: 3.5 });
+  return mob;
+}
 function gmGrant(g, what) {
   if (!isGM(g)) return false;
   const h = g.members[0];
@@ -18633,7 +18651,7 @@ function boot(saved) {
         : look === 'final' && phase === 2 ? ['#1b193c','#434e9e','#a2d9ff','#fff2bc']
         : look === 'weekly' ? [ ...RIFT_BOSS_PALETTES.weekly.slice(0, 2), WEEKLY_ACCENTS[mob.stats.name] || '#78ebcb', '#f7fff4' ]
         : RIFT_BOSS_PALETTES[look];
-      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq || mob.warSite ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
+      const index = mob.den || mob.raid ? 0 : mob.world || mob.uniq || mob.warSite || mob.gmBoss ? (mob.stats.art ?? 1) : (mob.boss - 1) % BOSSES.length;
       const ancient = !rift && !mob.den && !mob.raid && !mob.world && !mob.uniq && mob.boss > BOSSES.length;
       const pulse = calmMotion ? 0 : Math.sin(clock * 3) * 3;
       const big = look === 'final' ? 1.37 : rift ? 1.11 : mob.world ? 1.6 : mob.uniq ? 1.35 : mob.den ? 1.1 : 1;
@@ -24209,21 +24227,35 @@ function boot(saved) {
   $('gift-send').addEventListener('click', async () => {
     const note = t => { $('gift-note').textContent = t; };
     if (!isGM(game)) return;
-    const nick = $('gift-nick').value.trim(), gems = Math.floor(+$('gift-gems').value || 0), gold = Math.floor(+$('gift-gold').value || 0), honor = Math.floor(+$('gift-honor').value || 0);
+    const nick = $('gift-nick').value.trim(), gems = Math.floor(+$('gift-gems').value || 0), gold = Math.floor(+$('gift-gold').value || 0), honor = Math.floor(+$('gift-honor').value || 0), lv = Math.min(LEVEL_CAP, Math.max(0, Math.floor(+$('gift-level').value || 0)));
     if (nick.length < 2) return note('Oyuncu adını yaz.');
     const ty = $('gift-type').value, item = ty ? { ty, ra: +$('gift-rar').value, lv: Math.min(999, Math.max(1, Math.floor(+$('gift-lv').value || 1))), pl: Math.min(12, Math.max(0, Math.floor(+$('gift-plus').value || 0))) } : null;
-    if (gems < 0 || gold < 0 || honor < 0 || (!gems && !gold && !honor && !item) || gems > 1e8 || gold > 1e10 || honor > 1e6) return note('Elmas, altın, onur ya da eşyadan en az biri olmalı.');
+    if (gems < 0 || gold < 0 || honor < 0 || (!gems && !gold && !honor && !item && !lv) || gems > 1e8 || gold > 1e10 || honor > 1e6) return note('Elmas, altın, onur, seviye ya da eşyadan en az biri olmalı.');
     if (!net.db) return note('Veritabanı bağlı değil.');
     const low = nick.toLowerCase(), pids = new Set(net.peers.filter(p => p.name.toLowerCase() === low).map(p => p.pid));
     if (!pids.size) { try { const snap = await net.db.collection('dev').where('name', '==', nick).limit(20).get(); for (const d of snap.docs) if (isPid(d.data()?.pid)) pids.add(d.data().pid); } catch {} }
-    if (!pids.size) return note('Oyuncu bulunamadı. Çevrimiçi olmalı ya da dünya bossuna hasar vurmuş olmalı.');
+    if (!pids.size) { try { const snap = await net.db.collection('onur').where('name', '==', nick).limit(20).get(); for (const d of snap.docs) if (isPid(d.data()?.pid)) pids.add(d.data().pid); } catch {} }
+    if (!pids.size) return note('Oyuncu bulunamadı. Çevrimiçi olmalı, ya da onur kazanmış veya dünya bossuna vurmuş olmalı.');
     if (pids.size > 1) return note('Bu adda birden fazla oyuncu var, göndermedim.');
     const to = [...pids][0], id = `${to}-${Date.now().toString(36)}`;
     $('gift-send').disabled = true;
-    try { await net.db.collection('hediye').doc(id).set({ to, name: nick, gems, gold, ...(honor ? { honor } : {}), ...(item ? { item } : {}), by: game.heroName || 'GM', at: Date.now() }); note(`${nick} adlı oyuncuya gönderildi: ${gems} elmas, ${gold} altın${honor ? ', ' + honor + ' onur' : ''}${item ? ', ' + itemName({ ...item, type: item.ty, rarity: item.ra, level: item.lv, plus: item.pl, id: 0 }) : ''}. Oyuna girince alır.`); }
+    try { await net.db.collection('hediye').doc(id).set({ to, name: nick, gems, gold, ...(honor ? { honor } : {}), ...(lv ? { lv } : {}), ...(item ? { item } : {}), by: game.heroName || 'GM', at: Date.now() }); note(`${nick} adlı oyuncuya gönderildi: ${gems} elmas, ${gold} altın${honor ? ', ' + honor + ' onur' : ''}${lv ? ', seviye ' + lv : ''}${item ? ', ' + itemName({ ...item, type: item.ty, rarity: item.ra, level: item.lv, plus: item.pl, id: 0 }) : ''}. Oyuna girince alır.`); }
     catch { note('Yazılamadı. Veritabanı kuralı eksik olabilir.'); }
     $('gift-send').disabled = false;
+    $('gift-level').value = '';
   });
+  // Tek tuşla 110: yalnızca seviye gönderir (diğer kutular boşaltılır)
+  $('gift-max').addEventListener('click', () => {
+    if (!isGM(game)) return;
+    if ($('gift-nick').value.trim().length < 2) { $('gift-note').textContent = 'Önce oyuncu adını yaz.'; return; }
+    for (const id of ['gift-gems', 'gift-gold', 'gift-honor']) $(id).value = '';
+    $('gift-type').value = ''; $('gift-level').value = String(LEVEL_CAP);
+    $('gift-send').click();
+  });
+  // Boss çıkar: dünya bossları ve eşsiz bosslar
+  $('gm-boss').innerHTML = WBOSSES.map((b, i) => `<option value="w:${i}">🌍 ${esc(b.name)}</option>`).join('') + UNIQS.map((b, i) => `<option value="u:${i}">⭐ ${esc(b.name)}</option>`).join('');
+  $('gm-boss-go').addEventListener('click', () => { if (gmBoss(game, $('gm-boss').value, +$('gm-boss-hp').value || 1)) saver.touch(); });
+  $('gm-boss-off').addEventListener('click', () => { if (!isGM(game)) return; const n = game.mobs.filter(m => m.gmBoss).length; game.mobs = game.mobs.filter(m => !m.gmBoss); game.fx.push({ type: 'notice', text: n ? `${n} GM bossu kaldırıldı.` : 'Kaldırılacak GM bossu yok.', t: 3 }); });
   $('quest-open').addEventListener('click', () => { $('quest-panel').hidden = !$('quest-panel').hidden; if (!$('quest-panel').hidden) { $('honor-panel').hidden = true; $('backup-panel').hidden = true; $('ach-panel').hidden = true; } updateQuest(true); });
   $('quest-panel').addEventListener('click', e => {
     const db=e.target.closest('[data-dungeon-quest-claim]');
@@ -26614,7 +26646,7 @@ function boot(saved) {
         const r = claimGift(game, d.id, d.data());
         if (r) {
           saver.touch(); roster = ''; bagView = '';
-          const parts = [r.gems && r.gems.toLocaleString('tr-TR') + ' elmas', r.gold && r.gold.toLocaleString('tr-TR') + ' altın', r.honor && r.honor + ' onur', r.item && itemName(r.item)].filter(Boolean);
+          const parts = [r.gems && r.gems.toLocaleString('tr-TR') + ' elmas', r.gold && r.gold.toLocaleString('tr-TR') + ' altın', r.honor && r.honor + ' onur', r.lv && 'Seviye ' + r.lv, r.item && itemName(r.item)].filter(Boolean);
           game.fx.push({ type: 'banner', text: 'Hediye: ' + parts.join(' + '), color: r.item ? RARITIES[r.item.rarity].color : '#ffe08a', size: 24, t: 5 });
         }
       }
