@@ -1,4 +1,14 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" id="vp-meta" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-512.png">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><script>
+const gameLanguage = (() => {
+  try { return localStorage.getItem('bozkir-language') === 'en' ? 'en' : 'tr'; }
+  catch { return 'tr'; }
+})();
+document.documentElement.lang = gameLanguage;
+const englishUI = {"Giriş yap": "Sign in", "Giriş": "Sign in", "Google ile devam et": "Continue with Google", "veya e-postayla": "or use your email", "E-posta": "Email", "Şifre": "Password", "Beni bu tarayıcıda hatırla": "Remember me on this browser", "Hesabın yok mu? Hesap oluştur": "New here? Create an account", "Gizlilik": "Privacy", "Kullanım Şartları": "Terms of Use", "Hesap oluştur": "Create an account", "Kullanıcı adı": "Username", "Şifre (en az 6 karakter)": "Password (at least 6 characters)", "Şifre (tekrar)": "Confirm password", "'nı ve": "and", "'ni okudum, kabul ediyorum.": "— I have read and accept both.", "Gizlilik ve Aydınlatma Metni": "Privacy Notice", "Kayıt ol": "Register", "Zaten hesabım var": "I already have an account", "Kullanıcı adını seç": "Choose your username", "Google hesabınla giriş yaptın. Son bir adım: oyunda görünecek kullanıcı adını seç.": "You signed in with Google. Choose the username other players will see.", "Devam et": "Continue", "Vazgeç, çıkış yap": "Cancel and sign out", "E-postanı doğrula": "Verify your email", "Doğrulama kodu": "Verification code", "Doğruladım, devam et": "I've verified my email", "E-postayı yeniden gönder": "Resend verification email", "E-postana bir doğrulama bağlantısı gönderdik (gelmezse spam klasörüne bak). Bağlantıya tıkla, sonra aşağıdaki düğmeye bas.": "Check your inbox or spam folder for the verification link. Open it, then press the button below.", "Geri dön": "Go back", "Karakter Seç": "Select a character", "Başla": "Start", "Oluştur": "Create", "Sil": "Delete", "Çıkış": "Sign out", "Hesabı sil": "Delete account", "Ayarlar": "Settings", "Yakınlaştırma": "Zoom", "Savaş": "Combat", "Yakındakine saldır": "Attack nearest enemy", "Boşluk": "Space", "Oto saldırı: Kapalı": "Auto attack: Off", "Oto saldırı: Açık": "Auto attack: On", "Pet saldırısı: Kapalı": "Pet attack: Off", "Pet saldırısı: Açık": "Pet attack: On", "Takım beklesin": "Hold position", "Saldırıyı bırak": "Stop attacking", "Menü": "Menu", "Rehber": "Guide", "Envanter": "Inventory", "Kapat": "Close", "Karakter": "Character", "Görev": "Quest", "Görevler": "Quests", "İksirler": "Potions", "Kostüm": "Costumes", "Parşömen": "Scrolls", "Taşlar": "Stones", "Petler": "Pets", "Altın": "Gold", "Mağaza": "Shop", "Büyük harita": "World map", "Sohbet": "Chat", "Genel": "General", "Özel": "Private", "Arkadaş": "Friends", "Gönder": "Send", "Herkese yaz…": "Message everyone…", "En iyisini giy": "Equip best", "Herkese en iyisini giydir": "Equip best for party", "Hancı": "Innkeeper", "Demirci": "Blacksmith", "Depocu": "Warehouse keeper", "Tüccar": "Merchant", "İksirci": "Apothecary", "Işınlayıcı": "Teleporter", "Savaş Meydanı": "Battlefield", "Kale": "Fortress", "Sandık": "Chest", "Hazine Sandığı": "Treasure Chest", "Mimik": "Mimic", "Bozkır Kurdu": "Steppe Wolf", "Yaban Domuzu": "Wild Boar", "Zehirli Örümcek": "Venomous Spider", "İskelet Savaşçı": "Skeleton Warrior", "Çöl Akrebi": "Desert Scorpion", "Taş Golem": "Stone Golem", "Buz Devi": "Ice Giant", "Bozkır Haydutu": "Steppe Bandit", "Zehir Mantarı": "Poison Mushroom", "Gezgin Hayalet": "Wandering Ghost", "Lav İfriti": "Lava Ifrit", "Vadi Ejderi": "Valley Drake", "Dikenli Kaktüs": "Spiny Cactus", "Kara Ayı": "Black Bear", "Kaya Harpisi": "Rock Harpy", "Kristal Nöbetçi": "Crystal Sentinel", "Canavar": "Monster", "Nadir canavar": "Rare monster", "Ana Görev": "Main quest", "Bu görev için sayılmaz": "Does not count toward this quest", "için sayılır": "quest target", "Çantaya eklendi": "Added to bag", "Çantalar dolu": "Bags full", "Gölge Adımı!": "Shadow Step!", "Bıçak Yağmuru!": "Blade Rain!", "Hedef yok ya da uygun değil": "No valid target", "tıkla, yürü": "tap to walk", "Hancının Hikâyesi": "The Innkeeper’s Story", "Kervan Yolu": "Caravan Road", "Kara Ok Ucu": "The Black Arrowhead", "Güç Topla": "Gather Strength", "Çetenin İzi": "On the Gang’s Trail", "Çetenin Bekçisi": "The Gang’s Guardian", "Ayaz’a Haber": "Word for Ayaz", "Mektubun Sırrı": "The Letter’s Secret", "Kara Kamların Avı": "Hunting the Dark Shamans", "Kara Kamın Sonu": "The Dark Shaman’s End", "Kaşgar Yolu": "The Road to Kaşgar", "Işınlayıcıya": "To the Teleporter", "Kaşgar’ın Hancısı": "The Innkeeper of Kaşgar", "Kaşgar’ın Gözü": "The Eye of Kaşgar", "Sahte Mühür": "The False Seal", "Tarikat Komutanı": "The Cult Commander", "Diyarın Eşiği": "At the Realm’s Edge", "Savaş Merkezi": "War Camp", "Kanlı Toprak": "Bloodied Ground", "Kalenin Dibi": "At the Fortress Gates", "Diyarın Muhafızı": "Guardian of the Realm", "Göğe Hazırlık": "Prepare for the Sky", "Tutulma": "Eclipse", "Birleşen Mühür": "The Reunited Seal", "Ötüken Hanı’ndaki Hancı Ayaz ile konuş": "Talk to Ayaz at the Ötüken inn", "Ötüken çevresinde 10 canavar kes": "Defeat 10 monsters near Ötüken", "Ötüken Demircisi Bökeli’ye oku götür": "Take the arrowhead to Bökeli, the Ötüken blacksmith", "15. seviyeye ulaş": "Reach level 15", "Ötüken tarafında 20 canavar kes (Sv 10-35)": "Defeat 20 monsters on the Ötüken side (levels 10–35)", "Bir boss kes (seviyene uygun bosslar bölgende belirir)": "Defeat a boss in your area", "Mektubu Ötüken Hanı’na götür": "Bring the letter to the Ötüken inn", "35. seviyeye ulaş": "Reach level 35", "Ötüken tarafında 40 canavar kes (Sv 30-60)": "Defeat 40 monsters on the Ötüken side (levels 30–60)", "Sv 40+ bir boss kes": "Defeat a level 40+ boss", "60. seviyeye ulaş": "Reach level 60", "Ötüken Işınlayıcısı ile konuş": "Speak to the Ötüken teleporter", "Kaşgar Hanı’ndaki Hancı Saruhan ile konuş": "Talk to Saruhan at the Kaşgar inn", "Kaşgar tarafında 50 canavar kes (Sv 60-85)": "Defeat 50 monsters on the Kaşgar side (levels 60–85)", "Kalıbı Kaşgar Demircisi’ne göster": "Show the mold to the Kaşgar blacksmith", "Sv 75+ bir boss kes": "Defeat a level 75+ boss", "91. seviyeye ulaş": "Reach level 91", "Savaş Merkezi’ne git": "Go to the war camp", "Savaş Diyarı’nda 60 canavar kes": "Defeat 60 monsters in the War Realm", "Bozkır Kalesi’ne git": "Go to the Steppe Fortress", "Savaş Diyarı’nda bir boss kes": "Defeat a boss in the War Realm", "110. seviyeye ulaş": "Reach level 110", "Göğün Son Muhafızı’nı yen (Gök Yarığı)": "Defeat the Last Guardian of the Sky in the Sky Rift", "Mührü Ötüken Hanı’na götür": "Bring the seal to the Ötüken inn", "Yarma Darbesi": "Cleave", "Çelik Deri": "Steel Skin", "Savaş Narası": "War Cry", "Kılıç Girdabı": "Sword Vortex", "Titan Darbesi": "Titan Strike", "Gölge Adımı": "Shadow Step", "Zehirli Bıçak": "Poison Blade", "Duman Bombası": "Smoke Bomb", "Bıçak Yağmuru": "Blade Rain", "İnfaz": "Execution", "Keskin Atış": "Precision Shot", "Ok Fırtınası": "Arrow Storm", "Tuzak": "Trap", "Rüzgâr Ruhu": "Wind Spirit", "Delici Işın": "Piercing Beam", "Ateş Topu": "Fireball", "Buz Halkası": "Frost Ring", "Mana Patlaması": "Mana Burst", "Zincirleme Yıldırım": "Chain Lightning", "Meteor": "Meteor", "Şifa Dalgası": "Healing Wave", "Kutsal Işık": "Holy Light", "Doğa Nefesi": "Nature’s Breath", "Işık Zırhı": "Armor of Light", "Son Umut": "Last Hope", "Delici Hamle": "Piercing Lunge", "Atılış": "Charge", "Mızrak Duvarı": "Spear Wall", "Sancak Narası": "Banner Cry", "Fırtına Mızrağı": "Storm Spear", "Zehirli Ruh": "Venom Spirit", "Kutlu Davul": "Blessed Drum", "Toprak Totemi": "Earth Totem", "Ata Ruhları": "Ancestral Spirits", "Ruh Fırtınası": "Spirit Storm", "Demir Yemin": "Iron Oath", "Kale Sarsıntısı": "Fortress Quake", "Kan Öfkesi": "Blood Fury", "Yıkım Çağrısı": "Call of Ruin", "Gölge Kesiği": "Shadow Slash", "Karanlık Perde": "Dark Veil", "Zehir Bulutu": "Poison Cloud", "Ölümcül Doz": "Lethal Dose", "Ölümcül Nişan": "Deadly Aim", "Kartal Gözü": "Eagle Eye", "Ok Sağanağı": "Arrow Barrage", "Çılgın Çekiş": "Frenzied Draw", "Alev Dalgası": "Flame Wave", "Cehennem Yağmuru": "Infernal Rain", "Zihin Burgusu": "Mind Twist", "Zaman Bükümü": "Time Warp", "Hayat Pınarı": "Wellspring of Life", "Kutsal Kalkan": "Holy Shield", "Kutsal Ok": "Holy Arrow", "Güneş Patlaması": "Solar Burst", "Sancak Dikme": "Plant Banner", "Birlik Narası": "Rallying Cry", "Ejder Dişi": "Dragon Fang", "Ejder Nefesi": "Dragon Breath", "Ruh Mühürü": "Spirit Seal", "Ruh Ordusu": "Spirit Army", "Diken Ağı": "Thorn Net", "Doğa Öfkesi": "Nature’s Wrath", "Kalkan Hamlesi": "Shield Charge", "Savaş Sancağı": "War Banner", "Hell Blade": "Hell Blade", "Demir Kasırga": "Iron Cyclone", "Bozkır Fatihi": "Steppe Conqueror", "Spike": "Spike", "Bin Kesik": "Thousand Cuts", "Kan Dansı": "Blood Dance", "Ölüm Gölgesi": "Shadow of Death", "Üçlü Ok": "Triple Shot", "Beşli Ok": "Fivefold Shot", "Gök Ok Fırtınası": "Sky Arrow Storm", "Delici Kartal Oku": "Piercing Eagle Arrow", "Tengri’nin Yayı": "Tengri’s Bow", "Takım Çağrısı": "Summon Party", "Işınlanma": "Teleport", "Yıldırım Fırtınası": "Lightning Storm", "Buz Mührü": "Ice Seal", "Gök Ateşi": "Skyfire", "Yüce Şifa": "Greater Heal", "Kutlu Şifa Dalgası": "Blessed Healing Wave", "Diriliş Işığı": "Light of Resurrection", "Işık Kalkanı": "Shield of Light", "Kutlu Diriliş": "Blessed Resurrection", "Kuyruklu Yıldız Mızrağı": "Comet Spear", "Kalkan Sıçrayışı": "Shield Leap", "Yıldız Düşüşü": "Starfall", "Mızrak Kasırgası": "Spear Cyclone", "Göğün Mızrakları": "Spears of Heaven", "Ruh Zinciri": "Spirit Chain", "Ata Ruhu": "Ancestor Spirit", "Kurt Ruhu Çağrısı": "Call of the Wolf Spirit", "Gölge Totemi": "Shadow Totem", "Tengri Çağrısı": "Call of Tengri", "Kılıç": "Sword", "Hançer": "Dagger", "Yay": "Bow", "Büyücü Asası": "Mage Staff", "Şifa Asası": "Healing Staff", "Mızrak": "Spear", "Ruh Totemi": "Spirit Totem", "Süvari Zırhı": "Cavalry Armor", "Kam Kürkü": "Shaman’s Furs", "Plaka Zırh": "Plate Armor", "Deri Zırh": "Leather Armor", "Avcı Zırhı": "Hunter’s Armor", "Büyücü Cübbesi": "Mage Robe", "Ayin Cübbesi": "Ritual Robe", "Başlık": "Helm", "Kurt Muhafızı Miğferi": "Wolf Guard Helm", "Donluk": "Leggings", "Ayakkabı": "Boots", "Kolluk": "Bracers", "Yüzük": "Ring", "Küpe": "Earring", "Kolye": "Necklace", "Savaşçı": "Warrior", "Suikastçı": "Assassin", "Okçu": "Archer", "Büyücü": "Mage", "Şifacı": "Healer", "Mızraklı": "Lancer", "Kam": "Shaman", "Hoş geldin yolcu. Ötüken’de herkes gergin; kervanlar yağmalanıyor ve millet Kaşgar’ı suçluyor. Hancı Ayaz olanları en iyi bilen kişidir, önce onunla konuş.": "Welcome, traveler. Tensions are high in Ötüken. Caravans have been raided, and people blame Kaşgar. Speak to Ayaz, the innkeeper. He knows more than anyone.", "Yirmi yıl önce Bilge Kağan Tonga öldü. Ölürken Kut Mührü ikiye bölündü; yarısı Ötüken’de, yarısı Kaşgar’da saklanacaktı. Bir gece iki yarı da kayboldu… O günden beri iki şehir birbirini hırsızlıkla suçluyor. Şimdi de kervan yolunu canavarlar sardı. Önce yolu temizle, sonra konuşuruz.": "Twenty years ago, Bilge Khagan Tonga died. The sacred seal was split between Ötüken and Kaşgar. Both halves vanished in a single night, and the cities have blamed each other ever since. Now monsters roam the caravan road. Clear the way, then come see me.", "Yolda kara tüylü oklar bulmuşsun. Bunlar Kaşgar okçularının oku değil. Demirci Bökeli her demiri tanır, ona götür.": "Black-feathered arrows? They are not Kaşgar arrows. Bökeli the blacksmith knows every kind of iron. Take the arrowhead to him.", "Bu ok ucunun üstünde güneşi yutan bir ay kazınmış: Tutulma işareti. Bunu taşıyanlar ne Ötüklü ne Kaşgarlı; eski bir tarikat… Bu işe burnunu sokacaksan önce güçlen, evlat.": "See the moon swallowing the sun? That is the mark of the Eclipse. These arrows belong to an ancient cult. Gather your strength before you follow them.", "Kara oklu çete bozkırın derinlerine kaçmış. Canavarları kışkırtıp kervanlara saldırtıyorlar. İzlerini sür, önüne çıkanı kes.": "The black-arrow gang fled deep into the steppe. They have been driving the beasts toward our caravans. Follow their trail and fight your way through.", "Çetenin bir bekçisi var; canavarların başına geçmiş dev bir yaratık. Onu yere sermeden tarikat izini kaybettirir.": "A huge beast leads the gang’s guards. Bring it down if you want to follow their trail.", "Bekçinin üstünden bir mühürlü mektup çıktı. Ben okuyamam; Hancı Ayaz eski yazıyı bilir. Hana dön.": "The guardian carried a sealed letter. I cannot read the old script, but Ayaz can. Return to the inn.", "“Ay güneşi yuttuğunda iki yarı birleşecek, gök yarılacak.” Mektup bunu söylüyor… Tarikat mührün iki yarısını da elinde tutuyor ve iki şehri birbirine kırdırarak Tutulma’yı çağırmak istiyor. Bu sırrı ispat etmeliyiz; yoksa kimse inanmaz.": "“When the moon swallows the sun, the halves shall join and the sky shall split.” The cult holds both halves. They want war between the cities to bring on the Eclipse. Grow stronger before you pursue them.", "Tarikatın kara kamları Ötüken’in doğusunda canavarları büyüyle güçlendiriyor. Ne kadar çok canavar düşerse büyüleri o kadar zayıflar.": "East of Ötüken, dark shamans are empowering the beasts. Every beast you bring down weakens their magic.", "Büyünün kaynağı güçlü bir canavarın içine saklanmış bir kara kam. Onu yen; belki üstünden mührün izine dair bir şey çıkar.": "A dark shaman hides inside a powerful monster. Defeat it. The shaman may be carrying a clue to the seal.", "Kara kamın üstünden bir harita çıktı: tarikatın asıl yuvası Kaşgar’ın batısında. Ama Kaşgar toprakları 60. seviyeden aşağısını yutar. Hazırlan.": "The shaman carried a map. The cult’s stronghold lies west of Kaşgar. Reach level 60 before venturing there.", "Artık hazırsın. Işınlayıcı seni Kaşgar’a geçirir. Oradaki Hancı Saruhan eski dostumdur; ona benim adımı söyle.": "You are ready. The teleporter will take you to Kaşgar. Tell my old friend Saruhan, the innkeeper, that I sent you.", "Kaşgar’a geçince sırtını kollamayı unutma; orada Ötüklüye “mühür hırsızı” derler. Hancı Saruhan’ı şehrin hanında bulursun.": "Watch your back in Kaşgar. People there call anyone from Ötüken a seal thief. Look for Saruhan at the inn.", "Ayaz’ın dostu mu? O halde dinle: burada herkes mührü Ötüken çaldı sanıyor. Ben inanmadım; çünkü o gece Kaşgar surlarında da kara oklar bulundu. Tarikatın gözcüleri batıdaki canavar yuvalarında. Gözlerini oy.": "A friend of Ayaz? Everyone here thinks Ötüken stole the seal. I never believed it. We found black arrows on our walls that same night. Search the monster dens to the west for the cult’s scouts.", "Gözcülerden birinin üstünden mühür kalıbı çıktı. Kaşgar Demircisi bunun gerçek mi sahte mi olduğunu söyler.": "A scout carried a casting mold for the seal. Show it to the Kaşgar blacksmith. He can tell if it is genuine.", "Sahte! Tarikat sahte mühürlerle iki şehrin elçilerini kandırıyor; her savaş ilanının altında bu kalıbın izi var. Kalıbı taşıyan komutan batının derinlerinde, güçlü bir canavarın sırtında dolaşıyor. Onu durdur.": "A forgery! The cult used fake seals to trick the envoys. Every declaration of war bears this mark. Find their commander riding a powerful beast in the west.", "Komutan düşerken bağırdı: “Kale düştüğünde Tutulma başlayacak!” Bozkır Kalesi, Savaş Diyarı’nın kuzeyinde… Diyara 91. seviyeden önce kimse sağ girmez.": "As the commander fell, he shouted, “When the fortress falls, the Eclipse begins!” The Steppe Fortress lies in the northern War Realm. Reach level 91 before entering.", "Savaş Merkezi iki şehrin tam ortasında. Oradan Diyar’a açılırsın. Unutma: orada Kök Börü ile Kızıl Kartal her gün birbirini kırıyor; tarikat da tam bunu istiyor.": "The war camp lies between the two cities. From there you can enter the realm. The Blue Wolves and Red Eagles fight there every day, just as the cult intended.", "Diyar’daki canavarlar her gün daha azgın. Akan kan Tutulma’yı besliyor. Ne kadarını temizlersen tarikatın büyüsü o kadar zayıflar.": "The beasts grow fiercer each day. Bloodshed feeds the Eclipse. Clear the monsters to weaken the cult’s spell.", "Kalenin altında eski bir sunak varmış. Tarikat mührün iki yarısını orada birleştirmeye çalışıyor. Bozkır Kalesi’ne git ve kendi gözünle gör.": "There is an ancient altar beneath the fortress. The cult is trying to unite the halves there. Go to the Steppe Fortress and see for yourself.", "Kristal titriyor… İçinde mührün iki yarısının gölgesi görünüyor. Sunağı koruyan Diyar muhafızlarından birini devir; mührün iki yarısını onlar taşıyor.": "The crystal trembles. I can see both halves within it. Defeat a guardian of the altar. The guardians carry the pieces of the seal.", "Mührün iki yarısını geri aldın; ama çok geç. Tarikat Tutulma’yı başlattı, gökte bir yarık açıldı. Göğe ancak 110. seviyeye ulaşan çıkabilir.": "You recovered both halves, but the cult has opened a rift in the sky. Only those who reach level 110 can ascend.", "Tarikatın efendisi Gök Yarığı’nın en tepesinde, Tutulma Tahtı’nda bekliyor. Kırık Geçit’i aş ve Göğün Son Muhafızı’nı yen. Ötüken ve Kaşgar’ın kaderi senin kılıcında.": "The cult master waits on the Eclipse Throne at the summit of the Sky Rift. Cross the Broken Passage and defeat the Last Guardian of the Sky. Both cities depend on you.", "Gök kapandı! Kut Mührü yeniden bir. Bunu Ayaz’a sen götürmelisin; iki şehir artık gerçeği öğrenecek.": "The sky has closed and the seal is whole. Take it to Ayaz. Both cities deserve to know the truth.", "Mühür bir, gök sakin. Ötüken ile Kaşgar’ın elçileri yirmi yıl sonra ilk kez aynı sofraya oturdu. Savaş Diyarı’nda kılıçlar yine çarpışacak; ama artık herkes kimin için savaştığını biliyor. Bozkır seni unutmayacak, Mühür Taşıyıcısı.": "The seal is whole and the sky is quiet. For the first time in twenty years, envoys from Ötüken and Kaşgar sit at one table. Swords will clash again, but now people know who they fight for. The steppe will remember you, Seal Bearer.", "Sıradan": "Common", "Nadir": "Rare", "Epik": "Epic", "Efsane": "Legendary", "Destan": "Mythic", "Yarık": "Rift", "Kadim": "Ancient", "Acemi": "Novice", "Çırak": "Apprentice", "Bozkır": "Steppe", "Demir": "Iron", "Gümüş": "Silver", "Fırtına": "Storm", "Kızıl": "Crimson", "Gece": "Night", "Alev": "Flame", "Buz": "Ice", "Şimşek": "Lightning", "Gölge": "Shadow", "Kartal": "Eagle", "Kurt": "Wolf", "Yıldız": "Star", "Ejder": "Dragon", "Kader": "Fate", "Tan": "Dawn", "Ay": "Moon", "Güneş": "Sun", "Kargı": "Lance", "Süngü": "Pike", "Totem": "Totem", "Davul Asası": "Drum Staff", "Ruh Direği": "Spirit Pole", "Pala": "Saber", "Yatağan": "Yatagan", "Kama": "Dirk", "Bıçak": "Knife", "Kısa Yay": "Shortbow", "Uzun Yay": "Longbow", "Asa": "Staff", "Değnek": "Wand", "Tılsım Asası": "Talisman Staff", "Dua Asası": "Prayer Staff", "Işık Asası": "Light Staff", "Hedef": "Objective", "Son": "End", "Oraya yürü": "Walk there", "Tamam": "OK", "Hancı Ayaz": "Ayaz the Innkeeper", "Hancı Saruhan": "Saruhan the Innkeeper", "Demirci Bökeli": "Bökeli the Blacksmith", "Yol Bekçisi": "Road Warden", "Dikey devam et": "Continue in portrait", "Kopyala": "Copy", "Vazgeç": "Cancel", "Erkek": "Male", "Kadın": "Female", "Oyuna başla": "Start game", "Şehre dön": "Return to town", "Dev Meydanı’na git": "Go to the Giant Arena", "Eşyalarına bak": "Inspect equipment", "Bin": "Mount", "Savaş Diyarı’na git": "Enter the War Realm", "Onur": "Honor", "Kervan": "Caravan", "Takvim": "Calendar", "İlanlar": "Listings", "Alım": "Buy orders", "Han": "Inn", "Lonca": "Guild", "Takas": "Trade", "Macera": "Adventure", "Defter": "Journal", "Başarım": "Achievements", "Yedek": "Backup", "Tarayıcı tam ekran": "Full screen", "Ocak": "Hearth", "Basit görünüm": "Simple layout", "Yedek oluştur": "Create backup", "Yedekten yükle": "Restore backup", "Hata bilgisini kopyala": "Copy error details", "Atla": "Skip", "İleri": "Next", "Görünüm": "Appearance", "Yoldaş": "Companion", "Güç": "Power", "Elmas": "Diamonds", "Vitrin": "Showcase", "Kıyafet": "Outfit", "Kanat": "Wings", "Hale": "Halo", "El parıltısı": "Hand glow", "Pelerin": "Cape", "Sancak": "Banner", "Unvan": "Title", "Savaş Peti": "Battle pet", "Gölge Uyanışı": "Shadow Awakening", "İksir": "Potion", "Cevher": "Ore", "Çanta": "Bag", "Karakterime dön": "Back to character", "Eşya Sat": "Sell items", "Adını değiştir": "Rename", "Statlar": "Stats", "Skiller": "Skills", "Önerilen dağıt": "Apply recommended allocation", "Geri al": "Undo", "Kart": "Card", "Otomatik dağıtım: Kapalı": "Auto allocation: Off", "Otomatik dağıtım: Açık": "Auto allocation: On", "Bu karaktere önerilen dağıt": "Apply recommendation to this character", "Herkese önerilen dağıt": "Apply recommendation to all", "Skill puanlarını geri al": "Refund skill points", "Çıkar": "Unequip", "Tak": "Equip", "Partiden ayrıl": "Leave party", "Arkadaş ekle": "Add friend", "Sustur": "Mute", "Şikayet et": "Report", "Ekle": "Add", "Karakter seçimine dön": "Return to character selection", "Baştan başla": "Start over", "Çıkış yap": "Sign out", "Saldırı": "Attack", "İyileştirme": "Healing", "Can": "HP", "Fiz. defans": "Physical defense", "Büyü defans": "Magic defense", "Ulusunu seç": "Choose your nation", "Açık": "On", "Kapalı": "Off", "Seviye": "Level", "Tecrübe": "Experience", "Ganimet": "Loot", "Bölünmüş Mühür": "The Broken Seal", "Destan bitti": "Saga complete", "HAZIR": "READY", "BOZKIRIN EFSANESİ SENİ BEKLİYOR": "YOUR LEGEND AWAITS ON THE STEPPE", "Bozkır Takımı Play Store'a geliyor!": "Bozkır Takımı is coming to Google Play!", "Android telefonun varsa kapalı teste katıl, oyunu ilk oynayanlardan ol. Test bitince hesabın ve karakterin aynen kalır.": "Have an Android phone? Join the closed test and be among the first to play. You can keep your account and character after the test.", "Google Grubuna katıl": "Join the Google Group", "(Gmail hesabınla)": "(use your Gmail account)", "Testi kabul et ve Play Store'dan indir": "Join the test and download the game on Google Play", "14 gün boyunca testten": "For 14 days,", "çıkma": "stay enrolled", ", ara ara oyna 🙏": "and play occasionally 🙏", "Katıldım ✓": "I joined ✓", "Sonra": "Later", "iPhone'da bu adımlara gerek yok, tarayıcıdan oynamaya devam.": "On iPhone, you can keep playing in your browser.", "Android kapalı test": "Android closed test", "Duyuruyu yayınla": "Publish announcement", "Duyuruyu kaldır": "Remove announcement", "Oyunculara Google Grubu bağlantısı ve test daveti gösterilir.": "Players will see the Google Group link and an invitation to test.", "Bağlantı https://groups.google.com/g/... biçiminde olmalı.": "Enter a Google Group link starting with https://groups.google.com/g/.", "Yayında. Oyunculara günde bir kez gösterilecek.": "Published. Players will see the invitation once a day.", "Kaydedilemedi: bağlantıyı ve GM yetkisini kontrol et.": "Could not save. Check the group link and your GM permissions.", "Duyuru kaldırıldı.": "Announcement removed.", "Kaldırılamadı.": "Could not remove the announcement.", "Üstünde": "Equipped", "Basılacak eşyayı seç": "Choose an item to upgrade", "Basılabilecek eşya yok": "No items available to upgrade", "Eşyayı değiştir": "Choose another item", "Gereken malzemeler": "Required materials", "Güçlendirme halkası": "Upgrade ring", "Durum ve sonuç mesajı": "Upgrade status and result", "Çıkarmak için dokun ya da dışarı sürükle": "Tap or drag out to remove", "Eşyayı buraya sürükle": "Drag an item here", "Aşağıdan basılacak eşyaya dokun (ya da sokete sürükle).": "Tap an item below or drag it into the upgrade slot.", "Bas": "Upgrade", "Bekle…": "Please wait…", "Karakterini oluştur": "Create your character", "Cinsiyet": "Gender", "Sınıf": "Class", "Karakter adı": "Character name", "Karakter adını yaz": "Enter your character name", "Bu isim karakterinin başında görünür. Harf, rakam, boşluk ve . _ - kullanabilirsin (2–16 karakter).": "This name appears above your character. Use 2–16 characters: letters, numbers, spaces, periods, underscores or hyphens.", "📜 Görevler": "📜 Quests", "Boş yuva": "Empty slot", "Şifren": "Your password", "Hesabını kalıcı olarak sil": "Permanently delete your account", "Hesabı kalıcı sil": "Permanently delete account", "İlk Bozkır Kurdu’nu bul": "Find your first Steppe Wolf", "Haritada Bozkır Çayırları’na yönel.": "Head to the Steppe Meadows on the map.", "Kurt avına devam et": "Keep hunting wolves", "İlk Bozkır Kurdu’nu yen": "Defeat your first Steppe Wolf", "Ocak sıcak, çekiç hazır. Ne dövelim yolcu?": "The forge is hot and my hammer is ready. What shall we make, traveler?", "İyi demir sabır ister; acele eden eşyasını yakar.": "Good iron takes patience. Rush the work and you may burn your gear.", "Kırık kılıçla savaşa gidilmez, getir onarayım.": "Taking a broken blade into battle? Hand it here. I’ll mend it.", "Kökler, çiçekler, biraz da kam duası… İksirlerim taze.": "Roots, flowers, a shaman’s blessing… Fresh potions, just brewed.", "Savaş Diyarı’na iksirsiz gidenin cenazesi kalkar.": "Head into the War Realm without potions and you’ll come home in a coffin.", "Kırmızısı cana, mavisi manaya. Karıştırma sakın!": "Red for health, blue for mana. Mind you don’t mix them up!", "Kervanlar Kaşgar’dan yeni geldi, mallar taze!": "The caravans just arrived from Kaşgar. Come see the new stock!", "Al gülüm ver gülüm; fazlalıkları bana sat.": "You buy, I buy. Got anything spare to sell me?", "Pazarlık mı? Ben bozkırın en dürüst tüccarıyım!": "Haggle? With the most honest merchant on the steppe?", "Emanetin bende güvende, kimse dokunamaz.": "Your belongings are safe with me. No one will lay a finger on them.", "Çantan dolduysa yükünü bana bırak.": "Bag getting heavy? Leave some of that load here.", "Depoya koyduğunu bütün karakterlerin görür.": "All your characters can access what you store here.", "Ateşin başına otur, kımızın taze.": "Sit by the fire. I’ve poured you some fresh kumis.", "Yorgun savaşçıya sıcak çorba, bir de güzel bir hikâye.": "A weary warrior needs hot soup and a good story.", "Hanımda her gece başka bir kahraman konaklar.": "Every night a different hero sleeps under my roof.", "Boyut Kapısı açık. Nereye gidiyoruz?": "The portal is open. Where are we headed?", "Gözünü kapa, adım at… işte geldin bile.": "Close your eyes and take a step… There, you’ve arrived.", "Savaş Merkezi’ne mi? Yanına iksir almayı unutma.": "Heading to the war camp? Remember your potions.", "Zırhın paramparça olmuş, gel elden geçireyim.": "Your armor is in pieces. Let me take a look.", "Dayanıklılık biterse eşya bonus vermez, ihmal etme.": "Worn-out gear gives you no bonuses. Bring it in before it breaks.", "Taze ekmek var!": "Fresh bread!", "Pazar meydanında tezgah kurabilirsin.": "You can set up a stall in the market square.", "Güç Cevheri uzaktaki canavarlarda daha sık çıkar.": "Monsters farther afield drop Power Ore more often.", "Bugün pazar kalabalık.": "Busy market today.", "Yakala beni!": "Catch me!", "Büyüyünce ben de savaşçı olacağım!": "When I grow up, I’m going to be a warrior too!", "Dur, bekle beni!": "Wait for me!", "Meydan tertemiz olacak.": "I’ll have this square spotless.", "Yol verin, yük ağır!": "Make way! Heavy load coming through!", "Dev Meydanı kuzeydoğuda. Tek başına gitme!": "The Giant Arena is northeast. Take someone with you!", "Demirci, +5 üstü için Koruma Tılsımı almanı söyler.": "The blacksmith recommends a Protection Talisman for upgrades past +5.", "Bakalım tezgahlarda ne var?": "Let’s see what’s on the stalls today.", "Fiyatlar el yakıyor.": "At those prices? I’d better keep walking.", "Sokaklar güvende.": "The streets are safe.", "Kam, elindeki asayla yeri gösteriyor: “Önce çevreni tanı. Şehrin dışında canavarlar dolaşıyor; birkaçını kes.”": "The shaman taps the ground with his staff. “First, learn the lay of the land. Beasts roam outside the city. Bring a few down.”", "“İyi, eli yatkınmış,” diyor kam. “Şimdi sağlam bir seviye topla; bozkır acemilere acımaz.”": "“You have a knack for this,” the shaman says. “Gain a few levels now. The steppe has little mercy for beginners.”", "Canavarlardan düşen eşyaları çantana al ve kuşan. Kam: “Çıplak elle kurt avlanmaz.”": "Collect and equip what the monsters drop. “No one hunts wolves barehanded,” says the shaman.", "Yeni bir güç hissediyorsun. Biraz daha ilerle, bölgenin ötesine bak.": "You feel a new strength. Venture a little farther and see what lies beyond this region.", "Kam gülümsüyor: “Artık bozkırın türküsünü duyabilirsin. Devam et.”": "The shaman smiles. “Now you can hear the song of the steppe. Keep going.”", "Yel, otların arasından eski bir türkü taşıyor. Yaşlı kam “Bozkır uyanıyor,” diyor, “ama önce ellerini kana bulaman gerek.”": "The wind carries an old song through the grass. “The steppe is waking,” the old shaman says. “But first, you must bloody your hands.”", "Kam, yıldızların yer değiştirdiğini söylüyor. Kuzeyde bir şey kıpırdıyor; sen güçlenmeden oraya gidemezsin.": "The shaman says the stars have shifted. Something stirs in the north. Grow stronger before you go there.", "Sürü başı kurtlar eski yeminini bozdu. Onları dize getirmeden bozkırın kuzeyi açılmayacak.": "The pack leaders have broken their ancient oath. The northern steppe will stay closed until you bring them to heel.", "Savaş Diyarı’nın kapıları açılıyor. Orada yalnız güçlüler konuşuyor; kılıçların dili hiç yalan söylemez.": "The gates of the War Realm are opening. Only the strong have a voice there. A blade never lies.", "Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”": "Challengers gather on the field. The shaman says, “Even a star must earn its place in the sky. Win your first victory.”", "Gök yarılıyor gibi. Seviye 110’a ulaşan, göğün çatlağını görebilecek.": "The sky seems to be splitting. Reach level 110 to see the rift in the heavens.", "Kırık Geçit’i aş ve Tutulma Tahtı’na ulaş. Göğün Son Muhafızı seni bekliyor.": "Cross the Broken Passage and reach the Eclipse Throne. The Last Guardian of the Sky awaits you.", "Yarığın içinden bir kule yükseliyor; katları ve muhafızları var. Tırmanan, göğün sırrını duyacak.": "A tower rises from the rift, each floor guarded. Climb it to learn the secret of the sky.", "Kam gülümsüyor: “Bozkır uyandı; artık sen onun türküsüsün.” Destanın başlıyor.": "The shaman smiles. “The steppe has awakened. Now you are its song.” Your saga begins.", "Görev tamam! Ödülünü almayı unutma, sıradaki görev seni bekliyor.": "Quest complete! Claim your reward. Your next quest is waiting.", "Dikkat! Savaş Diyarı’ndayız. Düşman ulus sana her an saldırabilir. Sıkışırsan 📯 Yardım çağır!": "Watch out! We’re in the War Realm. The other nation can attack at any time. Use 📯 Call for Help if you’re in trouble!", "Hah! Gördün mü? Bozkırın en iyisi sensin!": "Ha! Did you see that? Nobody on the steppe does it better!", "Of be… Canın sağ olsun. Daha iyi eşyayla döner, hesabını sorarız!": "Ouch… We’ll be back with better gear. Then it’s our turn!", "Bir boss belirdi! Yalnız gitme, parti kurmak iyi olur.": "A boss just appeared! Let’s get a party together before we take it on.", "Kervan yerine ulaştı! Ceplerimiz doldu!": "The caravan made it! Hear those coins jingling?", "Malımızı kaptırdık… Bir dahaki sefere yanına bir arkadaş al.": "They got our goods… Bring a friend along next time.", "Haydutlar! Malı koru, kaçma!": "Bandits! Stand your ground and protect the cargo!", "Vay! Ne kombo ama!": "Whoa! What a combo!", "Canın çok azaldı! İksir iç ya da geri çekil!": "Your health is low! Drink a potion or fall back!", "Düştün… Ama bozkır kurdu yenilse de pes etmez. Kalk!": "Down, but still breathing. A steppe wolf always gets back up!", "Şehirde Ayaz Ata var! Yanına git, sana her gün hediye veriyor 🎁": "Ayaz Ata is in town! Go say hello. He has a gift for you every day 🎁", "Yine buradayım!": "I’m back!", "Oyunumuz Play Store'a geliyor! Android telefonun varsa kapalı teste katılır mısın? 14 gün testte kalman yeter 🙏": "We’re coming to Google Play! Have an Android phone? Join our closed test and stay enrolled for 14 days 🙏", "Dikkatli ol, yolcu.": "Take care, traveler.", "Surların dışı tehlikeli.": "It’s dangerous outside the walls.", "Merkez güvenli. Dışarısı savaş meydanı.": "You’re safe in the camp. Beyond it lies the battlefield.", "Hoş geldin yolcu.": "Welcome, traveler.", "Eşya yandı… Bir dahaki sefere Koruma Tılsımı kullan.": "The item burned up… Try a Protection Talisman next time.", "Tutmadı. Sabır, ocak yarın daha cömert olabilir.": "It didn’t take. Patience. The forge may be kinder tomorrow.", "Bugünkü hediyeni aldın, yarın yine gel.": "You’ve collected today’s gift. Come back tomorrow!", "Kale Kristali": "Castle Crystal", "Kaşgar Demircisi": "Kaşgar Blacksmith", "Merkez Işınlayıcısı": "War Camp Teleporter", "yolcu": "traveler", "kartal yavrusu": "eaglet", "kurt yavrusu": "wolf cub", "Hoş geldin yolcu! Bozkırın en soğuk gecelerinde bile hediyem hazır. Canavarlardan topladığın kar tanelerini getir, sana güzel şeyler vereyim.": "Welcome, traveler! Even on the coldest nights on the steppe, I have a gift ready. Bring me the snowflakes you collect from monsters and I’ll have something lovely for you.", "Şenlik 10 Ocak’a kadar sürer, bu sürede deneyim ve altın +%25.": "The festival runs through January 10. Earn 25% more experience and gold during the event.", "9 sn boyunca aldığın hasar %45 azalır ve canın yenilenir.": "Take 45% less damage and regenerate health for 9 seconds.", "Çevrene yer sarsıntısı: hasar verir ve 2 sn sersemletir.": "Shake the ground around you, dealing damage and stunning nearby enemies for 2 seconds.", "10 sn hasarın %40, saldırı hızın %30 artar; vurdukça can çalarsın.": "Gain 40% damage and 30% attack speed for 10 seconds. Your hits steal health.", "Hedefe yıkıcı tek darbe; yanındakiler de hasar alır.": "Deliver a crushing blow to one target and damage enemies beside it.", "Hedefi gölgeden çıkıp keser: büyük tek hedef hasarı.": "Strike from the shadows for heavy single-target damage.", "8 sn hasarın %35, saldırı hızın %35 artar.": "Gain 35% damage and 35% attack speed for 8 seconds.", "Çevredekileri zehirler (8 sn) ve hasar verir.": "Damage nearby enemies and poison them for 8 seconds.", "Hedefe ağır hasar ve çok güçlü zehir.": "Deal heavy damage and apply a potent poison.", "Uzaktan tek hedefe devasa atış.": "Fire a devastating shot at a single distant target.", "10 sn hasarın %60’a kadar artar.": "Increase damage by up to 60% for 10 seconds.", "Hedef bölgeye ok yağdırır.": "Rain arrows over the target area.", "8 sn saldırı hızın %65 artar.": "Gain 65% attack speed for 8 seconds.", "Hedef çevresinde alev patlaması.": "Explode in flames around the target.", "Gökten ateş yağar: geniş alanda büyük hasar.": "Rain fire over a wide area for heavy damage.", "Hedefi sersemletir, hasar verir ve MP’nin %15’ini geri verir.": "Stun and damage the target, then restore 15% of your MP.", "9 sn saldırı hızın %50 artar, MP’nin %25’i dolar.": "Gain 50% attack speed for 9 seconds and restore 25% MP.", "Tüm takımı güçlü iyileştirir.": "Deliver a powerful heal to the entire party.", "Tüm takıma 10 sn dayanan kalkan verir.": "Shield the entire party for 10 seconds.", "Hedefe kutsal ışık indirir.": "Call down holy light on the target.", "Işık patlaması: düşmanlara hasar, takıma iyileştirme.": "Burst into light, damaging enemies and healing the party.", "10 sn hasarın %35 artar, aldığın hasar %25 azalır.": "Gain 35% damage and take 25% less damage for 10 seconds.", "Çevreni sersemletir ve takımı iyileştirir.": "Stun nearby enemies and heal the party.", "Delici hamle: hedefe ve arkasındakilere hasar.": "Pierce the target and enemies behind it.", "Ateş nefesi: geniş alanda hasar ve yanma.": "Breathe fire over a wide area, dealing damage and causing burns.", "Hedefi mühürler: hasar ve ruh zehri.": "Seal the target, dealing damage and inflicting spirit poison.", "Ruhlar saldırır: hasar verir, seni iyileştirir.": "Spirits attack the target and heal you.", "Hedef bölgeyi dikenlerle sarar: hasar ve sersemletme.": "Bind the target area in thorns to damage and stun enemies.", "Doğa saldırır: geniş hasar, canın yenilenir.": "Unleash nature’s wrath over a wide area and regenerate health.", "Hedefe kalkanla atılır: hasar verir ve 1,5 sn sersemletir.": "Charge with your shield to damage the target and stun it for 1.5 seconds.", "Tüm takımın 10 sn %30 daha az hasar alır, %20 daha çok vurur.": "For 10 seconds, the party takes 30% less damage and deals 20% more.", "Cehennem ateşiyle kızaran kılıcını tek hedefe indirir: savaşçının en güçlü tek darbesi. Knight Online’daki Hell Blade gibi.": "Strike a single target with a blade of hellfire, the warrior’s strongest single blow.", "Kılıcıyla kendi etrafında döner: çevresindeki herkese büyük hasar ve 1,2 sn sersemletme.": "Spin your sword to deal heavy damage and stun nearby enemies for 1.2 seconds.", "NİHAİ SKİL · Kılıcını yere saplar, bozkırı sarsar: çok geniş alanda devasa hasar ve 2 sn sersemletme; tüm takım 12 sn %30 daha çok vurur ve %30 daha az hasar alır.": "Ultimate: Drive your sword into the ground for massive area damage and a 2-second stun. Your party deals 30% more damage and takes 30% less for 12 seconds.", "Hedefin arkasına ışınlanıp sırtından vurur.": "Teleport behind the target and strike it in the back.", "Hançerini hedefe saplar: kısa beklemeli, yüksek tek hedef hasarı. Knight Online’daki Spike gibi.": "Stab one target for high damage on a short cooldown.", "Göz açıp kapayıncaya kadar yağan kesikler: devasa tek hedef hasarı.": "Unleash a flurry of cuts for massive single-target damage.", "10 sn saldırı hızın %50, hasarın %40 artar; vurdukça can çalarsın.": "Gain 50% attack speed and 40% damage for 10 seconds. Your hits steal health.", "NİHAİ SKİL · Gölgeye karışıp hedefi yüzlerce kez keser: oyundaki en büyük tek hedef hasarı, çevresindekiler de yara alır; takımın 12 sn %25 daha çok vurur.": "Ultimate: Vanish into shadow and slash the target hundreds of times. Nearby enemies also take damage. Your party deals 25% more damage for 12 seconds.", "Aynı anda 3 ok atar: hedefe ve yakınındaki düşmanlara; tek düşman varsa üçü de ona saplanır. Knight Online’daki 3’lü ok gibi.": "Fire three arrows at the target and nearby enemies. All three hit the target if it is alone.", "Aynı anda 5 ok atar: hedefe ve çevresindekilere; düşman azsa oklar hedefe toplanır. Silkroad’daki 5’li ok gibi.": "Loose five arrows at once. With fewer nearby enemies, more arrows hit the main target.", "Gökyüzünü oklarla kaplar: çok geniş alanda büyük hasar.": "Blanket a wide area in arrows for heavy damage.", "Kartal gibi süzülen ok hedefi deler, arkasındakilere de saplanır.": "Fire an arrow that pierces the target and enemies behind it.", "NİHAİ SKİL · Gök Tanrı’nın yayını gerer: göğü kaplayan ok yağmuru çok geniş alanda devasa hasar verir; takımın 12 sn %30 daha hızlı saldırır.": "Ultimate: Draw Tengri’s bow and rain arrows across a wide area. Your party gains 30% attack speed for 12 seconds.", "Parti barında seçtiğin arkadaşını anında yanına ışınlar (partide tek arkadaşın varsa onu çeker). Bekleme süresi 2 sn.": "Summon the ally selected in the party bar. With one ally, summon them automatically. Cooldown: 2 seconds.", "Baktığın yöne anında 340 birim ışınlanır (Knight Online’daki Blink gibi).": "Teleport 340 units in the direction you face.", "Gökten yıldırımlar yağar: geniş alanda çok büyük hasar.": "Rain lightning over a wide area for heavy damage.", "Hedef bölgeyi dondurur: hasar verir ve 2,4 sn kıpırdatmaz.": "Freeze the target area, dealing damage and holding enemies still for 2.4 seconds.", "NİHAİ SKİL · Gökyüzünü yarar, ateş yağdırır: çok geniş alanda devasa hasar; MP’nin %30’u geri dolar, takımın 12 sn %25 daha çok vurur.": "Ultimate: Tear open the sky and rain fire over a wide area. Restore 30% MP. Your party deals 25% more damage for 12 seconds.", "Takımda canı en çok azalmış kişiyi (ya da seni) tek seferde çok güçlü iyileştirir. Knight Online’daki Superior Healing gibi.": "Deliver a powerful heal to the most injured party member, including yourself.", "Kendini ve tüm takımı güçlü iyileştirir; zehir, yavaşlık ve sersemliği de siler.": "Heal the entire party and remove poison, slow and stun.", "Düşen dostları ayağa kaldırır, tüm takımı çok güçlü iyileştirir.": "Revive fallen allies and deliver a powerful heal to the entire party.", "Tüm takımı iyileştirir ve 10 sn dayanan güçlü bir kalkan verir.": "Heal the party and grant a powerful shield for 10 seconds.", "NİHAİ SKİL · Göğün ışığını indirir: düşen herkes ayağa kalkar, tüm takım tamamen iyileşir, kötü etkiler silinir ve 12 sn %40 daha az hasar alır.": "Ultimate: Revive all fallen allies, fully heal the party and cleanse harmful effects. The party takes 40% less damage for 12 seconds.", "Mızrağını uzağa fırlatır; canı %30’un altındaki düşmana iki kat vurur. (Pantheon Q gibi)": "Throw your spear over a long distance. Deal double damage to enemies below 30% HP.", "Hedefe kalkanıyla sıçrar, 1,5 sn sersemletir; sonra 3 sn aldığın hasar %60 azalır. (Pantheon W + E gibi)": "Leap to a target and stun it for 1.5 seconds. Take 60% less damage for the next 3 seconds.", "Göğe sıçrar ve seçtiğin uzak noktaya göktaşı gibi iner: geniş alanda büyük hasar ve sersemletme. Hem saldırı hem kaçış. (Pantheon R gibi)": "Leap into the sky and land at a distant point, damaging and stunning enemies across a wide area. Use it to attack or escape.", "Mızrağını etrafında çevirir: çevresindeki herkese büyük hasar ve sersemletme.": "Spin your spear to damage and stun nearby enemies.", "NİHAİ SKİL · Göğe yüzlerce mızrak fırlatır, hedef bölgeye yağar: çok geniş alanda devasa hasar ve 2 sn sersemletme; takımın güçlenir.": "Ultimate: Hurl hundreds of spears skyward to rain down on the target area. Deal massive damage, stun enemies for 2 seconds and empower your party.", "Ruh zincirleri alandaki düşmanları bağlar: hasar ve 2,4 sn sersemletme.": "Bind enemies with spirit chains, dealing damage and stunning them for 2.4 seconds.", "Ataların ruhu takımı iyileştirir, sende can yenilenmesi başlar.": "Ancestral spirits heal the party. You begin regenerating health.", "Kurt ruhları sürü halinde saldırır: geniş alanda büyük hasar ve kanama.": "Summon a pack of spirit wolves to deal heavy area damage and cause bleeding.", "Yere ruh totemi diker: çevresine hasar ve zehir, takıma iyileştirme.": "Plant a spirit totem that damages and poisons nearby enemies and heals your party.", "NİHAİ SKİL · Gök Tanrı’yı çağırır: gökten inen ruh fırtınası çok geniş alanda devasa hasar verir, takımı iyileştirir ve güçlendirir.": "Ultimate: Call upon Tengri. A spirit storm deals massive area damage, heals the party and empowers your allies.", "Yarık Zırhlısı": "Rift Warden", "Boşluk Gölgesi": "Void Shadow", "Yıldız Avcısı": "Star Hunter", "Kozmos Bilgesi": "Cosmic Sage", "Uçurum Dualısı": "Abyssal Oracle", "Fırtına Süvarisi": "Storm Rider", "Ruhlar Kâhini": "Spirit Seer", "Ay Tırpanı": "Moon Scythe", "Gölge Kancası": "Shadow Hook", "Gece Kanadı Yayı": "Nightwing Bow", "Kutsal Topuz": "Sacred Mace", "Yıldız Asası": "Star Staff", "Ejder Kargısı": "Dragon Lance", "Gök Davulu Totemi": "Sky Drum Totem", "Mızrağı": "Spear", "Totemi": "Totem", "Zırhı": "Armor", "Kürkü": "Furs", "Kılıcı": "Sword", "Hançeri": "Dagger", "Yayı": "Bow", "Asası": "Staff", "Cübbesi": "Robe", "Miğferi": "Helm", "Kolyesi": "Necklace", "Yüzüğü": "Ring", "Kolluğu": "Bracers", "Ayaz Ata Şenliği": "Ayaz Ata Festival", "Bahar Şenliği": "Spring Festival", "Hasat Şenliği": "Harvest Festival", "Altın Haftası": "Gold Week", "Tecrübe Haftası": "Experience Week", "Av Haftası": "Hunting Week", "Bereket Haftası": "Week of Plenty", "deneyim ve altın +%25 · kar taneleri düşer, Ayaz Ata hediye dağıtır": "+25% XP and gold. Collect snowflakes and visit Ayaz Ata for gifts.", "altın +%50": "+50% gold", "deneyim +%40": "+40% XP", "deneyim ve altın +%20": "+20% XP and gold", "altın +%35, deneyim +%15": "+35% gold and +15% XP", "Kervan Saldırısı": "Caravan Raid", "Sürü Baskını": "Horde Invasion", "Kara Kristaller": "Dark Crystals", "Kervanı yağmacı dalgalarına karşı koru": "Defend the caravan against waves of raiders", "Köye inen sürüyü ve liderini durdur": "Stop the horde and its leader before they reach the village", "Canavar doğuran üç kara kristali kır": "Destroy the three dark crystals spawning monsters", "Gök Kurt": "Sky Wolf", "Altın Kartal": "Golden Eagle", "Bereket Ağacı": "Tree of Plenty", "Tengri’nin Gözü": "Eye of Tengri", "Ay Ana": "Mother Moon", "Kam’ın Davulu": "Shaman’s Drum", "Kara Bulut": "Dark Cloud", "Deneyim +%10": "+10% XP", "Altın +%10": "+10% gold", "Eşya düşme şansı +%10": "+10% item drop chance", "Deneyim +%5, altın +%5": "+5% XP and gold", "Deneyim +%15 (gece kartı)": "+15% XP (night card)", "Altın +%15": "+15% gold", "Eşya düşme şansı +%5, deneyim +%5": "+5% item drop chance and XP", "Bugün kartlar suskun… yarın yeniden dene": "The cards are silent today. Try again tomorrow.", "deneyim ve altın +%25": "+25% XP and gold", "Ortak baskın için çevrimiçi bağlantı gerekli.": "Connect to join the shared raid.", "Baskın verisi alınamadı.": "Could not load raid data.", "Baskın püskürtüldü.": "Raid repelled.", "Ortak can yükleniyor…": "Loading shared health…", "Bu tur onur alındı.": "Honor claimed this round.", "Sancak çekişmeli.": "Banner contested.", "Partiyle gir, rakipsiz 20 saniye tut.": "Enter with a party and hold the banner uncontested for 20 seconds.", "GM menüsü": "GM menu", "Yönetici menüsü": "Administrator menu", "+100.000 elmas": "+100,000 diamonds", "+10.000.000 altın": "+10,000,000 gold", "+10 seviye": "+10 levels", "+1000 onur puanı": "+1,000 honor", "Hepsini iyileştir": "Heal everyone", "İksir, parşömen, taş (hepsi)": "Grant potions, scrolls and stones", "Tüm mağaza görünümleri": "Grant all shop cosmetics", "Sınıfına +8 silah ve zırh": "Grant +8 weapon and armor for your class", "Ölümsüzlük aç/kapat": "Toggle invincibility", "Tek vuruş aç/kapat": "Toggle one-hit kills", "Görünmezlik aç/kapat": "Toggle invisibility", "Test botu": "Test bots", "Arena botu (sıraya girer)": "Queue an arena bot", "Savaş: 6 düşman + 5 dost": "Battle: 6 enemies and 5 allies", "+3 düşman bot": "Add 3 enemy bots", "+3 dost bot": "Add 3 allied bots", "Botları kaldır": "Remove bots", "Oyuncuya gönder": "Send to player", "⭐ Bu oyuncuyu 110 seviye yap": "⭐ Set player to level 110", "Eşya yok": "No item", "Boss çıkar": "Spawn boss", "Can: çok az (test)": "HP: very low (test)", "Can: normal": "HP: normal", "Can: 3 kat": "HP: triple", "Can: 10 kat": "HP: tenfold", "👹 Yanıma çıkar": "👹 Spawn beside me", "GM bosslarını kaldır": "Remove GM bosses", "Henüz lonca yok.": "No guilds yet.", "Lonca adı": "Guild name", "ETİKET": "TAG", "Lonca etiketi": "Guild tag", "Kur": "Create", "Katıl": "Join", "Kabul et": "Accept", "Reddet": "Decline", "Bilgi": "Info", "Görev · Lig": "Quests and league", "Dükkan": "Shop", "Birlik": "Alliance", "Birlik bilgisi yok.": "No alliance information.", "Lonca başkanı": "Guild leader", "Üye sayısı": "Members", "Lonca puanı (GP)": "Guild points (GP)", "Duyuru": "Notice", "Duyuru yok.": "No announcements.", "Duyuruyu düzenle": "Edit announcement", "Üye": "Member", "Konum": "Location", "Son giriş": "Last seen", "Rütbe": "Rank", "GP katkısı": "GP contribution", "Başkan": "Leader", "Yetkili": "Officer", "Çevrimiçi": "Online", "Davet et": "Invite", "Yetkiyi al": "Demote", "Yetki ver": "Promote", "Loncadan at": "Remove from guild", "Takma ad ver": "Set nickname", "Görev ata": "Assign task", "Loncadan ayrıl": "Leave guild", "Davet edilecek oyuncu": "Player to invite", "Oyuncunun kodu": "Player code", "Kod ile…": "By player code…", "Kaydet": "Save", "Ata": "Assign", "Yayınla": "Publish", "Loncaya duyuru": "Guild announcement", "Lider ya da yetkili davet eder": "Only leaders and officers can invite players", "Bir üyeye dokunup seç; sonra aşağıdaki düğmeleri kullan.": "Select a member, then choose an action below.", "Boş bırakırsan silinir": "Leave blank to clear", "Örn. Kurt İni’ne 3 kez gir": "Example: Enter the Wolf Den 3 times", "1.000 altın bağışla": "Donate 1,000 gold", "10.000 altın bağışla": "Donate 10,000 gold", "1.000 altın ver": "Give 1,000 gold", "10.000 altın ver": "Give 10,000 gold", "Eşya sat": "Sell an item", "· eşyaya dokun, fiyatı onayla": "· select an item and confirm its price", "Çantanda satılabilir eşya yok.": "There are no items in your bag that you can sell.", "Sana gelen takas teklifleri": "Your incoming trade offers", "Senin tezgahın": "Your stall", "Diğer oyuncuların tezgahları": "Other players’ stalls", ": şu an satılık eşya yok.": ": no items for sale right now.", "Malzeme pazarı": "Materials market", "· birim fiyatı en ucuz olan üstte": "· lowest unit price first", "Göster": "Show", "Hepsi": "All", "Tezgahtaki malzemelerin": "Your listed materials", "Malzeme sat": "Sell materials", "Adet": "Quantity", "Toplam fiyat": "Total price", "Tezgaha koy": "List for sale", "Oyuncular burada tezgah kurar. Satılınca para sana gelir.": "Set up a stall here. You receive the gold when your listing sells.", "Satın almak için bir eşyaya dokun (bilgisayarda üstüne gelince özellikleri görünür); satın alma düğmesi burada çıkar.": "Select an item to see the buy button here. On a computer, hover over the item to inspect its stats.", "Pazar için ortak veriye bağlanılamadı (çevrimdışı olabilirsin). Oyunun geri kalanı çalışır.": "The market could not connect. You may be offline. The rest of the game is available.", "Lonca adı 3-16 harf/rakam olmalı": "Use 3–16 letters or numbers for your guild name", "Altın yetersiz": "Not enough gold", "Henüz mesaj yok. İlk merhabayı sen de.": "No messages yet. Say hello!", "Bu oyuncuyla henüz yazışmadın.": "You haven’t messaged this player yet.", "Henüz mesaj yok. Yazmak için dokun.": "No messages yet. Tap to write.", "Kızıl Gözlü Börü": "Red-Eyed Wolf", "Bataklık Anası": "Swamp Matriarch", "Çığ Muhafızı": "Avalanche Guardian", "Çöl Akrebi Hanı": "Desert Scorpion Khan", "Lav Sürüngeni": "Lava Crawler", "Mantar Kralı": "Mushroom King", "Gece Gölgesi": "Nightshade", "Kadim Taş Muhafız": "Ancient Stone Guardian", "Ejder Yavrusu Vahşi": "Feral Wyrmling", "Çağlayan Hükümdarı": "Lord of the Falls", "Batı Ormanı": "Western Forest", "Güney Bataklığı": "Southern Swamp", "Kuzey Karları": "Northern Snowfields", "Doğu Çölü": "Eastern Desert", "Lav Toprakları": "Lava Fields", "Mantar Vadisi": "Mushroom Valley", "Lanetli Topraklar": "Cursed Lands", "Güney Harabeleri": "Southern Ruins", "Ejder Vadisi": "Dragon Valley", "Kuzeydoğu Kayalıkları": "Northeastern Cliffs", "Kızıl gözlü kadim kurt; öfkelenince çok sık vurur": "An ancient red-eyed wolf that strikes rapidly when enraged.", "Uzaktan vurur, can emer": "Drains life from a distance.", "Çevresine don dalgası yayar": "Sends out waves of frost.", "Kuyruğuyla alana vurur": "Strikes a wide area with its tail.", "Alev dalgaları yollar": "Unleashes waves of flame.", "Zehirli sporlarla can emer": "Drains life with poisonous spores.", "Hızlıdır, vurdukça can emer": "Moves quickly and drains life on hit.", "Zırhlıdır; alana ağır darbe indirir": "Heavily armored. Slams the ground for area damage.", "Ateş soluyan genç ejder": "A young fire-breathing dragon.", "Suyla vurur ve can emer": "Strikes with water and drains life.", "Kadim Taş Dev": "Ancient Stone Giant", "Kül Hakanı": "Ash Khagan", "Buz Kraliçesi": "Ice Queen", "Gece Mütevellisi": "Night Warden", "Kum Hükümdarı": "Sand Sovereign", "Cehennem Efendisi": "Inferno Lord", "Lanetli Kral": "Cursed King", "Şahmeran": "Shahmaran", "Dev Meydanı": "Giant Arena", "Kül Tahtı": "Ash Throne", "Buz Tahtı": "Frost Throne", "Karanlık Kürsü": "Dark Dais", "Kum Çukuru": "Sand Pit", "Cehennem Çukuru": "Inferno Pit", "Lanet Salonu": "Hall of Curses", "Yılan Mağarası": "Serpent Cave", "Bütün oyuncuların ortak bossu; herkesin vuruşu birleşir": "A shared world boss. Every player’s damage counts.", "Savaş Diyarı bossu: alev dalgaları yollar, öfkelenir": "A War Realm boss that sends out waves of flame and becomes enraged.", "Uzaktan buz fırlatır, çevresine don patlaması yapar": "Hurls ice from afar and unleashes a burst of frost nearby.", "Savaş Diyarı bossu: çok hızlıdır, vurdukça can emer": "A fast War Realm boss that drains life on hit.", "Canı azaldıkça öfkelenir, kuyruğuyla alana vurur": "Enrages at low health and sweeps the area with its tail.", "Savaş Diyarı’nın en güçlü bossu: zırhlıdır, alana vurur, can emer ve öfkelenir": "The strongest War Realm boss. Armored, with area attacks, life drain and enrage.", "Vurdukça can emer, çevresine lanet dalgası yayar": "Drains life with each hit and spreads waves of curses.", "Yılanların kraliçesi: zehirli asasıyla uzaktan vurur, yanındaki yılanlar can emer": "The serpent queen attacks from afar with a venomous staff while her snakes drain life.", "Zırh parçalarının ortalama +'sı arttıkça ayağının altında ışık halkası belirir; +7'de altın rengine döner.": "Upgrade your armor to reveal a ring of light beneath your feet. At an average of +7 it turns gold.", "Av alanında beliren hazine sandıklarına dikkat: bazıları Mimik çıkar ve ısırır! Kapağı aralanıp göz kırpanı fark et.": "Watch for treasure chests that blink. A Mimic may bite!", "Tab ya da Z ile sıradaki düşmanı hedef alırsın.": "Press Tab or Z to target the next enemy.", "Skilleri 1'den 5'e sırayla kullanırsan zincir bonusu alırsın; zincir kırılmadan devam et.": "Use skills 1 through 5 in order to earn a chain bonus.", "Boss savaşında sol üstteki hasar ölçer kimin en çok vurduğunu gösterir.": "During a boss fight, the damage meter at the top left shows who has dealt the most damage.", "Savaş Diyarı'nda düşersen Savaş Merkezi'nde, ulusunun tarafında dirilirsin.": "Fall in the War Realm and you’ll respawn on your nation’s side of the war camp.", "Kervan taşırken Bozkır Haydutları pusu kurar; Haydut Başı'nı devirmek ek altın verir.": "Steppe Bandits ambush caravans. Defeat their leader for extra gold.", "Kervanı öbür şehre götürürsen 2 kat, Savaş Merkezi'ne götürürsen 1,4 kat kazanırsın.": "Deliver a caravan to the other city for double earnings, or to the war camp for 1.4 times the reward.", "Savaşçı Kışkırtma açınca boss ona döner; tank olmadan şifacı çok iyileştirirse boss şifacıya saldırır.": "A warrior’s taunt draws the boss. Without a tank, a healer may draw its attention by healing too much.", "Her gün 21.00'de Bozkır Kalesi için kuşatma başlar; kaleyi tutan ulus vergi altını kazanır.": "The Steppe Fortress siege starts daily at 21:00. The nation holding the fortress earns tax revenue.", "Değerli eşyalarını kilitle: kilitli eşya yanlışlıkla satılmaz, atılmaz.": "Lock valuable gear to prevent accidental sales or discards.", "Dünya bossuna en az %0,5 hasar vurursan ödül alırsın; Destan eşyalar yalnızca dünya bosslarından düşer.": "Deal at least 0.5% of a world boss’s health in damage to earn a reward. Mythic items drop only from world bosses.", "Pazar meydanında alım ilanı verip aradığın eşyayı istediğin fiyata toplayabilirsin.": "Place a buy order in the market square to buy an item at your chosen price.", "Ulus Hanı her hafta seçilir; Han, ulusuna bereket fermanı verir.": "Each nation elects a khan weekly. The khan can issue a prosperity decree.", "+5 ve üstünde basma tutmazsa eşya bir basamak düşer; Demirciden alınan Koruma Tılsımı bunu önler.": "Failed upgrades at +5 and above cost one upgrade level. A Protection Talisman from the blacksmith prevents this.", "Öldüğünde 30 saniye bekleyip şehirde dirilebilir ya da elmasla olduğun yerde kalkabilirsin.": "After death, wait 30 seconds to revive in town or spend diamonds to revive where you fell.", "Gölge Uyanışı'nı giyince «✦ Sürükle → bara bırak» düğmesini istediğin bar yuvasına sürükle.": "Equip Shadow Awakening, then drag its shortcut to the slot you want on your action bar.", "Yarık setinin 6 parçasını tamamlayan, Yarık halesiyle dolaşır.": "Wear all six pieces of a Rift set to display its aura.", "Eşsiz Bosslar her 15 dakikada bir haritada sırayla doğar.": "A new unique boss appears on the map every 15 minutes.", "Seviyesi yüksek canavarların gözleri yanar, etrafında öfke halesi olur; onlara dikkatli yaklaş.": "Glowing eyes and a rage aura mark high-level monsters. Approach with care.", "Arenada eşya gücü yakın iki oyuncu eşleşir; aynı rakiple günde en çok 3 maç puan getirir.": "Arena matchmaking pairs players with similar gear. Up to three matches against the same opponent per day award points.", "Böke ya da Çağrı sana yol gösterir; rehberi menüden kapatabilirsin.": "Böke or Çağrı will guide you. You can turn the guide off in the menu.", "Parti kurup zindana girersen her oyuncu kendi rolünü oynar: tank, şifacı, hasarcı.": "Enter a dungeon as a party and each player takes a role: tank, healer or damage dealer.", "Mimiği kesmek gerçek sandıktan daha büyük ödül verir: altın, elmas ve iyi bir eşya.": "Defeating a Mimic yields a greater reward than a real chest: gold, diamonds and a good item.", "Kaldığın yerden devam ediyorsun": "Welcome back! Resuming where you left off.", "Daha yeni kaydın yüklendi": "Your newer save has been loaded.", "Harita büyüdü: takımın şehirde seni bekliyor": "The map has expanded. Your party is waiting in town.", "Tüm Şeref madalyaları verildi": "All honor medals awarded.", "Eşsiz Boss": "Unique Boss", "Eşsiz Av": "Unique Hunt", "Eşsiz Düşmanı": "Unique Boss Slayer", "Eşsizlerin Kâbusu": "Bane of Unique Bosses", "Bir Eşsiz boss kes (haritada ★ ile işaretlidir)": "Defeat a unique boss (marked ★ on the map)", "5 Eşsiz boss kes": "Defeat 5 unique bosses", "20 Eşsiz boss kes": "Defeat 20 unique bosses"};
+function gameText(text) {
+  return gameLanguage === 'en' && typeof text === 'string' && Object.hasOwn(englishUI,text) ? englishUI[text] : text;
+}
+</script><meta name="viewport" id="vp-meta" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0b1a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-512.png">
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#rift-panel .rift-finale {
   display:grid; gap:3px; padding:14px; margin-bottom:8px; border:1px solid #906bb8;
   border-radius:10px; color:#f8ead9; background:radial-gradient(ellipse at 95% 0%,#72437e,#231c3d 65%,#161425);
@@ -355,6 +365,20 @@ html.touch #help-call{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 78px)}
 #caravan-win .cv-note{display:block;color:#ffcf9a;font-size:12.5px;margin-top:4px}
 #caravan-win .cv-now small{display:block;color:#c9b8a8;font-size:12px;margin-top:3px}
 #caravan-win .cv-now{padding:12px;border-radius:12px;background:#2a2212;border:1px solid #c9a35a;margin-bottom:12px}
+#atest[hidden]{display:none!important}
+#atest{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99990;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px 16px 12px;border-radius:16px;background:linear-gradient(#2b2215f7,#15100af7);border:2px solid #e0b25a;box-shadow:0 0 0 1px #000,0 20px 50px #000c;color:#f4e6cc;font:14px/1.45 system-ui,sans-serif}
+#atest .at-ic{font-size:30px;line-height:1;text-align:center}
+#atest b#atest-t{display:block;margin:6px 0 4px;text-align:center;font:800 18px/1.25 Georgia,serif;color:#ffd98a}
+#atest p{margin:0 0 8px;color:#e8d6b4;text-align:center}
+#atest ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px}
+#atest a{color:#8fd8ff;font-weight:700}
+#atest small{color:#b9a88a}
+#atest .at-b{display:flex;gap:8px}
+#atest .at-b button{flex:1;padding:10px;border-radius:999px;border:0;font:800 14px system-ui;cursor:pointer}
+#atest .at-b button[data-at=done]{background:linear-gradient(#ffcf5a,#d48a1e);color:#2a1406}
+#atest .at-b button[data-at=later]{background:#ffffff14;color:#f4e6cc;border:1px solid #ffffff22}
+#atest .at-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:1px solid #ffffff22;background:#0006;color:#f4e6cc;cursor:pointer}
+#atest .at-k{display:block;margin-top:8px;text-align:center;font-size:11.5px}
 #result-win[hidden]{display:none!important}
 #result-win{position:fixed;inset:0;z-index:64;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 45%,#0000 0%,#0008 70%);cursor:pointer;animation:rsBg .35s ease-out}
 #result-win.lose{background:radial-gradient(circle at 50% 45%,#2a000020 0%,#1a0004cc 75%)}
@@ -623,7 +647,7 @@ window.FB_CONFIG = {
 })();
 
 </script>
-</head><body>
+<style>.language-choice{display:flex;align-items:center;gap:6px;font:600 13px system-ui;color:#fff;background:#232b3a;padding:5px 8px;border-radius:6px}.language-auth{position:absolute;right:8px;top:6px;z-index:3}.language-choice select{font:inherit;color:#fff;background:#263248}</style><style>html[lang="en"] #intro .ipucu::before{content:'Tip · '}html[lang="en"] .loading[data-tip]::after{content:'Tip · ' attr(data-tip)}</style></head><body>
 <div id="intro" aria-label="Bozkır Takımı açılıyor" role="status">
 <style>
 #intro{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#0d0b1a;color:#f6e7c4;font-family:Georgia,'Times New Roman',serif;transition:opacity .9s ease,visibility .9s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -673,7 +697,7 @@ window.FB_CONFIG = {
 <div class="baslik"><h1 id="intro-yazi"></h1><div class="cizgi"></div><div class="alt">Bozkırın efsanesi seni bekliyor</div></div>
 <div class="yuk"><b id="intro-durum">YÜKLENİYOR</b><div class="bar"><i id="intro-bar"></i></div><p class="ipucu" id="intro-ipucu"></p></div>
 <script>
-window.BOZKIR_TIPS = ["Zırh parçalarının ortalama +'sı arttıkça ayağının altında ışık halkası belirir; +7'de altın rengine döner.", "Av alanında beliren hazine sandıklarına dikkat: bazıları Mimik çıkar ve ısırır! Kapağı aralanıp göz kırpanı fark et.", "Tab ya da Z ile sıradaki düşmanı hedef alırsın.", "Skilleri 1'den 5'e sırayla kullanırsan zincir bonusu alırsın; zincir kırılmadan devam et.", "Boss savaşında sol üstteki hasar ölçer kimin en çok vurduğunu gösterir.", "Savaş Diyarı'nda düşersen Savaş Merkezi'nde, ulusunun tarafında dirilirsin.", "Kervan taşırken Bozkır Haydutları pusu kurar; Haydut Başı'nı devirmek ek altın verir.", "Kervanı öbür şehre götürürsen 2 kat, Savaş Merkezi'ne götürürsen 1,4 kat kazanırsın.", "Savaşçı Kışkırtma açınca boss ona döner; tank olmadan şifacı çok iyileştirirse boss şifacıya saldırır.", "Her gün 21.00'de Bozkır Kalesi için kuşatma başlar; kaleyi tutan ulus vergi altını kazanır.", "Değerli eşyalarını kilitle: kilitli eşya yanlışlıkla satılmaz, atılmaz.", "Dünya bossuna en az %0,5 hasar vurursan ödül alırsın; Destan eşyalar yalnızca dünya bosslarından düşer.", "Pazar meydanında alım ilanı verip aradığın eşyayı istediğin fiyata toplayabilirsin.", "Ulus Hanı her hafta seçilir; Han, ulusuna bereket fermanı verir.", "+5 ve üstünde basma tutmazsa eşya bir basamak düşer; Demirciden alınan Koruma Tılsımı bunu önler.", "Öldüğünde 30 saniye bekleyip şehirde dirilebilir ya da elmasla olduğun yerde kalkabilirsin.", "Gölge Uyanışı'nı giyince «✦ Sürükle → bara bırak» düğmesini istediğin bar yuvasına sürükle.", "Yarık setinin 6 parçasını tamamlayan, Yarık halesiyle dolaşır.", "Eşsiz Bosslar her 15 dakikada bir haritada sırayla doğar.", "Seviyesi yüksek canavarların gözleri yanar, etrafında öfke halesi olur; onlara dikkatli yaklaş.", "Arenada eşya gücü yakın iki oyuncu eşleşir; aynı rakiple günde en çok 3 maç puan getirir.", "Böke ya da Çağrı sana yol gösterir; rehberi menüden kapatabilirsin.", "Parti kurup zindana girersen her oyuncu kendi rolünü oynar: tank, şifacı, hasarcı.", "Mimiği kesmek gerçek sandıktan daha büyük ödül verir: altın, elmas ve iyi bir eşya."];
+window.BOZKIR_TIPS = ["Zırh parçalarının ortalama +'sı arttıkça ayağının altında ışık halkası belirir; +7'de altın rengine döner.", "Av alanında beliren hazine sandıklarına dikkat: bazıları Mimik çıkar ve ısırır! Kapağı aralanıp göz kırpanı fark et.", "Tab ya da Z ile sıradaki düşmanı hedef alırsın.", "Skilleri 1'den 5'e sırayla kullanırsan zincir bonusu alırsın; zincir kırılmadan devam et.", "Boss savaşında sol üstteki hasar ölçer kimin en çok vurduğunu gösterir.", "Savaş Diyarı'nda düşersen Savaş Merkezi'nde, ulusunun tarafında dirilirsin.", "Kervan taşırken Bozkır Haydutları pusu kurar; Haydut Başı'nı devirmek ek altın verir.", "Kervanı öbür şehre götürürsen 2 kat, Savaş Merkezi'ne götürürsen 1,4 kat kazanırsın.", "Savaşçı Kışkırtma açınca boss ona döner; tank olmadan şifacı çok iyileştirirse boss şifacıya saldırır.", "Her gün 21.00'de Bozkır Kalesi için kuşatma başlar; kaleyi tutan ulus vergi altını kazanır.", "Değerli eşyalarını kilitle: kilitli eşya yanlışlıkla satılmaz, atılmaz.", "Dünya bossuna en az %0,5 hasar vurursan ödül alırsın; Destan eşyalar yalnızca dünya bosslarından düşer.", "Pazar meydanında alım ilanı verip aradığın eşyayı istediğin fiyata toplayabilirsin.", "Ulus Hanı her hafta seçilir; Han, ulusuna bereket fermanı verir.", "+5 ve üstünde basma tutmazsa eşya bir basamak düşer; Demirciden alınan Koruma Tılsımı bunu önler.", "Öldüğünde 30 saniye bekleyip şehirde dirilebilir ya da elmasla olduğun yerde kalkabilirsin.", "Gölge Uyanışı'nı giyince «✦ Sürükle → bara bırak» düğmesini istediğin bar yuvasına sürükle.", "Yarık setinin 6 parçasını tamamlayan, Yarık halesiyle dolaşır.", "Eşsiz Bosslar her 15 dakikada bir haritada sırayla doğar.", "Seviyesi yüksek canavarların gözleri yanar, etrafında öfke halesi olur; onlara dikkatli yaklaş.", "Arenada eşya gücü yakın iki oyuncu eşleşir; aynı rakiple günde en çok 3 maç puan getirir.", "Böke ya da Çağrı sana yol gösterir; rehberi menüden kapatabilirsin.", "Parti kurup zindana girersen her oyuncu kendi rolünü oynar: tank, şifacı, hasarcı.", "Mimiği kesmek gerçek sandıktan daha büyük ödül verir: altın, elmas ve iyi bir eşya."].map(gameText);
 (() => {
   const el = document.getElementById('intro'), h = document.getElementById('intro-yazi');
   { const tp = document.getElementById('intro-ipucu'), T = window.BOZKIR_TIPS; let i = Math.floor(Math.random() * T.length); const show = () => { tp.classList.add('sol'); setTimeout(() => { tp.textContent = T[i++ % T.length]; tp.classList.remove('sol'); }, 400); }; tp.textContent = T[i++ % T.length]; const iv = setInterval(() => { if (!document.body.contains(tp)) clearInterval(iv); else show(); }, 4200); }
@@ -2122,6 +2146,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   </div>
 </div>
 <div class="auth" id="auth-screen" role="dialog" aria-modal="true" aria-label="Giriş" hidden>
+  <label class="language-choice language-auth">Dil / Language <select aria-label="Dil / Language" data-game-language><option value="tr">Türkçe</option><option value="en">English</option></select></label>
   <form class="auth-card" id="auth-login" autocomplete="on" hidden>
     <h1>Bozkır Takımı</h1><h2>Giriş yap</h2>
     <button type="button" class="google-btn" id="li-google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google ile devam et</span></button>
@@ -2259,7 +2284,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="rift-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #d9b8ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 170px);overflow:auto"><button type="button" class="panel-x" data-pclose aria-label="Yarık sekmesini kapat">✕</button><div id="rift-body"></div></div>
   <div id="rift-hud" hidden style="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(30,16,48,.85);border:1px solid #d9b8ff;border-radius:8px;padding:2px 10px;font:700 12px var(--body);color:#ecd9ff;pointer-events:none;white-space:nowrap"></div>
   <div id="set-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #9fd4ff;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(290px,calc(100vw - 24px))"><b style="color:#9fd4ff">Ayarlar</b>
-    <button type="button" data-set="music"></button>
+    <label class="language-choice">Dil / Language <select aria-label="Dil / Language" data-game-language><option value="tr">Türkçe</option><option value="en">English</option></select></label><button type="button" data-set="music"></button>
     <button type="button" data-set="sfx"></button>
     <button type="button" data-set="vib"></button>
     <button type="button" data-set="cur"></button>
@@ -2328,6 +2353,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="caravan-win" hidden role="dialog" aria-label="Ticaret Kervanı"><button type="button" class="ar-x" data-cv="close" aria-label="Kapat">✕</button><div id="caravan-body"></div></div>
   <div id="caravan-hud" hidden></div>
   <div id="dps-win" hidden role="status" aria-label="Hasar ölçer"></div>
+  <div id="atest" hidden role="dialog" aria-labelledby="atest-t"><button type="button" class="at-x" data-at="later" aria-label="Sonra">✕</button><div class="at-ic">📱</div><b id="atest-t">Bozkır Takımı Play Store'a geliyor!</b><p>Android telefonun varsa kapalı teste katıl, oyunu ilk oynayanlardan ol. Test bitince hesabın ve karakterin aynen kalır.</p><ol><li><a id="at-g" href="#" target="_blank" rel="noopener">Google Grubuna katıl</a> <small>(Gmail hesabınla)</small></li><li><a id="at-o" href="https://play.google.com/apps/testing/com.bozkirtakimi.oyun" target="_blank" rel="noopener">Testi kabul et ve Play Store'dan indir</a></li><li>14 gün boyunca testten <b>çıkma</b>, ara ara oyna 🙏</li></ol><div class="at-b"><button type="button" data-at="done">Katıldım ✓</button><button type="button" data-at="later">Sonra</button></div><small class="at-k">iPhone'da bu adımlara gerek yok, tarayıcıdan oynamaya devam.</small></div>
   <div id="result-win" hidden role="status" aria-live="polite"><div class="rs-card"><div class="rs-ray"></div><div class="rs-ico"></div><h2 class="rs-t"></h2><p class="rs-s"></p><ul class="rs-l"></ul><small class="rs-k">Kapatmak için dokun</small></div></div>
   <div id="mascot" hidden role="status" aria-live="polite"><canvas id="mascot-img" width="168" height="168" aria-hidden="true"></canvas><div class="ms-bub"><b id="mascot-name"></b><span id="mascot-text"></span></div><button type="button" id="mascot-x" aria-label="Kapat">✕</button></div>
   <div id="cal-win" class="kwin" hidden role="dialog" aria-label="Etkinlik takvimi"><button type="button" class="ar-x" data-cal="close" aria-label="Kapat">✕</button><div id="cal-body"></div></div>
@@ -2341,7 +2367,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="emote-bar" hidden></div>
   <div id="arena-win" hidden role="dialog" aria-label="Dereceli Arena"><button type="button" class="ar-x" data-ar="close" aria-label="Kapat">✕</button><div id="arena-body"></div></div>
   <div id="ar-hud" hidden></div>
-  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-level" type="number" min="1" max="110" placeholder="Seviye yap (1-110)" aria-label="Seviye" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><button type="button" id="gift-max">⭐ Bu oyuncuyu 110 seviye yap</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small><b style="color:#ffe08a;margin-top:6px">Boss çıkar</b><select id="gm-boss" aria-label="Boss" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></select><select id="gm-boss-hp" aria-label="Boss canı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="0.25">Can: çok az (test)</option><option value="1" selected>Can: normal</option><option value="3">Can: 3 kat</option><option value="10">Can: 10 kat</option></select><button type="button" id="gm-boss-go">👹 Yanıma çıkar</button><button type="button" id="gm-boss-off">GM bosslarını kaldır</button></div>
+  <div id="gm-panel" hidden style="position:fixed;right:12px;top:60px;z-index:50;background:#1b2233ee;border:1px solid #ffe08a;border-radius:10px;padding:10px;display:grid;gap:6px;min-width:190px"><div class="gm-panel-head"><b>GM menüsü</b><button type="button" id="gm-close" aria-label="GM menüsünü kapat">✕</button></div><button type="button" data-gm="gems">+100.000 elmas</button><button type="button" data-gm="gold">+10.000.000 altın</button><button type="button" data-gm="levels">+10 seviye</button><button type="button" data-gm="honor">+1000 onur puanı</button><button type="button" data-gm="heal">Hepsini iyileştir</button><button type="button" data-gm="supplies">İksir, parşömen, taş (hepsi)</button><button type="button" data-gm="cosmetics">Tüm mağaza görünümleri</button><button type="button" data-gm="gear">Sınıfına +8 silah ve zırh</button><button type="button" data-gm="god">Ölümsüzlük aç/kapat</button><button type="button" data-gm="one">Tek vuruş aç/kapat</button><button type="button" data-gm="hide">Görünmezlik aç/kapat</button><b style="color:#ffe08a;margin-top:6px">Test botu</b><button type="button" data-bot="arena">Arena botu (sıraya girer)</button><button type="button" data-bot="squad">Savaş: 6 düşman + 5 dost</button><button type="button" data-bot="war">+3 düşman bot</button><button type="button" data-bot="ally">+3 dost bot</button><button type="button" data-bot="off">Botları kaldır</button><b style="color:#ffe08a;margin-top:6px">Oyuncuya gönder</b><input id="gift-nick" maxlength="16" placeholder="Oyuncu adı" aria-label="Oyuncu adı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gems" type="number" min="0" placeholder="Elmas" aria-label="Elmas" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-gold" type="number" min="0" placeholder="Altın" aria-label="Altın" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-honor" type="number" min="0" placeholder="Onur puanı" aria-label="Onur puanı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-level" type="number" min="1" max="110" placeholder="Seviye yap (1-110)" aria-label="Seviye" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="gift-send">Gönder</button><button type="button" id="gift-max">⭐ Bu oyuncuyu 110 seviye yap</button><select id="gift-type" aria-label="Eşya" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="">Eşya yok</option></select><div style="display:flex;gap:4px"><select id="gift-rar" aria-label="Nadirlik" style="flex:1;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="3">Efsane</option><option value="4">Destan</option></select><input id="gift-lv" type="number" min="1" max="999" value="100" aria-label="Eşya seviyesi" style="width:60px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><input id="gift-plus" type="number" min="0" max="12" value="0" aria-label="Basma +" title="Basma (+)" style="width:48px;padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></div><small id="gift-note" role="status" style="color:#a3aec2;max-width:220px"></small><b style="color:#ffe08a;margin-top:6px">Android kapalı test</b><input id="atest-url" type="url" placeholder="https://groups.google.com/g/..." aria-label="Google Grubu bağlantısı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><button type="button" id="atest-save">Duyuruyu yayınla</button><button type="button" id="atest-off">Duyuruyu kaldır</button><small id="atest-note" role="status" style="color:#a3aec2;max-width:220px">Oyunculara Google Grubu bağlantısı ve test daveti gösterilir.</small><b style="color:#ffe08a;margin-top:6px">Boss çıkar</b><select id="gm-boss" aria-label="Boss" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"></select><select id="gm-boss-hp" aria-label="Boss canı" style="padding:6px;border-radius:6px;border:1px solid #3a465e;background:#171d2a;color:#e8ecf3"><option value="0.25">Can: çok az (test)</option><option value="1" selected>Can: normal</option><option value="3">Can: 3 kat</option><option value="10">Can: 10 kat</option></select><button type="button" id="gm-boss-go">👹 Yanıma çıkar</button><button type="button" id="gm-boss-off">GM bosslarını kaldır</button></div>
     <button id="set-open" type="button" class="sk" aria-pressed="false" aria-controls="set-panel" title="Ses, titreşim, imleç, grafik ve görünüm ayarları">Ayarlar</button>
   <p id="effects" class="effects" hidden></p>
 
@@ -3153,18 +3179,18 @@ let BOND = {};
 const bondLv = n => Math.min(10, Math.floor((n || 0) / 100));
 // ---- Şenlikler: belirli tarihlerde deneyim ve altın artar ----
 const EVENTS = [
-  { name: 'Ayaz Ata Şenliği', from: [11, 1], to: [0, 10], xp: 1.25, gold: 1.25, info: 'deneyim ve altın +%25 · kar taneleri düşer, Ayaz Ata hediye dağıtır' },
-  { name: 'Bahar Şenliği', from: [2, 18], to: [2, 25], xp: 1.25, gold: 1.25 },
-  { name: 'Hasat Şenliği', from: [8, 20], to: [9, 5], xp: 1.25, gold: 1.25 }
+  { name: gameText('Ayaz Ata Şenliği'), from: [11, 1], to: [0, 10], xp: 1.25, gold: 1.25, info: gameText('deneyim ve altın +%25 · kar taneleri düşer, Ayaz Ata hediye dağıtır') },
+  { name: gameText('Bahar Şenliği'), from: [2, 18], to: [2, 25], xp: 1.25, gold: 1.25 },
+  { name: gameText('Hasat Şenliği'), from: [8, 20], to: [9, 5], xp: 1.25, gold: 1.25 }
 ];
 // Tarihli şenlik yoksa her hafta dönüşümlü bir etkinlik vardır (pazartesi başlar)
 const WEEK_EVENTS = [
-  { name: 'Altın Haftası', gold: 1.5, info: 'altın +%50' },
-  { name: 'Tecrübe Haftası', xp: 1.4, info: 'deneyim +%40' },
-  { name: 'Av Haftası', xp: 1.2, gold: 1.2, info: 'deneyim ve altın +%20' },
-  { name: 'Bereket Haftası', xp: 1.15, gold: 1.35, info: 'altın +%35, deneyim +%15' }
+  { name: gameText('Altın Haftası'), gold: 1.5, info: gameText('altın +%50') },
+  { name: gameText('Tecrübe Haftası'), xp: 1.4, info: gameText('deneyim +%40') },
+  { name: gameText('Av Haftası'), xp: 1.2, gold: 1.2, info: gameText('deneyim ve altın +%20') },
+  { name: gameText('Bereket Haftası'), xp: 1.15, gold: 1.35, info: gameText('altın +%35, deneyim +%15') }
 ];
-const eventInfo = e => e.info || 'deneyim ve altın +%25';
+const eventInfo = e => e.info || gameText('deneyim ve altın +%25');
 function eventNow(d = new Date()) {
   const v = d.getMonth() * 100 + d.getDate();
   for (const e of EVENTS) { const a = e.from[0] * 100 + e.from[1], b = e.to[0] * 100 + e.to[1]; if (a <= b ? v >= a && v <= b : v >= a || v <= b) return e; }
@@ -4490,7 +4516,21 @@ function weaponTitle(it) {
   const band = weaponBand(it), lap = Math.floor(band / WEAPON_BANDS.length);
   return `${WEAPON_BANDS[band % WEAPON_BANDS.length]} ${nouns[weaponVar(it)]}${lap ? ' ' + (lap + 1) : ''}`;
 }
-const itemName = it => it.rarity === KADIM && !it.starter && ITEM_TYPES[it.type]?.slot === 'weapon' && KADIM_ART[ITEM_TYPES[it.type].wear?.[0]] ? `${it.plus ? '+' + it.plus + ' ' : ''}${WSKINS[KADIM_ART[ITEM_TYPES[it.type].wear[0]]].name}` : it.rs && RIFT_SETS[it.rs] ? `${it.plus ? '+' + it.plus + ' ' : ''}${RIFT_SETS[it.rs].name} ${RIFT_PIECE_NAME[it.type]}` : `${it.plus ? '+' + it.plus + ' ' : ''}${it.starter ? 'Acemi ' + ITEM_TYPES[it.type].name : RARITIES[it.rarity].name + ' ' + weaponTitle(it)}`;
+const originalItemName = it => it.rarity === KADIM && !it.starter && ITEM_TYPES[it.type]?.slot === 'weapon' && KADIM_ART[ITEM_TYPES[it.type].wear?.[0]] ? `${it.plus ? '+' + it.plus + ' ' : ''}${WSKINS[KADIM_ART[ITEM_TYPES[it.type].wear[0]]].name}` : it.rs && RIFT_SETS[it.rs] ? `${it.plus ? '+' + it.plus + ' ' : ''}${RIFT_SETS[it.rs].name} ${RIFT_PIECE_NAME[it.type]}` : `${it.plus ? '+' + it.plus + ' ' : ''}${it.starter ? 'Acemi ' + ITEM_TYPES[it.type].name : RARITIES[it.rarity].name + ' ' + weaponTitle(it)}`;
+function itemName(it) {
+  if (gameLanguage !== 'en') return originalItemName(it);
+  const type = ITEM_TYPES[it.type], band = weaponBand(it), nouns = WEAPON_NOUNS[it.type];
+  const prefix = it.plus ? '+' + it.plus + ' ' : '';
+  if (it.rarity === KADIM && !it.starter && type.slot === 'weapon' && KADIM_ART[type.wear?.[0]])
+    return prefix + gameText(WSKINS[KADIM_ART[type.wear[0]]].name);
+  if (it.rs && RIFT_SETS[it.rs]) return prefix + gameText(RIFT_SETS[it.rs].name) + ' ' + gameText(RIFT_PIECE_NAME[it.type]);
+  let title = gameText(type.name);
+  if (!it.starter && nouns) {
+    const lap = Math.floor(band / WEAPON_BANDS.length);
+    title = gameText(WEAPON_BANDS[band % WEAPON_BANDS.length]) + ' ' + gameText(nouns[weaponVar(it)]) + (lap ? ' ' + (lap + 1) : '');
+  }
+  return (it.plus ? '+' + it.plus + ' ' : '') + gameText(it.starter ? 'Acemi' : RARITIES[it.rarity].name) + ' ' + title;
+}
 // + basmak taban değerlerin her basamakta yaklaşık %12'sini ekler (en az 3 basamakta 1)
 const plusExtra = (base, plus) => plus && base ? Math.max(Math.ceil(plus / 3), Math.round(base * 0.12 * plus)) : 0;
 // ---- Takviye: eşyanın temel değerleri (saldırı, defans, can...) %0-%100 arası takviye ile o oranda artar. 5'er puan basılır ----
@@ -6027,20 +6067,20 @@ function claimSeason(g) {
 // ---- Hikâye: bölüm bölüm açılan kısa anlatı, her bölümün ödülü var ----
 const STORY_PRE = 5;   // başa eklenen ilk adım bölümleri; eski kayıtlar bu kadar ileri alınır
 const STORY = [
-  { name: 'İlk Adım', text: 'Kam, elindeki asayla yeri gösteriyor: “Önce çevreni tanı. Şehrin dışında canavarlar dolaşıyor; birkaçını kes.”', need: 5, info: '5 canavar kes', val: g => g.kills, rew: { gold: 250 } },
-  { name: 'Çırak Savaşçı', text: '“İyi, eli yatkınmış,” diyor kam. “Şimdi sağlam bir seviye topla; bozkır acemilere acımaz.”', need: 5, info: '5. seviyeye ulaş', val: g => g.level, rew: { gold: 400, gems: 1 } },
-  { name: 'Silahını Kuşan', text: 'Canavarlardan düşen eşyaları çantana al ve kuşan. Kam: “Çıplak elle kurt avlanmaz.”', need: 2, info: '2 parça eşya kuşan', val: g => Object.values(g.members[0].gear).filter(Boolean).length, rew: { gold: 600, gems: 1 } },
-  { name: 'Bozkırın Yolcusu', text: 'Yeni bir güç hissediyorsun. Biraz daha ilerle, bölgenin ötesine bak.', need: 10, info: '10. seviyeye ulaş', val: g => g.level, rew: { gold: 1000, gems: 1 } },
-  { name: 'Yolun Başı', text: 'Kam gülümsüyor: “Artık bozkırın türküsünü duyabilirsin. Devam et.”', need: 25, info: '25 canavar kes', val: g => g.kills, rew: { gold: 1500, gems: 1 } },
-  { name: 'Bozkırın Fısıltısı', text: 'Yel, otların arasından eski bir türkü taşıyor. Yaşlı kam “Bozkır uyanıyor,” diyor, “ama önce ellerini kana bulaman gerek.”', need: 50, info: '50 canavar kes', val: g => g.kills, rew: { gold: 600 } },
-  { name: 'İlk Yürüyüş', text: 'Kam, yıldızların yer değiştirdiğini söylüyor. Kuzeyde bir şey kıpırdıyor; sen güçlenmeden oraya gidemezsin.', need: 30, info: '30. seviyeye ulaş', val: g => g.level, rew: { gems: 2 } },
-  { name: 'Boz Kurdun İzi', text: 'Sürü başı kurtlar eski yeminini bozdu. Onları dize getirmeden bozkırın kuzeyi açılmayacak.', need: 5, info: '5 boss kes', val: g => g.stat.bosses, rew: { gems: 3, tal: 1 } },
-  { name: 'Demir Kapılar', text: 'Savaş Diyarı’nın kapıları açılıyor. Orada yalnız güçlüler konuşuyor; kılıçların dili hiç yalan söylemez.', need: 60, info: '60. seviyeye ulaş', val: g => g.level, rew: { gems: 4 } },
-  { name: 'Savaşın Tadı', text: 'Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”', need: 1, info: 'Savaş Diyarı’nda bir düşman öldür', val: g => g.pvp.w, rew: { gems: 4, tal: 1 } },
-  { name: 'Zirveye Yürüyüş', text: 'Gök yarılıyor gibi. Seviye 110’a ulaşan, göğün çatlağını görebilecek.', need: 110, info: '110. seviyeye ulaş', val: g => g.level, rew: { gems: 8, key: 1 } },
-  { name: 'Gök Yarığı', text: 'Kırık Geçit’i aş ve Tutulma Tahtı’na ulaş. Göğün Son Muhafızı seni bekliyor.', need: 1, info: 'Göğün Son Muhafızı’nı yen', val: g => g.stat.rift, rew: { gems: 10, tal: 2 } },
-  { name: 'Sonsuz Merdiven', text: 'Yarığın içinden bir kule yükseliyor; katları ve muhafızları var. Tırmanan, göğün sırrını duyacak.', need: 10, info: 'Sonsuz Kule’de 10. kata çık', val: g => g.stat.towerBest, rew: { gems: 12, tal: 2 } },
-  { name: 'Yıldızların Efendisi', text: 'Kam gülümsüyor: “Bozkır uyandı; artık sen onun türküsüsün.” Destanın başlıyor.', need: 10, info: 'Destan seviyesi 10', val: g => g.par, rew: { gems: 20, tal: 3, key: 2 } }
+  { name: 'İlk Adım', text: gameText('Kam, elindeki asayla yeri gösteriyor: “Önce çevreni tanı. Şehrin dışında canavarlar dolaşıyor; birkaçını kes.”'), need: 5, info: '5 canavar kes', val: g => g.kills, rew: { gold: 250 } },
+  { name: 'Çırak Savaşçı', text: gameText('“İyi, eli yatkınmış,” diyor kam. “Şimdi sağlam bir seviye topla; bozkır acemilere acımaz.”'), need: 5, info: '5. seviyeye ulaş', val: g => g.level, rew: { gold: 400, gems: 1 } },
+  { name: 'Silahını Kuşan', text: gameText('Canavarlardan düşen eşyaları çantana al ve kuşan. Kam: “Çıplak elle kurt avlanmaz.”'), need: 2, info: '2 parça eşya kuşan', val: g => Object.values(g.members[0].gear).filter(Boolean).length, rew: { gold: 600, gems: 1 } },
+  { name: 'Bozkırın Yolcusu', text: gameText('Yeni bir güç hissediyorsun. Biraz daha ilerle, bölgenin ötesine bak.'), need: 10, info: '10. seviyeye ulaş', val: g => g.level, rew: { gold: 1000, gems: 1 } },
+  { name: 'Yolun Başı', text: gameText('Kam gülümsüyor: “Artık bozkırın türküsünü duyabilirsin. Devam et.”'), need: 25, info: '25 canavar kes', val: g => g.kills, rew: { gold: 1500, gems: 1 } },
+  { name: 'Bozkırın Fısıltısı', text: gameText('Yel, otların arasından eski bir türkü taşıyor. Yaşlı kam “Bozkır uyanıyor,” diyor, “ama önce ellerini kana bulaman gerek.”'), need: 50, info: '50 canavar kes', val: g => g.kills, rew: { gold: 600 } },
+  { name: 'İlk Yürüyüş', text: gameText('Kam, yıldızların yer değiştirdiğini söylüyor. Kuzeyde bir şey kıpırdıyor; sen güçlenmeden oraya gidemezsin.'), need: 30, info: '30. seviyeye ulaş', val: g => g.level, rew: { gems: 2 } },
+  { name: 'Boz Kurdun İzi', text: gameText('Sürü başı kurtlar eski yeminini bozdu. Onları dize getirmeden bozkırın kuzeyi açılmayacak.'), need: 5, info: '5 boss kes', val: g => g.stat.bosses, rew: { gems: 3, tal: 1 } },
+  { name: 'Demir Kapılar', text: gameText('Savaş Diyarı’nın kapıları açılıyor. Orada yalnız güçlüler konuşuyor; kılıçların dili hiç yalan söylemez.'), need: 60, info: '60. seviyeye ulaş', val: g => g.level, rew: { gems: 4 } },
+  { name: 'Savaşın Tadı', text: gameText('Diyarın meydanında bir meydan okuma dalgası var. Kam: “Bir kez galip gelmeden yıldız gökte durmaz.”'), need: 1, info: 'Savaş Diyarı’nda bir düşman öldür', val: g => g.pvp.w, rew: { gems: 4, tal: 1 } },
+  { name: 'Zirveye Yürüyüş', text: gameText('Gök yarılıyor gibi. Seviye 110’a ulaşan, göğün çatlağını görebilecek.'), need: 110, info: '110. seviyeye ulaş', val: g => g.level, rew: { gems: 8, key: 1 } },
+  { name: 'Gök Yarığı', text: gameText('Kırık Geçit’i aş ve Tutulma Tahtı’na ulaş. Göğün Son Muhafızı seni bekliyor.'), need: 1, info: 'Göğün Son Muhafızı’nı yen', val: g => g.stat.rift, rew: { gems: 10, tal: 2 } },
+  { name: 'Sonsuz Merdiven', text: gameText('Yarığın içinden bir kule yükseliyor; katları ve muhafızları var. Tırmanan, göğün sırrını duyacak.'), need: 10, info: 'Sonsuz Kule’de 10. kata çık', val: g => g.stat.towerBest, rew: { gems: 12, tal: 2 } },
+  { name: 'Yıldızların Efendisi', text: gameText('Kam gülümsüyor: “Bozkır uyandı; artık sen onun türküsüsün.” Destanın başlıyor.'), need: 10, info: 'Destan seviyesi 10', val: g => g.par, rew: { gems: 20, tal: 3, key: 2 } }
 ];
 function claimStory(g) {
   const ch = STORY[g.story];
@@ -6161,9 +6201,9 @@ function mqTick(g) {
 // Türler: kervan (kervanı dalgalara karşı koru), sürü (sürüyü ve liderini yok et), yarık (canavar doğuran kara kristalleri kır).
 const EV_PERIOD = 360, EV_LIFE = 240, EV_NEAR = 650, EV_SPAWN = 1700;
 const EV_TYPES = {
-  kervan: { name: 'Kervan Saldırısı', info: 'Kervanı yağmacı dalgalarına karşı koru', color: '#ffb05a' },
-  suru:   { name: 'Sürü Baskını',     info: 'Köye inen sürüyü ve liderini durdur', color: '#ff7a5a' },
-  yarik:  { name: 'Kara Kristaller',  info: 'Canavar doğuran üç kara kristali kır', color: '#c58bff' }
+  kervan: { name: gameText('Kervan Saldırısı'), info: gameText('Kervanı yağmacı dalgalarına karşı koru'), color: '#ffb05a' },
+  suru:   { name: gameText('Sürü Baskını'),     info: gameText('Köye inen sürüyü ve liderini durdur'), color: '#ff7a5a' },
+  yarik:  { name: gameText('Kara Kristaller'),  info: gameText('Canavar doğuran üç kara kristali kır'), color: '#c58bff' }
 };
 const EV_ORDER = ['kervan', 'suru', 'yarik'];
 let EV_SITES_ = null;
@@ -6219,9 +6259,9 @@ function evEnd(g, ev, ok) {
     if (gem) g.gems += 1;
     giveMat(g, ['ot', 'cevher', 'kristal', 'deri'][Math.floor(Math.random() * 4)], 3);
     g.stat.events = Math.min(1e6, (g.stat.events || 0) + 1);
-    g.fx.push({ type: 'banner', text: `✔ ${EV_TYPES[ev.type].name} başarıldı! +${fmtN(gold)} altın, ${ores} maden${tal ? ', 1 tılsım' : ''}${gem ? ', 1 elmas' : ''}, deneyim`, color: '#8dffb0', size: 21, t: 4 });
-  } else if (ok) g.fx.push({ type: 'banner', text: `${EV_TYPES[ev.type].name} başkaları tarafından tamamlandı (katkın az kaldı)`, color: '#cfd8e8', size: 18, t: 3 });
-  else g.fx.push({ type: 'banner', text: `✘ ${EV_TYPES[ev.type].name} başarısız oldu`, color: '#ffb4a8', size: 20, t: 3 });
+    g.fx.push({ type: 'banner', text: (gameLanguage === 'en' ? `✔ ${EV_TYPES[ev.type].name} complete! +${fmtN(gold)} gold, ${ores} ore${tal ? ', 1 talisman' : ''}${gem ? ', 1 diamond' : ''}, and XP` : `✔ ${EV_TYPES[ev.type].name} başarıldı! +${fmtN(gold)} altın, ${ores} maden${tal ? ', 1 tılsım' : ''}${gem ? ', 1 elmas' : ''}, deneyim`), color: '#8dffb0', size: 21, t: 4 });
+  } else if (ok) g.fx.push({ type: 'banner', text: (gameLanguage === 'en' ? `Other players completed ${EV_TYPES[ev.type].name}. Your contribution was too low for rewards.` : `${EV_TYPES[ev.type].name} başkaları tarafından tamamlandı (katkın az kaldı)`), color: '#cfd8e8', size: 18, t: 3 });
+  else g.fx.push({ type: 'banner', text: (gameLanguage === 'en' ? `✘ ${EV_TYPES[ev.type].name} failed` : `✘ ${EV_TYPES[ev.type].name} başarısız oldu`), color: '#ffb4a8', size: 20, t: 3 });
 }
 const fmtN = n => Math.round(n).toLocaleString('tr-TR');
 function evKill(g, mob) { if (g.ev && mob.ev === g.ev.id && !g.ev.done) g.ev.score++; }
@@ -6231,7 +6271,7 @@ function evTick(g, dt) {
   if (ev && (ev.slot !== slot || ev.realm !== realm)) { if (ev.started && !ev.done) { g.mobs = g.mobs.filter(m => m.ev !== ev.id || m.dead); } ev = g.ev = null; }
   if (!ev && realm && live) {
     ev = g.ev = evDef(slot, realm);
-    if ((g.evSeen || '') !== ev.id) { g.evSeen = ev.id; g.fx.push({ type: 'banner', text: `⚡ Dinamik olay: ${EV_TYPES[ev.type].name} · haritada işaretli`, color: EV_TYPES[ev.type].color, size: 20, t: 3.5 }); }
+    if ((g.evSeen || '') !== ev.id) { g.evSeen = ev.id; g.fx.push({ type: 'banner', text: (gameLanguage === 'en' ? `⚡ Event: ${EV_TYPES[ev.type].name} · marked on your map` : `⚡ Dinamik olay: ${EV_TYPES[ev.type].name} · haritada işaretli`), color: EV_TYPES[ev.type].color, size: 20, t: 3.5 }); }
   }
   if (!ev || ev.done) return;
   if (!live) { if (ev.started) evEnd(g, ev, false); else ev.done = 'gone'; return; }
@@ -6935,8 +6975,8 @@ const SKILL_UNLOCKS = [7, 10, 15, 20, 30];
 const SKILL_MAX_RANK = 10;
 const CAST_GAP = 1.2; // aynı karakterin iki skilli arasındaki en kısa süre
 const grow = rank => 1 + 0.12 * (rank - 1); // hasar ve iyileştirme her derecede %12 artar
-const pct = v => '%' + Math.round(v * 100);
-const secs = v => String(Math.round(v * 100) / 100).replace('.', ',') + ' sn';
+const pct = v => gameLanguage === 'en' ? Math.round(v * 100) + '%' : '%' + Math.round(v * 100);
+const secs = v => gameLanguage === 'en' ? Math.round(v * 100) / 100 + ' s' : String(Math.round(v * 100) / 100).replace('.', ',') + ' sn';
 
 const skillRank = (g, m, i) => g.level >= SKILL_UNLOCKS[i] ? 1 + m.skillUps[i] : 0;
 // 7. seviyeden itibaren her seviyede karakter başına 1 skill puanı
@@ -7153,7 +7193,7 @@ const BLADE_RAIN_RANGE = 170;
 const CLASS_SKILLS = {
   savasci: [
     { icon: 'crescent', name: 'Yarma Darbesi', color: '#ffc48f', mp: 16, cd: 7,
-      info: r => `Önündeki canavarlara geniş bir kılıç darbesi indirir. Hasar ${pct(1.7 * grow(r))}.`,
+      info: r => gameLanguage === 'en' ? `Sweep your sword across enemies in front of you for ${pct(1.7 * grow(r))} damage.` : `Önündeki canavarlara geniş bir kılıç darbesi indirir. Hasar ${pct(1.7 * grow(r))}.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.savasci.range + 50);
         return t && (rank => {
@@ -7164,27 +7204,27 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'wall', name: 'Çelik Deri', color: '#b9d4ee', mp: 22, cd: 20,
-      info: r => `Canın %80 altındayken 8 sn boyunca ${pct(0.35 + 0.03 * (r - 1))} daha az hasar alırsın ve her saniye canın biraz dolar.`,
+      info: r => gameLanguage === 'en' ? `Below 80% HP, take ${pct(0.35 + 0.03 * (r - 1))} less damage and recover health every second for 8 seconds.` : `Canın %80 altındayken 8 sn boyunca ${pct(0.35 + 0.03 * (r - 1))} daha az hasar alırsın ve her saniye canın biraz dolar.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.8 && !m.buffs.wall && (rank => {
         addBuff(m, 'wall', 8, 0.35 + 0.03 * (rank - 1));
         addBuff(m, 'bloom', 8, maxHp(g, m) * 0.012 * grow(rank), { next: 1 });
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 60, color: '#b9d4ee', rgb: '185,212,238', t: 0.7 });
       }) },
     { icon: 'shout', name: 'Savaş Narası', color: '#ff8f6b', mp: 28, cd: 22,
-      info: r => `Çevrendeki canavarları ${secs(1.2 + 0.1 * (r - 1))} sersemletir (bossta yarısı). Sonraki 10 sn saldırı gücün ${pct(0.25 + 0.02 * (r - 1))} artar.`,
+      info: r => gameLanguage === 'en' ? `Stun nearby enemies for ${secs(1.2 + 0.1 * (r - 1))} (half on bosses). Gain ${pct(0.25 + 0.02 * (r - 1))} attack power for 10 seconds.` : `Çevrendeki canavarları ${secs(1.2 + 0.1 * (r - 1))} sersemletir (bossta yarısı). Sonraki 10 sn saldırı gücün ${pct(0.25 + 0.02 * (r - 1))} artar.`,
       plan: (g, m) => focus(g, m, 140) && (rank => {
         skillTargetsNear(g, m, 140).forEach(x => stunMob(x, 1.2 + 0.1 * (rank - 1)));
         addBuff(m, 'rally', 10, 0.25 + 0.02 * (rank - 1));
         g.fx.push({ type: 'shout', x: m.x, y: m.y, color: '#ff8f6b', t: 0.7 });
       }) },
     { icon: 'storm', name: 'Kılıç Girdabı', color: '#ffd873', mp: 32, cd: 12,
-      info: r => `Çevresindeki tüm canavarlara vurur. Hasar ${pct(2 * grow(r))}.`,
+      info: r => gameLanguage === 'en' ? `Strike all nearby monsters for ${pct(2 * grow(r))} damage.` : `Çevresindeki tüm canavarlara vurur. Hasar ${pct(2 * grow(r))}.`,
       plan: (g, m) => focus(g, m, 100) && (rank => {
         g.fx.push({ type: 'storm', x: m.x, y: m.y, r: 100, t: 0.55 });
         skillTargetsNear(g, m, 100).forEach(x => damageMob(g, m, x, abilityDamage(g, m, 2, rank), '#ffd873', 18));
       }) },
     { icon: 'quake', name: 'Titan Darbesi', color: '#d9a066', mp: 48, cd: 26, aimAtCursor: true, aimRadius: 90, aimRange: ROLES.savasci.range + 44,
-      info: r => `Hedefe yıkıcı bir darbe: hasar ${pct(4.5 * grow(r))}, ${secs(2 + 0.12 * (r - 1))} sersemletir. Yanındakiler de sarsılır (hasar ${pct(1 * grow(r))}).`,
+      info: r => gameLanguage === 'en' ? `Slam the target for ${pct(4.5 * grow(r))} damage and stun it for ${secs(2 + 0.12 * (r - 1))}. Nearby enemies take ${pct(1 * grow(r))} damage.` : `Hedefe yıkıcı bir darbe: hasar ${pct(4.5 * grow(r))}, ${secs(2 + 0.12 * (r - 1))} sersemletir. Yanındakiler de sarsılır (hasar ${pct(1 * grow(r))}).`,
       plan: (g, m) => {
         if (inTown(m) || g.mounted) return null;
         const aim = g.castAimPoint, t = aim || focus(g, m, ROLES.savasci.range + 44);
@@ -7202,7 +7242,7 @@ const CLASS_SKILLS = {
   ],
   suikastci: [
     { icon: 'dash', name: 'Gölge Adımı', color: '#c7b3ff', mp: 14, cd: 8,
-      info: r => `Hedefin yanına atlayıp vurur (hedef yoksa elle basınca bakılan yöne atılır). Hasar ${pct(1.8 * grow(r))}, sonraki 4 sn saldırı hızın ${pct(0.25 + 0.02 * (r - 1))} artar.`,
+      info: r => gameLanguage === 'en' ? `Leap to your target for ${pct(1.8 * grow(r))} damage and gain ${pct(0.25 + 0.02 * (r - 1))} attack speed for 4 seconds. Without a target, manual use dashes forward.` : `Hedefin yanına atlayıp vurur (hedef yoksa elle basınca bakılan yöne atılır). Hasar ${pct(1.8 * grow(r))}, sonraki 4 sn saldırı hızın ${pct(0.25 + 0.02 * (r - 1))} artar.`,
       plan: (g, m) => {
         const t = focus(g, m, 180);
         if (!t) return g.castManual && !inTown(m) && (rank => { dashFree(g, m, 170, '#c7b3ff'); addBuff(m, 'frenzy', 4, 0.25 + 0.02 * (rank - 1)); });
@@ -7216,7 +7256,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'poison', name: 'Zehirli Bıçak', color: '#9be86a', mp: 20, cd: 12,
-      info: r => `Hedefi hemen keser ve 8 sn zehirler. Zehir her saniye ${pct(0.6 * grow(r))} hasar verir.`,
+      info: r => gameLanguage === 'en' ? `Slash the target and poison it for 8 seconds, dealing ${pct(0.6 * grow(r))} damage each second.` : `Hedefi hemen keser ve 8 sn zehirler. Zehir her saniye ${pct(0.6 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.suikastci.range + 44);
         return t && !t.poison && (rank => {
@@ -7226,14 +7266,14 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'smoke', name: 'Duman Bombası', color: '#b8b2cc', mp: 24, cd: 20,
-      info: r => `Canın %70 altındayken çevrene duman bırakır: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı), 5 sn ${pct(0.35 + 0.03 * (r - 1))} daha az hasar alırsın.`,
+      info: r => gameLanguage === 'en' ? `Below 70% HP, release smoke to stun nearby enemies for ${secs(1.8 + 0.12 * (r - 1))} (half on bosses). Take ${pct(0.35 + 0.03 * (r - 1))} less damage for 5 seconds.` : `Canın %70 altındayken çevrene duman bırakır: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı), 5 sn ${pct(0.35 + 0.03 * (r - 1))} daha az hasar alırsın.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.7 && (rank => {
         skillTargetsNear(g, m, 120).forEach(x => stunMob(x, 1.8 + 0.12 * (rank - 1)));
         addBuff(m, 'taunt', 5, 0.35 + 0.03 * (rank - 1));
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 120, color: '#b8b2cc', rgb: '170,165,195', t: 0.8 });
       }) },
     { icon: 'rain', name: 'Bıçak Yağmuru', color: '#e0d6ff', mp: 30, cd: 11,
-      info: r => `Yakındaki en çok 5 canavara bıçak fırlatır. Her biri ${pct(1.3 * grow(r))} hasar verir.`,
+      info: r => gameLanguage === 'en' ? `Throw blades at up to five nearby monsters for ${pct(1.3 * grow(r))} damage each.` : `Yakındaki en çok 5 canavara bıçak fırlatır. Her biri ${pct(1.3 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, BLADE_RAIN_RANGE);
         return t && (rank => {
@@ -7242,7 +7282,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'execute', name: 'İnfaz', color: '#ff6b8f', mp: 40, cd: 24,
-      info: r => `Hedefe ölümcül darbe: hasar ${pct(3.5 * grow(r))}. Hedefin canı %40 altındaysa hasar ${pct(7 * grow(r))}.`,
+      info: r => gameLanguage === 'en' ? `Strike for ${pct(3.5 * grow(r))} damage, or ${pct(7 * grow(r))} against a target below 40% HP.` : `Hedefe ölümcül darbe: hasar ${pct(3.5 * grow(r))}. Hedefin canı %40 altındaysa hasar ${pct(7 * grow(r))}.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.suikastci.range + 44);
         return t && (rank => {
@@ -7254,19 +7294,19 @@ const CLASS_SKILLS = {
   ],
   okcu: [
     { icon: 'snipe', name: 'Keskin Atış', color: '#ffe27a', mp: 16, cd: 8,
-      info: r => `Nişan alıp tek bir güçlü ok atar. Hasar ${pct(2.6 * grow(r))}.`,
+      info: r => gameLanguage === 'en' ? `Aim and fire one powerful arrow for ${pct(2.6 * grow(r))} damage.` : `Nişan alıp tek bir güçlü ok atar. Hasar ${pct(2.6 * grow(r))}.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => { arrowFx(g, m, t, '#ffe27a'); g.fx.push({ type: 'burst', x: t.x, y: t.y - 6, t: 0.35 }); damageMob(g, m, t, abilityDamage(g, m, 2.6, rank), '#ffe27a', 20); });
       } },
     { icon: 'multi', name: 'Ok Fırtınası', color: '#9fe0ff', mp: 24, cd: 10,
-      info: r => `Hedefe art arda 5 ok yağdırır. Her ok ${pct(0.75 * grow(r))} hasar verir.`,
+      info: r => gameLanguage === 'en' ? `Fire five arrows at the target for ${pct(0.75 * grow(r))} damage each.` : `Hedefe art arda 5 ok yağdırır. Her ok ${pct(0.75 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => { for (let k = 0; k < 5; k++) { arrowFx(g, m, { x: t.x + (k - 2) * 7, y: t.y + (k % 2) * 6 }, '#9fe0ff'); damageMob(g, m, t, abilityDamage(g, m, 0.75, rank), '#9fe0ff', 15); } });
       } },
     { icon: 'trap', name: 'Tuzak', color: '#ffb36b', mp: 22, cd: 16, aimAtCursor: true, aimRadius: 95, aimRange: ROLES.okcu.range + 10,
-      info: r => `Hedefin altına tuzak kurar: çevresindekiler ${secs(2.2 + 0.15 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
+      info: r => gameLanguage === 'en' ? `Set a trap beneath the target. Nearby enemies are stunned for ${secs(2.2 + 0.15 * (r - 1))} (half on bosses) and take ${pct(1.2 * grow(r))} damage.` : `Hedefin altına tuzak kurar: çevresindekiler ${secs(2.2 + 0.15 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         if (inTown(m) || g.mounted) return null;
         const t = g.castAimPoint || focus(g, m, ROLES.okcu.range + 10);
@@ -7276,14 +7316,14 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'eagle', name: 'Rüzgâr Ruhu', color: '#93f2df', mp: 28, cd: 24,
-      info: r => `9 sn boyunca saldırı hızın ${pct(0.4 + 0.03 * (r - 1))}, hasarın %15 artar.`,
+      info: r => gameLanguage === 'en' ? `Gain ${pct(0.4 + 0.03 * (r - 1))} attack speed and 15% damage for 9 seconds.` : `9 sn boyunca saldırı hızın ${pct(0.4 + 0.03 * (r - 1))}, hasarın %15 artar.`,
       plan: (g, m) => focus(g, m, ROLES.okcu.range + 10) && !m.buffs.frenzy && (rank => {
         addBuff(m, 'frenzy', 9, 0.4 + 0.03 * (rank - 1));
         addBuff(m, 'eagle', 9, 0.15);
         g.fx.push({ type: 'shout', x: m.x, y: m.y, color: '#93f2df', t: 0.7 });
       }) },
     { icon: 'pierce', name: 'Delici Işın', color: '#cfe8ff', mp: 45, cd: 20,
-      info: r => `Hedefe doğru uzun bir ok ışını yollar; yoldaki bütün canavarlara ${pct(3.4 * grow(r))} hasar verir.`,
+      info: r => gameLanguage === 'en' ? `Fire a piercing beam toward the target, dealing ${pct(3.4 * grow(r))} damage to every enemy in its path.` : `Hedefe doğru uzun bir ok ışını yollar; yoldaki bütün canavarlara ${pct(3.4 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => {
@@ -7295,7 +7335,7 @@ const CLASS_SKILLS = {
   ],
   buyucu: [
     { icon: 'blast', name: 'Ateş Topu', mageArt: 'fireball', color: '#ffa14a', mp: 20, cd: 6, aimAtCursor: true, aimRadius: 75, aimRange: MAGE_SKILL_RANGE,
-      info: r => `Hedefe ateş topu atar: hasar ${pct(2 * grow(r))}. Çevresindekiler ${pct(1 * grow(r))} alır.`,
+      info: r => gameLanguage === 'en' ? `Launch a fireball for ${pct(2 * grow(r))} damage. Nearby enemies take ${pct(1 * grow(r))} damage.` : `Hedefe ateş topu atar: hasar ${pct(2 * grow(r))}. Çevresindekiler ${pct(1 * grow(r))} alır.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
@@ -7308,7 +7348,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'frost', name: 'Buz Halkası', mageArt: 'frost', color: '#9fdcff', mp: 26, cd: 14, aimAtCursor: true, aimRadius: 130, aimRange: MAGE_SKILL_RANGE,
-      info: r => `Hedefin çevresine buz dalgası yayar: canavarlar ${secs(1.6 + 0.12 * (r - 1))} donar (bossta yarısı) ve ${pct(1.3 * grow(r))} hasar alır.`,
+      info: r => gameLanguage === 'en' ? `Release a frost wave around the target. Freeze enemies for ${secs(1.6 + 0.12 * (r - 1))} (half on bosses) and deal ${pct(1.3 * grow(r))} damage.` : `Hedefin çevresine buz dalgası yayar: canavarlar ${secs(1.6 + 0.12 * (r - 1))} donar (bossta yarısı) ve ${pct(1.3 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
@@ -7317,7 +7357,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'blast', name: 'Mana Patlaması', mageArt: 'manaBurst', color: '#ab8bff', mp: 30, cd: 14, aimAtCursor: true, aimRadius: 105, aimRange: MAGE_SKILL_RANGE,
-      info: r => `Hedefin çevresindeki 105 birimlik alana ${pct(2.2 * grow(r))} büyü hasarı verir.`,
+      info: r => gameLanguage === 'en' ? `Deal ${pct(2.2 * grow(r))} magic damage within 105 units of the target.` : `Hedefin çevresindeki 105 birimlik alana ${pct(2.2 * grow(r))} büyü hasarı verir.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
@@ -7326,7 +7366,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'lightning', name: 'Zincirleme Yıldırım', mageArt: 'chain', color: '#8fd0ff', mp: 38, cd: 12,
-      info: r => `Hedefe yıldırım düşürür, yakındaki 3 canavara sıçrar. Her biri ${pct(1.8 * grow(r))} hasar alır.`,
+      info: r => gameLanguage === 'en' ? `Strike the target with lightning that jumps to three nearby monsters for ${pct(1.8 * grow(r))} damage each.` : `Hedefe yıldırım düşürür, yakındaki 3 canavara sıçrar. Her biri ${pct(1.8 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
@@ -7337,7 +7377,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'meteor', name: 'Meteor', mageArt: 'meteor', color: '#de596f', mp: 60, cd: 26, aimAtCursor: true, aimRadius: 130, aimRange: MAGE_SKILL_RANGE,
-      info: r => `Gökten dev bir meteor düşürür: merkezde hasar ${pct(4.5 * grow(r))}, çevresinde ${pct(3 * grow(r))}.`,
+      info: r => gameLanguage === 'en' ? `Call down a meteor for ${pct(4.5 * grow(r))} damage at the center and ${pct(3 * grow(r))} around it.` : `Gökten dev bir meteor düşürür: merkezde hasar ${pct(4.5 * grow(r))}, çevresinde ${pct(3 * grow(r))}.`,
       plan: (g, m) => {
         const t = mageTarget(g, m);
         return t && (rank => {
@@ -7350,13 +7390,13 @@ const CLASS_SKILLS = {
   ],
   sifaci: [
     { icon: 'groupheal', name: 'Şifa Dalgası', color: '#8fe394', mp: 20, cd: 8,
-      info: r => `Canın %70 altındayken kendini iyileştirir. Güç: normal iyileştirmenin ${pct(2.4 * grow(r))} kadarı.`,
+      info: r => gameLanguage === 'en' ? `Below 70% HP, heal yourself for ${pct(2.4 * grow(r))} of your normal healing power.` : `Canın %70 altındayken kendini iyileştirir. Güç: normal iyileştirmenin ${pct(2.4 * grow(r))} kadarı.`,
       plan: (g, m) => !inTown(m) && m.hp < maxHp(g, m) * 0.7 && (rank => {
         g.fx.push({ type: 'groupheal', x: m.x, y: m.y, r: 90, t: 0.7 });
         healMember(g, m, healPower(g, m) * 2.4 * grow(rank), m);
       }) },
     { icon: 'smite', name: 'Kutsal Işık', color: '#fff0b0', mp: 22, cd: 8,
-      info: r => `Hedefe gökten kutsal ışık indirir. Hasar ${pct(2 * grow(r))}; verdiğin hasarın %30’u canına döner.`,
+      info: r => gameLanguage === 'en' ? `Call holy light down on a target for ${pct(2 * grow(r))} damage. Recover health equal to 30% of the damage dealt.` : `Hedefe gökten kutsal ışık indirir. Hasar ${pct(2 * grow(r))}; verdiğin hasarın %30’u canına döner.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.sifaci.range + 10);
         return t && (rank => {
@@ -7367,19 +7407,19 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'bloom', name: 'Doğa Nefesi', color: '#b8f59a', mp: 26, cd: 20,
-      info: r => `Canın %85 altındayken 10 sn boyunca her saniye canını yeniler. Saniyede normal iyileştirmenin ${pct(0.35 * grow(r))} kadarı.`,
+      info: r => gameLanguage === 'en' ? `Below 85% HP, regenerate ${pct(0.35 * grow(r))} of normal healing power each second for 10 seconds.` : `Canın %85 altındayken 10 sn boyunca her saniye canını yeniler. Saniyede normal iyileştirmenin ${pct(0.35 * grow(r))} kadarı.`,
       plan: (g, m) => !inTown(m) && m.hp < maxHp(g, m) * 0.85 && !m.buffs.bloom && (rank => {
         addBuff(m, 'bloom', 10, healPower(g, m) * 0.35 * grow(rank), { next: 1 });
         g.fx.push({ type: 'bloom', x: m.x, y: m.y, r: 110, t: 0.9 });
       }) },
     { icon: 'shield', name: 'Işık Zırhı', color: '#ffe9a8', mp: 30, cd: 22,
-      info: r => `Canın %65 altındayken 10 sn dayanan kalkan. Güç: normal iyileştirmenin ${pct(3 * grow(r))} kadarı.`,
+      info: r => gameLanguage === 'en' ? `Below 65% HP, gain a 10-second shield worth ${pct(3 * grow(r))} of normal healing power.` : `Canın %65 altındayken 10 sn dayanan kalkan. Güç: normal iyileştirmenin ${pct(3 * grow(r))} kadarı.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.65 && !m.shield && (rank => {
         m.shield = { hp: healPower(g, m) * 3 * grow(rank), t: 10 };
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 60, color: '#ffe9a8', rgb: '255,233,168', t: 0.7 });
       }) },
     { icon: 'revive', name: 'Son Umut', color: '#fff0b0', mp: 50, cd: 45,
-      info: r => `Canın %30 altına düşünce hemen ${pct(0.5 + 0.04 * (r - 1))} can verir ve 5 sn ${pct(0.3)} daha az hasar alırsın.`,
+      info: r => gameLanguage === 'en' ? `Below 30% HP, instantly restore ${pct(0.5 + 0.04 * (r - 1))} health and take ${pct(0.3)} less damage for 5 seconds.` : `Canın %30 altına düşünce hemen ${pct(0.5 + 0.04 * (r - 1))} can verir ve 5 sn ${pct(0.3)} daha az hasar alırsın.`,
       plan: (g, m) => engaged(g, m) && m.hp < maxHp(g, m) * 0.3 && (rank => {
         healMember(g, m, maxHp(g, m) * (0.5 + 0.04 * (rank - 1)), m);
         addBuff(m, 'wall', 5, 0.3);
@@ -7388,7 +7428,7 @@ const CLASS_SKILLS = {
   ],
   mizrakli: [
     { icon: 'pierce', name: 'Delici Hamle', color: '#ffe0a0', mp: 14, cd: 7,
-      info: r => `Hedefe doğru mızrağını uzatır; yoldaki bütün canavarlara ${pct(2.1 * grow(r))} hasar verir.`,
+      info: r => gameLanguage === 'en' ? `Thrust your spear toward the target for ${pct(2.1 * grow(r))} damage to all enemies in its path.` : `Hedefe doğru mızrağını uzatır; yoldaki bütün canavarlara ${pct(2.1 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.mizrakli.range + 90);
         return t && (rank => {
@@ -7398,7 +7438,7 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'dash', name: 'Atılış', color: '#ffd873', mp: 16, cd: 9,
-      info: r => `Hedefe atılıp saplar (hedef yoksa elle basınca bakılan yöne atılıp çevrendekilere vurur): hasar ${pct(1.7 * grow(r))}, ${secs(0.8 + 0.06 * (r - 1))} sersemletir.`,
+      info: r => gameLanguage === 'en' ? `Lunge at your target for ${pct(1.7 * grow(r))} damage and stun it for ${secs(0.8 + 0.06 * (r - 1))}. Without a target, manual use lunges forward and strikes nearby enemies.` : `Hedefe atılıp saplar (hedef yoksa elle basınca bakılan yöne atılıp çevrendekilere vurur): hasar ${pct(1.7 * grow(r))}, ${secs(0.8 + 0.06 * (r - 1))} sersemletir.`,
       plan: (g, m) => {
         const t = focus(g, m, 200);
         if (!t) return g.castManual && !inTown(m) && (rank => {
@@ -7414,19 +7454,19 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'wall', name: 'Mızrak Duvarı', color: '#e0c890', mp: 24, cd: 15,
-      info: r => `Çevrene mızraklarını diker: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
+      info: r => gameLanguage === 'en' ? `Plant a ring of spears. Stun nearby enemies for ${secs(1.8 + 0.12 * (r - 1))} (half on bosses) and deal ${pct(1.2 * grow(r))} damage.` : `Çevrene mızraklarını diker: canavarlar ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
       plan: (g, m) => focus(g, m, 110) && (rank => {
         g.fx.push({ type: 'nova', x: m.x, y: m.y, r: 110, color: '#e0c890', rgb: '224,200,144', t: 0.7 });
         skillTargetsNear(g, m, 110).forEach(x => { stunMob(x, 1.8 + 0.12 * (rank - 1)); damageMob(g, m, x, abilityDamage(g, m, 1.2, rank), '#e0c890', 16); });
       }) },
     { icon: 'shout', name: 'Sancak Narası', color: '#ff9f5a', mp: 30, cd: 24,
-      info: r => `Takımının saldırı gücü 10 sn ${pct(0.22 + 0.02 * (r - 1))} artar, aldıkları hasar %12 azalır.`,
+      info: r => gameLanguage === 'en' ? `Your party gains ${pct(0.22 + 0.02 * (r - 1))} attack power and takes 12% less damage for 10 seconds.` : `Takımının saldırı gücü 10 sn ${pct(0.22 + 0.02 * (r - 1))} artar, aldıkları hasar %12 azalır.`,
       plan: (g, m) => focus(g, m, 200) && (rank => {
         g.members.filter(a => !a.down).forEach(a => { addBuff(a, 'rally', 10, 0.22 + 0.02 * (rank - 1)); addBuff(a, 'wall', 10, 0.12); });
         g.fx.push({ type: 'shout', x: m.x, y: m.y, color: '#ff9f5a', t: 0.7 });
       }) },
     { icon: 'storm', name: 'Fırtına Mızrağı', color: '#fff0a8', mp: 46, cd: 22,
-      info: r => `Hedefe fırtına gibi bir mızrak hamlesi: yoldakilere ${pct(3.6 * grow(r))}, hedefin çevresine ${pct(1.5 * grow(r))} hasar; hedef ${secs(1.5 + 0.1 * (r - 1))} sersemler.`,
+      info: r => gameLanguage === 'en' ? `Charge with your spear. Enemies in the path take ${pct(3.6 * grow(r))} damage and those near the target take ${pct(1.5 * grow(r))}. Stun the target for ${secs(1.5 + 0.1 * (r - 1))}.` : `Hedefe fırtına gibi bir mızrak hamlesi: yoldakilere ${pct(3.6 * grow(r))}, hedefin çevresine ${pct(1.5 * grow(r))} hasar; hedef ${secs(1.5 + 0.1 * (r - 1))} sersemler.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.mizrakli.range + 140);
         return t && (rank => {
@@ -7441,7 +7481,7 @@ const CLASS_SKILLS = {
   ],
   kam: [
     { icon: 'poison', name: 'Zehirli Ruh', color: '#9be86a', mp: 18, cd: 10,
-      info: r => `Hedefe zehirli bir ruh salar: hemen ${pct(1.2 * grow(r))} hasar, 8 sn boyunca saniyede ${pct(0.7 * grow(r))} zehir hasarı.`,
+      info: r => gameLanguage === 'en' ? `Send a venom spirit at the target for ${pct(1.2 * grow(r))} damage, then deal ${pct(0.7 * grow(r))} poison damage per second for 8 seconds.` : `Hedefe zehirli bir ruh salar: hemen ${pct(1.2 * grow(r))} hasar, 8 sn boyunca saniyede ${pct(0.7 * grow(r))} zehir hasarı.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && !t.poison && (rank => {
@@ -7451,13 +7491,13 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'shout', name: 'Kutlu Davul', color: '#ffc86b', mp: 26, cd: 22,
-      info: r => `Davulunu çalar: takımın saldırı hızı 10 sn ${pct(0.2 + 0.02 * (r - 1))}, hasarı ${pct(0.12)} artar.`,
+      info: r => gameLanguage === 'en' ? `Beat your drum. Your party gains ${pct(0.2 + 0.02 * (r - 1))} attack speed and ${pct(0.12)} damage for 10 seconds.` : `Davulunu çalar: takımın saldırı hızı 10 sn ${pct(0.2 + 0.02 * (r - 1))}, hasarı ${pct(0.12)} artar.`,
       plan: (g, m) => focus(g, m, 200) && (rank => {
         g.members.filter(a => !a.down).forEach(a => { addBuff(a, 'frenzy', 10, 0.2 + 0.02 * (rank - 1)); addBuff(a, 'rally', 10, 0.12); });
         g.fx.push({ type: 'shout', x: m.x, y: m.y, color: '#ffc86b', t: 0.7 });
       }) },
     { icon: 'trap', name: 'Toprak Totemi', color: '#b0d06a', mp: 24, cd: 15,
-      info: r => `Hedefin altına totem diker: çevresindekiler ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.1 * grow(r))} hasar alır.`,
+      info: r => gameLanguage === 'en' ? `Plant a totem beneath the target. Stun nearby enemies for ${secs(1.8 + 0.12 * (r - 1))} (half on bosses) and deal ${pct(1.1 * grow(r))} damage.` : `Hedefin altına totem diker: çevresindekiler ${secs(1.8 + 0.12 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.1 * grow(r))} hasar alır.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && (rank => {
@@ -7466,13 +7506,13 @@ const CLASS_SKILLS = {
         });
       } },
     { icon: 'groupheal', name: 'Ata Ruhları', color: '#8fe394', mp: 34, cd: 18,
-      info: r => `Biri canının %75’inin altındaysa bütün takımı iyileştirir. Güç: normal iyileştirmenin ${pct(1.6 * grow(r))} kadarı.`,
+      info: r => gameLanguage === 'en' ? `When any party member falls below 75% HP, heal the party for ${pct(1.6 * grow(r))} of normal healing power.` : `Biri canının %75’inin altındaysa bütün takımı iyileştirir. Güç: normal iyileştirmenin ${pct(1.6 * grow(r))} kadarı.`,
       plan: (g, m) => !inTown(m) && g.members.some(a => !a.down && a.hp < maxHp(g, a) * 0.75) && (rank => {
         g.fx.push({ type: 'groupheal', x: m.x, y: m.y, r: 120, t: 0.8 });
         g.members.filter(a => !a.down).forEach(a => healMember(g, m, healPower(g, m) * 1.6 * grow(rank), a));
       }) },
     { icon: 'storm', name: 'Ruh Fırtınası', color: '#d8a0ff', mp: 48, cd: 24,
-      info: r => `Hedefin çevresinde ruhlar döner: ${pct(2.4 * grow(r))} hasar verir ve hepsini zehirler.`,
+      info: r => gameLanguage === 'en' ? `Summon spirits around the target for ${pct(2.4 * grow(r))} damage and poison all enemies hit.` : `Hedefin çevresinde ruhlar döner: ${pct(2.4 * grow(r))} hasar verir ve hepsini zehirler.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.kam.range + 10);
         return t && (rank => {
@@ -7573,7 +7613,7 @@ for (const skill of CLASS_SKILLS.buyucu) {
 const SPEC_SKILLS = Object.fromEntries(Object.entries(SPEC_DEFS).map(([key, list]) => [key, list.map((d, i) => ({
   icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, spec: true, slot: i, kind: d.kind, mageArt: d.mageArt,
   atTarget: !!d.atTarget, aimAtCursor: !!d.atTarget, aimRadius: d.r || 0, aimRange: d.reach || MAGE_SKILL_RANGE,
-  info: r => `${d.text}${d.mageArt && d.reach ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))}${i === 0 ? ' (90. ve 110. seviyede güçlenir)' : ' (110. seviyede güçlenir)'}.`,
+  info: r => gameLanguage === 'en' ? `${gameText(d.text)}${d.mageArt && d.reach ? ' Range: ' + d.reach + '.' : ''} Power: ${pct(grow(r))} (improves at ${i === 0 ? 'levels 90 and 110' : 'level 110'}).` : `${d.text}${d.mageArt && d.reach ? ' Menzil ' + d.reach + '.' : ''} Güç ${pct(grow(r))}${i === 0 ? ' (90. ve 110. seviyede güçlenir)' : ' (110. seviyede güçlenir)'}.`,
   plan: (g, m) => {
     if (d.atTarget && (inTown(m) || g.mounted)) return null;
     const t = d.atTarget && g.castAimPoint ? g.castAimPoint : d.mageArt && d.reach ? mageTarget(g, m) : focus(g, m, d.reach || 180);
@@ -7635,7 +7675,7 @@ const EXTRA_SKILLS = Object.fromEntries(Object.entries(EXTRA_DEFS).map(([role, l
   icon: d.icon, name: d.name, color: d.color, mp: d.mp, cd: d.cd, extra: true, slot: j, kind: d.kind, mageArt: d.mageArt,
   atTarget: !!d.atTarget, aimAtCursor: !!d.atTarget, aimRadius: d.r || 0, aimRange: d.reach || MAGE_SKILL_RANGE,
   ult: !!d.ult,
-  info: r => `${d.text}${d.reach && d.kind !== 'buff' ? ' Menzil ' + d.reach + '.' : ''}${d.ult ? '' : ` Güç ${pct(grow(r))} (her 10 seviyede güçlenir).`}`,
+  info: r => gameLanguage === 'en' ? `${gameText(d.text)}${d.reach && d.kind !== 'buff' ? ' Range: ' + d.reach + '.' : ''}${d.ult ? '' : ' Power: ' + pct(grow(r)) + ' (improves every 10 levels).'}` : `${d.text}${d.reach && d.kind !== 'buff' ? ' Menzil ' + d.reach + '.' : ''}${d.ult ? '' : ` Güç ${pct(grow(r))} (her 10 seviyede güçlenir).`}`,
   plan: (g, m) => {
     if (inTown(m) && d.kind !== 'blink') return null;
     if (g.mounted) return null;
@@ -9025,14 +9065,14 @@ function reviveHere(g, buy = false) {
 }
 // ---- Günlük fal kartı (KO'daki tarot): günde bir kart çekilir, gece yarısına kadar küçük bir bonus verir ----
 const TAROT = [
-  { k: 'kurt', name: 'Gök Kurt', icon: '🐺', text: 'Deneyim +%10', xp: 1.1 },
-  { k: 'kartal', name: 'Altın Kartal', icon: '🦅', text: 'Altın +%10', gold: 1.1 },
-  { k: 'bereket', name: 'Bereket Ağacı', icon: '🌳', text: 'Eşya düşme şansı +%10', drop: 1.1 },
-  { k: 'tengri', name: 'Tengri’nin Gözü', icon: '☀', text: 'Deneyim +%5, altın +%5', xp: 1.05, gold: 1.05 },
-  { k: 'ay', name: 'Ay Ana', icon: '🌙', text: 'Deneyim +%15 (gece kartı)', xp: 1.15 },
-  { k: 'yol', name: 'Kervan Yolu', icon: '🐫', text: 'Altın +%15', gold: 1.15 },
-  { k: 'kam', name: 'Kam’ın Davulu', icon: '🥁', text: 'Eşya düşme şansı +%5, deneyim +%5', drop: 1.05, xp: 1.05 },
-  { k: 'bulut', name: 'Kara Bulut', icon: '☁', text: 'Bugün kartlar suskun… yarın yeniden dene' }
+  { k: 'kurt', name: gameText('Gök Kurt'), icon: '🐺', text: gameText('Deneyim +%10'), xp: 1.1 },
+  { k: 'kartal', name: gameText('Altın Kartal'), icon: '🦅', text: gameText('Altın +%10'), gold: 1.1 },
+  { k: 'bereket', name: gameText('Bereket Ağacı'), icon: '🌳', text: gameText('Eşya düşme şansı +%10'), drop: 1.1 },
+  { k: 'tengri', name: gameText('Tengri’nin Gözü'), icon: '☀', text: gameText('Deneyim +%5, altın +%5'), xp: 1.05, gold: 1.05 },
+  { k: 'ay', name: gameText('Ay Ana'), icon: '🌙', text: gameText('Deneyim +%15 (gece kartı)'), xp: 1.15 },
+  { k: 'yol', name: gameText('Kervan Yolu'), icon: '🐫', text: gameText('Altın +%15'), gold: 1.15 },
+  { k: 'kam', name: gameText('Kam’ın Davulu'), icon: '🥁', text: gameText('Eşya düşme şansı +%5, deneyim +%5'), drop: 1.05, xp: 1.05 },
+  { k: 'bulut', name: gameText('Kara Bulut'), icon: '☁', text: gameText('Bugün kartlar suskun… yarın yeniden dene') }
 ];
 function tarotDraw(g) {
   const d = siegeDay();
@@ -9619,7 +9659,8 @@ function uniqFalls(g, mob) {
   bossHonor(g, 'uniq', mob.x, mob.y); g.stat.uniq = (g.stat.uniq || 0) + 1;
   const gold = Math.round((400 + 60 * g.level)), gems = 1 + Math.floor(Math.random() * 2);
   g.gold += gold; g.gems += gems; g.talismans = Math.min(TALISMAN_MAX, g.talismans + 1);
-  g.fx.push({ type: 'banner', text: `${mob.stats.name} yenildi: +${BOSS_HONOR.uniq} onur, +${gold} altın, +${gems} elmas`, color: '#ffd873', size: 24, t: 4 });
+  g.fx.push({ type: 'banner', text: gameLanguage === 'en' ? `${gameText(mob.stats.name)} defeated! +${BOSS_HONOR.uniq} honor, +${gold} gold, +${gems} diamonds` : `${mob.stats.name} yenildi: +${BOSS_HONOR.uniq} onur, +${gold} altın, +${gems} elmas`, color: '#ffd873', size: 24, t: 4 });
+  if (gameLanguage === 'en') return showResult(g, true, 'VICTORY', 'Unique Boss · ' + gameText(mob.stats.name), [`+${BOSS_HONOR.uniq} honor`, `+${gold} gold`, `+${gems} diamonds`, '+1 talisman']);
   showResult(g, true, 'ZAFER', `Eşsiz Boss · ${mob.stats.name}`, [`+${BOSS_HONOR.uniq} onur`, `+${gold} altın`, `+${gems} elmas`, '+1 tılsım']);
 }
 
@@ -18362,7 +18403,7 @@ function boot(saved) {
   const fmt = n => Math.floor(n).toLocaleString('tr-TR');
   const saveManager = createSaver({
     claude: window.claude, getStorage: () => window.localStorage, getGame: () => game,
-    adopt: next => { swapGame(next); greet({ type: 'banner', text: 'Daha yeni kaydın yüklendi', color: '#9fd4ff', size: 22, t: 3.5 }); nameCheck(); }
+    adopt: next => { swapGame(next); greet({ type: 'banner', text: gameText('Daha yeni kaydın yüklendi'), color: '#9fd4ff', size: 22, t: 3.5 }); nameCheck(); }
   });
   // Yükleme başarısız olduysa oyuncu işlemleri kayda yazmaz
   const saver = { ...saveManager,
@@ -18382,7 +18423,7 @@ function boot(saved) {
     if (banner) game.fx.push(banner);
     if (!game.movedHome) return;
     delete game.movedHome;
-    game.fx.push({ type: 'banner', text: 'Harita büyüdü: takımın şehirde seni bekliyor', color: '#a6f2ab', size: 21, t: 5 });
+    game.fx.push({ type: 'banner', text: gameText('Harita büyüdü: takımın şehirde seni bekliyor'), color: '#a6f2ab', size: 21, t: 5 });
   }
 
   const $ = id => document.getElementById(id);
@@ -18478,6 +18519,7 @@ function boot(saved) {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.lineDashOffset = offset; ctx.stroke(); ctx.setLineDash([]);
   }
   function label(text, x, y, color, size = 13, font = '"Alegreya Sans", system-ui, sans-serif') {
+    text = gameText(text);
     ctx.font = `700 ${size}px ${font}`;
     // Dar ekranda uzun yazı (duyuru, banner) taşmasın: ekrana sığana kadar küçülür
     const room = canvas.clientWidth - 12, wide = size > 11 ? ctx.measureText(text).width : 0;
@@ -18927,7 +18969,7 @@ function boot(saved) {
         continue;
       }
       if (mob.boss) {
-        label((mob.uniq ? 'Eşsiz · ' : '') + k.name + (mob.world || mob.uniq ? '' : ' · Sv ' + mob.boss), mob.x, mob.y + (mob.world ? 70 : 48), mob.world ? '#ffb37a' : '#ffd982', mob.world ? 19 : 16, '"Alegreya SC", Georgia, serif');
+        label((mob.uniq ? (gameLanguage === 'en' ? 'Unique · ' : 'Eşsiz · ') : '') + gameText(k.name) + (mob.world || mob.uniq ? '' : ' · Sv ' + mob.boss), mob.x, mob.y + (mob.world ? 70 : 48), mob.world ? '#ffb37a' : '#ffd982', mob.world ? 19 : 16, '"Alegreya SC", Georgia, serif');
         continue;
       }
       // Kalabalıkta yazılar üst üste binmesin: çubuk yalnız hedefte ya da yaralıda, isim yalnız hedefte ya da çok yakında
@@ -19553,7 +19595,7 @@ function boot(saved) {
     } else if (f.type === 'text') {
       const age = f.life - f.t, pop = 1 + Math.max(0, 0.14 - age) * (3 + (f.pow || 0) * 3);
       ctx.globalAlpha = Math.min(1, f.t / 0.25);
-      label(f.text, f.x, f.y - Math.min(26, age * 32), f.color, (f.size || 14) * pop);
+      label(gameText(f.text), f.x, f.y - Math.min(26, age * 32), f.color, (f.size || 14) * pop);
       ctx.globalAlpha = 1;
     }
   }
@@ -20091,7 +20133,7 @@ function boot(saved) {
     if (!subject || (type === 'peer' && game.rift)) { cardSelection = null; targetCard.hidden = true; return; }
     let name, level, kind, color, glyph, percent, statuses = [];
     if (type === 'mob') {
-      name = kindOf(subject).name; level = subject.boss || subject.lv || 1;
+      name = gameText(kindOf(subject).name); level = subject.boss || subject.lv || 1;
       kind = subject.boss ? 'Boss' : subject.rare ? 'Nadir canavar' : 'Canavar';
       glyph = subject.boss ? 'crown' : 'skull'; color = subject.boss ? '#efc980' : '#e4ab98';
       percent = Math.floor(100 * subject.hp / kindOf(subject).hp);
@@ -20114,7 +20156,7 @@ function boot(saved) {
     $('target-card-insp').hidden = type !== 'peer';
     $('target-card-kind').src = targetBadge(glyph, glyph, color);
     $('target-card-name').textContent = name;
-    $('target-card-meta').textContent = `Sv ${level} · ${kind} · Can %${percent}`;
+    $('target-card-meta').textContent = gameLanguage === 'en' ? `Lv ${level} · ${gameText(kind)} · HP ${percent}%` : `Sv ${level} · ${kind} · Can %${percent}`;
     const hp = $('target-card-hp');
     hp.setAttribute('aria-valuenow', String(percent));
     hp.firstElementChild.style.width = percent + '%';
@@ -21024,6 +21066,7 @@ function boot(saved) {
 
   // Konuşma balonu: metin satırlara bölünür
   function speech(text, x, y) {
+    text = gameText(text);
     ctx.font = '600 13px "Alegreya Sans", system-ui, sans-serif';
     const words = text.split(' '), lines = [];
     for (const w of words) { const lastLine = lines[lines.length - 1]; if (lastLine && ctx.measureText(lastLine + ' ' + w).width < 170) lines[lines.length - 1] += ' ' + w; else lines.push(w); }
@@ -21238,7 +21281,7 @@ function boot(saved) {
     }
     for (const o of net.peers) { const [x, y] = at(o.x, o.y); oval(ctx, x, y, 4, 4, '#201a24'); const { color } = pvpAppearance(o); oval(ctx, x, y, 3, 3, color); label(o.name, x, y + 16, color, 11); }
     for (const wbm of game.mobs) if (wbm.war && !wbm.dead) { const [x, y] = at(wbm.x, wbm.y); shape(ctx, [[x, y - 4.5], [x + 4.5, y], [x, y + 4.5], [x - 4.5, y]], '#ff7a6a', '#fff', 1); }
-    { const u = uniqSpot(); if (u) { const [x, y] = at(u.x, u.y); honorStar(x, y, 9, '#ffd24a'); label('★ Eşsiz: ' + u.name, x, y + 21, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); if (u.region) label(u.region, x, y + 34, '#d9c28a', 10.5); } }
+    { const u = uniqSpot(); if (u) { const [x, y] = at(u.x, u.y); honorStar(x, y, 9, '#ffd24a'); label((gameLanguage === 'en' ? '★ Unique: ' : '★ Eşsiz: ') + gameText(u.name), x, y + 21, '#ffe08a', 12, '"Alegreya SC", Georgia, serif'); if (u.region) label(u.region, x, y + 34, '#d9c28a', 10.5); } }
     const boss = game.mobs.find(b => b.boss && !b.world && !b.war && !b.uniq && !b.raid && !b.rift);
     if (boss) { const [x, y] = at(boss.x, boss.y), q = 7 + Math.sin(clock * 6) * 2; shape(ctx, [[x, y - q], [x + q, y], [x, y + q], [x - q, y]], '#d94cff', '#fff', 1.4); }
     for (const a of game.members.slice(1)) oval(ctx, ...at(a.x, a.y), 2.6, 2.6, '#9fdcff');
@@ -21537,12 +21580,12 @@ function boot(saved) {
       const fresh = i >= EXTRA_BASE && rank && !(barOf(game).seenTile || []).includes(i);
       const canUp = !spec && rank && rank < SKILL_MAX_RANK && left > 0, max = !spec && rank >= SKILL_MAX_RANK;
       view2.push(`<div class="sk-tile${rank ? '' : ' locked'}${skillSel === i ? ' on' : ''}${fresh ? ' yeni' : ''}" data-sk-pick="${i}">
-        <img src="${skillIconURL(skill)}" alt="${esc(skill.name)}" width="44" height="44" data-bar-skill="${i}" draggable="false">
+        <img src="${skillIconURL(skill)}" alt="${esc(gameText(skill.name))}" width="44" height="44" data-bar-skill="${i}" draggable="false">
         ${rank ? `<i class="lv">${rank}</i>` : ''}
-        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(skill.name)} güçlendir">EKLE</button>` : `<small>${rank ? (isSpecSlot(i) ? 'Uzmanlık' : spec ? (skill.ult ? 'Nihai' : `Güç ${rank}/5`) : `${rank}/${SKILL_MAX_RANK}`) : skillUnlockLevel(i) + '. sv'}</small>`}</div>`);
+        ${max ? '<span class="max">MAX</span>' : canUp ? `<button type="button" data-skill="${i}" aria-label="${esc(gameText(skill.name))} güçlendir">EKLE</button>` : `<small>${rank ? (isSpecSlot(i) ? 'Uzmanlık' : spec ? (skill.ult ? 'Nihai' : `Güç ${rank}/5`) : `${rank}/${SKILL_MAX_RANK}`) : skillUnlockLevel(i) + '. sv'}</small>`}</div>`);
     }
     const sel = skillAt(game, m, skillSel), sk = sel.skill, r = sel.rank;
-    $('skill-list').innerHTML = `<div class="sk-grid">${view2.join('')}</div>` + (sk ? `<div class="sk-detail"><img src="${skillIconURL(sk)}" alt="" width="40" height="40"><div><b>${esc(sk.name)} <span>${r ? `Sv ${r}` : 'Kilitli'}</span></b>
+    $('skill-list').innerHTML = `<div class="sk-grid">${view2.join('')}</div>` + (sk ? `<div class="sk-detail"><img src="${skillIconURL(sk)}" alt="" width="40" height="40"><div><b>${esc(gameText(sk.name))} <span>${r ? `Sv ${r}` : 'Kilitli'}</span></b>
       <small>${sk.info(r || 1)}</small><small>${sk.mp ? `MP ${sk.mp}` : 'MP harcamaz'} · Bekleme ${sk.cd} sn${sk.aimAtCursor ? ' · Alana atılır' : ''}</small>
       ${r && r < SKILL_MAX_RANK && skillSel < SKILL_UNLOCKS.length ? `<small class="next">Sonraki derece: ${sk.info(r + 1)}</small>` : ''}${!r ? `<small class="next">${skillUnlockLevel(skillSel)}. seviyede açılır.</small>` : ''}</div></div>` : '');
     if (focused != null) document.querySelector(`[data-skill="${focused}"]`)?.focus({ preventScroll: true });
@@ -21925,7 +21968,7 @@ function boot(saved) {
       const text = ok ? `Başarılı! Eşya artık +${plus}.` : guarded ? `Tutmadı. Koruma Tılsımı eşyayı korudu, +${from} kaldı.`
         : burned ? `Tutmadı ve eşya yandı.` : plus < from ? `Tutmadı ve eşya +${plus} seviyesine düştü.` : `Tutmadı. Eşya +${from} olarak kaldı.`;
       plusNote = { id: it.id, ok, text, at: dealtAt }; fgNote = { ok, text };
-      mascotSay(ok ? (plus >= 7 ? 'wow' : 'happy') : burned ? 'cry' : 'worry', ok ? (plus >= 7 ? `+${plus}! İnanılmaz! Herkes bunu konuşacak!` : `+${plus} oldu! Ocak bugün bizden yana.`) : burned ? 'Eşya yandı… Bir dahaki sefere Koruma Tılsımı kullan.' : 'Tutmadı. Sabır, ocak yarın daha cömert olabilir.');
+      mascotSay(ok ? (plus >= 7 ? 'wow' : 'happy') : burned ? 'cry' : 'worry', ok ? (plus >= 7 ? (gameLanguage === 'en' ? `+${plus}! Incredible! Wait until everyone hears about this!` : `+${plus}! İnanılmaz! Herkes bunu konuşacak!`) : (gameLanguage === 'en' ? `Up to +${plus}! The forge is on our side today.` : `+${plus} oldu! Ocak bugün bizden yana.`)) : burned ? 'Eşya yandı… Bir dahaki sefere Koruma Tılsımı kullan.' : 'Tutmadı. Sabır, ocak yarın daha cömert olabilir.');
       Music.play(ok ? 'forgeSuccess' : 'forgeFailure');
       if (ok && plus >= NOTICE_PLUS) {
         game.fx.push({ type: 'notice', text: plusNoticeText(game.heroName || 'Oyuncu', it), t: 7 });
@@ -22252,7 +22295,7 @@ function boot(saved) {
       head.querySelector('div')?.append(say);
     }
     const sayEl = $(`npc-${key}-say`);
-    if (sayEl && sayEl.dataset.k !== String(npcVisit)) { const L = NPC_LINES[key] || ['Hoş geldin yolcu.']; sayEl.textContent = '“' + L[npcVisit % L.length] + '”'; sayEl.dataset.k = String(npcVisit); }
+    if (sayEl && sayEl.dataset.k !== String(npcVisit)) { const L = NPC_LINES[key] || ['Hoş geldin yolcu.']; sayEl.textContent = '“' + gameText(L[npcVisit % L.length]) + '”'; sayEl.dataset.k = String(npcVisit); }
     const html = shopHTML(key), view = key + '|' + html;
     if (view === shopView) return;
     shopView = view;
@@ -22560,6 +22603,7 @@ function boot(saved) {
   // Onur sıralaması: Haftalık / Aylık / Genel sekmeleri, ilk 10 ve kendi sıran
   function uniqBoxHTML() {
     const now = Date.now(), c = uqCycle(now), d = uqAt(game, uqDef(c)), nx = uqDef(c + 1), left = uqLeftMs(now), done = game.uq?.cycle === c && game.uq.done;
+    if (gameLanguage === 'en') return `<div class="deal"><span><b style="color:#ff9ad8">Unique Boss: ${esc(gameText(d.name))}</b><small>${esc(gameText(d.region))} · ${done ? 'defeated this round' : 'on the map'} · Next: ${esc(gameText(nx.name))} in ${Math.floor(left / 60000)}m ${Math.floor(left / 1000) % 60}s. A new boss appears every 15 minutes. Rewards: +${BOSS_HONOR.uniq} honor, gold and diamonds.</small></span></div>`;
     return `<div class="deal"><span><b style="color:#ff9ad8">Eşsiz Boss: ${esc(d.name)}</b><small>${esc(d.region)} · ${done ? 'bu turda kestin' : 'şu an haritada'} · yenisi ${Math.floor(left / 60000)} dk ${String(Math.floor(left / 1000) % 60).padStart(2, '0')} sn sonra (sıradaki: ${esc(nx.name)}). Her 15 dakikada bir; kesene +${BOSS_HONOR.uniq} onur, altın, elmas.</small></span></div>`;
   }
   function medalBoxHTML() {
@@ -22816,7 +22860,7 @@ function boot(saved) {
       ${questHtml}
       <div class="row"><button type="button" data-g-donate="1000"${g.gold >= 1000 ? '' : ' disabled'}>1.000 altın ver</button><button type="button" data-g-donate="10000"${g.gold >= 10000 ? '' : ' disabled'}>10.000 altın ver</button><button type="button" data-g-leave>Loncadan ayrıl</button></div>`
       : `<b style="color:#9be0a8">Lonca</b>
-      <small style="display:block">Lonca kurmak ${GUILD_COST} altın ve ${GUILD_MIN_LEVEL}. seviye ister. Lonca seviyesi arttıkça tüm üyeler fazladan deneyim alır.</small>
+      <small style="display:block">${gameLanguage === 'en' ? `Creating a guild costs ${GUILD_COST} gold and requires level ${GUILD_MIN_LEVEL}. Guild levels increase the XP bonus for every member.` : `Lonca kurmak ${GUILD_COST} altın ve ${GUILD_MIN_LEVEL}. seviye ister. Lonca seviyesi arttıkça tüm üyeler fazladan deneyim alır.`}</small>
       ${list.length ? list.map(x => `<div class="deal"><span><b>[${esc(x.tag)}] ${esc(x.name)}</b><small>Seviye ${guildLevelOf(x.pts)} · ${Object.keys(x.members).length}/${GUILD_MAX} üye</small></span><button type="button" data-g-join="${esc(x.id)}">Katıl</button></div>`).join('') : '<small style="display:block">Henüz lonca yok.</small>'}
       <div class="row"><input id="g-name" placeholder="Lonca adı" maxlength="16" size="12" aria-label="Lonca adı"><input id="g-tag" placeholder="ETİKET" maxlength="4" size="5" aria-label="Lonca etiketi"><button type="button" data-g-create>Kur</button></div>`;
     const incoming = Object.values(S.trades).filter(t => t.to === g.pid && t.st === 'open'), mine = Object.values(S.trades).filter(t => t.from === g.pid && t.st === 'open');
@@ -22848,7 +22892,7 @@ function boot(saved) {
       const invited = list.filter(x => x.inv && x.inv[g.pid]);
       return `<div class="lw-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Lonca</button></div>${msg}
         ${invited.map(x => `<div class="deal"><span><b>[${esc(x.tag)}] ${esc(x.name)} seni loncaya davet ediyor</b><small>Seviye ${guildLevelOf(x.pts)} · ${Object.keys(x.members).length}/${GUILD_MAX} üye</small></span><button type="button" data-g-join="${esc(x.id)}">Kabul et</button><button type="button" data-lw-invno="${esc(x.id)}">Reddet</button></div>`).join('')}
-        <small>Lonca kurmak ${GUILD_COST} altın ve ${GUILD_MIN_LEVEL}. seviye ister. Lonca seviyesi arttıkça tüm üyeler fazladan deneyim alır.</small>
+        <small>${gameLanguage === 'en' ? `Creating a guild costs ${GUILD_COST} gold and requires level ${GUILD_MIN_LEVEL}. Guild levels increase the XP bonus for every member.` : `Lonca kurmak ${GUILD_COST} altın ve ${GUILD_MIN_LEVEL}. seviye ister. Lonca seviyesi arttıkça tüm üyeler fazladan deneyim alır.`}</small>
         ${list.length ? list.map(x => `<div class="deal"><span><b>[${esc(x.tag)}] ${esc(x.name)}</b><small>Seviye ${guildLevelOf(x.pts)} · ${Object.keys(x.members).length}/${GUILD_MAX} üye</small></span><button type="button" data-g-join="${esc(x.id)}">Katıl</button></div>`).join('') : '<small>Henüz lonca yok.</small>'}
         <div class="row"><input id="g-name" placeholder="Lonca adı" maxlength="16" size="12" aria-label="Lonca adı"><input id="g-tag" placeholder="ETİKET" maxlength="4" size="5" aria-label="Lonca etiketi"><button type="button" data-g-create>Kur</button></div>`;
     }
@@ -22886,7 +22930,7 @@ function boot(saved) {
         <button type="button" class="sro" data-lw-edit="task"${mg && sel ? '' : ' disabled'}>Görev ata</button>
       </div>
       <div class="row"><button type="button" data-g-donate="1000"${g.gold >= 1000 ? '' : ' disabled'}>1.000 altın bağışla</button><button type="button" data-g-donate="10000"${g.gold >= 10000 ? '' : ' disabled'}>10.000 altın bağışla</button><button type="button" data-g-leave>Loncadan ayrıl</button></div>
-      <small>Bonus: deneyim +%${lv}. 100 altın bağış = 1 GP.</small>`;
+      <small>${gameLanguage === 'en' ? `Bonus: +${lv}% XP. Every 100 gold donated earns 1 GP.` : `Bonus: deneyim +%${lv}. 100 altın bağış = 1 GP.`}</small>`;
   }
   { // başlıktan sürüklenir; konum hatırlanır, çift tıklayınca ortaya döner
     const win = $('lonca-win'), head = win.querySelector('.lw-title'), POS = 'bozkir-lonca-pos'; let dg = null;
@@ -22998,7 +23042,7 @@ function boot(saved) {
       ${(() => { const pa = parenaState(g), ap = apetActive(g); return `<div class="deal"><span><b>Pet Arenası${ap ? ' · ' + esc(APETS[g.apet].name) : ''}</b><small>${ap ? `Rakip ${Math.min(pa.stage + 1, PARENA_STAGES)}/${PARENA_STAGES} · kazanma şansı %${Math.round(parenaChance(ap, Math.min(pa.stage, PARENA_STAGES - 1)) * 100)} · kalan hak ${PARENA_TRIES - pa.tries}` : 'Aktif yoldaşın yok; Mağaza’dan yoldaş al ve çağır'}. Pet seviyesi ve ocak ne kadar yüksekse şans o kadar artar; her galibiyet altın ve pet tecrübesi verir.</small></span><button type="button" data-parena${ap && pa.stage < PARENA_STAGES && pa.tries < PARENA_TRIES ? '' : ' disabled'}>Döğüştür</button></div>`; })()}
       ${(() => { const q = mqEnsure(g), st = MAIN_QUEST[q.i]; return `<b style="color:#ffd98a">Ana Görev · Bölünmüş Mühür · ${Math.min(q.i, MAIN_QUEST.length)}/${MAIN_QUEST.length}</b>
         ${MAIN_QUEST.slice(Math.max(0, q.i - 3), q.i).map(c => `<small style="display:block;opacity:.6">✓ ${esc(c.name)}</small>`).join('')}
-        ${st ? `<div class="deal"><span><b>Perde ${esc(MQ_ACTS[st.act])} · ${esc(st.name)}</b><small>${esc(st.who)}: ${esc(st.say)}</small><small>Hedef: ${esc(st.info)}</small></span>${mqTarget(st) ? '<button type="button" data-mq-walk>Yürü</button>' : ''}</div>` : `<small style="display:block;color:#8dffc8">${esc(MQ_END.say)}</small>`}`; })()}
+        ${st ? `<div class="deal"><span><b>Perde ${esc(MQ_ACTS[st.act])} · ${esc(gameText(st.name))}</b><small>${esc(gameText(st.who))}: ${esc(gameText(st.say))}</small><small>Hedef: ${esc(gameText(st.info))}</small></span>${mqTarget(st) ? '<button type="button" data-mq-walk>Yürü</button>' : ''}</div>` : `<small style="display:block;color:#8dffc8">${esc(MQ_END.say)}</small>`}`; })()}
       <b style="color:#ffe9a8">Hikâye · ${g.story}/${STORY.length}</b>
       ${STORY.slice(Math.max(0, g.story - 2), g.story).map(c => `<small style="display:block;opacity:.6">✓ ${esc(c.name)}: ${esc(c.text)}</small>`).join('')}
       ${ch ? `<div class="deal"><span><b>${esc(ch.name)}</b><small>${esc(ch.text)}</small><small>Hedef: ${ch.info} (${Math.min(Math.floor(ch.val(g)), ch.need)}/${ch.need}) · ödül: ${stepText(ch.rew)}</small></span><button type="button" data-story-claim${ch.val(g) >= ch.need ? '' : ' disabled'}>Tamamla</button></div>` : '<small style="display:block;color:#8dffc8">Hikâyenin sonuna geldin. Yeni bölümler yakında.</small>'}`;
@@ -23222,7 +23266,7 @@ function boot(saved) {
     if (fgNote) { msg = fgNote.text; cls = fgNote.ok ? 'ok' : ''; }
     else if (!it) { msg = 'Aşağıdan basılacak eşyaya dokun (ya da sokete sürükle).'; cls = 'hint'; }
     else if (!cost) { msg = `${itemName(it)} en yüksek basamakta.`; cls = 'hint'; }
-    else { msg = `+${(it.plus || 0) + 1} için başarı şansı %${Math.round(fineChance(cost, fineOn) * 100)}`; cls = 'hint'; }
+    else { msg = (gameLanguage === 'en' ? `Chance to reach +${(it.plus || 0) + 1}: ${Math.round(fineChance(cost, fineOn) * 100)}%` : `+${(it.plus || 0) + 1} için başarı şansı %${Math.round(fineChance(cost, fineOn) * 100)}`); cls = 'hint'; }
     const slot = (icon, label, state, attr = '', title = '') => `<button type="button" class="fg-slot ${state}" ${attr} title="${esc(title)}">${icon}<b>${label}</b></button>`;
     const oreNeed = cost ? cost.ore : 0, normal = !fineOn;
     const slots = cost ? [
@@ -23231,7 +23275,9 @@ function boot(saved) {
       slot(gemHTML(2), `${game.fineOres}/${oreNeed}`, game.fineOres ? 'tog ' + (fineOn ? 'use have' : 'off') : 'off', game.fineOres ? 'data-fg-fine="1"' : 'disabled', `Parlak Güç Cevheri: sende ${game.fineOres}, gereken ${oreNeed}. Tıkla aç/kapat (şans +%${FINE_BONUS * 100})`),
       slot('🛡', `${game.talismans}`, cost.risk ? ('tog ' + (useTalisman ? 'use have' : 'off')) : 'off', cost.risk ? 'data-fg-tal="1"' : 'disabled', cost.risk ? `Koruma Tılsımı: sende ${game.talismans}. Tıkla aç/kapat (tutmazsa basamağı korur)` : 'Bu basamakta tılsım gerekmez')
     ].join('') : [0, 1, 2, 3].map(() => slot('', '', 'off', 'disabled')).join('');
-    const risk = !cost ? '' : cost.burn && !useTalisman ? 'Dikkat: tutmazsa eşya YANAR.' : !cost.risk ? 'Tutmazsa cevher ve altın gider.' : useTalisman ? 'Tılsım açık: tutmazsa basamak korunur.' : `Tutmazsa eşya +${(it.plus || 0) - 1} olur.`;
+    const risk = gameLanguage === 'en'
+      ? (!cost ? '' : cost.burn && !useTalisman ? 'Warning: failure destroys the item.' : !cost.risk ? 'Failure consumes the ore and gold.' : useTalisman ? 'The talisman protects the upgrade level on failure.' : `On failure, the item drops to +${(it.plus || 0) - 1}.`)
+      : !cost ? '' : cost.burn && !useTalisman ? 'Dikkat: tutmazsa eşya YANAR.' : !cost.risk ? 'Tutmazsa cevher ve altın gider.' : useTalisman ? 'Tılsım açık: tutmazsa basamak korunur.' : `Tutmazsa eşya +${(it.plus || 0) - 1} olur.`;
     // Dokunarak seçim: sürüklemeden, basılabilecek eşyalar listelenir (önce üstündekiler, sonra çanta)
     let pick = '';
     if (!it || fgPick) {
@@ -23247,9 +23293,9 @@ function boot(saved) {
         <div class="fg-slots" title="Gereken malzemeler">${slots}</div>
         <div class="fg-cap" title="Soketteki eşya ve sonraki basamak">${it ? esc(itemName(it)) + (cost ? ` → +${(it.plus || 0) + 1}` : '') + (fgPick ? '' : ' <button type="button" class="fg-chg" data-fg-change="1">Eşyayı değiştir</button>') : ''}</div>
       </div>
-      <div class="fg-bar"><button type="button" class="fg-fuse" data-fg-fuse="1" title="Seçili eşyaya bir basamak bas (altın ve cevher harcanır)"${it && cost && !block && !plusWaiting() ? '' : ' disabled'}>${plusWaiting() ? 'Bekle…' : cost ? `+${(it.plus || 0) + 1} Bas` : 'Bas'}</button></div>
+      <div class="fg-bar"><button type="button" class="fg-fuse" data-fg-fuse="1" title="Seçili eşyaya bir basamak bas (altın ve cevher harcanır)"${it && cost && !block && !plusWaiting() ? '' : ' disabled'}>${plusWaiting() ? 'Bekle…' : cost ? `${gameText('Bas')} +${(it.plus || 0) + 1}` : 'Bas'}</button></div>
       ${it ? forgeExtra(it) : ''}
-      <p class="fg-info">${block ? esc(block) + '. ' : ''}${risk} Cevher canavarlardan düşer, Demirciden altınla alınır; Parlak cevher mağazadan elmasla alınır.</p>`;
+      <p class="fg-info">${block ? esc(block) + '. ' : ''}${risk} ${gameLanguage === 'en' ? 'Monsters drop ore. You can buy ore from the blacksmith with gold or buy brilliant ore in the shop with diamonds.' : 'Cevher canavarlardan düşer, Demirciden altınla alınır; Parlak cevher mağazadan elmasla alınır.'}</p>`;
     const sig = html;
     if (sig !== fgView) { fgView = sig; $('fg-body').innerHTML = html; $('fg-body').querySelectorAll('[title]').forEach(el => { el.dataset.tip = el.title; el.removeAttribute('title'); }); }
     if (!inTown(game.members[0])) { fgOpen = false; win.hidden = true; }
@@ -23474,25 +23520,47 @@ function boot(saved) {
       const next = clockText(wbLeftMs(now) / 1000), share = mine ? ` Senin payın %${(mine / wbHp(cyc) * 100).toFixed(1).replace('.', ',')}.` : '';
       const who = net.wbHitters ? ` ${net.wbHitters} oyuncu vurdu.` : '';
       const cur = wbDef(cyc), nxt = wbDef(cyc + 1), locked = cur.war && warBlocked(game);
+      if (gameLanguage === 'en') {
+        const place = gameText(cur.region), name = gameText(cur.name);
+        const health = Math.ceil(left / wbHp(cyc) * 100);
+        const status = locked ? `${name} is alive. War Realm unlocks at level ${WAR_LEVEL}.`
+          : left ? `${name} is alive · HP ${health}%.` : `${name} has been defeated.`;
+        const damage = mine && !locked ? ` Your share: ${(100 * mine / wbHp(cyc)).toFixed(1)}%.` : '';
+        const hits = left && !locked && net.wbHitters ? ` Attackers: ${net.wbHitters}.` : '';
+        const offline = left && !locked && !net.db ? ' Offline: this boss is visible only to you.' : '';
+        $('dev').textContent = `${place}: ${status}${hits}${damage} Next: ${gameText(nxt.name)} (${gameText(nxt.region)}) in ${next}.${offline}`;
+        $('dev-go').title = `Walk to ${place}`;
+        $('dev-go').textContent = innerWidth <= 760 ? 'Walk' : $('dev-go').title;
+        $('dev-go').disabled = locked;
+      } else {
       $('dev').textContent = locked ? `${cur.region} (Savaş Diyarı): ${cur.name} ayakta. ${WAR_LEVEL}. seviyeden sonra girilir. Sıradaki: ${nxt.name} (${nxt.region}), ${next} sonra.` : left ? `${cur.region}: ${cur.name} ayakta, can %${Math.ceil(left / wbHp(cyc) * 100)}.${who}${share} Sıradaki: ${nxt.name} (${nxt.region}), ${next} sonra.${net.db ? '' : ' (Ortak veriye bağlı değilsin; bossu yalnız sen görüyorsun.)'}`
         : `${cur.region}: ${cur.name} yenildi.${share} Sıradaki: ${nxt.name} (${nxt.region}), ${next} sonra.`;
       $('dev-go').textContent = innerWidth <= 760 ? 'Yürü' : `${cur.region} için yürü`; $('dev-go').title = `${cur.region} için yürü`; $('dev-go').disabled = locked;
+      }
       friendWatch();
       $('online').textContent = net.room ? `Şu an oyunda: sen${net.peers.length ? ' ve ' + net.peers.length + ' oyuncu' : ''}.` : '';
     }
     const mst = mqStep(game), ch = !mst && game.level < 30 ? STORY[game.story] : null;
     $('boss').hidden = !mst && !ch; $('boss').classList.toggle('mq', !!mst);
-    if (mst) $('boss').textContent = `📜 Ana Görev · ${mst.name}: ${mst.info}${['kill', 'boss', 'level', 'rift'].includes(mst.type) ? ` (${Math.min(Math.floor(mqVal(game)), mst.need)}/${mst.need})` : ''}${mqTarget(mst) ? ' · tıkla, yürü' : ''}`;
+    if (mst) $('boss').textContent = `📜 ${gameText('Ana Görev')} · ${gameText(mst.name)}: ${gameText(mst.info)}${['kill', 'boss', 'level', 'rift'].includes(mst.type) ? ` (${Math.min(Math.floor(mqVal(game)), mst.need)}/${mst.need})` : ''}${mqTarget(mst) ? ' · ' + gameText('tıkla, yürü') : ''}`;
     { const ev = game.ev, el = $('ev-line'), on = ev && !ev.done && evLeft() > 0;
       el.hidden = !on;
       if (on) {
         const T = EV_TYPES[ev.type], left = Math.max(0, Math.floor(evLeft())), mm = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
         const d = Math.round(Math.hypot(game.members[0].x - ev.x, game.members[0].y - ev.y));
+        if (gameLanguage === 'en') {
+        const prog = !ev.started ? `${T.info} · ${d > 900 ? (d / 1000).toFixed(1) + ' km' : d + ' m'} away · tap to walk`
+          : ev.type === 'kervan' ? `Wave ${ev.wave}/3 · Caravan ${Math.round(ev.wagon.hp)}%`
+          : ev.type === 'suru' ? `Remaining: ${game.mobs.filter(m => m.ev === ev.id && !m.dead).length} monsters`
+          : `Crystals remaining: ${game.mobs.filter(m => m.ev === ev.id && m.crystal && !m.dead).length}/3`;
+        el.textContent = `⚡ ${T.name} (Lv ${ev.lv}) · ${prog} · ${mm}`;
+        } else {
         const prog = !ev.started ? `${T.info} · ${d > 900 ? (d / 1000).toFixed(1) + ' km' : d + ' m'} uzakta · tıkla, yürü`
           : ev.type === 'kervan' ? `Dalga ${ev.wave}/3 · Kervan %${Math.round(ev.wagon.hp)}`
           : ev.type === 'suru' ? `Kalan ${game.mobs.filter(m => m.ev === ev.id && !m.dead).length} canavar`
           : `Kalan kristal ${game.mobs.filter(m => m.ev === ev.id && m.crystal && !m.dead).length}/3`;
         el.textContent = `⚡ ${T.name} (Sv ${ev.lv}) · ${prog} · ${mm}`;
+        }
         el.style.borderLeftColor = T.color;
       } }
     if (mst) {} else if (ch) $('boss').textContent = `Hedef · ${ch.info} (${Math.min(Math.floor(ch.val(game)), ch.need)}/${ch.need}) · Ödül Macera’da`;
@@ -24408,7 +24476,7 @@ function boot(saved) {
     $('gift-send').click();
   });
   // Boss çıkar: dünya bossları ve eşsiz bosslar
-  $('gm-boss').innerHTML = WBOSSES.map((b, i) => `<option value="w:${i}">🌍 ${esc(b.name)}</option>`).join('') + UNIQS.map((b, i) => `<option value="u:${i}">⭐ ${esc(b.name)}</option>`).join('');
+  $('gm-boss').innerHTML = WBOSSES.map((b, i) => `<option value="w:${i}">🌍 ${esc(gameText(b.name))}</option>`).join('') + UNIQS.map((b, i) => `<option value="u:${i}">⭐ ${esc(gameText(b.name))}</option>`).join('');
   $('gm-boss-go').addEventListener('click', () => { if (gmBoss(game, $('gm-boss').value, +$('gm-boss-hp').value || 1)) saver.touch(); });
   $('gm-boss-off').addEventListener('click', () => { if (!isGM(game)) return; const n = game.mobs.filter(m => m.gmBoss).length; game.mobs = game.mobs.filter(m => !m.gmBoss); game.fx.push({ type: 'notice', text: n ? `${n} GM bossu kaldırıldı.` : 'Kaldırılacak GM bossu yok.', t: 3 }); });
   $('quest-open').addEventListener('click', () => { $('quest-panel').hidden = !$('quest-panel').hidden; if (!$('quest-panel').hidden) { $('honor-panel').hidden = true; $('backup-panel').hidden = true; $('ach-panel').hidden = true; } updateQuest(true); });
@@ -25111,7 +25179,7 @@ function boot(saved) {
     }
     const list = chat.tab === 'all' ? chat.all : chat.pm.filter(m => m.pid === chat.to);
     if (chat.tab === 'pm' && !chat.to) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = 'Özel mesaj için yukarıdan bir oyuncu seç ya da genel sohbette adına tıkla.'; chatLog.append(d); }
-    else if (!list.length) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = chat.tab === 'all' ? 'Henüz mesaj yok. İlk merhabayı sen de.' : 'Bu oyuncuyla henüz yazışmadın.'; chatLog.append(d); }
+    else if (!list.length) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = gameText(chat.tab === 'all' ? 'Henüz mesaj yok. İlk merhabayı sen de.' : 'Bu oyuncuyla henüz yazışmadın.'); chatLog.append(d); }
     for (const m of list) {
       const row = document.createElement('div'); row.className = 'm' + (m.me ? ' me' : '');
       const who = document.createElement(m.me || chat.tab === 'pm' ? 'span' : 'button');
@@ -25142,7 +25210,7 @@ function boot(saved) {
     chatMini.textContent = '';
     const head = document.createElement('div'); head.className = 'cm-head';
     head.textContent = `💬 Genel · ${net.peers.length + 1} çevrimiçi${pmN ? ` · Özel ${pmN} yeni` : ''}`; chatMini.append(head);
-    if (!last.length) { const d = document.createElement('div'); d.className = 'cm-sys'; d.textContent = 'Henüz mesaj yok. Yazmak için dokun.'; chatMini.append(d); }
+    if (!last.length) { const d = document.createElement('div'); d.className = 'cm-sys'; d.textContent = gameText('Henüz mesaj yok. Yazmak için dokun.'); chatMini.append(d); }
     for (const m of last) { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = (m.me ? 'Sen' : m.name) + ': '; d.append(b, document.createTextNode(m.text)); chatMini.append(d); }
   }, 400);
   function chatSync() {
@@ -25690,7 +25758,7 @@ function boot(saved) {
   function mascotSay(ex, text, prio = 0) {
     if (!mascotOn || loading || naming || !text) return;
     if (ms.q.length >= 3) ms.q.shift();
-    ms.q.push({ ex, text, prio });
+    ms.q.push({ ex, text: gameText(text), prio });
     if (prio > 0 && performance.now() < ms.until) ms.until = 0;
   }
   function mascotTick() {
@@ -25700,7 +25768,7 @@ function boot(saved) {
     if (W.hidden && ms.q.length && now - ms.lastAt > 1200) {
       const m = ms.q.shift(), sp = game.nation === 'kartal' ? 'kartal' : 'bori';
       ms.ex = m.ex; ms.sp = sp; ms.lastAt = now; ms.until = now + Math.max(4200, m.text.length * 60);
-      $('mascot-name').textContent = MASCOT[sp] + (sp === 'kartal' ? ' · kartal yavrusu' : ' · kurt yavrusu');
+      $('mascot-name').textContent = MASCOT[sp] + ' · ' + gameText(sp === 'kartal' ? 'kartal yavrusu' : 'kurt yavrusu');
       $('mascot-text').textContent = m.text;
       W.hidden = false;
     }
@@ -25709,12 +25777,12 @@ function boot(saved) {
   // Oyundaki olaylardan tepkiler
   function mascotScan() {
     if (!mascotOn || loading || naming) return;
-    const h = game.members[0], me = game.heroName || 'yolcu';
-    if (!ms.welcomed) { ms.welcomed = true; mascotSay('happy', `Hoş geldin ${me}! Bugün neler var merak ediyorsan menüden 📅 Takvim'e bak. Ben hep buradayım!`); }
+    const h = game.members[0], me = game.heroName || gameText('yolcu');
+    if (!ms.welcomed) { ms.welcomed = true; mascotSay('happy', (gameLanguage === 'en' ? `Welcome, ${me}! Open the 📅 Calendar in the menu to see what’s on today. I’ll be right here!` : `Hoş geldin ${me}! Bugün neler var merak ediyorsan menüden 📅 Takvim'e bak. Ben hep buradayım!`)); }
     for (const f of game.fx) {
       if (ms.seen.has(f)) continue; ms.seen.add(f);
       const tx = f.text || '';
-      if (f.type === 'levelup') mascotSay('happy', `Seviye ${game.level}! Harikasın ${me}! Stat ve skil puanlarını dağıtmayı unutma.`, 1);
+      if (f.type === 'levelup') mascotSay('happy', (gameLanguage === 'en' ? `Level ${game.level}! Well done, ${me}! Remember to spend your stat and skill points.` : `Seviye ${game.level}! Harikasın ${me}! Stat ve skil puanlarını dağıtmayı unutma.`), 1);
       else if (f.type !== 'banner' && f.type !== 'notice') continue;
       else if (/Görev (tamamlandı|ödülü)/.test(tx)) mascotSay('happy', 'Görev tamam! Ödülünü almayı unutma, sıradaki görev seni bekliyor.');
       else if (/^Savaş Diyarı · PvP Açık/.test(tx) && !ms.warSaid) { ms.warSaid = true; mascotSay('angry', 'Dikkat! Savaş Diyarı’ndayız. Düşman ulus sana her an saldırabilir. Sıkışırsan 📯 Yardım çağır!', 1); }
@@ -25724,7 +25792,7 @@ function boot(saved) {
       else if (/Mal satıldı/.test(tx)) mascotSay('proud', 'Kervan yerine ulaştı! Ceplerimiz doldu!');
       else if (/yağmalandı|haydutlara gitti/.test(tx)) mascotSay('cry', 'Malımızı kaptırdık… Bir dahaki sefere yanına bir arkadaş al.', 1);
       else if (/pusu kurdu/.test(tx)) mascotSay('angry', 'Haydutlar! Malı koru, kaçma!');
-      else if (/ulusuna katıldın/.test(tx)) mascotSay('proud', `${NATIONS[game.nation]?.name || 'Ulusun'} seni bağrına bastı! Birlikte güçlüyüz.`);
+      else if (/ulusuna katıldın/.test(tx)) mascotSay('proud', (gameLanguage === 'en' ? `Your nation welcomes you, ${me}! We’re stronger together.` : `${NATIONS[game.nation]?.name || 'Ulusun'} seni bağrına bastı! Birlikte güçlüyüz.`));
       else if (/ZİNCİR 4|KOMBO!/.test(tx)) mascotSay('wow', 'Vay! Ne kombo ama!');
     }
     if (!h.down && h.hp < maxHp(game, h) * 0.22 && game.mobs.some(m => m.aggro === h.id) && performance.now() - ms.lowAt > 45000) { ms.lowAt = performance.now(); mascotSay('worry', 'Canın çok azaldı! İksir iç ya da geri çekil!', 1); }
@@ -26010,7 +26078,7 @@ function boot(saved) {
   function xmasHTML() {
     const day = siegeDay(), got = game.xmasDay === day, sn = game.snow || 0;
     const row = (ic, name, info, btn, kind, ok) => `<div class="cal-row"><span class="ci">${ic}</span><div><b>${name}</b><small>${info}</small></div><button type="button" class="pb-go" data-xm="${kind}"${ok ? '' : ' disabled'}>${btn}</button></div>`;
-    return `<h3>🎅 Ayaz Ata</h3><p class="cv-info">“Hoş geldin yolcu! Bozkırın en soğuk gecelerinde bile hediyem hazır. Canavarlardan topladığın kar tanelerini getir, sana güzel şeyler vereyim.” · Şenlik 10 Ocak’a kadar sürer, bu sürede deneyim ve altın +%25.</p>
+    return `<h3>🎅 Ayaz Ata</h3><p class="cv-info">“${gameText("Hoş geldin yolcu! Bozkırın en soğuk gecelerinde bile hediyem hazır. Canavarlardan topladığın kar tanelerini getir, sana güzel şeyler vereyim.")}” · ${gameText("Şenlik 10 Ocak’a kadar sürer, bu sürede deneyim ve altın +%25.")}</p>
       <h4>Kar Tanesi: ❄ ${sn}</h4>
       ${row('🎁', 'Günlük hediye', got ? 'Bugünkü hediyeni aldın, yarın yine gel.' : 'Her gün bir kez ücretsiz.', got ? 'Alındı' : 'Al', 'daily', !got)}
       ${row('📦', 'Hediye kutusu', `${XMAS_BOX} Kar Tanesi · altın, şansla elmas, tılsım, parşömen`, 'Aç', 'box', sn >= XMAS_BOX)}
@@ -26035,7 +26103,24 @@ function boot(saved) {
   // ---- Etkinlik takvimi ve günlük fal ----
   const hm = sec => { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60; return h ? `${h} sa ${m} dk` : m ? `${m} dk ${String(s2).padStart(2, '0')} sn` : `${s2} sn`; };
   let tarotFlip = false;
+  function englishCalendar() {
+    const now = eventNowMs(), rows = [];
+    const row = (ic, name, info, t, on) => rows.push(`<div class="cal-row"><span class="ci">${ic}</span><div><b>${name}</b><small>${info}</small></div><span class="ct${on ? ' on' : ''}">${t}</span></div>`);
+    { const cyc = wbCycle(now), cur = wbDef(cyc), nxt = wbDef(cyc + 1); row('🐉', 'World boss', `Now: ${esc(cur.name)} (${esc(cur.region)}) · Next: ${esc(nxt.name)}`, 'next in ' + hm(wbLeftMs(now) / 1000), false); }
+    { const ph = now % RAID_PERIOD, on = ph < RAID_LENGTH; row('🐺', 'Gate raid', 'Defend the Kaşgar gate together against the horde every 20 minutes', on ? 'OPEN · ' + hm((RAID_LENGTH - ph) / 1000) : hm((RAID_PERIOD - ph) / 1000), on); }
+    { const left = evLeft(now), on = left > 0; row('⚡', 'World event', 'A caravan, horde or dark crystal event appears in Ötüken and Kaşgar every 6 minutes', on ? 'OPEN · ' + hm(left) : hm(EV_PERIOD - (now / 1000) % EV_PERIOD), on); }
+    { const m = siegeMinute(now), st = SIEGE_HOUR * 60, on = siegeOpen(now); const wait = on ? st + SIEGE_MIN - m : m < st ? st - m : 1440 - m + st; row('🏰', 'Steppe Fortress siege', `Daily ${SIEGE_HOUR}.00–${SIEGE_HOUR}.${SIEGE_MIN} · both nations attack the crystal`, on ? 'OPEN · ' + hm(wait * 60) : hm(wait * 60), on); }
+    { const ev = eventNow(); row('🎉', 'Weekly event', ev ? `${esc(ev.name)} · ${esc(eventInfo(ev))}` : 'No active event', ev ? 'OPEN' : '—', !!ev); }
+    row('⚔', 'Ranked arena', 'Always open · weekly and monthly top 50 earn rewards', 'OPEN', true);
+    { const D = tradeDayOf(game); row('🐫', 'Trade caravan', `Daily trips · ${game.level >= WAR_LEVEL ? 'buy goods in town' : 'unlocks at level ' + WAR_LEVEL}`, `${D.n}/${TRADE_DAY}`, D.n < TRADE_DAY && game.level >= WAR_LEVEL); }
+    const c = tarotCard(game);
+    const tarot = c ? `<div class="tarot"><div class="card${tarotFlip ? ' flip' : ''}"><i>${c.icon}</i>${esc(c.name)}</div><div><b>Today’s card: ${esc(c.name)}</b><small>${esc(c.text)}${c.k === 'bulut' ? '' : ' · active until midnight'}</small><small>Draw again tomorrow.</small></div></div>`
+      : `<div class="tarot"><div class="card back" data-cal="draw"><i>✦</i>Draw a card</div><div><b>Daily fortune</b><small>Draw one card each day for a chance at bonus XP, gold or item drops.</small><button type="button" data-cal="draw">Turn the card</button></div></div>`;
+    tarotFlip = false;
+    return `<h3>📅 Event calendar</h3>${tarot}<h4>Today</h4>${rows.join('')}`;
+  }
   function calHTML() {
+    if (gameLanguage === 'en') return englishCalendar();
     const now = eventNowMs(), rows = [];
     const row = (ic, name, info, t, on) => rows.push(`<div class="cal-row"><span class="ci">${ic}</span><div><b>${name}</b><small>${info}</small></div><span class="ct${on ? ' on' : ''}">${t}</span></div>`);
     { const cyc = wbCycle(now), cur = wbDef(cyc), nxt = wbDef(cyc + 1); row('🐉', 'Dünya Bossu', `Şu an: ${esc(cur.name)} (${esc(cur.region)}) · Sıradaki: ${esc(nxt.name)}`, 'sıradaki ' + hm(wbLeftMs(now) / 1000), false); }
@@ -26214,6 +26299,41 @@ function boot(saved) {
   }
   $('result-win').addEventListener('click', () => { $('result-win').hidden = true; clearTimeout(resultTimer); });
   setInterval(() => { if (game.result && !loading && !naming) showResultCard(); }, 200);
+  // ---- Android kapalı test daveti: GM bağlantıyı girince oyunculara (günde en fazla bir kez) gösterilir ----
+  const AT_KEY = 'bozkir-atest';
+  const atState = () => { try { return JSON.parse(localStorage.getItem(AT_KEY) || '{}'); } catch { return {}; } };
+  const atSave = v => { try { localStorage.setItem(AT_KEY, JSON.stringify(v)); } catch {} };
+  let atShownAt = -Infinity;
+  setInterval(() => {
+    const t = net.androidTest, W = $('atest');
+    if (!t) { if (!W.hidden) W.hidden = true; return; }
+    if (loading || naming || !W.hidden || game.level < 3 || game.rift || game.duel) return;
+    const st = atState();
+    if (st.done === t.url) return;                                   // katıldım dedi: bir daha sorma
+    if (Date.now() - (st.later || 0) < 20 * 3600e3) return;          // "Sonra": ertesi gün
+    if (performance.now() - atShownAt < 90e3) return;
+    if (!$('result-win').hidden || !$('dead-win').hidden) return;
+    $('at-g').href = t.url; W.hidden = false; atShownAt = performance.now();
+    try { mascotSay('happy', 'Oyunumuz Play Store\'a geliyor! Android telefonun varsa kapalı teste katılır mısın? 14 gün testte kalman yeter 🙏', 1); } catch {}
+  }, 5000);
+  $('atest').addEventListener('click', e => {
+    const b = e.target.closest('[data-at]'); if (!b) return;
+    const st = atState();
+    if (b.dataset.at === 'done') st.done = net.androidTest?.url || 'x'; else st.later = Date.now();
+    atSave(st); $('atest').hidden = true;
+  });
+  // GM: grup bağlantısını kaydet ya da duyuruyu kaldır (ayarlar/androidtest; yalnız GM yazabilir)
+  $('atest-save').addEventListener('click', async () => {
+    if (!isGM(game)) return;
+    const url = $('atest-url').value.trim(), note = t => { $('atest-note').textContent = t; };
+    if (!/^https:\/\/groups\.google\.com\/[\w\-./?=&%]+$/.test(url)) return note('Bağlantı https://groups.google.com/g/... biçiminde olmalı.');
+    try { await net.db.collection('ayarlar').doc('androidtest').set({ url, on: true, at: Date.now() }); note('Yayında. Oyunculara günde bir kez gösterilecek.'); try { localStorage.removeItem(AT_KEY); } catch {} }
+    catch { note('Kaydedilemedi: bağlantıyı ve GM yetkisini kontrol et.'); }
+  });
+  $('atest-off').addEventListener('click', async () => {
+    if (!isGM(game)) return;
+    try { await net.db.collection('ayarlar').doc('androidtest').set({ url: '', on: false, at: Date.now() }); $('atest-note').textContent = 'Duyuru kaldırıldı.'; } catch { $('atest-note').textContent = 'Kaldırılamadı.'; }
+  });
   addEventListener('keydown', e => { if (e.code === 'Escape' && !$('arena-win').hidden) { $('arena-win').hidden = true; $('arena-open').setAttribute('aria-pressed', 'false'); } });
   $('arena-open').addEventListener('click', () => { const P = $('arena-win'); P.hidden = !P.hidden; $('arena-open').setAttribute('aria-pressed', String(!P.hidden)); updateArena(true); });
   $('arena-win').addEventListener('click', e => {
@@ -26534,8 +26654,8 @@ function boot(saved) {
     const st = MAIN_QUEST[q.i], done = !st, d = st || MQ_END;
     const box = document.createElement('div'); box.id = 'mq-dlg';
     const t = st && mqTarget(st);
-    box.innerHTML = `<div class="act">Ana Görev · ${done ? 'Son' : 'Perde ' + esc(MQ_ACTS[st.act])}</div><h3>${done ? 'Bölünmüş Mühür · Son' : esc(st.name)}</h3>
-      <p><span class="who">${esc(d.who)}:</span> ${esc(d.say)}</p>${st ? `<div class="goal">Hedef: ${esc(st.info)}</div>` : ''}
+    box.innerHTML = `<div class="act">${gameText('Ana Görev')} · ${done ? gameText('Son') : (gameLanguage === 'en' ? 'Act ' : 'Perde ') + esc(MQ_ACTS[st.act])}</div><h3>${done ? 'Bölünmüş Mühür · Son' : esc(gameText(st.name))}</h3>
+      <p><span class="who">${esc(gameText(d.who))}:</span> ${esc(gameText(d.say))}</p>${st ? `<div class="goal">${gameText('Hedef')}: ${esc(gameText(st.info))}</div>` : ''}
       <div class="row">${t ? '<button type="button" data-mq-go>Oraya yürü</button>' : ''}<button type="button" data-mq-ok>${done ? 'Destan bitti' : 'Tamam'}</button></div>`;
     document.body.appendChild(box);
     box.addEventListener('click', e => {
@@ -26628,15 +26748,15 @@ function boot(saved) {
     if (!net.db) raidText = 'Ortak baskın için çevrimiçi bağlantı gerekli.';
     else if (raid?.error) raidText = 'Baskın verisi alınamadı.';
     else if (wave < 0) raidText = 'Baskın püskürtüldü.';
-    else if (raidTime >= RAID_LENGTH) raidText = `Sonraki baskın ${mmss(Math.ceil((RAID_PERIOD - raidTime) / 1000))} sonra.`;
+    else if (raidTime >= RAID_LENGTH) raidText = (gameLanguage === 'en' ? `Next raid in ${mmss(Math.ceil((RAID_PERIOD - raidTime) / 1000))}.` : `Sonraki baskın ${mmss(Math.ceil((RAID_PERIOD - raidTime) / 1000))} sonra.`);
     else if (!raid?.ready) raidText = 'Ortak can yükleniyor…';
-    else raidText = `Dalga ${wave + 1}/3 · Ortak can ${fmt(RAID_GOALS[wave] - raid.total)} · ${mmss(Math.ceil((RAID_LENGTH - raidTime) / 1000))}`;
+    else raidText = (gameLanguage === 'en' ? `Wave ${wave + 1}/3 · Shared HP ${fmt(RAID_GOALS[wave] - raid.total)} · ${mmss(Math.ceil((RAID_LENGTH - raidTime) / 1000))}` : `Dalga ${wave + 1}/3 · Ortak can ${fmt(RAID_GOALS[wave] - raid.total)} · ${mmss(Math.ceil((RAID_LENGTH - raidTime) / 1000))}`);
     const contested = bannerHold.state === 'contested';
     const claim = (game.stat.flagClaim ?? -1) >= bannerHold.cycle;
     const flagText = claim ? 'Bu tur onur alındı.' : contested ? 'Sancak çekişmeli.'
-      : bannerHold.state === 'holding' ? `Sancak savunuluyor · ${Math.min(FLAG_HOLD, Math.floor(bannerHold.seconds))}/${FLAG_HOLD} sn`
+      : bannerHold.state === 'holding' ? (gameLanguage === 'en' ? `Defending banner · ${Math.min(FLAG_HOLD, Math.floor(bannerHold.seconds))}/${FLAG_HOLD} s` : `Sancak savunuluyor · ${Math.min(FLAG_HOLD, Math.floor(bannerHold.seconds))}/${FLAG_HOLD} sn`)
       : 'Partiyle gir, rakipsiz 20 saniye tut.';
-    return { raidText, flagText };
+    return { raidText: gameText(raidText), flagText: gameText(flagText) };
   }
 
   function devTick(now) {
@@ -26662,8 +26782,8 @@ function boot(saved) {
       syncWorldBoss(game, now, net.wbOthers);
       syncCastle(game); siegePump(now); nationPrompt(); mqDialog();
       const ud = syncUniq(game, now);
-      if (game.uqNew) { game.uqNew = false; if (!game.uq.done) game.fx.push({ type: 'banner', text: `Eşsiz Boss doğdu: ${ud.name} · ${ud.region}`, color: '#ff9ad8', size: 22, t: 4 }); }
-      if (isGM(game) && (game.medal?.n || 0) < MEDALS.length) { game.medal = { day: medalDay(), n: MEDALS.length, rank: 1 }; game.fx.push({ type: 'banner', text: 'Tüm Şeref madalyaları verildi', color: '#ffe08a', size: 22, t: 3 }); }
+      if (game.uqNew) { game.uqNew = false; if (!game.uq.done) game.fx.push({ type: 'banner', text: gameLanguage === 'en' ? `Unique Boss appeared: ${gameText(ud.name)} · ${gameText(ud.region)}` : `Eşsiz Boss doğdu: ${ud.name} · ${ud.region}`, color: '#ff9ad8', size: 22, t: 4 }); }
+      if (isGM(game) && (game.medal?.n || 0) < MEDALS.length) { game.medal = { day: medalDay(), n: MEDALS.length, rank: 1 }; game.fx.push({ type: 'banner', text: gameText('Tüm Şeref madalyaları verildi'), color: '#ffe08a', size: 22, t: 3 }); }
       if (net.honorDocs) rollMedals(game, net.honorDocs);
     }
     // Herkesin görmesi gereken duyurular: dünya bossunu kesen ve Destan eşya düşüren oyuncu
@@ -26751,6 +26871,8 @@ function boot(saved) {
       net.gmPids = new Set(Array.isArray(gd?.pids) ? gd.pids.filter(isPid) : []);
       // GM hesabındaki karakter kendini listeye yazar: diğer oyuncular etiketini görür (listeye yalnız GM yazabilir)
       if (isGM(game) && !loading && !net.gmPids.has(game.pid) && !net.gmWrote) { net.gmWrote = true; net.db.collection('ayarlar').doc('gm').set({ pids: [...net.gmPids, game.pid].slice(-40) }).catch(() => { net.gmWrote = false; }); }
+      const at = snap.docs.find(x => x.id === 'androidtest')?.data();
+      net.androidTest = at && typeof at.url === 'string' && /^https:\/\/groups\.google\.com\/[\w\-./?=&%]+$/.test(at.url) && at.on !== false ? { url: at.url, at: Number(at.at) || 0 } : null;
       const dd = snap.docs.find(x => x.id === 'onurlider'), v = dd ? dd.data() : null;
       net.leadSet = v && isPid(v.pid) && isMonthKey(v.month) && typeof v.name === 'string' ? { pid: v.pid, name: cleanName(v.name) || 'Oyuncu', month: v.month, n: Number.isInteger(v.n) ? v.n : 0 } : null;
       leaderSync(true);
@@ -26987,8 +27109,8 @@ function boot(saved) {
     let detail = '<p class="hint">Satın almak için bir eşyaya dokun (bilgisayarda üstüne gelince özellikleri görünür); satın alma düğmesi burada çıkar.</p>';
     if (sel) {
       const L = sel.L, can = game.gold >= L.price;
-      const action = ro ? '' : sel.kind === 'offer' ? `<div class="row"><button type="button" class="main" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Kabul et (${fmt(L.price)} altın)</button><button type="button" data-mdecline="${L.id}">Reddet</button></div>`
-        : sel.kind === 'mine' ? `<button type="button" data-mcancel="${L.id}">Geri al</button>` : `<button type="button" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Satın al (${fmt(L.price)} altın)</button>`;
+      const action = ro ? '' : sel.kind === 'offer' ? `<div class="row"><button type="button" class="main" data-mbuy="${L.id}"${can ? '' : ' disabled'}>${gameLanguage === 'en' ? `Accept (${fmt(L.price)} gold)` : `Kabul et (${fmt(L.price)} altın)`}</button><button type="button" data-mdecline="${L.id}">Reddet</button></div>`
+        : sel.kind === 'mine' ? `<button type="button" data-mcancel="${L.id}">Geri al</button>` : `<button type="button" data-mbuy="${L.id}"${can ? '' : ' disabled'}>${gameLanguage === 'en' ? `Buy (${fmt(L.price)} gold)` : `Satın al (${fmt(L.price)} altın)`}</button>`;
       detail = listingHTML(L, action).replace('<small>Seviye', `<small>${sel.kind === 'mine' ? (L.to ? 'Takas teklifi' : 'Tezgahta') + ' · ' : sel.kind === 'offer' ? 'Takas teklifi · ' : ''}Seviye`);
     }
     // Kolay satış: çantadaki eşyalar burada; dokun, önerilen fiyatı istersen değiştir, tek tuşla tezgaha koy
@@ -27001,13 +27123,13 @@ function boot(saved) {
       ${sellable.length ? `<div class="sellgrid">${sellable.map(it => `<button type="button" data-msell="${it.id}" class="${sellSel === it.id ? 'sel' : ''}" style="--r:${RARITIES[it.rarity].color}" title="${esc(itemName(it))}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="${esc(itemName(it))}"></button>`).join('')}</div>` : '<p class="hint">Çantanda satılabilir eşya yok.</p>'}
       ${sItem ? `<div class="sellbox"><b style="color:${RARITIES[sItem.rarity].color}">${esc(itemName(sItem))}</b><small style="display:block">${bonusText(sItem)} · Seviye ${sItem.level} · önerilen ${fmt(sugg(sItem))} altın</small>
         <div class="row"><button type="button" data-mprice="0.8">−%20</button><button type="button" data-mprice="0.9">−%10</button><input type="number" min="1" max="${PRICE_MAX}" data-mpin value="${mkPrice}"><button type="button" data-mprice="1.1">+%10</button><button type="button" data-mprice="1.25">+%25</button></div>
-        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>Tezgaha koy · ${fmt(mkPrice)} altın</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
+        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>${gameLanguage === 'en' ? `List for ${fmt(mkPrice)} gold` : `Tezgaha koy · ${fmt(mkPrice)} altın`}</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
     return `${ro ? '<p><strong class="warn">Bu sayfada yazma iznin yok; pazarı yalnızca izleyebilirsin. Sayfa sahibi seni Paylaş menüsünden “Düzenleyici” olarak eklemeli.</strong></p>' : ''}
       ${pending ? `<p>${pending} alışveriş tamamlanıyor…</p>` : ''}
       ${sellHTML}
       ${sel ? `<div class="stock">${detail}</div>` : detail}
       ${offers.length ? `<p><b>Sana gelen takas teklifleri</b></p><div class="mgrid">${offers.map(L => slotHTML(L, ' · takas teklifi')).join('')}</div>` : ''}
-      <p><b>Senin tezgahın</b> (${mine.length}/${MARKET_MAX}). Geri almak için eşyaya dokun.</p>
+      <p><b>Senin tezgahın</b> ${gameLanguage === 'en' ? `(${mine.length}/${MARKET_MAX}). Select a listing to withdraw it.` : `(${mine.length}/${MARKET_MAX}). Geri almak için eşyaya dokun.`}</p>
       ${mine.length ? `<div class="mgrid">${mine.map(L => slotHTML(L, L.to ? ' · takas teklifi' : ' · tezgahta')).join('')}</div>` : ''}
       <p><b>Diğer oyuncuların tezgahları</b>${sellers.size ? '' : ': şu an satılık eşya yok.'}</p>
       ${[...sellers.values()].map(list => `<p class="stall-name">${esc(list[0].sn)} tezgahı</p><div class="mgrid">${list.map(L => slotHTML(L)).join('')}</div>`).join('')}
@@ -27025,7 +27147,7 @@ function boot(saved) {
     const h = game.members[0], show = inMarket(h) && !h.down;
     $('market').hidden = !show;
     if (!show) return;
-    $('market-gold').textContent = `Altının: ${fmt(game.gold)}`;
+    $('market-gold').textContent = `${gameLanguage === 'en' ? `Your gold: ${fmt(game.gold)}` : `Altının: ${fmt(game.gold)}`}`;
     $('market-note').textContent = net.note && performance.now() - net.noteAt < 9000 ? net.note : 'Oyuncular burada tezgah kurar. Satılınca para sana gelir.';
     const html = marketHTML();
     if (html !== marketView) { marketView = html; render($('market-body'), html); }
@@ -27274,7 +27396,7 @@ function boot(saved) {
       let cs = null;
       function showChars(a) {
         acc = accRead().accounts[a.user.toLowerCase()] || a;
-        $('ch-hello').textContent = `Hoş geldin, ${acc.user}`; sayErr('ch-err', '');
+        $('ch-hello').textContent = (gameLanguage === 'en' ? 'Welcome, ' : 'Hoş geldin, ') + acc.user; sayErr('ch-err', '');
         const slots = acc.slots.map((slot, i) => ({ slot, i, info: slotInfo(slot) }));
         const keep = cs && cs.user === acc.user ? cs.sel : -1;
         const first = slots.findIndex(x => x.info);
@@ -27415,7 +27537,7 @@ function boot(saved) {
               const g = c.createLinearGradient(0, fy - 70 * k, 0, fy); g.addColorStop(0, '#9ec4ff00'); g.addColorStop(1, `rgba(158,196,255,${0.12 + pulse * 0.1})`);
               c.fillStyle = g; c.fillRect(p.x - 18 * k, fy - 70 * k, 36 * k, 70 * k);
               c.textAlign = 'center'; c.font = `700 ${Math.max(22, 18 * k)}px system-ui, sans-serif`; c.fillStyle = on ? '#e6f0ff' : '#b8c8e6'; c.fillText('+', p.x, fy - 30 * k);
-              c.font = `600 ${Math.max(11, 6.5 * k)}px system-ui, sans-serif`; c.fillText(`Boş yuva ${i + 1}`, p.x, fy - 14 * k);
+              c.font = `600 ${Math.max(11, 6.5 * k)}px system-ui, sans-serif`; c.fillText(`${gameText('Boş yuva')} ${i + 1}`, p.x, fy - 14 * k);
             }
             // beliriş ışığı
             const flash = Math.max(0, 1 - (t - at) / 0.9);
@@ -27607,7 +27729,7 @@ function boot(saved) {
     return saver.load();
   }).then(({ game: next, restored }) => {
     swapGame(next);
-    greet(restored && { type: 'banner', text: 'Kaldığın yerden devam ediyorsun', color: '#ffe08a', size: 22, t: 3 });
+    greet(restored && { type: 'banner', text: gameText('Kaldığın yerden devam ediyorsun'), color: '#ffe08a', size: 22, t: 3 });
     setLoading(false); last = performance.now(); updatePanel(); updateSaveStatus(); nameCheck();
   }).catch(error => {
     console.error(error);
@@ -27618,4 +27740,38 @@ if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
 else FB_READY.then(() => boot({}));
 </script>
 
-</body></html>
+<script>
+for (const select of document.querySelectorAll('[data-game-language]')) {
+  select.value = gameLanguage;
+  select.addEventListener('change', () => {
+    try { localStorage.setItem('bozkir-language', select.value); }
+    catch { select.value = gameLanguage; return; }
+    location.reload();
+  });
+}
+if (gameLanguage === 'en') {
+  function translateNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const raw = node.data, key = raw.trim(), value = gameText(key);
+      if (value !== key) node.data = raw.replace(key, () => value);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches('script,style,textarea,#chat-log,#chat-to,#chat-add,[contenteditable]')) return;
+    for (const attr of ['title','placeholder','aria-label','data-tip']) {
+      if (node.hasAttribute(attr)) node.setAttribute(attr,gameText(node.getAttribute(attr)));
+    }
+    for (const child of node.childNodes) translateNode(child);
+  }
+  translateNode(document.body);
+  for (const panel of [document.body]) {
+    new MutationObserver(records => {
+      for (const record of records) {
+        const parent = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+        if (parent?.closest('#chat-log,#chat-to,#chat-add,input,textarea,[contenteditable],script,style')) continue;
+        if (record.type === 'characterData') translateNode(record.target);
+        else for (const node of record.addedNodes) translateNode(node);
+      }
+    }).observe(panel,{childList:true,subtree:true,characterData:true});
+  }
+}
+</script></body></html>
