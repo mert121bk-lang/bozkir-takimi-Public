@@ -637,7 +637,7 @@ window.FB_CONFIG = {
 })();
 
 </script>
-</head><body>
+<style>#market .stall-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#market .stall-slot{min-height:55px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:5px;border:1px solid #8b7954;background:#171717}#market .stall-slot input{width:90px;max-width:100%}#market .stall-slot img{width:30px}</style></head><body>
 <div id="intro" aria-label="Bozkır Takımı açılıyor" role="status">
 <style>
 #intro{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#0d0b1a;color:#f6e7c4;font-family:Georgia,'Times New Roman',serif;transition:opacity .9s ease,visibility .9s;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2446,7 +2446,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <section id="vendor-tray" role="region" aria-label="Eşya satış penceresi" hidden></section>
 
   <section class="sheet win win-left" id="market" aria-labelledby="market-name" hidden>
-    <div class="sheet-head"><h2 id="market-name">Pazar meydanı</h2><strong id="market-gold"></strong></div>
+    <div class="sheet-head"><h2 id="market-name">Pazar (Stall)</h2><button id="stall-close" type="button">Kapat</button><strong id="market-gold"></strong></div>
     <p id="market-note" role="status"></p>
     <div id="market-body"></div>
   </section>
@@ -2599,7 +2599,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     </section>
   </div>
 
-  <div id="menu" class="menu win win-center">
+  <div id="menu" class="menu win win-center"><button type="button" id="stall-menu" class="main">Pazar (Stall)</button>
   <div class="row">
     <button type="button" id="switch-char" class="main" title="Mevcut karakteri kaydedip karakter seçim ekranına dön">Karakter seçimine dön</button>
     <button id="reset">Baştan başla</button>
@@ -2676,7 +2676,7 @@ const inWar = (x, y) => inWarStrip(x) || y > OLD_H;
 // Savaş Diyarı'nın dışına (barışçıl topraklara) en kısa uzaklık
 const warEdge = (x, y) => { const sx = inWarStrip(x) ? Math.min(x - OLD_W, WEST_W - x) : 0, sy = y > OLD_H ? y - OLD_H : 0; return sx && sy ? Math.hypot(sx, sy) : sx || sy; };
 // Şehir merkezi güvenli bölgedir: canavar giremez, içeride savaş olmaz
-const TK = 1.35;                      // şehir büyüklüğü çarpanı
+const TK = 1.65;                      // şehir büyüklüğü çarpanı
 // Şehirler kare surludur (r: surun merkeze uzaklığı). Kaşgar batıda, Ötüken doğuda.
 const TOWN = { x: 5600 * MAPK, y: 4000 * MAPK, r: Math.round(640 * TK), key: 'kasgar', name: 'Kaşgar' };
 const TOWN2 = { x: mirrorX(TOWN.x), y: TOWN.y, r: TOWN.r, key: 'otuken', name: 'Ötüken', east: true };
@@ -9730,7 +9730,7 @@ function claimWorldBoss(g, random = Math.random) {
 const MARKET_MAX = 10, PRICE_MAX = 999999, MAIL_MAX = 20;
 // Ötüken'de pazar Tüccar'ın önündeki meydandır
 const MARKET2 = { x: TOWN2.x + 120 * TK, y: TOWN2.y + 150 * TK, r: Math.round(140 * TK) };
-const inMarket = e => dist(e, MARKET) < MARKET.r || dist(e, MARKET2) < MARKET2.r;
+const inMarket = e => inTownXY(e.x, e.y);
 const isMatLot = m => !!m && MAT_KEYS.includes(m.k) && Number.isInteger(m.n) && m.n >= 1 && m.n <= 999;
 const matLabel = m => `${m.n} ${MAT_NAMES[m.k]}`;
 function listMatBlock(g, k, n, price) {
@@ -16046,7 +16046,7 @@ function buildGroundItems() {
     add(TX, TY, R * 1.45, c => {
       box(c, TX - R - 40, TY - R - 40, 2 * R + 80, 2 * R + 80, 30, 'rgba(92,72,46,.42)');
       box(c, TX - R - 10, TY - R - 10, 2 * R + 20, 2 * R + 20, 12, east ? '#8f8a78' : '#b09468');
-      box(c, TX - R + 26, TY - R + 26, 2 * R - 52, 2 * R - 52, 10, east ? '#62784c' : '#c4a877');
+      box(c, TX - R + 26, TY - R + 26, 2 * R - 52, 2 * R - 52, 10, east ? '#78a34f' : '#e0bd79');
       if (east) softEllipse(c, [TX, TY, R - 40, R - 40], '150,170,110', 0.4, 0.6);
       else { softEllipse(c, [TX - R * 0.45, TY + R * 0.5, R * 0.5, R * 0.35], '150,150,90', 0.35, 0.5); softEllipse(c, [TX + R * 0.55, TY - R * 0.5, R * 0.4, R * 0.3], '214,186,128', 0.5, 0.5); }
     });
@@ -20950,7 +20950,7 @@ function boot(saved) {
       if (du && du.pid === o.pid) { du.foe.x = s.x; du.foe.y = s.y; }
       if (seen(s)) layers.push([s.y, () => drawPeer(o, s)]);
     }
-    if (near(MARKET)) for (const st of stallSpots()) layers.push([st.y, () => drawStall(st.x, st.y, st.name, st.color)]);
+    for (const st of stallSpots()) if (near(st)) layers.push([st.y, () => drawStall(st.x, st.y, st.name, st.color)]);
     for (const k of game.chests) if (seen(k)) {
       const ttl = k.boss ? CHEST_TTL_BOSS : CHEST_TTL, fade = k.age > ttl - 20 ? 0.45 + 0.55 * Math.abs(Math.sin(clock * 5)) : 1;
       layers.push([k.y, () => { ctx.save(); ctx.translate(k.x, k.y); const sc = k.boss ? 1.35 : 1; ctx.scale(sc, sc); drawChestArt(ctx, chestTier(k), calmMotion ? 0 : clock + k.id, fade); ctx.restore(); }]);
@@ -23829,6 +23829,8 @@ function boot(saved) {
       const zr = zerkBarRect(canvas.clientWidth);
       if (sx >= zr.x && sx <= zr.x + zr.w && sy >= zr.y && sy <= zr.y + zr.h) { activateZerk(game); updatePanel(); return; }
     }
+    const stallHit = !game.rift && stallSpots().find(st => hitDistance(st, 55) < reach + 10);
+    if(stallHit && inMarket(game.members[0])) { openStall(stallHit.pid === game.pid ? 'own' : stallHit.pid); return; }
     // Küçük haritaya tıklayınca oraya yürünür
     const mb = mmRects.find(r => sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h);
     if (mb) { mmStep(mb.d); return; }
@@ -24332,7 +24334,7 @@ function boot(saved) {
     const id = x.dataset.winClose;
     if (id === 'store') { storeOpen = false; updatePanel(); }
     else if (id.startsWith('npc-')) { npcOpen = npcPending = null; updateShop(); }
-    else if (id === 'market') dismissed.market = true;
+    else if (id === 'market') { dismissed.market = true; stallMode = ''; }
     else if (id === 'sheet') sheetOpen = false;
     else if (id === 'inv-win') invOpen = false;
     else if (id === 'menu') menuOpen = false;
@@ -24632,6 +24634,20 @@ function boot(saved) {
       }
     }
     saver.touch(); updatePanel();
+  });
+  function openStall(mode) { stallMode = mode; dismissed.market = false; menuOpen = false; marketView = ''; updatePanel(); fsLayout(); }
+  $('stall-menu').onclick = () => { if (!inMarket(game.members[0])) return marketNote('Pazar açmak için şehre git.'); openStall('own'); };
+  $('stall-close').onclick = () => { stallMode = ''; updatePanel(); fsLayout(); };
+  function draftAdd(id) { const it=game.members[0].bag.find(x=>x.id===id); if(it && !it.lock && !it.starter && !it.exp && !it.rs && stallDraft.size<MARKET_MAX) { stallDraft.set(id,Math.min(PRICE_MAX,Math.max(1,Math.round(itemValue(it)*3)))); updatePanel(); } }
+  $('market').addEventListener('dragstart',e=>{const b=e.target.closest('[data-stall-item]'); if(b)e.dataTransfer.setData('text/plain',b.dataset.stallItem);});
+  $('market').addEventListener('dragover',e=>{if(e.target.closest('[data-stall-drop]'))e.preventDefault();});
+  $('market').addEventListener('drop',e=>{if(e.target.closest('[data-stall-drop]')){e.preventDefault();draftAdd(+e.dataTransfer.getData('text/plain'));}});
+  $('market').addEventListener('input',e=>{if(e.target.id==='stall-title')stallTitle=e.target.value; if(e.target.dataset.stallPrice)stallDraft.set(+e.target.dataset.stallPrice,+e.target.value);});
+  $('market').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.stallItem)draftAdd(+b.dataset.stallItem);
+    if(b.dataset.stallRemove){stallDraft.delete(+b.dataset.stallRemove);updatePanel();}
+    if('stallOpen' in b.dataset && !stallBusy && canTrade()) { if(!stallTitle.trim())return marketNote('Pazar adı yaz.'); const h=game.members[0]; for(const [id,price] of stallDraft){const why=listBlock(game,h,h.bag.find(x=>x.id===id),price);if(why)return marketNote(why);} stallBusy=true; try{for(const [id,price] of [...stallDraft]){const it=h.bag.find(x=>x.id===id);if(it){await createListing(h,it,price,null);if(!h.bag.includes(it))stallDraft.delete(id);}}}finally{stallBusy=false;updatePanel();} }
+    if('stallStop' in b.dataset && canTrade())for(const [id,e] of Object.entries(game.escrow))if(!e.to)await closeListing(id,'cancel');
   });
   $('market').addEventListener('change', e => {
     const t = e.target;
@@ -25061,7 +25077,7 @@ function boot(saved) {
     const item = cleanItem(v.item);
     if (!item) return null;
     return { id: d.id, s: v.s, sn: cleanName(v.sn) || 'Oyuncu', to: isPid(v.to) ? v.to : null, tn: cleanName(v.tn) || '', price: int(v.price, 1, PRICE_MAX, 1),
-      st: ['open', 'sold', 'cancel'].includes(v.st) ? v.st : 'open', b: isPid(v.b) ? v.b : null, bn: cleanName(v.bn) || 'Oyuncu', got: v.got === true, at: num(v.at, 0, 1e15, 0), item, raw: v.item };
+      st: ['open', 'sold', 'cancel'].includes(v.st) ? v.st : 'open', b: isPid(v.b) ? v.b : null, bn: cleanName(v.bn) || 'Oyuncu', got: v.got === true, at: num(v.at, 0, 1e15, 0), item, raw: v.item, stallName: typeof v.stallName === 'string' ? v.stallName.slice(0,32) : '', sx: v.sx, sy: v.sy };
   };
 
 
@@ -26988,7 +27004,7 @@ function boot(saved) {
     if (!r) return;
     pickedId = null; net.writing.add(r.lid); await durable();
     try {
-      await dbDoc(r.lid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: to || null, tn: toPeer?.name || '', item: JSON.parse(JSON.stringify(r.item)), price, st: 'open', at: Date.now() });
+      await dbDoc(r.lid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: to || null, tn: toPeer?.name || '', item: JSON.parse(JSON.stringify(r.item)), ...(!to ? { stallName: stallTitle.trim().slice(0,32), sx: Math.round(game.members[0].x), sy: Math.round(game.members[0].y) } : {}), price, st: 'open', at: Date.now() });
       marketNote(to ? `Takas teklifi ${toPeer?.name || 'oyuncuya'} gönderildi` : `${itemName(r.item)} ${fmt(price)} altına tezgaha kondu`);
     } catch (e) {
       unlistItem(game, r.lid); await durable();
@@ -27019,68 +27035,42 @@ function boot(saved) {
     return `<div class="ware" style="--r:${RARITIES[L.item.rarity].color}"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="48" height="48">
       <div><b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small><small>${linesOf(L.item).map(lineHTML).join(' · ')}</small><small>Seviye ${L.item.level} · ${fmt(L.price)} altın</small></div>${button}</div>`;
   }
+  let stallMode = '', stallDraft = new Map(), stallTitle = '', stallBusy = false;
   let mSel = '', mkFilter = '', sellSel = 0, mkPrice = 0;
   const mkForm = { k: 'cevher', n: 10, p: 500 };
   const tipOf = (L, to) => `<b>${itemName(L.item)}</b><small>${bonusText(L.item)}</small>${linesOf(L.item).map(l => `<small>${lineHTML(l)}</small>`).join('')}<small>Seviye ${L.item.level} · ${fmt(L.price)} altın${L.sn ? ' · ' + esc(L.sn) : ''}${to || ''}</small>`;
   const slotHTML = (L, to) => `<button type="button" class="mslot${mSel === L.id ? ' sel' : ''}" style="--r:${RARITIES[L.item.rarity].color}" data-msel="${L.id}" data-tip="${esc(`<div style="--r:${RARITIES[L.item.rarity].color}">${tipOf(L, to)}</div>`)}" aria-label="${esc(itemName(L.item))}, ${fmt(L.price)} altın"><img src="${iconURL(L.item.type, L.item.rarity, L.item.starter, L.item.plus, lookCode(L.item))}" alt="" width="44" height="44"><i>${fmt(L.price)}</i></button>`;
   function marketHTML() {
-    if (!net.db) return '<p>Pazar için ortak veriye bağlanılamadı (çevrimdışı olabilirsin). Oyunun geri kalanı çalışır.</p>';
-    const ro = net.write === false || saveFailed;
-    const mineAll = Object.entries(game.escrow).map(([lid, e]) => ({ id: lid, item: e.item, mat: e.mat, price: e.price, to: e.to }));
-    const mine = mineAll.filter(L => L.item), myMats = mineAll.filter(L => L.mat);
-    const offers = net.open.filter(L => L.item && L.to === game.pid && L.s !== game.pid);
-    const wares = net.open.filter(L => L.item && !L.to && L.s !== game.pid);
-    const matWares = net.open.filter(L => L.mat && L.s !== game.pid && (!mkFilter || L.mat.k === mkFilter)).sort((a, b) => a.price / a.mat.n - b.price / b.mat.n);
-    const sellers = new Map(); wares.forEach(L => sellers.set(L.s, [...(sellers.get(L.s) || []), L]));
-    const pending = Object.keys(game.pending).length;
-    const all = [...offers.map(L => ({ L, kind: 'offer' })), ...mine.map(L => ({ L, kind: 'mine' })), ...wares.map(L => ({ L, kind: 'ware' }))];
-    const sel = all.find(e => e.L.id === mSel);
-    if (!sel) mSel = '';
-    let detail = '<p class="hint">Satın almak için bir eşyaya dokun (bilgisayarda üstüne gelince özellikleri görünür); satın alma düğmesi burada çıkar.</p>';
-    if (sel) {
-      const L = sel.L, can = game.gold >= L.price;
-      const action = ro ? '' : sel.kind === 'offer' ? `<div class="row"><button type="button" class="main" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Kabul et (${fmt(L.price)} altın)</button><button type="button" data-mdecline="${L.id}">Reddet</button></div>`
-        : sel.kind === 'mine' ? `<button type="button" data-mcancel="${L.id}">Geri al</button>` : `<button type="button" data-mbuy="${L.id}"${can ? '' : ' disabled'}>Satın al (${fmt(L.price)} altın)</button>`;
-      detail = listingHTML(L, action).replace('<small>Seviye', `<small>${sel.kind === 'mine' ? (L.to ? 'Takas teklifi' : 'Tezgahta') + ' · ' : sel.kind === 'offer' ? 'Takas teklifi · ' : ''}Seviye`);
+    if (!net.db) return '<p>Çevrimiçi pazar bağlantısı gerekli.</p>';
+    const h = game.members[0];
+    const mine = Object.entries(game.escrow).filter(([id,e]) => !e.to);
+    if (stallMode !== 'own') {
+      const wares = net.open.filter(L => L.s === stallMode && !L.to);
+      return wares.length ? wares.map(L => L.item ? listingHTML(L, `<button data-mbuy="${L.id}" ${game.gold < L.price ? 'disabled' : ''}>Satın al</button>`) : `<p>${matLabel(L.mat)} · ${fmt(L.price)} altın <button data-mbuy="${L.id}">Satın al</button></p>`).join('') : '<p>Bu pazarda satılık ürün kalmadı.</p>';
     }
-    // Kolay satış: çantadaki eşyalar burada; dokun, önerilen fiyatı istersen değiştir, tek tuşla tezgaha koy
-    const hm = game.members[0], sellable = hm.bag.filter(it => !it.starter && !it.exp);
-    const sItem = sellable.find(it => it.id === sellSel) || null;
-    if (!sItem) sellSel = 0;
-    const sugg = it => Math.max(1, Math.round(itemValue(it) * 3 / 10) * 10);
-    if (sItem && !mkPrice) mkPrice = sugg(sItem);
-    const sellHTML = ro ? '' : `<p><b>Eşya sat</b> · eşyaya dokun, fiyatı onayla</p>
-      ${sellable.length ? `<div class="sellgrid">${sellable.map(it => `<button type="button" data-msell="${it.id}" class="${sellSel === it.id ? 'sel' : ''}" style="--r:${RARITIES[it.rarity].color}" title="${esc(itemName(it))}"><img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="${esc(itemName(it))}"></button>`).join('')}</div>` : '<p class="hint">Çantanda satılabilir eşya yok.</p>'}
-      ${sItem ? `<div class="sellbox"><b style="color:${RARITIES[sItem.rarity].color}">${esc(itemName(sItem))}</b><small style="display:block">${bonusText(sItem)} · Seviye ${sItem.level} · önerilen ${fmt(sugg(sItem))} altın</small>
-        <div class="row"><button type="button" data-mprice="0.8">−%20</button><button type="button" data-mprice="0.9">−%10</button><input type="number" min="1" max="${PRICE_MAX}" data-mpin value="${mkPrice}"><button type="button" data-mprice="1.1">+%10</button><button type="button" data-mprice="1.25">+%25</button></div>
-        <div class="row"><button type="button" class="big main" data-msellgo${Object.keys(game.escrow).length >= MARKET_MAX ? ' disabled' : ''}>Tezgaha koy · ${fmt(mkPrice)} altın</button><button type="button" data-msell="0">Vazgeç</button></div></div>` : ''}`;
-    return `${ro ? '<p><strong class="warn">Bu sayfada yazma iznin yok; pazarı yalnızca izleyebilirsin. Sayfa sahibi seni Paylaş menüsünden “Düzenleyici” olarak eklemeli.</strong></p>' : ''}
-      ${pending ? `<p>${pending} alışveriş tamamlanıyor…</p>` : ''}
-      ${sellHTML}
-      ${sel ? `<div class="stock">${detail}</div>` : detail}
-      ${offers.length ? `<p><b>Sana gelen takas teklifleri</b></p><div class="mgrid">${offers.map(L => slotHTML(L, ' · takas teklifi')).join('')}</div>` : ''}
-      <p><b>Senin tezgahın</b> (${mine.length}/${MARKET_MAX}). Geri almak için eşyaya dokun.</p>
-      ${mine.length ? `<div class="mgrid">${mine.map(L => slotHTML(L, L.to ? ' · takas teklifi' : ' · tezgahta')).join('')}</div>` : ''}
-      <p><b>Diğer oyuncuların tezgahları</b>${sellers.size ? '' : ': şu an satılık eşya yok.'}</p>
-      ${[...sellers.values()].map(list => `<p class="stall-name">${esc(list[0].sn)} tezgahı</p><div class="mgrid">${list.map(L => slotHTML(L)).join('')}</div>`).join('')}
-      <p style="margin-top:14px"><b>Malzeme pazarı</b> · birim fiyatı en ucuz olan üstte</p>
-      <div class="mkrow"><label>Göster <select data-mkfilter><option value="">Hepsi</option>${MAT_KEYS.map(k => `<option value="${k}"${mkFilter === k ? ' selected' : ''}>${MAT_NAMES[k]}</option>`).join('')}</select></label></div>
-      ${matWares.length ? `<div class="mktable">${matWares.slice(0, 40).map(L => `<div class="mkline"><span><b>${matLabel(L.mat)}</b><small>${esc(L.sn)} · tanesi ${fmt(Math.max(1, Math.round(L.price / L.mat.n)))} altın</small></span><button type="button" data-mbuy="${L.id}"${ro || game.gold < L.price ? ' disabled' : ''}>${fmt(L.price)} altın · Al</button></div>`).join('')}</div>` : '<p class="hint">Şu an satılık malzeme yok.</p>'}
-      ${myMats.length ? `<p><b>Tezgahtaki malzemelerin</b></p><div class="mktable">${myMats.map(L => `<div class="mkline"><span><b>${matLabel(L.mat)}</b><small>${fmt(L.price)} altın</small></span><button type="button" data-mcancel="${L.id}"${ro ? ' disabled' : ''}>Geri al</button></div>`).join('')}</div>` : ''}
-      ${ro ? '' : `<p><b>Malzeme sat</b></p><div class="mkrow mksell">
+    const items = h.bag.filter(it => !it.starter && !it.exp && !it.lock && !it.rs);
+    const icon = it => `<img width="40" height="40" src="${iconURL(it.type,it.rarity,it.starter,it.plus,lookCode(it))}" alt="">`;
+    return `<label>Pazar adı <input id="stall-title" maxlength="32" value="${esc(stallTitle)}" placeholder="Pazarının ismi"></label>
+      <p>Eşyaları aşağıdaki yuvalara sürükle veya dokun. Fiyatı yaz.</p><div class="stall-grid">${Array.from({length:MARKET_MAX},(_,i)=>{const entry=[...stallDraft][i], it=entry && items.find(x=>x.id===entry[0]); return `<div class="stall-slot" data-stall-drop>${it ? `${icon(it)}<b>${esc(itemName(it))}</b><input type="number" min="1" max="${PRICE_MAX}" data-stall-price="${it.id}" value="${entry[1]}"><button data-stall-remove="${it.id}">×</button>` : 'Boş yuva'}</div>`}).join('')}</div>
+      <button data-stall-open ${stallBusy || !stallDraft.size || mine.length ? 'disabled' : ''}>${stallBusy ? 'Bekle…' : 'Pazarı Aç'}</button>
+      <p><b>Envanter</b></p><div class="sellgrid">${items.filter(it=>!stallDraft.has(it.id)).map(it=>`<button draggable="true" data-stall-item="${it.id}" title="${esc(itemName(it))}">${icon(it)}</button>`).join('')}</div>
+      ${mine.length ? '<p><b>Açık pazarın</b></p>'+mine.map(([id,e])=>`<p>${e.item ? esc(itemName(e.item)) : matLabel(e.mat)} · ${fmt(e.price)} altın <button data-mcancel="${id}">Geri al</button></p>`).join('')+'<button data-stall-stop>Pazarı Kapat</button>' : ''}
+      ${!canTrade() ? '' : `<p><b>Malzeme sat</b></p><div class="mkrow mksell">
         <select data-mk="k">${MAT_KEYS.map(k => `<option value="${k}"${mkForm.k === k ? ' selected' : ''}>${MAT_NAMES[k]} (${game.mats[k] || 0})</option>`).join('')}</select>
         <label>Adet <input data-mk="n" type="number" min="1" max="999" value="${mkForm.n}"></label>
         <label>Toplam fiyat <input data-mk="p" type="number" min="1" max="${PRICE_MAX}" value="${mkForm.p}"></label>
-        <button type="button" data-mklist>Tezgaha koy</button></div>`}`;
+        <button type="button" data-mklist>Tezgaha koy</button></div>`}
+      ${net.open.filter(L=>L.to===game.pid && L.item).map(L=>listingHTML(L,`<button data-mbuy="${L.id}">Kabul et</button><button data-mdecline="${L.id}">Reddet</button>`)).join('')}`;
   }
   function updateMarket() {
-    const h = game.members[0], show = inMarket(h) && !h.down;
+    const h = game.members[0], show = !!stallMode && inMarket(h) && !h.down;
+    if (!inMarket(h)) stallMode = '';
     $('market').hidden = !show;
     if (!show) return;
     $('market-gold').textContent = `Altının: ${fmt(game.gold)}`;
     $('market-note').textContent = net.note && performance.now() - net.noteAt < 9000 ? net.note : 'Oyuncular burada tezgah kurar. Satılınca para sana gelir.';
     const html = marketHTML();
-    if (html !== marketView) { marketView = html; render($('market-body'), html); }
+    if (html !== marketView && !$('market-body').contains(document.activeElement) || html !== marketView && !document.activeElement?.matches('input')) { marketView = html; render($('market-body'), html); }
   }
 
   // Diğer oyuncular: konumları yumuşakça izlenir
@@ -27160,10 +27150,8 @@ function boot(saved) {
     label(name, x, y - 52, '#fff3cf', 12);
   }
   function stallSpots() {
-    const names = [], seenS = new Set();
-    if (Object.keys(game.escrow).length) { names.push([game.heroName || 'Sen', true]); seenS.add(game.pid); }
-    for (const L of net.open) if (!L.to && !seenS.has(L.s) && names.length < 8) { seenS.add(L.s); names.push([L.sn, false]); }
-    return names.map(([name, me], i) => { const a = -Math.PI * 0.85 + i / 8 * TAU; return { x: MARKET.x + Math.cos(a) * 120, y: MARKET.y + Math.sin(a) * 80, name, color: me ? '#f2b441' : STALL_COLORS[i % 8] }; });
+    const seen = new Set(), out=[];
+    for(const L of [...net.mine.filter(L=>L.st==='open'),...net.open]) { if(L.to || seen.has(L.s))continue; seen.add(L.s); const i=out.length,a=i*2.39996; const x=Number.isFinite(L.sx)&&inTownXY(L.sx,L.sy)?L.sx:MARKET.x+Math.cos(a)*120; const y=Number.isFinite(L.sy)&&inTownXY(L.sx,L.sy)?L.sy:MARKET.y+Math.sin(a)*80; out.push({x,y,pid:L.s,name:L.stallName||L.sn,color:STALL_COLORS[i%8]}); } return out;
   }
 
   // ---- Kayıt: yükleme, otomatik kayıt, sekmeye geri dönüş ----
@@ -27670,4 +27658,24 @@ if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
 else FB_READY.then(() => boot({}));
 </script>
 
+<script id="bt-language-v1">
+(()=>{'use strict';
+const codes=['tr','en','de','ru','ar','es','pt'];
+const dict={"Giriş yap": ["Sign in", "Anmelden", "Войти", "تسجيل الدخول", "Iniciar sesión", "Entrar"], "Giriş": ["Login", "Anmeldung", "Вход", "دخول", "Acceso", "Entrar"], "Hesap oluştur": ["Create account", "Konto erstellen", "Создать аккаунт", "إنشاء حساب", "Crear cuenta", "Criar conta"], "Kayıt ol": ["Register", "Registrieren", "Регистрация", "التسجيل", "Registrarse", "Cadastrar"], "E-posta": ["Email", "E-Mail", "Эл. почта", "البريد الإلكتروني", "Correo electrónico", "E-mail"], "Şifre": ["Password", "Passwort", "Пароль", "كلمة المرور", "Contraseña", "Senha"], "Kullanıcı adı": ["Username", "Benutzername", "Имя пользователя", "اسم المستخدم", "Usuario", "Nome de usuário"], "Karakter Seç": ["Select character", "Charakter wählen", "Выбор персонажа", "اختر الشخصية", "Elegir personaje", "Selecionar personagem"], "Ayarlar": ["Settings", "Einstellungen", "Настройки", "الإعدادات", "Ajustes", "Configurações"], "Menü": ["Menu", "Menü", "Меню", "القائمة", "Menú", "Menu"], "Envanter": ["Inventory", "Inventar", "Инвентарь", "المخزون", "Inventario", "Inventário"], "Karakter": ["Character", "Charakter", "Персонаж", "الشخصية", "Personaje", "Personagem"], "Görevler": ["Quests", "Aufgaben", "Задания", "المهام", "Misiones", "Missões"], "Yetenekler": ["Skills", "Fähigkeiten", "Навыки", "المهارات", "Habilidades", "Habilidades"], "Lonca": ["Guild", "Gilde", "Гильдия", "النقابة", "Gremio", "Guilda"], "Takas": ["Trade", "Handel", "Обмен", "تبادل", "Intercambio", "Troca"], "Pazar": ["Market", "Markt", "Рынок", "السوق", "Mercado", "Mercado"], "Depo": ["Storage", "Lager", "Склад", "المستودع", "Almacén", "Armazém"], "Mağaza": ["Shop", "Laden", "Магазин", "المتجر", "Tienda", "Loja"], "Demirci": ["Blacksmith", "Schmied", "Кузнец", "الحداد", "Herrero", "Ferreiro"], "Kervan": ["Caravan", "Karawane", "Караван", "القافلة", "Caravana", "Caravana"], "Takvim": ["Calendar", "Kalender", "Календарь", "التقويم", "Calendario", "Calendário"], "Onur": ["Honor", "Ehre", "Честь", "الشرف", "Honor", "Honra"], "Kapat": ["Close", "Schließen", "Закрыть", "إغلاق", "Cerrar", "Fechar"], "Geri dön": ["Go back", "Zurück", "Назад", "رجوع", "Volver", "Voltar"], "Devam et": ["Continue", "Weiter", "Продолжить", "متابعة", "Continuar", "Continuar"], "Çıkış yap": ["Sign out", "Abmelden", "Выйти", "تسجيل الخروج", "Cerrar sesión", "Sair"], "Satın al": ["Buy", "Kaufen", "Купить", "شراء", "Comprar", "Comprar"], "Sat": ["Sell", "Verkaufen", "Продать", "بيع", "Vender", "Vender"], "İptal": ["Cancel", "Abbrechen", "Отмена", "إلغاء", "Cancelar", "Cancelar"], "Onayla": ["Confirm", "Bestätigen", "Подтвердить", "تأكيد", "Confirmar", "Confirmar"], "Savaş": ["Combat", "Kampf", "Бой", "القتال", "Combate", "Combate"], "Yolculuk": ["Travel", "Reise", "Путешествие", "السفر", "Viaje", "Viagem"], "Kısayollar": ["Shortcuts", "Kurzbefehle", "Горячие клавиши", "الاختصارات", "Atajos", "Atalhos"], "Şehre dön": ["Return to town", "Zur Stadt", "В город", "العودة للمدينة", "Volver a la ciudad", "Voltar à cidade"], "Yakındakine saldır": ["Attack nearby", "Nahziel angreifen", "Атаковать рядом", "هاجم القريب", "Atacar cercano", "Atacar próximo"], "Saldırıyı bırak": ["Stop attacking", "Angriff stoppen", "Прекратить атаку", "إيقاف الهجوم", "Detener ataque", "Parar ataque"], "Yakınlaştırma": ["Zoom", "Zoom", "Масштаб", "التكبير", "Zoom", "Zoom"], "Gizlilik": ["Privacy", "Datenschutz", "Конфиденциальность", "الخصوصية", "Privacidad", "Privacidade"], "Kullanım Şartları": ["Terms of use", "Nutzungsbedingungen", "Условия использования", "شروط الاستخدام", "Términos de uso", "Termos de uso"], "veya e-postayla": ["or by email", "oder per E-Mail", "или по почте", "أو بالبريد الإلكتروني", "o por correo", "ou por e-mail"], "Beni bu tarayıcıda hatırla": ["Remember me on this browser", "Auf diesem Browser merken", "Запомнить меня", "تذكرني على هذا المتصفح", "Recordarme en este navegador", "Lembrar neste navegador"], "Hesabın yok mu? Hesap oluştur": ["No account? Create one", "Kein Konto? Registrieren", "Нет аккаунта? Создать", "ليس لديك حساب؟ أنشئ حسابًا", "¿Sin cuenta? Créala", "Sem conta? Crie uma"], "Zaten hesabım var": ["I already have an account", "Ich habe bereits ein Konto", "У меня уже есть аккаунт", "لدي حساب بالفعل", "Ya tengo cuenta", "Já tenho conta"], "E-postanı doğrula": ["Verify your email", "E-Mail bestätigen", "Подтвердите почту", "تحقق من بريدك", "Verifica tu correo", "Verifique seu e-mail"], "Kullanıcı adını seç": ["Choose username", "Benutzernamen wählen", "Выберите имя", "اختر اسم المستخدم", "Elige usuario", "Escolha o usuário"], "Şifre (tekrar)": ["Repeat password", "Passwort wiederholen", "Повторите пароль", "كرر كلمة المرور", "Repite contraseña", "Repita a senha"], "Şifre (en az 6 karakter)": ["Password (at least 6 characters)", "Passwort (mindestens 6 Zeichen)", "Пароль (минимум 6 символов)", "كلمة المرور (6 أحرف على الأقل)", "Contraseña (mínimo 6 caracteres)", "Senha (mínimo 6 caracteres)"], "Google ile giriş yap": ["Sign in with Google", "Mit Google anmelden", "Войти через Google", "الدخول عبر Google", "Entrar con Google", "Entrar com Google"], "Kayıt yükleniyor…": ["Loading save…", "Spielstand wird geladen…", "Загрузка сохранения…", "جارٍ تحميل الحفظ…", "Cargando partida…", "Carregando jogo…"], "İnternet problemi": ["Connection problem", "Verbindungsproblem", "Проблема подключения", "مشكلة الاتصال", "Problema de conexión", "Problema de conexão"], "Kopyala": ["Copy", "Kopieren", "Копировать", "نسخ", "Copiar", "Copiar"], "Dil": ["Language", "Sprache", "Язык", "اللغة", "Idioma", "Idioma"]};
+let lang='tr';try{const v=localStorage.getItem('bt-ui-language-v1');if(codes.includes(v))lang=v;}catch(e){}
+const originals=new WeakMap();const attrs=new WeakMap();
+const selector='button,label,h1,h2,h3,h4,b,strong,small,span,p,a,option,th,legend';
+function translate(s){const k=s.trim();const v=dict[k];return lang==='tr'||!v?s:s.replace(k,v[codes.indexOf(lang)-1]);}
+function scan(root){if(root.nodeType!==1)return;if(root.closest('#bt-lang-auth,#bt-lang-settings,#chat,#chat-mini,script,style,textarea,[contenteditable],canvas'))return;
+const nodes=root.matches(selector)?[root,...root.querySelectorAll(selector)]:root.querySelectorAll(selector);
+for(const el of nodes){if(el.closest('#bt-lang-auth,#bt-lang-settings,#chat,#chat-mini,script,style,textarea,[contenteditable],canvas'))continue;
+for(const n of el.childNodes){if(n.nodeType!==3)continue;let r=originals.get(n);if(!r||n.data!==r.last)r={source:n.data,last:n.data};const next=translate(r.source);r.last=next;originals.set(n,r);if(n.data!==next)n.data=next;}
+for(const a of ['title','aria-label','placeholder']){if(!el.hasAttribute(a))continue;let m=attrs.get(el)||{};let r=m[a];const now=el.getAttribute(a);if(!r||now!==r.last)r={source:now,last:now};const next=translate(r.source);r.last=next;m[a]=r;attrs.set(el,m);if(now!==next)el.setAttribute(a,next);}
+}}
+function apply(){document.documentElement.lang=lang;for(const el of document.querySelectorAll('#auth-screen,#set-panel'))el.dir=lang==='ar'?'rtl':'ltr';for(const el of document.querySelectorAll('.bt-language-select'))el.value=lang;scan(document.body);}
+function mount(parent,id){if(!parent)return;const box=document.createElement('div');box.id=id;box.style.cssText='display:flex;gap:6px;align-items:center;justify-content:center;padding:6px;';const sel=document.createElement('select');sel.className='bt-language-select';sel.setAttribute('aria-label','Language / Dil');sel.style.cssText='max-width:100%;background:#1b2233;color:#fff;border:1px solid #9fd4ff;border-radius:6px;padding:6px';['Türkçe','English','Deutsch','Русский','العربية','Español','Português'].forEach((name,i)=>{const o=document.createElement('option');o.value=codes[i];o.textContent=name;sel.append(o);});sel.value=lang;sel.addEventListener('change',()=>{lang=sel.value;try{localStorage.setItem('bt-ui-language-v1',lang)}catch(e){}apply();});box.append('🌐 ',sel);parent.prepend(box);}
+const auth=document.getElementById('auth-screen');mount(auth,'bt-lang-auth');const a=document.getElementById('bt-lang-auth');if(a)a.style.cssText+='position:absolute;top:8px;right:8px;z-index:10;';mount(document.getElementById('set-panel'),'bt-lang-settings');apply();
+const pending=new Set();let scheduled=false;new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'){if(r.target.parentElement)pending.add(r.target.parentElement);}else for(const n of r.addedNodes){if(n.nodeType===1)pending.add(n);else if(n.nodeType===3&&n.parentElement)pending.add(n.parentElement);}}if(!scheduled&&pending.size){scheduled=true;requestAnimationFrame(()=>{scheduled=false;const batch=[...pending];pending.clear();if(lang!=='tr')for(const el of batch)if(el.isConnected)scan(el);});}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+</script>
 </body></html>
