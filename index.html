@@ -183,6 +183,9 @@ html.radial.touch #joy{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
 #chat-mini b{color:#ffd58a;font-weight:700}
 #chat-mini .cm-head{font-size:10.5px;color:#c9b38a;margin-bottom:1px}
 #chat-mini .cm-sys{color:#a99f90;font-style:italic}
+#chat-mini.cm-idle{height:auto!important;width:auto!important;max-width:200px;padding:4px 10px;border-radius:999px;opacity:.6;background:rgba(10,9,14,.45)}
+#chat-mini.cm-idle > div:not(.cm-head){display:none}
+#chat-mini.cm-idle .cm-head{margin:0;font-size:11px}
 html.touch.frame-left #hud{max-height:calc(var(--ui-top,100dvh) - var(--frame-bottom,64px) - 18px)!important}
 @media (orientation:portrait){
   html.touch.frame-left #hud#hud{width:min(270px,64vw)!important}
@@ -197,7 +200,9 @@ html.touch.frame-left #hud-tog b:empty{display:none}
 html.touch.frame-left #hud-tog i{font-style:normal;color:#d9b87d}
 html.touch.frame-left #chat.chat,html.fs.touch.frame-left #chat.chat{left:calc(max(8px,env(safe-area-inset-left,0px)) + 100px)!important;top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
 html.touch.frame-left #first-guide{left:calc(max(6px,env(safe-area-inset-left,0px)) + 222px)!important;right:auto!important;transform:none!important;width:min(300px,calc(100vw - 222px - 200px))!important}
-html.touch.frame-left.hud-min #hud > #boss,html.touch.frame-left.hud-min #hud > #ev-line,html.touch.frame-left.hud-min #hud > .dev-row{display:none!important}
+html.touch.frame-left.hud-min #hud > #ev-line,html.touch.frame-left.hud-min #hud > .dev-row{display:none!important}
+html.touch.frame-left.hud-min #hud > #boss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important;padding:4px 8px!important;opacity:.92}
+@media (orientation:portrait){html.touch.frame-left.hud-min #hud > #boss{white-space:normal}}
 @media (orientation:portrait){html.touch.frame-left.hud-min #hud > #boss:not([hidden]){display:block!important}html.touch.frame-left #hud{flex-direction:column}html.touch.frame-left #hud > #boss{order:-1}}
 
 #nation-pick{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,6,12,.72);padding:16px}
@@ -19748,8 +19753,8 @@ function boot(saved) {
     let sx0, sy0, chat;
     if (land) {
       sx0 = 118; sy0 = h - 56;
-      const cw = Math.max(160, left - 8 - sx0);
-      chat = { x: sx0, y: sy0 - 8 - 64, w: cw, h: 64 };
+      const cx0 = sx0 + 34, cw = Math.max(150, Math.min(250, left - 8 - cx0));   // dar ve joystick halkasından uzak
+      chat = { x: cx0, y: sy0 - 8 - 50, w: cw, h: 50 };
     } else {
       // dikey: menü simgeleri sağ kenarda dikey sütun (haritanın altında), Oto/Zerk/Kaçış joystick'in üstünde,
       // küçük sohbet onların üstünde (simge sütununa değmez)
@@ -19935,7 +19940,7 @@ function boot(saved) {
     const ta = $('touch-acts'), dg = $('dodge-btn'), cm = $('chat-mini');
     const at = (el, x, y) => { if (!el) return; el.style.left = Math.round(r.left + x) + 'px'; el.style.top = Math.round(r.top + y) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
     at(ta, T.acts[0].x, T.acts[0].y); at(dg, T.acts[2].x, T.acts[2].y);
-    if (cm) { at(cm, T.chat.x, T.chat.y); cm.style.width = Math.round(T.chat.w) + 'px'; cm.style.height = Math.round(T.chat.h) + 'px'; }
+    if (cm) { at(cm, T.chat.x, T.chat.y); cm.style.top = 'auto'; cm.style.bottom = Math.round(innerHeight - (r.top + T.chat.y + T.chat.h)) + 'px'; cm.style.width = Math.round(T.chat.w) + 'px'; cm.style.height = Math.round(T.chat.h) + 'px'; }   // alttan hizalı: küçülünce düğmelerin üstünde kalır
     document.documentElement.style.setProperty('--ui-top', Math.round(r.top + T.chat.y) + 'px');
   }
   function drawSkillBar(w, h) {
@@ -20330,7 +20335,7 @@ function boot(saved) {
       });
       if (list.length && !side) hudFrameBottom = top0 + Math.ceil(list.length / perRow) * rowH - 2;
     }
-    { const fl = frameLeftTouch() && w <= 760, fb = Math.round(hudFrameBottom), R = document.documentElement;
+    { const fl = frameLeftTouch() && (w <= 760 || innerHeight <= 520), fb = Math.round(hudFrameBottom), R = document.documentElement;
       if (R.classList.contains('frame-left') !== fl) R.classList.toggle('frame-left', fl);
       if (fb !== hudFrameBottomPx) { hudFrameBottomPx = fb; R.style.setProperty('--frame-bottom', fb + 'px'); } }
     { // etkin güçlendirme simgesinin bilgisi: fareyle üstüne gelince ya da dokununca
@@ -22987,7 +22992,7 @@ function boot(saved) {
   // Görev sekmesi: telefonda görev / olay / dev yazılarını gizler-gösterir. Yatayda hepsini, dikeyde ana görev kalır,
   // olay ve dev yazıları gizlenir. Tercih yön başına hatırlanır (dikeyde ilk açılışta kapalı).
   { const R = document.documentElement, port = () => innerHeight > innerWidth, keyOf = () => port() ? 'bozkir-hud-min-p' : 'bozkir-hud-min';
-    const getMin = () => { try { const v = localStorage.getItem(keyOf()); return v === null ? port() : v === '1'; } catch { return port(); } };
+    const getMin = () => { try { const v = localStorage.getItem(keyOf()); return v === null ? true : v === '1'; } catch { return true; } };   // ilk açılışta kapalı: ekran temiz
     let min = getMin(), lastPort = port();
     const paint = () => { R.classList.toggle('hud-min', min); $('hud-tog').setAttribute('aria-expanded', String(!min)); $('hud-tog').querySelector('i').textContent = min ? '▾' : '▴'; };
     paint();
@@ -25092,14 +25097,19 @@ function boot(saved) {
   const chatMini = document.createElement('button'); chatMini.type = 'button'; chatMini.id = 'chat-mini'; chatMini.hidden = true;
   chatMini.setAttribute('aria-label', 'Sohbeti aç'); document.body.append(chatMini);
   chatMini.addEventListener('click', () => { if ($('chat-box').hidden) $('chat-fab').click(); setTimeout(() => chatInput.focus(), 50); });
-  let chatMiniSig = '';
+  let chatMiniSig = '', chatMiniMsg = null, chatMiniAt = 0;
   setInterval(() => {
     const busy = !$('arena-win').hidden || invOpen || sheetOpen || storeOpen || !$('market').hidden || !$('adv-panel').hidden;
     const show = document.documentElement.classList.contains('radial') && !loading && !naming && $('chat-box').hidden && !busy;
     if (chatMini.hidden === show) chatMini.hidden = !show;
     if (!show) return;
-    const pmN = [...chat.unread.values()].reduce((a, b) => a + b, 0), last = chat.all.slice(-3);
+    const pmN = [...chat.unread.values()].reduce((a, b) => a + b, 0), last = chat.all.slice(-2);
     const sig = last.map(m => m.name + m.text).join('|') + pmN + net.peers.length;
+    // 10 sn yeni mesaj yoksa küçük, yarı saydam bir düğmeye döner; mesaj gelince yeniden açılır
+    const msgSig = last.map(m => m.name + m.text).join('|') + pmN;
+    if (msgSig !== chatMiniMsg) { chatMiniMsg = msgSig; chatMiniAt = Date.now(); }
+    const idle = Date.now() - chatMiniAt > 10000 || !last.length;
+    if (chatMini.classList.contains('cm-idle') !== idle) chatMini.classList.toggle('cm-idle', idle);
     if (sig === chatMiniSig) return; chatMiniSig = sig;
     chatMini.textContent = '';
     const head = document.createElement('div'); head.className = 'cm-head';
