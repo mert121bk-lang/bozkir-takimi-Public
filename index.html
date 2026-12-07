@@ -597,6 +597,29 @@ window.FB_CONFIG = {
         return v;
       }),
       set: v => d.set({ ...v, _u: u.uid }),
+      setStall: async v => {
+        const lock = fs.collection('stallAccount').doc(u.uid);
+        const initial = await lock.get({source:'server'});
+        for (const id of initial.data()?.ids || []) {
+          await fs.runTransaction(async tx => {
+            const current = await tx.get(lock);
+            const old = current.data();
+            if (!old?.ids.includes(id)) return;
+            const row = await tx.get(fs.collection('pazar').doc(id));
+            if (!row.exists || row.data().st !== 'open') {
+              tx.set(lock, {pid:old.pid, ids:old.ids.filter(x=>x!==id), last:id});
+            }
+          });
+        }
+        return fs.runTransaction(async tx => {
+          const snap = await tx.get(lock), old = snap.data();
+          const ids = old?.ids || [];
+          if (ids.length && old.pid !== v.s) throw new Error('stall-account-active');
+          if (ids.length >= 10) throw new Error('stall-account-full');
+          tx.set(lock, {pid:v.s, ids:[...ids,d.id], last:d.id});
+          tx.set(d, {...v,_u:u.uid});
+        });
+      },
       saveRaidDamage: v => fs.runTransaction(async tx => {
         const current = await tx.get(d);
         if ((current.data()?.dmg || 0) < v.dmg) tx.set(d, { ...v, _u: u.uid });
@@ -26985,6 +27008,11 @@ function boot(saved) {
     } catch { marketNote('Bağlantı sorunu; işlem yapılamadı.'); }
     net.busy.delete(lid); updatePanel();
   }
+  function stallAccountError(e) {
+    const messages = {tr:'Hesabında başka bir karakterin aktif pazarı var. Önce onu kapat.',en:'Another character on your account has an active stall. Close it first.',de:'Ein anderer Charakter deines Kontos hat einen aktiven Stand. Schließe ihn zuerst.',ru:'У другого персонажа вашего аккаунта открыт прилавок. Сначала закройте его.',ar:'لشخصية أخرى في حسابك متجر مفتوح. أغلقه أولاً.',es:'Otro personaje de tu cuenta tiene un puesto activo. Ciérralo primero.',pt:'Outro personagem da sua conta tem uma banca ativa. Feche-a primeiro.'};
+    let lang='tr'; try {lang=localStorage.getItem('bt-ui-language-v1')||'tr';}catch{}
+    return e?.message==='stall-account-active' ? (messages[lang]||messages.tr) : e?.message==='stall-account-full' ? 'Stall: 10 / 10' : null;
+  }
   async function createMatListing(k, n, price) {
     const block = listMatBlock(game, k, n, price);
     if (block) { marketNote(block); return; }
@@ -26992,12 +27020,12 @@ function boot(saved) {
     if (!r) return;
     net.writing.add(r.lid); await durable();
     try {
-      await dbDoc(r.lid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: null, tn: '', mat: r.mat, price, st: 'open', at: Date.now() });
+      await dbDoc(r.lid).setStall({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: null, tn: '', mat: r.mat, price, st: 'open', at: Date.now() });
       marketNote(`${matLabel(r.mat)} ${fmt(price)} altına tezgaha kondu`);
     } catch (e) {
       unlistItem(game, r.lid); await durable();
       if (e?.code === 'invalid_argument' || e?.code === 'not_granted') net.write = false;
-      marketNote('Tezgaha konamadı; malzeme geri döndü.');
+      marketNote(stallAccountError(e) || 'Tezgaha konamadı; malzeme geri döndü.');
     }
     net.writing.delete(r.lid); updatePanel();
   }
@@ -27007,12 +27035,12 @@ function boot(saved) {
     if (!r) return;
     pickedId = null; net.writing.add(r.lid); await durable();
     try {
-      await dbDoc(r.lid).set({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: to || null, tn: toPeer?.name || '', item: JSON.parse(JSON.stringify(r.item)), ...(!to ? { stallName: stallTitle.trim().slice(0,32), sx: Math.round(game.members[0].x), sy: Math.round(game.members[0].y) } : {}), price, st: 'open', at: Date.now() });
+      await dbDoc(r.lid)[to ? 'set' : 'setStall']({ v: 1, s: game.pid, sn: game.heroName || 'Oyuncu', to: to || null, tn: toPeer?.name || '', item: JSON.parse(JSON.stringify(r.item)), ...(!to ? { stallName: stallTitle.trim().slice(0,32), sx: Math.round(game.members[0].x), sy: Math.round(game.members[0].y) } : {}), price, st: 'open', at: Date.now() });
       marketNote(to ? `Takas teklifi ${toPeer?.name || 'oyuncuya'} gönderildi` : `${itemName(r.item)} ${fmt(price)} altına tezgaha kondu`);
     } catch (e) {
       unlistItem(game, r.lid); await durable();
       if (e?.code === 'invalid_argument' || e?.code === 'not_granted') net.write = false;
-      marketNote('Tezgaha konamadı; eşya çantana döndü.');
+      marketNote(stallAccountError(e) || 'Tezgaha konamadı; eşya çantana döndü.');
     }
     setTimeout(() => net.writing.delete(r.lid), 6000);
     updatePanel();
