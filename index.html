@@ -588,6 +588,14 @@ window.FB_CONFIG = {
     const wrapDoc = (d, col) => ({
       id: d.id,
       get: () => d.get(), delete: () => d.delete(), update: v => d.update(v),
+      getServer: () => d.get({ source: 'server' }),
+      purchaseListing: ({ pid, name, price }) => fs.runTransaction(async tx => {
+        const snap = await tx.get(d), v = snap.exists ? snap.data() : null;
+        if (!v || v.st !== 'open' || v.s === pid || (v.to && v.to !== pid) || v.price !== price) throw new Error('gone');
+        if (v._u === u.uid) throw new Error('same-account');
+        tx.update(d, { st: 'sold', b: pid, bn: name, sat: Date.now() });
+        return v;
+      }),
       set: v => d.set({ ...v, _u: u.uid }),
       saveRaidDamage: v => fs.runTransaction(async tx => {
         const current = await tx.get(d);
@@ -26923,7 +26931,7 @@ function boot(saved) {
     for (const lid of Object.keys(game.pending)) {
       if (net.busy.has(lid)) continue;
       try {
-        const snap = await dbDoc(lid).get(), v = snap.exists ? snap.data() : null;
+        const snap = await dbDoc(lid).getServer(), v = snap.exists ? snap.data() : null;
         if (!game.pending[lid]) continue;
         if (v && v.st === 'sold' && v.b === game.pid) finishBuy(lid, v);
         else { refundPurchase(game, lid); durable(); }
@@ -26937,22 +26945,17 @@ function boot(saved) {
     if (!holdPurchase(game, L.id, L.price)) return;
     net.busy.add(L.id); await durable();
     const ref = dbDoc(L.id);
-    let written = false;
     try {
-      const lease = await ref.acquire({ holder: game.pid, ttlMs: 8000 });
-      if (!lease.acquired) throw new Error('busy');
-      const snap = await ref.get(), v = snap.exists ? snap.data() : null;
-      if (!v || v.st !== 'open' || v.s === game.pid || (v.to && v.to !== game.pid) || v.price !== L.price) throw new Error('gone');
-      written = true;
-      await ref.update({ st: 'sold', b: game.pid, bn: game.heroName || 'Oyuncu', sat: Date.now() });
+      const v = await ref.purchaseListing({ pid: game.pid, name: game.heroName || 'Oyuncu', price: L.price });
       finishBuy(L.id, v);
     } catch (e) {
-      if (!written) {
-        refundPurchase(game, L.id); durable();
-        marketNote(e?.message === 'busy' ? 'Başka biri şu an bu ilanı alıyor; az sonra yine dene.' : e?.message === 'gone' ? 'Bu ilan artık yok ya da satıldı. Paran iade edildi.' : 'Bağlantı sorunu; paran iade edildi.');
+      console.error('[Stall purchase]', e?.code || '', e?.message || e);
+      const reason = e?.message;
+      if (reason === 'same-account' || reason === 'gone' || e?.code === 'permission-denied') {
+        refundPurchase(game, L.id); await durable();
+        marketNote(reason === 'same-account' ? 'Aynı hesaba ait karakterler birbirinden satın alamaz.' : reason === 'gone' ? 'İlan artık satışta değil. Paran iade edildi.' : 'Firebase satış izni reddedildi. Paran iade edildi.');
       } else {
-        // Yazılıp yazılmadığı belli değil: biraz sonra ilana bakılıp ya eşya alınır ya para iade edilir
-        marketNote('Bağlantı sorunu; işlem birazdan kontrol edilecek.');
+        marketNote('Satış doğrulanamadı; işlem kontrol edilecek.');
         setTimeout(() => { net.busy.delete(L.id); reconcilePending(); }, 4000);
         return;
       }
