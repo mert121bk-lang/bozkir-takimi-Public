@@ -7061,7 +7061,8 @@ function damageMob(g, member, mob, raw, color = '#fff', size = 14) {
   // Hasar sayısı: vuruş canavarın canına oranla büyür; kritik ve çok güçlü vuruşlar daha uzun ve belirgin kalır
   const ratio = Math.min(1, dmg / Math.max(1, mob.stats?.hp || mob.hp + dmg)), power = Math.min(14, Math.round(Math.sqrt(ratio) * 18));
   const txt = dmg >= 1e6 ? (dmg / 1e6).toFixed(1).replace('.', ',') + ' Mn' : dmg >= 1e4 ? (dmg / 1e3).toFixed(1).replace('.', ',') + ' B' : String(dmg);
-  g.fx.push({ type: 'text', x: mob.x + ((dmg % 7) - 3) * 2.4, y: mob.y - 24, text: crit ? txt + '!' : txt, color: crit ? '#ffcf3d' : power >= 8 ? '#ffe9a8' : color, size: (crit ? size + 6 : size) + power, t: crit ? 1.15 : power >= 8 ? 1.0 : 0.7, pow: crit ? 2 : power >= 8 ? 1 : 0 });
+  g.dmgSide = -(g.dmgSide || 1);   // ardışık sayılar sağa-sola sıçrar, üst üste binmez
+  g.fx.push({ type: 'text', dmg: true, crit, side: g.dmgSide, seed: nextSeed(g), x: mob.x + ((dmg % 7) - 3) * 2.4, y: mob.y - (mob.boss ? 40 : 28), text: crit ? txt + '!' : txt, color: crit ? '#ffcf3d' : power >= 8 ? '#ffe9a8' : color, size: (crit ? size + 6 : size) + power, t: crit ? 1.25 : power >= 8 ? 1.05 : 0.9, pow: crit ? 2 : power >= 8 ? 1 : 0 });
   if (mob.hp <= 0 && !mob.raid) kill(g, mob);
 }
 
@@ -8356,7 +8357,7 @@ function gmBoss(g, key, hpMul = 1) {
     hp: Math.round(b.hp * (def.hpK || 2) * (world ? 6 : 1) * hpMul), dmg: Math.round(b.dmg * (def.dmgK || 1.5)), speed: def.speed || 90, rate: def.rate || 1.3, xp: Math.round(b.xp * 6), size: world ? 40 : 36 };
   const at = { x: h.x + 170 * (h.face || 1), y: h.y }; keepOutOfTown(at);   // şehir güvenli bölge: boss kapının dışına çıkar
   const x = at.x, y = at.y, moved = Math.hypot(x - h.x, y - h.y) > 400;
-  const mob = { id: g.nextId++, boss: 2, gmBoss: true, temp: true, lv: Math.max(5, g.level), stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 2.5, slam: 6, dead: 0, aggro: null };
+  const mob = { id: g.nextId++, boss: Math.max(2, g.level), gmBoss: true, temp: true, lv: Math.max(5, g.level), stats, x, y, homeX: x, homeY: y, hp: stats.hp, cd: 2.5, slam: 6, dead: 0, aggro: null };
   g.mobs.push(mob);
   g.fx.push({ type: 'ring', x, y, r: 70, heavy: true, color: def.color, t: 0.8 }, { type: 'banner', text: `GM: ${def.name} çağrıldı${moved ? ' · şehirdesin, boss şehrin hemen dışında (haritada ★)' : ''}`, color: '#ffd873', size: 22, t: 3.5 });
   return mob;
@@ -8489,6 +8490,27 @@ function bossTele(g, mob, k, victim, dt) {
   return true;
 }
 
+// ---- Uzaktaki canavarlar seyrek düşünür (performans) ----
+// Dünyada binlerce canavar var; ekrandan ve bütün üyelerden çok uzakta, kimseyi kovalamayan sıradan canavarlar
+// 8 karede bir, biriken süreyle güncellenir (ölüm/doğma sayaçları ve dolaşma aynı hızda ilerler, yalnızca daha seyrek).
+const MOB_LOD_FAR = 1500, MOB_LOD_EVERY = 8;
+const mobLodOk = mob => mob.aggro == null && !mob.boss && !mob.world && !mob.uniq && !mob.temp && !mob.rift && !mob.raid && !mob.siege && !mob.war && !mob.poison && !mob.alphaStrike && !mob.chest;
+function stepMobsLod(g, dt) {
+  const ms = g.members, far2 = MOB_LOD_FAR * MOB_LOD_FAR, tick = g.mobTick = ((g.mobTick || 0) + 1) % 1e9;
+  for (const mob of g.mobs) {
+    if (mobLodOk(mob)) {
+      let near = false;
+      for (const m of ms) { const dx = mob.x - m.x, dy = mob.y - m.y; if (dx * dx + dy * dy < far2) { near = true; break; } }
+      if (!near) {
+        mob.lodDt = (mob.lodDt || 0) + dt;
+        if ((mob.id + tick) % MOB_LOD_EVERY) continue;
+        const d = Math.min(mob.lodDt, 0.5); mob.lodDt = 0; stepMob(g, d, mob); continue;
+      }
+    }
+    if (mob.lodDt) { const d = Math.min(dt + mob.lodDt, 0.5); mob.lodDt = 0; stepMob(g, d, mob); continue; }
+    stepMob(g, dt, mob);
+  }
+}
 function stepMob(g, dt, mob) {
   if (g.rift && !mob.rift) { if (mob.aggro === g.members[0].id) mob.aggro = null; return; }   // zindandayken dışarıdaki dünya canavarları bekler
   if (mob.rift && g.rift && !mob.dead) { stepMobCore(g, dt, mob); keepInDungeon(g, mob); return; }
@@ -8724,7 +8746,7 @@ function step(g, dt, input = { dx: 0, dy: 0 }) {
   // Ortak zindanın lideri: diğer oyuncular canavar yapay zekâsına "uzak üye" olarak katılır; canavarlar onları da kovalar
   const prox = g.rift?.zi && g.coopHost && g.coopProxies?.length ? g.coopProxies : null, own = g.members;
   if (prox) g.members = own.concat(prox);
-  try { g.mobs.forEach(mob => stepMob(g, dt, mob)); } finally { g.members = own; }
+  try { stepMobsLod(g, dt); } finally { g.members = own; }
   if (g.level < WAR_LEVEL && inWar(h.x, h.y) && !(g.rift?.den && inRift(h.x, h.y, 40)) && !g.arena && !inPvpArena(h.x, h.y, 120)) warGate(g);
   if (g.pvpPending && ((g.pvpPending.t -= dt) <= 0 || h.down || !pvpWar(h.x, h.y))) g.pvpPending = null;
   for (const pid in g.duelSeen) if ((g.duelSeen[pid] -= dt) <= 0) delete g.duelSeen[pid];
@@ -8824,14 +8846,17 @@ function banditSpawn(g, k0, mul, name, extra = {}) {
     if (!inWar(x, y) || inHub({ x, y }, 80)) continue;
     const k = { ...k0, name, hp: Math.round(k0.hp * mul), dmg: Math.round(k0.dmg * (mul > 3 ? 1.5 : 1)), xp: Math.round(k0.xp * Math.min(mul, 5)) };
     g.mobs.push({ id: g.nextId++, kind: 'haydut', lv: g.level, k, x, y, homeX: x, homeY: y, hp: k.hp, cd: 1.2, dead: 0, aggro: h.id, temp: true, bandit: true, ...extra });
+    g.banditUp = true;
     g.fx.push({ type: 'ring', x, y, r: 36, color: '#ff9a5a', t: 0.6 });
     return;
   }
 }
 function banditTick(g, dt) {
   const t = g.trade, h = g.members[0];
+  if (!t && !g.banditUp) return;   // kervan yokken her karede bütün canavar listesi taranmaz
   const alive = g.mobs.filter(m => m.bandit && !m.dead);
-  if (!t) { if (alive.length) g.mobs = g.mobs.filter(m => !m.bandit || m.dead); return; }
+  g.banditUp = alive.length > 0;
+  if (!t) { if (alive.length) g.mobs = g.mobs.filter(m => !m.bandit || m.dead); g.banditUp = false; return; }
   for (const m of alive) { m.homeX = h.x; m.homeY = h.y; if (m.aggro == null && !h.down) m.aggro = h.id; }   // peşini bırakmaz
   t.amb ||= { n: 0, next: BANDIT_FIRST };
   if (h.down || g.rift || !inWar(h.x, h.y) || inHub(h, 120) || t.amb.n >= BANDIT_WAVES[t.i]) return;
@@ -8848,12 +8873,15 @@ function banditTick(g, dt) {
 const CHEST_EVERY = [70, 150], CHEST_LIFE = 150, CHEST_MIMIC = 0.35, CHEST_MIN_LV = 5;
 function chestTick(g, dt) {
   const h = g.members[0];
-  let gone = false;
-  for (const m of g.mobs) if (m.chest && m.sleep && (m.life -= dt) <= 0) { m.gone = true; gone = true; }
-  if (gone) g.mobs = g.mobs.filter(m => !m.gone);
+  if (g.chestUp) {   // yalnızca bir sandık varken liste taranır
+    let gone = false, any = false;
+    for (const m of g.mobs) if (m.chest && !m.dead) { any = true; if (m.sleep && (m.life -= dt) <= 0) { m.gone = true; gone = true; } }
+    if (gone) g.mobs = g.mobs.filter(m => !m.gone);
+    g.chestUp = any && !gone ? true : g.mobs.some(m => m.chest && !m.dead);
+  }
   if ((g.chestT = (g.chestT ?? 45) - dt) > 0) return;
   g.chestT = CHEST_EVERY[0] + Math.random() * (CHEST_EVERY[1] - CHEST_EVERY[0]);
-  if (!h || h.down || g.rift || g.arena || g.duel || g.level < CHEST_MIN_LV || inTown(h) || inHub(h, 200) || g.mobs.some(m => m.chest && !m.dead)) return;
+  if (!h || h.down || g.rift || g.arena || g.duel || g.level < CHEST_MIN_LV || inTown(h) || inHub(h, 200) || g.chestUp) return;
   for (let tries = 0; tries < 10; tries++) {
     const a = Math.random() * TAU, r = 260 + Math.random() * 180, e = { x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.75 };
     if (e.x < 80 || e.y < 80 || e.x > WORLD.w - 80 || e.y > WORLD.h - 80) continue;
@@ -8862,6 +8890,7 @@ function chestTick(g, dt) {
     const mimic = Math.random() < CHEST_MIMIC, k0 = scaledKind('mimik', g.level);
     const k = { ...k0, name: 'Hazine Sandığı', hp: Math.round(k0.hp * 3), dmg: Math.round(k0.dmg * 1.3), xp: Math.round(k0.xp * 4) };
     g.mobs.push({ id: g.nextId++, kind: 'mimik', lv: g.level, k, x: e.x, y: e.y, homeX: e.x, homeY: e.y, hp: k.hp, cd: 1, dead: 0, aggro: null, temp: true, chest: { mimic }, sleep: true, life: CHEST_LIFE });
+    g.chestUp = true;
     g.fx.push({ type: 'ring', x: e.x, y: e.y, r: 34, color: '#ffd873', t: 0.8 }, { type: 'text', x: h.x, y: h.y - 80, text: '✨ Yakında bir hazine sandığı belirdi!', color: '#ffe08a', size: 15, t: 2.4 });
     return;
   }
@@ -14355,8 +14384,23 @@ function sparkLine(c, x, y, a, from, to, color, width) {
 
 // Ana karakterin ve takımın vuruşu canavara değdiğinde
 function drawImpact(c, f, p) {
-  const k = f.big ? 1.7 : 1;
+  const k = (f.big ? 1.7 : 1) * 1.3;
   c.save();
+  // Kavisli kesik: vuruş yönünde parlak bir yay süpürür; kritikte çapraz ikinci kesik
+  if (p < 0.42) {
+    const q = p / 0.42, R = (f.crit ? 26 : 19) * k, col = f.crit ? '#ffb02e' : '#ffd86a';
+    c.save(); c.translate(f.x, f.y); c.rotate(f.ang || 0); c.lineCap = 'round'; c.globalAlpha = 1 - q * q;
+    const arcs = f.crit ? [0, 1.15] : [0];
+    for (const tilt of arcs) {
+      c.save(); c.rotate(tilt * ((f.seed || 0) % 2 ? 1 : -1));
+      const a0 = -1.05 + q * 0.55, a1 = 1.05 + q * 0.55;
+      c.beginPath(); c.arc(-R * 0.55, 0, R, a0, a1); c.strokeStyle = 'rgba(40,18,6,.45)'; c.lineWidth = (f.crit ? 12 : 9) * (1 - q) + 2; c.stroke();   // koyu kontur: açık zeminde de seçilir
+      c.beginPath(); c.arc(-R * 0.55, 0, R, a0, a1); c.strokeStyle = col; c.lineWidth = (f.crit ? 9 : 6.5) * (1 - q) + 1; c.stroke();
+      c.beginPath(); c.arc(-R * 0.55, 0, R, a0 + 0.2, a1 - 0.2); c.strokeStyle = '#fffdf0'; c.lineWidth = (f.crit ? 3.6 : 2.6) * (1 - q) + 0.5; c.stroke();
+      c.restore();
+    }
+    c.restore(); c.globalAlpha = 1;
+  }
   if (p < 0.5) {
     const q = p / 0.5, r = (f.crit ? 22 : 13) * k * (0.55 + 0.45 * easeOut(q));
     c.globalAlpha = 1 - q * q;
@@ -16139,6 +16183,7 @@ function createTiles() {
   const cache = new Map();
   let scale = 0, textureRevision = -1;
   return {
+    reset() { cache.clear(); scale = 0; },   // tuval kaybolunca parçaların içi boşalır: yeniden boyanır
     draw(ctx, view, wanted) {
       if (wanted !== scale || textureRevision !== groundTextureRevision) {
         cache.clear(); scale = wanted; textureRevision = groundTextureRevision;
@@ -18328,6 +18373,28 @@ function boot(saved) {
 
   if (matchMedia('(pointer: coarse)').matches) TILE_KEEP = 9;
   const decor = buildDecor(), tiles = createTiles(), miniMap = buildMiniMap(900);
+  // ---- Performans: süsler 512 px'lik hücrelere bölünür, her karede yalnız ekranın düştüğü hücrelere bakılır ----
+  const DECOR_CELL = 512, decorGrid = new Map();
+  let decorReach = 110, decorTall = 190;
+  for (const d of decor) {
+    const k = Math.floor(d.x / DECOR_CELL) + ',' + Math.floor(d.y / DECOR_CELL);
+    let a = decorGrid.get(k); if (!a) decorGrid.set(k, a = []); a.push(d);
+    decorReach = Math.max(decorReach, d.reach || 110); decorTall = Math.max(decorTall, (d.h || 0) + 20);
+  }
+  const decorNear = (x0, y0, x1, y1, out) => {
+    out.length = 0;
+    const cx0 = Math.floor((x0 - decorReach) / DECOR_CELL), cx1 = Math.floor((x1 + decorReach) / DECOR_CELL), cy0 = Math.floor((y0 - 70) / DECOR_CELL), cy1 = Math.floor((y1 + decorTall) / DECOR_CELL);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) { const a = decorGrid.get(cx + ',' + cy); if (a) for (const d of a) out.push(d); }
+    return out;
+  };
+  const decorView = [];
+  // Her karede bir kez: ekranın çevresindeki canavarlar (çizim döngüleri bütün dünyayı değil bunu dolaşır)
+  const frameMobs = [], FRAME_MOB_PAD = 520;
+  function collectFrameMobs() {
+    frameMobs.length = 0;
+    const x0 = cam.x - FRAME_MOB_PAD, x1 = cam.x + cam.w + FRAME_MOB_PAD, y0 = cam.y - FRAME_MOB_PAD, y1 = cam.y + cam.h + FRAME_MOB_PAD;
+    for (const mob of game.mobs) if (mob.x > x0 && mob.x < x1 && mob.y > y0 && mob.y < y1) frameMobs.push(mob);
+  }
   const SET = { sfx: true, vib: true, cur: true, calm: false, gfx: 0, fps: 0 };
   try { Object.assign(SET, JSON.parse(localStorage.getItem('bozkir-ayar') || '{}')); } catch {}
   if (![0, 1, 2].includes(SET.gfx)) SET.gfx = 0;
@@ -18359,7 +18426,30 @@ function boot(saved) {
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
-  canvas.addEventListener('contextrestored', resize);
+  // ---- Siyah ekran koruması: telefonun grafik belleği dolunca tarayıcı tuvali sıfırlayabilir ----
+  let ctxLostAt = 0, blankSince = 0, gfxNote = null;
+  const showGfxNote = (html, reload) => {
+    if (!gfxNote) { gfxNote = document.createElement('div'); gfxNote.id = 'gfx-note'; gfxNote.setAttribute('role', 'alert'); gfxNote.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99998;width:min(340px,calc(100vw - 32px));background:#2a1d10f2;border:1.5px solid #e0b25a;border-radius:14px;padding:16px;color:#f4e6cc;font:14px/1.45 system-ui,sans-serif;text-align:center;box-shadow:0 12px 40px #000c'; document.body.appendChild(gfxNote); }
+    gfxNote.innerHTML = html + (reload ? '<br><button type="button" style="margin-top:10px;padding:9px 22px;border-radius:999px;border:0;background:#e0b25a;color:#2a1406;font:800 15px system-ui">Yenile</button>' : '');
+    gfxNote.querySelector('button')?.addEventListener('click', () => { try { saver.touch(); } catch {} setTimeout(() => location.reload(), 300); });
+    gfxNote.hidden = false;
+  };
+  canvas.addEventListener('contextlost', e => {
+    e.preventDefault?.(); ctxLostAt = performance.now();
+    if ((SET.gfx || 0) !== 1) { SET.gfx = 1; saveSet(); }   // bir dahaki açılışta düşük grafik: daha az bellek
+  });
+  canvas.addEventListener('contextrestored', () => {
+    ctxLostAt = 0; tiles.reset(); groundTextureRevision++; resize();
+    if (gfxNote) gfxNote.hidden = true;
+  });
+  // Her saniye: tuval kayıp mı, ya da hiç çizilemiyor mu (boyutu sıfır)? Uzun sürerse oyuncuya söyle.
+  setInterval(() => {
+    if (loading || naming || document.hidden) { blankSince = 0; return; }
+    const lost = ctx.isContextLost?.() || false, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (lost && ctxLostAt && performance.now() - ctxLostAt > 2500) showGfxNote('<b style="color:#ffd98a;font-size:16px">Ekran çizimi durdu</b><br>Telefonun grafik belleği doldu. Grafiği <b>Düşük</b>e aldım; sayfayı yenileyince oyun düzelir.', true);
+    if (!lost && (w <= 0 || h <= 0)) { blankSince ||= performance.now(); if (performance.now() - blankSince > 3000) showGfxNote(`<b style="color:#ffd98a;font-size:16px">Oyun alanı görünmüyor</b><br>Ekran: ${innerWidth}×${innerHeight} · alan: ${w}×${h} · ${navigator.userAgent.match(/(SamsungBrowser|Chrome|Firefox|Version)\/[\d.]+/)?.[0] || 'tarayıcı'}<br>Bu kutunun ekran görüntüsünü gönderirsen düzeltiriz.`, true); }
+    else blankSince = 0;
+  }, 1000);
 
   const clampCam = (center, view, size) => view >= size ? (size - view) / 2 : Math.max(0, Math.min(size - view, center - view / 2));
 
@@ -18566,7 +18656,10 @@ function boot(saved) {
     const die = mob.dead && mob.fall > 0 ? easeOut(Math.min(1, 1 - mob.fall / FALL_T)) : 0;
     const reel = !die && mob.stag > 0 ? Math.min(1, mob.stag / STAGGER) : 0;
     if (mob.dead) { ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.pow(1 - mob.fall / FALL_T, 2)); }
-    try { drawMobBody(mob, a, hurt, dx, dy, die, reel); } finally { if (mob.dead) ctx.restore(); }
+    // Vuruş anında canavar bir an basılır (yayılır, kısalır), sonra yerine oturur
+    const sq = hurt && !die && !calmMotion ? hurt * (mob.world ? 0.04 : mob.boss ? 0.06 : 0.13) : 0;
+    if (sq) { const gy = mob.y + 16; ctx.save(); ctx.translate(mob.x, gy); ctx.scale(1 + sq, 1 - sq); ctx.translate(-mob.x, -gy); }
+    try { drawMobBody(mob, a, hurt, dx, dy, die, reel); } finally { if (sq) ctx.restore(); if (mob.dead) ctx.restore(); }
   }
   // Dinamik olay alanı: renkli kesikli halka; kervan olayında yük arabası ve can çubuğu
   function drawEvSite(ev) {
@@ -18802,7 +18895,7 @@ function boot(saved) {
   }
   function drawPlates() {
     const h = game.members[0], h0lv = () => game.level;
-    for (const mob of game.mobs) {
+    for (const mob of frameMobs) {
       if (mob.dead || (game.rift && !mob.rift)) continue;
       const k = kindOf(mob), targeted = mob.id === h.targetId;
       if (mob.den) {
@@ -19435,12 +19528,40 @@ function boot(saved) {
       ctx.fillStyle = g; ctx.fillRect(f.x - 3, f.y - 80, 6, 80);
       shape(ctx, [[f.x, f.y - 11], [f.x + 7, f.y - 3], [f.x, f.y + 5], [f.x - 7, f.y - 3]], f.color, OUT);
       ctx.globalAlpha = 1;
+    } else if (f.type === 'text' && f.dmg) {
+      drawDmgNumber(f);
     } else if (f.type === 'text') {
       const age = f.life - f.t, pop = 1 + Math.max(0, 0.14 - age) * (3 + (f.pow || 0) * 3);
       ctx.globalAlpha = Math.min(1, f.t / 0.25);
       label(f.text, f.x, f.y - Math.min(26, age * 32), f.color, (f.size || 14) * pop);
       ctx.globalAlpha = 1;
     }
+  }
+
+  // ---- Hasar sayısı: patlayarak belirir (geri sekmeli büyüme), yana yay çizip düşer, sonunda küçülerek söner ----
+  // Kritik: daha büyük, altın, hafif eğik, ilk anda titrer ve arkasında parıltı olur. "Sakin hareket"te düz yükselir.
+  function drawDmgNumber(f) {
+    const life = f.life || 1, age = Math.max(0, life - f.t), crit = !!f.crit, side = f.side || 1, sd = (f.seed || 0) % 7;
+    let x = f.x, y = f.y, sc = 1;
+    if (calmMotion) y -= Math.min(30, age * 36);
+    else {
+      const vx = side * (crit ? 52 : 34 + sd * 5), vy = crit ? -215 : -175 - sd * 6, grav = 430;
+      x += vx * age; y += vy * age + 0.5 * grav * age * age;
+      const q = Math.min(1, age / 0.2), back = 1 + 2.70158 * Math.pow(q - 1, 3) + 1.70158 * Math.pow(q - 1, 2);   // easeOutBack
+      const start = crit ? 1.8 : 1.5; sc = start + (1 - start) * back;
+    }
+    const fade = Math.min(1, f.t / (life * 0.38)), size = Math.min(crit ? 56 : 44, Math.max(10, (f.size || 14) * 1.25 * sc * (0.82 + 0.18 * fade)));
+    ctx.save(); ctx.translate(x, y);
+    if (crit && !calmMotion) { const j = age < 0.14 ? (1 - age / 0.14) * 3.2 : 0; ctx.translate(Math.sin(age * 95) * j, Math.cos(age * 71) * j); ctx.rotate(-0.13 * side); }
+    ctx.globalAlpha = fade;
+    if (crit) glow(ctx, 0, 0, size * 1.35, '255,165,40', 0.5 * fade);
+    ctx.font = `900 ${size}px "Alegreya Sans", system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, size * 0.22); ctx.strokeStyle = crit ? '#4a1200' : 'rgba(16,10,14,.92)'; ctx.strokeText(f.text, 0, 0);
+    const base = f.color === '#fff' || f.color === '#ffffff' ? '#ffe3b4' : f.color;
+    const g = ctx.createLinearGradient(0, -size * 0.5, 0, size * 0.42);
+    g.addColorStop(0, crit ? '#fffbe0' : '#ffffff'); g.addColorStop(0.55, crit ? '#ffd23f' : base); g.addColorStop(1, crit ? '#ff8a1a' : base);
+    ctx.fillStyle = g; ctx.fillText(f.text, 0, 0);
+    ctx.restore(); ctx.textBaseline = 'alphabetic';
   }
 
   const mapRect = w => { const mw = w >= 600 && !(document.documentElement.classList.contains('touch') && innerHeight < 450) ? 170 : 110; return { x: w - mw - 16, y: 16, w: mw, h: mw }; };
@@ -20698,6 +20819,7 @@ function boot(saved) {
     else tiles.draw(ctx, { x: cam.x - 16, y: cam.y - 16, w: cam.w + 32, h: cam.h + 32 }, Math.min(dpr * zoom, 1.5));
 
     const seen = e => e.x > cam.x - 90 && e.x < cam.x + cam.w + 90 && e.y > cam.y - 100 && e.y < cam.y + cam.h + 110;
+    collectFrameMobs();
     // Dükkanın önünde durulacak yer
     npcRef = h;
     const service = serviceAt(game);
@@ -20751,7 +20873,7 @@ function boot(saved) {
       const r = 9 + Math.sin(clock * 8) * 2;
       ring(h.dest.x, h.dest.y + 14, r + 4, (r + 4) / 2, '#ffe9a8', 2); oval(ctx, h.dest.x, h.dest.y + 14, 3, 1.8, '#fff3cf');
     }
-    for (const mob of game.mobs) {
+    for (const mob of frameMobs) {
       if (!mob.dead && mob.id === h.targetId) {
         const rx = mob.world ? 84 : mob.boss ? 54 : MOB_ART[mob.kind].ring + 2;
         ring(mob.x, mob.y + (mob.world ? 34 : mob.boss ? 22 : 17), rx, rx * 0.4, h.engagedId === mob.id ? '#ff5f4d' : '#ffd15c', 3, [11, 6], -clock * 28);
@@ -20761,8 +20883,8 @@ function boot(saved) {
     const layers = [];
     // Binalar büyük olduğu için ekrana giriş payları daha geniş tutulur
     const near = d => { const m = d.reach || 110; return d.x > cam.x - m && d.x < cam.x + cam.w + m && d.y > cam.y - 70 && d.y < cam.y + cam.h + Math.max(190, (d.h || 0) + 20); };
-    for (const d of decor) {
-      if (den || arena || pvpA || !near(d)) continue;
+    for (const d of (den || arena || pvpA ? [] : decorNear(cam.x, cam.y, cam.x + cam.w, cam.y + cam.h, decorView))) {
+      if (!near(d)) continue;
       const faded = !!d.w && game.members.some(m => Math.abs(m.x - d.x) < d.w / 2 + 4 && m.y < d.y - 6 && m.y + 16 > d.y - d.h);
       layers.push([d.y, () => drawDecor(ctx, d, calmMotion ? 0 : clock, faded)]);
     }
@@ -20808,7 +20930,7 @@ function boot(saved) {
     { const mst = mqStep(game), mt = mst && mqTarget(mst);
       if (mt && seen(mt)) layers.push([mt.y + 2, () => drawMqMark(mt.x, mt.y - (mst.type === 'talk' ? 68 : 30))]);
       else if (mt) { const hh = game.members[0]; layers.push([hh.y + 3, () => drawMqArrow(hh, mt)]); } }
-    for (const mob of game.mobs) {
+    for (const mob of frameMobs) {
       if (game.rift && !mob.rift) continue;   // zindan odasının dışındaki dünya canavarları çizilmez
       if (mob.dead) {
         if (mob.fall > 0 && !mob.siege && seen(mob)) { const a = motion(mob, 0, true); layers.push([mob.y, () => drawMob(mob, a)]); }
@@ -20835,7 +20957,7 @@ function boot(saved) {
     layers.sort((a, b) => a[0] - b[0]).forEach(layer => layer[1]());
     drawTownOverlay(ctx, calmMotion ? 0 : clock, cam);
     ctx.save(); ctx.translate(TDX, 0); drawTownOverlay(ctx, calmMotion ? 0 : clock, { ...cam, x: cam.x - TDX }); ctx.restore();   // Ötüken'in flamaları ve kuşları
-    for (const mob of game.mobs) if (!mob.dead && seen(mob)) { drawAilments(mob); drawContact(mob); }
+    for (const mob of frameMobs) if (!mob.dead && seen(mob)) { drawAilments(mob); drawContact(mob); }
     drawPlates();
     if (talker) speech(talker.say, talker.x, talker.y - 50);
     for (const b of WBOSSES) { const AR = ARENAS[b.arena]; if (near(AR)) label(b.region, AR.x, AR.y - AR.r * 0.86 - 14, '#ffb37a', 22, '"Alegreya SC", Georgia, serif'); }
@@ -20985,7 +21107,7 @@ function boot(saved) {
     if (!game.arena) for (const d of decorLights) add(d.x, d.y, d.r * (1 + Math.sin(fl * 7 + d.x) * 0.04), d.c, 1);
     for (const n of NPC_SPOTS) add(n.x, n.y - 30, 120, '255,210,150', 0.55);
     if (game.arena) for (const b of arBraziers()) add(b.x, b.y - 14, 230, '255,160,80', 1);
-    for (const mob of game.mobs) {
+    for (const mob of frameMobs) {
       if (mob.dead || (game.rift && !mob.rift)) continue;
       if (mob.phase) add(mob.x, mob.y - 20, 190, '255,80,50', 0.9);
       else if (mob.boss) add(mob.x, mob.y - 20, 150, '255,190,140', 0.6);
