@@ -1462,6 +1462,21 @@ label.price input { width: 7.5em; font: 600 16px var(--body); color: var(--fg); 
 .fg-socket img { width: 100%; height: 100%; object-fit: contain; padding: 2px; filter: drop-shadow(0 0 6px rgba(255,220,120,.5)); }
 .fg-socket.empty::after { content: '+'; color: #5b7886; font: 700 26px/1 var(--body); }
 .fg-cap { grid-column: 1 / -1; margin-top: -2px; text-align: center; font: 600 11px/1.2 var(--body); color: #f0e2bd; }
+.fg-chg { margin-left: 6px; padding: 2px 8px; font: 700 10.5px var(--body); color: #f2e6c8; background: #3a2c1f; border: 1px solid #8f7048; border-radius: 999px; cursor: pointer; }
+.fg-pick { margin-top: 5px; padding: 5px; background: #3a2d20; border: 2px solid #6b5231; border-radius: 4px; }
+.fg-pick > b { display: block; margin: 0 2px 4px; font: 700 11.5px var(--body); color: #f0e2bd; }
+.fg-pl { display: grid; gap: 4px; max-height: min(190px, 34dvh); overflow-y: auto; overscroll-behavior: contain; }
+.fg-pi { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 44px; padding: 3px 6px; text-align: left; color: #eadfc6; background: #241b12; border: 2px solid #6b5231; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.fg-pi:hover, .fg-pi:focus-visible { border-color: #d9bd7a; }
+.fg-pi.on { border-color: #7dffa0; box-shadow: 0 0 8px rgba(120,255,160,.45); }
+.fg-pi img { width: 34px; height: 34px; flex: none; object-fit: contain; }
+.fg-pi span { display: flex; flex-direction: column; min-width: 0; }
+.fg-pi em { font: 700 12px/1.2 var(--body); font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-pi small { font: 600 10.5px/1.2 var(--body); color: #cdbb95; }
+.fg-pclose { margin-top: 5px; width: 100%; padding: 6px; font: 700 12px var(--body); color: #f2e6c8; background: #3a2c1f; border: 1px solid #8f7048; border-radius: 6px; cursor: pointer; }
+html.touch .fg-fuse { min-height: 46px; font-size: 17px !important; }
+html.touch .fgwin { width: min(360px, calc(100vw - 16px)); z-index: 32; }   /* sohbetin (30) üstünde */
+html.touch.fg-open #touch-acts, html.touch.fg-open #dodge-btn, html.touch.fg-open #mascot, html.touch.fg-open #chat-mini, html.touch.fg-open #chat { display: none !important; }
 .fg-slots { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px 8px; padding: 4px 3px 12px; background: #3a2d20; border: 2px solid #6b5231; border-radius: 4px; }
 .fg-slot { position: relative; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; font-size: 16px; color: #eadfc6; background: #241b12; border: 3px double #b39a68; border-radius: 3px; cursor: default; }
 .fg-slot + .fg-slot::before { content: ''; position: absolute; left: -9px; top: 50%; width: 8px; height: 3px; background: #8f7048; }
@@ -18332,7 +18347,7 @@ function boot(saved) {
     fillMobs(game);
   }   // eski sürümden kalan canavarları bölgesine göre düzelt
   let selectedId = game.members[0].id;
-  let fgOpen = false, fgId = null, fgNote = null, fgView = '', petMode = false, petView = '', wSel = 0, lookSlot = 'outfit', lookView = '', lookMode = false, scrollMode = false, scrollView = '', stoneMode = false, stoneView = '', tab = 'stats', pickedId = null, bagView = '', skillView = '', shopView = '';
+  let fgOpen = false, fgId = null, fgNote = null, fgView = '', fgPick = false, petMode = false, petView = '', wSel = 0, lookSlot = 'outfit', lookView = '', lookMode = false, scrollMode = false, scrollView = '', stoneMode = false, stoneView = '', tab = 'stats', pickedId = null, bagView = '', skillView = '', shopView = '';
   let touchNpcInput = matchMedia('(hover: none) and (pointer: coarse)').matches;
   let lastService = serviceAt(game), npcOpen = null, npcPending = null, armed = null, loading = false, saveFailed = false;
   let wide = false, sheetOpen = false, invOpen = false, menuOpen = false;
@@ -23198,13 +23213,14 @@ function boot(saved) {
   }
   function updateForge() {
     const win = $('forge-win'); win.hidden = !fgOpen;
-    if (!fgOpen) { fgView = ''; return; }
+    document.documentElement.classList.toggle('fg-open', fgOpen);   // telefonda ocağın üstüne binen düğmeler gizlenir
+    if (!fgOpen) { fgView = ''; fgPick = false; return; }
     const m = selected(); let it = fgItem(); if (!it) { fgId = null; it = null; }
     const atSmith = serviceAt(game) === 'smith', cost = it && plusCost(it);
     const fineOn = useFine && game.fineOres > 0, block = it && cost ? plusBlock(game, it, useTalisman, fineOn) : '';
     let msg, cls = '';
     if (fgNote) { msg = fgNote.text; cls = fgNote.ok ? 'ok' : ''; }
-    else if (!it) { msg = 'Bir eşyayı soketin üstüne sürükle (envanterden ya da üzerindekilerden).'; cls = 'hint'; }
+    else if (!it) { msg = 'Aşağıdan basılacak eşyaya dokun (ya da sokete sürükle).'; cls = 'hint'; }
     else if (!cost) { msg = `${itemName(it)} en yüksek basamakta.`; cls = 'hint'; }
     else { msg = `+${(it.plus || 0) + 1} için başarı şansı %${Math.round(fineChance(cost, fineOn) * 100)}`; cls = 'hint'; }
     const slot = (icon, label, state, attr = '', title = '') => `<button type="button" class="fg-slot ${state}" ${attr} title="${esc(title)}">${icon}<b>${label}</b></button>`;
@@ -23216,11 +23232,20 @@ function boot(saved) {
       slot('🛡', `${game.talismans}`, cost.risk ? ('tog ' + (useTalisman ? 'use have' : 'off')) : 'off', cost.risk ? 'data-fg-tal="1"' : 'disabled', cost.risk ? `Koruma Tılsımı: sende ${game.talismans}. Tıkla aç/kapat (tutmazsa basamağı korur)` : 'Bu basamakta tılsım gerekmez')
     ].join('') : [0, 1, 2, 3].map(() => slot('', '', 'off', 'disabled')).join('');
     const risk = !cost ? '' : cost.burn && !useTalisman ? 'Dikkat: tutmazsa eşya YANAR.' : !cost.risk ? 'Tutmazsa cevher ve altın gider.' : useTalisman ? 'Tılsım açık: tutmazsa basamak korunur.' : `Tutmazsa eşya +${(it.plus || 0) - 1} olur.`;
+    // Dokunarak seçim: sürüklemeden, basılabilecek eşyalar listelenir (önce üstündekiler, sonra çanta)
+    let pick = '';
+    if (!it || fgPick) {
+      const list = [];
+      for (const g of Object.values(m.gear || {})) if (g && !g.starter && ITEM_TYPES[g.type] && plusCost(g)) list.push([g, 'Üstünde']);
+      for (const b of [...(m.bag || [])].sort((a, z) => (z.rarity || 0) - (a.rarity || 0) || (z.plus || 0) - (a.plus || 0))) if (b && !b.starter && ITEM_TYPES[b.type] && plusCost(b)) list.push([b, 'Çanta']);
+      pick = `<div class="fg-pick"><b>${list.length ? 'Basılacak eşyayı seç' : 'Basılabilecek eşya yok'}</b><div class="fg-pl">${list.slice(0, 40).map(([x, where]) => { const c = plusCost(x); return `<button type="button" class="fg-pi${x.id === fgId ? ' on' : ''}" data-fg-pick="${x.id}"><img src="${iconURL(x.type, x.rarity, x.starter, x.plus, lookCode(x))}" alt="" draggable="false"><span><em style="color:${RARITIES[x.rarity]?.color || '#eee'}">${esc(itemName(x))}</em><small>${where} · +${x.plus || 0} → +${(x.plus || 0) + 1} · %${Math.round(fineChance(c, fineOn) * 100)}</small></span></button>`; }).join('')}</div>${it ? '<button type="button" class="fg-pclose" data-fg-pclose="1">Kapat</button>' : ''}</div>`;
+    }
     const html = `<div class="fg-scroll ${cls}" role="status" title="Durum ve sonuç mesajı">${esc(msg)}</div>
+      ${pick}
       <div class="fg-main">
         <div class="fg-ring" title="Güçlendirme halkası"><i></i><i></i><i></i><i></i><div class="fg-socket${it ? '' : ' empty'}" id="fg-socket" data-fg-clear="1" title="${it ? 'Çıkarmak için dokun ya da dışarı sürükle' : 'Eşyayı buraya sürükle'}">${it ? `<img src="${iconURL(it.type, it.rarity, it.starter, it.plus, lookCode(it))}" alt="${esc(itemName(it))}" draggable="false">` : ''}</div></div>
         <div class="fg-slots" title="Gereken malzemeler">${slots}</div>
-        <div class="fg-cap" title="Soketteki eşya ve sonraki basamak">${it ? esc(itemName(it)) + (cost ? ` → +${(it.plus || 0) + 1}` : '') : ''}</div>
+        <div class="fg-cap" title="Soketteki eşya ve sonraki basamak">${it ? esc(itemName(it)) + (cost ? ` → +${(it.plus || 0) + 1}` : '') + (fgPick ? '' : ' <button type="button" class="fg-chg" data-fg-change="1">Eşyayı değiştir</button>') : ''}</div>
       </div>
       <div class="fg-bar"><button type="button" class="fg-fuse" data-fg-fuse="1" title="Seçili eşyaya bir basamak bas (altın ve cevher harcanır)"${it && cost && !block && !plusWaiting() ? '' : ' disabled'}>${plusWaiting() ? 'Bekle…' : cost ? `+${(it.plus || 0) + 1} Bas` : 'Bas'}</button></div>
       ${it ? forgeExtra(it) : ''}
@@ -23232,7 +23257,10 @@ function boot(saved) {
   $('forge-win').addEventListener('click', e => {
     if (e.target.closest('[data-win-close]')) return;
     const m = selected();
-    if (e.target.closest('[data-fg-fine]')) { useFine = !useFine; fgNote = null; }
+    if (e.target.closest('[data-fg-pick]')) { fgId = Number(e.target.closest('[data-fg-pick]').dataset.fgPick); fgPick = false; fgNote = null; }
+    else if (e.target.closest('[data-fg-change]')) { fgPick = true; }
+    else if (e.target.closest('[data-fg-pclose]')) { fgPick = false; }
+    else if (e.target.closest('[data-fg-fine]')) { useFine = !useFine; fgNote = null; }
     else if (e.target.closest('[data-fg-tal]')) { useTalisman = !useTalisman; fgNote = null; }
     else if (e.target.closest('[data-fg-fuse]')) { const it = fgItem(); if (it && doPlus(m, it)) { saver.touch(); bagView = ''; } }
     else if (e.target.closest('[data-fg-clear]') && fgItem()) { fgId = null; fgNote = null; }
