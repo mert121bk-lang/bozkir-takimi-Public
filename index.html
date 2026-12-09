@@ -6198,7 +6198,7 @@ function mqTick(g) {
   if (!st) return;
   if (st.type === 'talk' || st.type === 'reach') {
     const t = mqTarget(st), h = g.members[0];
-    if (t && !h.down && Math.hypot(h.x - t.x, h.y - t.y) <= t.r && g.level >= st.lv) mqAdvance(g);
+    if (t && !h.down && g.level >= st.lv && (Math.hypot(h.x - t.x, h.y - t.y) <= t.r || (st.type === 'talk' && st.npc === 'inn' && townOf(h).key === st.town && serviceAt(g) === 'inn'))) mqAdvance(g);
   } else if (mqVal(g) >= (st.need || 1)) mqAdvance(g);
 }
 
@@ -6304,8 +6304,8 @@ function evTick(g, dt) {
   }
 }
 // ---- Hancı: Bozkır Hanı'nın görev defteri. Önce 110. seviyeye kadar işler, sonra Destan işleri ----
-const INN_NPC = { name: 'Hancı', x: TOWN.x - 158 * TK, y: TOWN.y - 452 * TK + 46 };
-const INN_NPCS = [INN_NPC, { ...INN_NPC, x: INN_NPC.x + TDX }];
+const INN_NPC = { name: 'Hancı Saruhan', x: TOWN.x - 158 * TK, y: TOWN.y - 452 * TK + 46 };
+const INN_NPCS = [INN_NPC, { ...INN_NPC, name: 'Hancı Ayaz', x: INN_NPC.x + TDX }];
 // Günlük görevlerden (kes, boss, takımla av) farklıdır: nadir ve eşsiz av, eşya, + basma, düello, başarım, zindan, kule ve Destan işleri
 const gearCount = (g, rar) => g.members.reduce((n, m) => n + Object.values(m.gear).filter(it => it && it.rarity >= rar).length, 0);
 const maxPlusOf = g => g.members.reduce((best, m) => Math.max(best, ...Object.values(m.gear).filter(Boolean).map(it => it.plus || 0), ...m.bag.map(it => it.plus || 0)), 0);
@@ -7305,11 +7305,11 @@ const CLASS_SKILLS = {
         const t = focus(g, m, ROLES.okcu.range + 10);
         return t && (rank => { arrowFx(g, m, t, '#ffe27a'); g.fx.push({ type: 'burst', x: t.x, y: t.y - 6, t: 0.35 }); damageMob(g, m, t, abilityDamage(g, m, 2.6, rank), '#ffe27a', 20); });
       } },
-    { icon: 'multi', name: 'Ok Fırtınası', color: '#9fe0ff', mp: 24, cd: 10,
-      info: r => `Hedefe art arda 5 ok yağdırır. Her ok ${pct(0.75 * grow(r))} hasar verir.`,
+    { icon: 'rain', name: 'Ok Fırtınası', kind: 'aoe', color: '#9fe0ff', mp: 24, cd: 10,
+      info: r => `Hedef çevresindeki 180 birimlik alana 5 dalga ok yağdırır. Her dalga ${pct(0.75 * grow(r))} hasar verir.`,
       plan: (g, m) => {
         const t = focus(g, m, ROLES.okcu.range + 10);
-        return t && (rank => { for (let k = 0; k < 5; k++) { arrowFx(g, m, { x: t.x + (k - 2) * 7, y: t.y + (k % 2) * 6 }, '#9fe0ff'); damageMob(g, m, t, abilityDamage(g, m, 0.75, rank), '#9fe0ff', 15); } });
+        return t && (rank => { const at = { x: t.x, y: t.y }; const targets = skillTargetsNear(g, at, 180); g.fx.push({ type: 'nova', ...at, r: 180, color: '#9fe0ff', t: 0.9 }); for (let k = 0; k < 5; k++) for (const x of targets) { if (x.dead) continue; arrowFx(g, m, x, '#9fe0ff'); damageMob(g, m, x, abilityDamage(g, m, 0.75, rank), '#9fe0ff', 15); } });
       } },
     { icon: 'trap', name: 'Tuzak', color: '#ffb36b', mp: 22, cd: 16, aimAtCursor: true, aimRadius: 95, aimRange: ROLES.okcu.range + 10,
       info: r => `Hedefin altına tuzak kurar: çevresindekiler ${secs(2.2 + 0.15 * (r - 1))} sersemler (bossta yarısı) ve ${pct(1.2 * grow(r))} hasar alır.`,
@@ -7900,7 +7900,7 @@ function castSkills(g, m) {
     if (!skill || !rank || skillWait(m, i) > 0 || m.mp < skill.mp) continue;
     const act = skill.plan(g, m);
     if (!act) continue;
-    if (castTimeOf(skill) && m === g.members[0] && !g.castFinish) { beginCast(g, m, i, skill, null); return; }
+    if (castTimeOf(skill) && m === g.members[0] && !g.castFinish) { beginCast(g, m, i, skill, skill.aimAtCursor ? focus(g, m, aimReach(skill)) : null); return; }
     m.mp -= skill.mp; setSkillWait(m, i, skill.cd); m.castGap = CAST_GAP;
     if (m === g.members[0]) comboSkill(g, i);
     runSkill(g, m, skill, act, rank);
@@ -22241,6 +22241,8 @@ function boot(saved) {
     if (game.rift || h.down) return;
     const service = inTown(h) || inHub(h) ? serviceAt(game) : null;
     if (service === key) {
+      const st = mqStep(game);
+      if (st?.type === 'talk' && st.npc === key && townOf(h).key === st.town && game.level >= st.lv) { mqAdvance(game); saver.touch(); }
       stopAttack(game); npcPending = null; npcOpen = key; npcVisit++;
     } else if (approach) {
       const at = npcLocation(key);
