@@ -19982,9 +19982,9 @@ function boot(saved) {
   const barEntry = slot => { const b = barOf(game); return b.pages[b.p][slot] ?? null; };
   const setBarEntry = (slot, v) => { const b = barOf(game); b.pages[b.p][slot] = v; saver.touch(); };
   function hudMetal(c,x,y,w,h,r,active=false) {
-    const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,active?'#e2c58a':'#a89b77'); g.addColorStop(.12,'#514a3b'); g.addColorStop(.48,'#282c29'); g.addColorStop(.88,'#151a19'); g.addColorStop(1,'#76694c');
-    box(c,x,y,w,h,Math.min(r,4),g,active?'#f6d88f':'#a99a72');
-    if(w>8&&h>8) box(c,x+2,y+2,w-4,h-4,2,null,'#28251d');
+    c.save(); c.lineWidth=1;
+    box(c,x,y,w,h,Math.min(r,3),'rgba(17,21,23,.76)',active?'#d6b67b':'#8c8066');
+    c.restore();
   }
   function drawBarIcon(c, kind, x, y, s, hot) {
     hudMetal(c,x,y,s,s,6,hot);
@@ -20123,28 +20123,28 @@ function boot(saved) {
     if (T.radial) { drawRadialBar(w, h, T); return; }
     const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
     ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
-    for (const r of [area, T.rect2]) if (r) { box(ctx,r.x,r.y,r.w,r.h,5,"rgba(18,22,20,.30)"); }
+    // No continuous background: independent slots.
     ctx.restore();
     if (T.info) {
       const I = T.info; hudMetal(ctx,I.x,I.y,I.w,I.h,6,true);
-      ctx.save(); ctx.beginPath(); ctx.moveTo(I.x+4,I.y+4); ctx.lineTo(I.x+I.w-4,I.y+4); ctx.lineTo(I.x+I.w-6,I.y+I.h*.63); ctx.lineTo(I.x+I.w/2,I.y+I.h-3); ctx.lineTo(I.x+6,I.y+I.h*.63); ctx.closePath(); ctx.fillStyle='#343e36'; ctx.fill(); ctx.strokeStyle='#d6bc79'; ctx.stroke(); ctx.restore(); label('Sv', I.x + I.w / 2, I.y + I.h * 0.4, '#fff0bd', 9);
+      label('Sv', I.x + I.w / 2, I.y + I.h * 0.4, '#fff0bd', 9);
       label(String(game.level), I.x + I.w / 2, I.y + I.h * 0.82, '#ffe2a0', 13);
     }
     T.slots.forEach((s, i) => {
       if (skillDrag?.moved && skillDrag.slot === i) { box(ctx, s.x, s.y, size, size, 6, 'rgba(14,11,18,.55)', '#ffe08a'); return; }
-      hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+2,s.y+2,size-4,size-4,2); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+2, s.y+2, size-4, m); ctx.restore(); if (medalMouse && medalMouse.x >= s.x && medalMouse.x <= s.x+size && medalMouse.y >= s.y && medalMouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
-      if (!T.phone) { box(ctx, s.x + 1, s.y + 1, 12, 12, 3, 'rgba(10,8,14,.78)'); label(String((i + 1) % 10), s.x + 7, s.y + 11, '#ffe9a8', 10); }
+      hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+1,s.y+1,size-2,size-2,2); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+1, s.y+1, size-2, m); ctx.restore(); if (medalMouse && medalMouse.x >= s.x && medalMouse.x <= s.x+size && medalMouse.y >= s.y && medalMouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
+      if (!T.phone) { box(ctx, s.x + 1, s.y + 1, 10, 11, 2, 'rgba(10,8,14,.60)'); label(String((i + 1) % 10), s.x + 7, s.y + 11, '#ffe9a8', 9); }
     });
     // sayfa seçici: F1–F4 (dokununca sıradaki sayfa)
     const P = T.pager; hudMetal(ctx,P.x,P.y,P.w,P.h,5,true);
     label('▲', P.x + P.w / 2, P.y + 9, '#8c7a5c', 8); label('F' + (b.p + 1), P.x + P.w / 2, P.y + P.h / 2 + 5, '#ffe2a0', 12); label('▼', P.x + P.w / 2, P.y + P.h - 2, '#8c7a5c', 8);
     T.icons.forEach((r, i) => drawBarIcon(ctx, BAR_ICONS[i][0], r.x, r.y, r.s, barIconHot(i)));
     // tecrübe çubuğu
-    const E = T.exp; box(ctx, E.x, E.y, E.w, E.h, 3, '#0c0b0f', '#5b5140');
+    const E = {...T.exp, y:T.exp.y+Math.max(0,T.exp.h-4), h:4}; box(ctx, E.x, E.y, E.w, E.h, 3, '#0c0b0f', '#5b5140');
     const g2 = ctx.createLinearGradient(0, E.y, 0, E.y + E.h); g2.addColorStop(0, '#fff0ad'); g2.addColorStop(1, '#b67a28');
     ctx.fillStyle = g2; ctx.fillRect(E.x + 1.5, E.y + 1.5, Math.max(0, (E.w - 3) * ratio), E.h - 3);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 1; i < 10; i++) ctx.fillRect(E.x + E.w * i / 10, E.y + 1, 1, E.h - 2);
-    label(`${name === 'Destan' ? 'Destan ' + level : 'Sv ' + level} · %${pct}`, E.x + E.w / 2, E.y + E.h - 0.5, '#fff6dc', T.phone ? 9 : 10);
+    label(`${name === 'Destan' ? 'Destan ' + level : 'Sv ' + level} · %${pct}`, E.x + E.w / 2, E.y - 2, '#fff6dc', T.phone ? 9 : 10);
   }
   const barIconHot = i => { if (i === 4) return !barMenu.hidden; const id = ['sheet-open', 'inv-open', null, 'store-open', null][i]; return id ? $(id)?.getAttribute('aria-pressed') === 'true' : (!$('sheet').hidden && !$('view-skills').hidden); };
   function barIconOpen(i) {
