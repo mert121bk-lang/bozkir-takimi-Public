@@ -683,6 +683,15 @@ window.FB_CONFIG = {
 #genie-panel .genie-toggles button[aria-pressed=true]{background:linear-gradient(#284b38,#172e25)!important;color:#aef5b5!important;border:1px solid #548e65!important}#genie-panel .genie-toggles button[aria-pressed=false]{background:linear-gradient(#493038,#2b2028)!important;color:#ffb0aa!important;border:1px solid #85515a!important}
 #genie-panel .genie-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}#genie-panel .genie-actions button{justify-content:center;text-align:center;min-height:30px}#genie-panel kbd{display:none}#genie-panel #stop{background:#493038;color:#ffd2c9}#genie-panel #attack{background:#a88142;color:#fff3d4}
 html.touch.frame-left #hud{top:calc(var(--frame-bottom,64px) + 170px)!important}@media(max-width:760px){html.oyunda #genie-panel{width:156px;padding:5px;gap:3px}#genie-panel button{min-height:26px;font-size:10px!important}#genie-panel .genie-title{font-size:11px}}
+
+/* Compact Genie panel */
+html.oyunda #genie-panel{width:142px;padding:4px;gap:3px;border-radius:6px;top:calc(var(--frame-bottom,88px) + 5px)}
+#genie-panel .genie-title{font-size:10px;padding-bottom:2px;letter-spacing:0}
+#genie-panel .genie-toggles,#genie-panel .genie-actions{gap:2px}
+#genie-panel button{min-height:21px;padding:2px 4px!important;font-size:10px!important;border-radius:4px;line-height:1.1}
+#genie-panel .genie-actions button{min-height:23px;font-size:9px!important}
+html.touch.frame-left #hud{top:calc(var(--frame-bottom,64px) + 140px)!important}
+@media(max-width:760px){html.oyunda #genie-panel{width:138px;padding:4px;gap:2px}#genie-panel button{min-height:24px}#genie-panel .genie-title{font-size:10px}#genie-panel .genie-actions button{min-height:25px}}
 </style></head><body>
 <div id="intro" aria-label="Bozkır Takımı açılıyor" role="status">
 <style>
