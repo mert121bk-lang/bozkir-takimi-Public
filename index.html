@@ -19982,9 +19982,9 @@ function boot(saved) {
   const barEntry = slot => { const b = barOf(game); return b.pages[b.p][slot] ?? null; };
   const setBarEntry = (slot, v) => { const b = barOf(game); b.pages[b.p][slot] = v; saver.touch(); };
   function hudMetal(c,x,y,w,h,r,active=false) {
-    const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,active?'#479bd0':'#397cb0'); g.addColorStop(.16,'#285b89'); g.addColorStop(.55,'#193b63'); g.addColorStop(1,'#102039');
-    box(c,x,y,w,h,r,g,active?'#fff0a0':'#e7bb62');
-    box(c,x+2,y+2,w-4,h-4,Math.max(2,r-2),null,'#527fa0');
+    const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,active?'#e2c58a':'#a89b77'); g.addColorStop(.12,'#514a3b'); g.addColorStop(.48,'#282c29'); g.addColorStop(.88,'#151a19'); g.addColorStop(1,'#76694c');
+    box(c,x,y,w,h,Math.min(r,4),g,active?'#f6d88f':'#a99a72');
+    if(w>8&&h>8) box(c,x+2,y+2,w-4,h-4,2,null,'#28251d');
   }
   function drawBarIcon(c, kind, x, y, s, hot) {
     hudMetal(c,x,y,s,s,6,hot);
@@ -20078,7 +20078,7 @@ function boot(saved) {
     T.slots.forEach((s, i) => {
       const r = size / 2;
       ctx.save(); ctx.beginPath(); ctx.arc(s.cx, s.cy, r, 0, TAU); ctx.fillStyle = 'rgba(14,11,18,.7)'; ctx.fill(); ctx.clip();
-      if (!(skillDrag?.moved && skillDrag.slot === i)) hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+3,s.y+3,size-6,size-6,4); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+3, s.y+3, size-6, m); ctx.restore(); if (mouse.x >= s.x && mouse.x <= s.x+size && mouse.y >= s.y && mouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
+      if (!(skillDrag?.moved && skillDrag.slot === i)) hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+2,s.y+2,size-4,size-4,2); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+2, s.y+2, size-4, m); ctx.restore(); if (medalMouse && medalMouse.x >= s.x && medalMouse.x <= s.x+size && medalMouse.y >= s.y && medalMouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
       ctx.restore();
       ctx.beginPath(); ctx.arc(s.cx, s.cy, r, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = skillDrag?.moved && skillDrag.slot === i ? '#ffe08a' : '#b09873'; ctx.stroke();
     });
@@ -20123,16 +20123,16 @@ function boot(saved) {
     if (T.radial) { drawRadialBar(w, h, T); return; }
     const { ratio, name, level } = combatProgress(game), pct = (Math.floor(ratio * 10000) / 100).toFixed(2);
     ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * skillAlpha;
-    for (const r of [area, T.rect2]) if (r) { hudMetal(ctx,r.x,r.y,r.w,r.h,8);  }
+    for (const r of [area, T.rect2]) if (r) { box(ctx,r.x,r.y,r.w,r.h,5,"rgba(18,22,20,.30)"); }
     ctx.restore();
     if (T.info) {
       const I = T.info; hudMetal(ctx,I.x,I.y,I.w,I.h,6,true);
-      ctx.save(); ctx.beginPath(); ctx.moveTo(I.x+4,I.y+4); ctx.lineTo(I.x+I.w-4,I.y+4); ctx.lineTo(I.x+I.w-6,I.y+I.h*.63); ctx.lineTo(I.x+I.w/2,I.y+I.h-3); ctx.lineTo(I.x+6,I.y+I.h*.63); ctx.closePath(); ctx.fillStyle='#245b91'; ctx.fill(); ctx.strokeStyle='#f6d584'; ctx.stroke(); ctx.restore(); label('Sv', I.x + I.w / 2, I.y + I.h * 0.4, '#fff0bd', 9);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(I.x+4,I.y+4); ctx.lineTo(I.x+I.w-4,I.y+4); ctx.lineTo(I.x+I.w-6,I.y+I.h*.63); ctx.lineTo(I.x+I.w/2,I.y+I.h-3); ctx.lineTo(I.x+6,I.y+I.h*.63); ctx.closePath(); ctx.fillStyle='#343e36'; ctx.fill(); ctx.strokeStyle='#d6bc79'; ctx.stroke(); ctx.restore(); label('Sv', I.x + I.w / 2, I.y + I.h * 0.4, '#fff0bd', 9);
       label(String(game.level), I.x + I.w / 2, I.y + I.h * 0.82, '#ffe2a0', 13);
     }
     T.slots.forEach((s, i) => {
       if (skillDrag?.moved && skillDrag.slot === i) { box(ctx, s.x, s.y, size, size, 6, 'rgba(14,11,18,.55)', '#ffe08a'); return; }
-      hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+3,s.y+3,size-6,size-6,4); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+3, s.y+3, size-6, m); ctx.restore(); if (mouse.x >= s.x && mouse.x <= s.x+size && mouse.y >= s.y && mouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
+      hudMetal(ctx,s.x,s.y,size,size,6); ctx.save(); ctx.beginPath(); ctx.roundRect(s.x+2,s.y+2,size-4,size-4,2); ctx.clip(); drawBarEntry(b.pages[b.p][i], s.x+2, s.y+2, size-4, m); ctx.restore(); if (medalMouse && medalMouse.x >= s.x && medalMouse.x <= s.x+size && medalMouse.y >= s.y && medalMouse.y <= s.y+size) box(ctx,s.x,s.y,size,size,6,null,'#f9d991');
       if (!T.phone) { box(ctx, s.x + 1, s.y + 1, 12, 12, 3, 'rgba(10,8,14,.78)'); label(String((i + 1) % 10), s.x + 7, s.y + 11, '#ffe9a8', 10); }
     });
     // sayfa seçici: F1–F4 (dokununca sıradaki sayfa)
