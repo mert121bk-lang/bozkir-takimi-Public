@@ -676,6 +676,13 @@ window.FB_CONFIG = {
 #inv-win .inv-bag > .bag {background:#11151a;border:1px solid #777c83;box-shadow:inset 0 0 10px #000;}
 #inv-win .inv-bag > .bag .slot {background:radial-gradient(ellipse at 45% 30%,#41434c,#171a20 80%);box-shadow:inset 0 0 0 1px #ffffff15;border-radius:3px;}
 #inv-win .inv-bag > .bag .slot.empty {background:#14171c;}
+</style><style>
+#genie-panel{display:none}html.oyunda #genie-panel{display:grid;position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(var(--frame-bottom,88px) + 9px);z-index:12;width:190px;gap:5px;padding:7px;border:1px solid #a58a55;border-radius:9px;background:linear-gradient(145deg,#252c36f5,#10151ef5);box-shadow:0 3px 12px #0009;color:#f2dfb4;box-sizing:border-box;pointer-events:auto}
+#genie-panel .genie-title{font-size:12px;font-weight:800;letter-spacing:.5px;text-align:center;padding-bottom:4px;border-bottom:1px solid #a58a5566}
+#genie-panel .genie-toggles{display:grid;gap:4px}#genie-panel button{display:flex!important;align-items:center;justify-content:space-between;gap:4px;min-height:27px;padding:4px 7px!important;font-size:11px!important;line-height:1.2;border-radius:5px;white-space:normal;text-align:left;cursor:pointer;box-sizing:border-box;width:100%;margin:0}
+#genie-panel .genie-toggles button[aria-pressed=true]{background:linear-gradient(#284b38,#172e25)!important;color:#aef5b5!important;border:1px solid #548e65!important}#genie-panel .genie-toggles button[aria-pressed=false]{background:linear-gradient(#493038,#2b2028)!important;color:#ffb0aa!important;border:1px solid #85515a!important}
+#genie-panel .genie-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}#genie-panel .genie-actions button{justify-content:center;text-align:center;min-height:30px}#genie-panel kbd{display:none}#genie-panel #stop{background:#493038;color:#ffd2c9}#genie-panel #attack{background:#a88142;color:#fff3d4}
+html.touch.frame-left #hud{top:calc(var(--frame-bottom,64px) + 170px)!important}@media(max-width:760px){html.oyunda #genie-panel{width:156px;padding:5px;gap:3px}#genie-panel button{min-height:26px;font-size:10px!important}#genie-panel .genie-title{font-size:11px}}
 </style></head><body>
 <div id="intro" aria-label="Bozkır Takımı açılıyor" role="status">
 <style>
@@ -2301,6 +2308,7 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <button type="button" id="target-card-insp" hidden>Eşyalarına bak</button>
   </section>
   <div id="insp-win" hidden role="dialog" aria-label="Oyuncunun eşyaları"><button type="button" class="ar-x" id="insp-x" aria-label="Kapat">✕</button><div id="insp-body"></div></div>
+  <section id="genie-panel" aria-label="Otomatik Savaş"><div class="genie-title">⚔ Otomatik Savaş</div><div class="genie-toggles"><button id="auto" aria-pressed="false" class="sk">Oto saldırı: Kapalı<kbd>R</kbd></button><button id="auto-potion" aria-pressed="true">Otomatik iksir: Açık</button><button id="skill-mode" aria-pressed="true" title="Elle: skilleri sen basarsın (1-7 ya da skill tuşları); Oto saldırı kapalıyken skile basmadan vurulmaz. Oto: kahraman skilleri kendi kullanır">Oto skill: Açık</button></div><div class="genie-actions"><button id="attack" class="sk main" title="Boşluk: yakındakine saldır · Z: en yakın düşmanı işaretle (tekrar basınca sıradaki)">Yakındakine saldır<kbd>Boşluk</kbd></button><button id="stop">Saldırıyı bırak<kbd>X</kbd></button></div></section>
   <canvas id="field" tabindex="0" aria-label="Oyun alanı. Yürümek için yere, hedef seçmek için canavara tıkla."></canvas>
 
   <div id="quest-panel" hidden style="position:fixed;left:12px;top:150px;z-index:49;background:#1b2233f2;border:1px solid #a8e6a1;border-radius:10px;padding:10px;display:grid;gap:6px;width:min(320px,calc(100vw - 24px))"><div id="quest-body"></div></div>
@@ -2324,11 +2332,11 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
   <div id="settings-shortcuts">
   <div class="row dk-combat" role="group" aria-label="Savaş">
     <b>Savaş</b>
-    <button id="attack" class="sk main" title="Boşluk: yakındakine saldır · Z: en yakın düşmanı işaretle (tekrar basınca sıradaki)">Yakındakine saldır<kbd>Boşluk</kbd></button>
-    <button id="auto" aria-pressed="false" class="sk">Oto saldırı: Kapalı<kbd>R</kbd></button>
+    
+    
     <button type="button" id="pet-attack" class="sk" aria-pressed="false" hidden>Pet saldırısı: Kapalı</button>
     <button id="wait" aria-pressed="false" class="pot-hid">Takım beklesin<kbd>Y</kbd></button>
-    <button id="stop">Saldırıyı bırak<kbd>X</kbd></button>
+    
   </div>
   <div class="row dk-nav" role="group" aria-label="Yolculuk">
     <b>Yolculuk</b>
@@ -2342,8 +2350,8 @@ html.touch #set-panel { left: max(8px, env(safe-area-inset-left, 0px)) !importan
     <button id="use-mp" class="pot-hid" title="Seçili karakter MP iksiri içer: MP dolar, 12 saniye büyü gücü +%15 ve saldırı hızı +%10"><span>MP iksiri: 10</span><kbd>E</kbd></button>
     <button id="zerk" class="sk zerk pot-hid" title="Canavar kestikçe dolar; dolunca açılır ve kısa süre saldırı gücünü artırır"><i></i><span>Zerk: %0</span><kbd>Tab</kbd></button>
     <button id="use-zerk" title="Zerk barını %50 doldurur"><span>Zerk iksiri: 0</span><kbd>V</kbd></button>
-    <button id="auto-potion" aria-pressed="true">Otomatik iksir: Açık</button>
-    <button id="skill-mode" aria-pressed="false" title="Elle: skilleri sen basarsın (1-7 ya da skill tuşları); Oto saldırı kapalıyken skile basmadan vurulmaz. Oto: kahraman skilleri kendi kullanır">Skill: Oto</button>
+    
+    
     <button id="store-open" aria-pressed="false" aria-controls="store">Mağaza<kbd>M</kbd></button>
     <button id="honor-open" aria-pressed="false" aria-controls="honor-panel" title="Düello onur puanınla süreli buf al (şehirde)">Onur</button>
     <button id="arena-open" aria-pressed="false" aria-controls="arena-win" title="Dereceli Arena: eşya gücü yakın rakiple 1'e 1 sıralı PvP">Arena</button>
@@ -23567,7 +23575,7 @@ function boot(saved) {
       const zp = $('use-zerk'); zp.querySelector('span').textContent = `Zerk iksiri: ${game.zerkPots}`; zp.disabled = !game.zerkPots || on || game.zerk >= ZERK_MAX || !!hero.down; }
     $('auto-potion').setAttribute('aria-pressed', String(game.autoPotion)); $('use-hp').dataset.n = potionStock(game, 'hp');
     $('auto-potion').textContent = game.autoPotion ? 'Otomatik iksir: Açık' : 'Otomatik iksir: Kapalı';
-    game.manualSkill = manualSkill; $('skill-mode').textContent = manualSkill ? 'Skill: Elle' : 'Skill: Oto'; $('skill-mode').setAttribute('aria-pressed', String(manualSkill));
+    game.manualSkill = manualSkill; $('skill-mode').textContent = manualSkill ? 'Oto skill: Kapalı' : 'Oto skill: Açık'; $('skill-mode').setAttribute('aria-pressed', String(!manualSkill));
     $('level').textContent = 'Seviye ' + game.level;
     $('kills').textContent = 'Av: ' + game.kills;
     $('mobs').textContent = 'Canavar: ' + normalCount(game);
