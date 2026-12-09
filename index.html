@@ -6116,7 +6116,7 @@ const MAIN_QUEST = [
     say: 'Kara oklu çete bozkırın derinlerine kaçmış. Canavarları kışkırtıp kervanlara saldırtıyorlar. İzlerini sür, önüne çıkanı kes.', info: 'Ötüken tarafında 20 canavar kes (Sv 10-35)', rew: { gold: 800, gems: 1 } },
   { act: 0, lv: 20, name: 'Çetenin Bekçisi', type: 'boss', need: 1, who: 'Demirci Bökeli',
     say: 'Çetenin bir bekçisi var; canavarların başına geçmiş dev bir yaratık. Onu yere sermeden tarikat izini kaybettirir.', info: 'Bir boss kes (seviyene uygun bosslar bölgende belirir)', rew: { gold: 1000, gems: 2, tal: 1 } },
-  { act: 1, lv: 25, name: 'Ayaz’a Haber', type: 'talk', npc: 'inn', town: 'otuken', who: 'Demirci Bökeli',
+  { act: 1, lv: 20, name: 'Ayaz’a Haber', type: 'talk', npc: 'inn', town: 'otuken', who: 'Demirci Bökeli',
     say: 'Bekçinin üstünden bir mühürlü mektup çıktı. Ben okuyamam; Hancı Ayaz eski yazıyı bilir. Hana dön.', info: 'Mektubu Ötüken Hanı’na götür', rew: { gold: 900 } },
   { act: 1, lv: 25, name: 'Mektubun Sırrı', type: 'level', need: 35, who: 'Hancı Ayaz',
     say: '“Ay güneşi yuttuğunda iki yarı birleşecek, gök yarılacak.” Mektup bunu söylüyor… Tarikat mührün iki yarısını da elinde tutuyor ve iki şehri birbirine kırdırarak Tutulma’yı çağırmak istiyor. Bu sırrı ispat etmeliyiz; yoksa kimse inanmaz.', info: '35. seviyeye ulaş', rew: { gold: 1200, gems: 1 } },
@@ -6156,7 +6156,7 @@ const MAIN_QUEST = [
 const MQ_END = { who: 'Hancı Ayaz', say: 'Mühür bir, gök sakin. Ötüken ile Kaşgar’ın elçileri yirmi yıl sonra ilk kez aynı sofraya oturdu. Savaş Diyarı’nda kılıçlar yine çarpışacak; ama artık herkes kimin için savaştığını biliyor. Bozkır seni unutmayacak, Mühür Taşıyıcısı.' };
 function mqTarget(st) {
   if (!st) return null;
-  if (st.type === 'talk') { const n = NPC_SPOTS.find(q => q.key === st.npc && q.town === st.town) || (st.npc === 'inn' ? (st.town === 'otuken' ? INN_NPCS[1] : INN_NPC) : null); return n ? { x: n.x, y: n.y, r: 120 } : null; }
+  if (st.type === 'talk') { const n = st.npc === 'inn' ? (st.town === 'otuken' ? INN_NPCS[1] : INN_NPC) : NPC_SPOTS.find(q => q.key === st.npc && q.town === st.town); return n ? { x: n.x, y: n.y, r: 120 } : null; }
   if (st.type === 'reach') return st.at === 'hub' ? { x: WAR_HUB.x, y: WAR_HUB.y, r: WAR_HUB.r * 0.8 } : { x: CASTLE.x, y: CASTLE.y + CASTLE.r * 0.6, r: CASTLE.r };
   return null;
 }
@@ -6198,7 +6198,7 @@ function mqTick(g) {
   if (!st) return;
   if (st.type === 'talk' || st.type === 'reach') {
     const t = mqTarget(st), h = g.members[0];
-    if (t && !h.down && g.level >= st.lv && (Math.hypot(h.x - t.x, h.y - t.y) <= t.r || (st.type === 'talk' && st.npc === 'inn' && townOf(h).key === st.town && serviceAt(g) === 'inn'))) mqAdvance(g);
+    if (t && !h.down && (st.name === 'Ayaz’a Haber' || g.level >= st.lv) && (Math.hypot(h.x - t.x, h.y - t.y) <= t.r || (st.type === 'talk' && st.npc === 'inn' && townOf(h).key === st.town && serviceAt(g) === 'inn'))) mqAdvance(g);
   } else if (mqVal(g) >= (st.need || 1)) mqAdvance(g);
 }
 
@@ -22242,7 +22242,7 @@ function boot(saved) {
     const service = inTown(h) || inHub(h) ? serviceAt(game) : null;
     if (service === key) {
       const st = mqStep(game);
-      if (st?.type === 'talk' && st.npc === key && townOf(h).key === st.town && game.level >= st.lv) { mqAdvance(game); saver.touch(); }
+      if (st?.type === 'talk' && st.npc === key && townOf(h).key === st.town && (st.name === 'Ayaz’a Haber' || game.level >= st.lv)) { mqAdvance(game); saver.touch(); }
       stopAttack(game); npcPending = null; npcOpen = key; npcVisit++;
     } else if (approach) {
       const at = npcLocation(key);
@@ -22273,6 +22273,10 @@ function boot(saved) {
       else if (h.down || !h.dest || dist(h.dest, target) > 2) npcPending = null;
     }
     if (npcOpen && service !== npcOpen) npcOpen = null;
+    if (service === 'inn' && !h.down && !game.rift && !game.arena) {
+      const st = mqStep(game);
+      if (st?.name === 'Ayaz’a Haber' && townOf(h).key === 'otuken') { mqAdvance(game); saver.touch(); }
+    }
     if (service !== lastService) {
       lastService = service; armed = null; sellArmed = '';
       if (touchNpcInput && !npcPending && NPC_SERVICES.includes(service)) {
