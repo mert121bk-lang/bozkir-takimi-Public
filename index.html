@@ -12783,8 +12783,8 @@ function drawShadowForm(c, variant, o) {
 
 // Boy: kafa aynı kalır, çenenin altından ayağa kadar olan gövde ve bacaklar uzatılır (ayaklar yerinde kalır).
 // İki geçişte çizilir: alt kısım dikeyde gerilir, baş kısmı aynı miktar yukarı kaydırılır; birleşim çizgisi kesintisizdir.
-const BODY_STRETCH = 1.22, NECK_Y = -4.6, FOOT_Y = 18;
-const BODY_LIFT = (FOOT_Y - NECK_Y) * (BODY_STRETCH - 1);
+const BODY_STRETCH = 1.32, NECK_Y = -4.6, FOOT_Y = 18;
+const BODY_LIFT = (FOOT_Y + 27) * (BODY_STRETCH - 1);
 function drawHuman(c, variant, o) {
   if (o.portrait || o.flat) return drawHumanRaw(c, variant, o);
   const sh = !o.fallen && !o.look?.spirit ? Math.min(8, Math.max(0, o.look?.shine | 0)) : 0;
@@ -12798,17 +12798,10 @@ function drawHuman(c, variant, o) {
   if (!ART_LITE || sh >= 5) shineMotes(c, sh, o.t || 0);
 }
 function drawHumanBody(c, variant, o) {
-  // El parıltısı iki geçişin birleşim çizgisinde kesilmesin diye en sonda, kesilmeden çizilir
+  // Continuous foot-anchored transform: no clipped head/body seam in any facing.
   o._gl = []; o._pass = 1;
   c.save();
-  c.beginPath(); c.rect(-200, NECK_Y - BODY_LIFT - 1.2, 400, 400); c.clip();
   c.translate(0, FOOT_Y); c.scale(1, BODY_STRETCH); c.translate(0, -FOOT_Y);
-  drawHumanRaw(c, variant, o);
-  c.restore();
-  c.save();
-  c.beginPath(); c.rect(-200, -400, 400, 400 + NECK_Y - BODY_LIFT + 0.5); c.clip();
-  c.translate(0, -BODY_LIFT);
-  o._pass = 2;
   drawHumanRaw(c, variant, o);
   c.restore();
   o._pass = 0;
