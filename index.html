@@ -16113,7 +16113,7 @@ function buildGroundItems() {
     add(TX, TY, R * 1.45, c => {
       box(c, TX - R - 40, TY - R - 40, 2 * R + 80, 2 * R + 80, 30, 'rgba(92,72,46,.42)');
       box(c, TX - R - 10, TY - R - 10, 2 * R + 20, 2 * R + 20, 12, east ? '#8f8a78' : '#b09468');
-      box(c, TX - R + 26, TY - R + 26, 2 * R - 52, 2 * R - 52, 10, east ? '#78a34f' : '#e0bd79');
+      box(c, TX - R + 26, TY - R + 26, 2 * R - 52, 2 * R - 52, 10, east ? '#80b34e' : '#dfbc79');
       if (east) softEllipse(c, [TX, TY, R - 40, R - 40], '150,170,110', 0.4, 0.6);
       else { softEllipse(c, [TX - R * 0.45, TY + R * 0.5, R * 0.5, R * 0.35], '150,150,90', 0.35, 0.5); softEllipse(c, [TX + R * 0.55, TY - R * 0.5, R * 0.4, R * 0.3], '214,186,128', 0.5, 0.5); }
     });
@@ -16124,6 +16124,20 @@ function buildGroundItems() {
       if (i % 5 === 0) add(x, y, 5, c => { oval(c, x, y, 2.4, 2.4, col); oval(c, x, y, 0.9, 0.9, east ? '#e86a7a' : '#c8862a'); });
       else if (east) add(x, y, 9, c => { stroke(c, [[x - 3, y - 4], [x, y + 1], [x + 1, y - 6]], 'rgba(160,196,92,.75)', 1.4); stroke(c, [[x, y + 1], [x + 4, y - 3]], 'rgba(64,102,40,.65)', 1.4); });
       else add(x, y, 9, c => { stroke(c, [[x - 4, y], [x + 4, y - 1]], 'rgba(150,118,70,.45)', 1.4); oval(c, x + 2, y + 2, 1.6, 1, 'rgba(120,96,60,.4)'); });
+    }
+    // Decorative meadow patches are baked into the existing ground tile cache.
+    const gardenRandom = seeded(east ? 9071 : 9072);
+    for(let i=0;i<180;i++) {
+      const x=TX+(gardenRandom()*2-1)*(R-65), y=TY+(gardenRandom()*2-1)*(R-65);
+      if(pavedAt(x-TX,y-TY)||Math.hypot(x-(TX+MARKET.x-TOWN.x),y-MARKET.y)<MARKET.r+25) continue;
+      const k=gardenRandom(), color=['#ffe39a','#f49ba9','#f9f1db','#b8a1e8'][i%4];
+      add(x,y,22,c=>{
+        oval(c,x,y,18,9,east?'#456d3030':'#927b4030');
+        for(let j=0;j<5;j++){const dx=Math.cos(j*2.4+k*6)*12,dy=Math.sin(j*2.4+k*6)*6;
+          stroke(c,[[x+dx,y+dy],[x+dx-2,y+dy-5]],east?'#477b38':'#788342',1.3);
+          oval(c,x+dx-2,y+dy-5,2.4,1.8,color);oval(c,x+dx-2,y+dy-5,.8,.8,'#e5a73e');
+        }
+      });
     }
     // Döşeme altı: harç rengi
     const mortar = east ? '#6e7272' : '#8a7660';
@@ -16150,7 +16164,12 @@ function buildGroundItems() {
         if (!pavedAt(dx, dy) && !lane && !court) continue;
         const d = Math.hypot(dx, dy), band = (d > PLAZA - 22 && d < PLAZA - 4) || (d > 108 && d < 124);
         const col = band ? (shade > 0.5 ? tones.band[0] : tones.band[1]) : tones.p[shade > 0.6 ? 0 : shade > 0.25 ? 1 : 2];
-        add(x, y, 13, c => box(c, x - 10.7, y - 6.7, 21.4, 13.4, 2, col, 'rgba(63,57,52,.16)'));
+        add(x, y, 14, c => {
+          box(c,x-10.7,y-6.7,21.4,13.4,2,'#615b50');
+          box(c,x-10.3,y-6.4,20.6,11.8,2,blend(c,x,y-6,x,y+6,tone(col,.15),col,tone(col,-.12)));
+          stroke(c,[[x-8,y-5],[x+7,y-5]],'rgba(255,244,213,.38)',.8);
+          if(shade>.78) stroke(c,[[x+2,y-3],[x+1,y],[x+5,y+3]],'rgba(72,64,52,.25)',.65);
+        });
       }
     }
     for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
@@ -16658,6 +16677,10 @@ function drawHouse(c, roof, t = 0, seed = 0) {
   stroke(c,[[-19,7],[19,7]],'#eee0bf',1);
   for(const x of [-39,38]){oval(c,x,4,8,3,'#393a2355');for(let j=0;j<5;j++){const dx=(j-2)*2.5;stroke(c,[[x,4],[x+dx,-2-j%2*3]],'#4d8739',1.2);oval(c,x+dx,-3-j%2*3,1.8,1.8,j%2?'#ffcc64':'#f18c94');}}
 
+  // Timber shutters, stone footing and small architectural accents.
+  for(const x of [-47,42]) {box(c,x,-5,6,5,1,'#b8a88d');}
+  for(const x of [-39,15]) {box(c,x,-27,4,15,1,'#426e76','#314b50',.8);stroke(c,[[x+1,-25],[x+3,-25]],'#9ac0bd',.7);}
+  for(const x of [-17,17]) {box(c,x-2,-3,4,7,1,'#a69a83');}
   // Pencereler ve çiçeklikler
   for (const x of [-34, 20]) {
     box(c, x - 2, -28, 19, 18, 2, '#7c5530', OUT);
