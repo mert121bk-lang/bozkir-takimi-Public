@@ -13000,6 +13000,29 @@ function drawScythe(c, t) {
   for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; oval(c, 22 - q * 6 + i, -20 + q * 14, 1.4 - q, 1.4 - q, `rgba(${R},${1 - q})`); }
   skinSparks(c, 'tirpan', 20, -34, t, 4, 9);
 }
+// Hançer: kılıcın küçültülmüşü değil, kendi biçimi. Kısa yaprak ağız, kanallı sırt, küçük siper, sarılı kabza.
+// Basamak renkleri kılıçla aynı (WTIER); Yarık hançeri mor kristal ve camgöbeği ışıkla parlar.
+function drawDagger(c, sp, t) {
+  const T = paletteOf(sp), tier = sp.tier, B = sp.broken ? ['#9a958c', '#6e6a62', '#45423c'] : T.blade, M = T.metal, rift = tier === 5 && !sp.broken;
+  const L = tier < 1 ? 19 : tier < 3 ? 21 : 23;   // ağız boyu
+  if (rift) glow(c, 0, -12, 14, '150,100,255', 0.35 + 0.1 * Math.sin(t * 4));
+  else if (tier >= 1 && !sp.broken) glow(c, 0, -11, 10, T.rgb, 0.22);
+  // kabza: deri sargı ve topuz
+  box(c, -1.6, -2.5, 3.2, 8.5, 1.3, blend(c, -2, 0, 2, 0, rift ? '#3a2466' : '#7a4c2c', rift ? '#1a0e33' : '#40240f'), OUT);
+  for (const y of [-1, 1.6, 4.2]) stroke(c, [[-1.6, y], [1.6, y + 1.1]], 'rgba(20,10,4,.55)', 0.8);
+  oval(c, 0, 7.2, 2.3, 2.1, OUT); oval(c, 0, 7.2, 1.6, 1.4, rift ? RV.cy : tier >= 1 ? T.gem : M[0]);
+  // ağız: yaprak biçimli, tek yanı hafif kavisli
+  const tip = -L - (rift ? Math.sin(t * 6) * 0.5 : 0);
+  curve(c, [-2.6, -4], [[-3.8, -L * 0.45, -2.2, -L * 0.8], [0, tip], [2.6, -L * 0.75, 3.6, -L * 0.4], [2.6, -4]], blend(c, -3, -4, 3, tip, B[0], B[1], B[2]), OUT, 1.15);
+  stroke(c, [[0, -5], [0.1, -L * 0.82]], rift ? 'rgba(109,243,255,.9)' : tier >= 2 ? T.core : 'rgba(60,64,80,.45)', rift ? 1.3 : 0.9);   // oluk
+  if (!sp.broken) stroke(c, [[-2, -6], [-2.4, -L * 0.5], [-1, -L * 0.86]], 'rgba(255,255,255,.85)', 0.8);
+  if (rift) for (const s2 of [-1, 1]) shape(c, [[s2 * 2.8, -L * 0.35], [s2 * 6, -L * 0.55], [s2 * 3.2, -L * 0.5]], RV.light, OUT, 0.7);
+  // siper: küçük, uçları kıvrık
+  curve(c, [-5.4, -4.4], [[-3, -6.4, 0, -5.6], [3, -6.4, 5.4, -4.4], [4.4, -2.8], [0, -3.4], [-4.4, -2.8]], blend(c, 0, -6, 0, -3, rift ? RV.light : M[0], rift ? RV.dark : M[1]), OUT, 0.9);
+  if (tier >= 1) { oval(c, 0, -4.4, 1.2, 1.2, rift ? RV.cy : T.gem); oval(c, -0.4, -4.8, 0.4, 0.4, '#fff'); }
+  if (rift) riftShards(c, t, 0, -12, 7, 5, 2, 1.1);
+}
+
 function drawHookDagger(c, t) {
   const R = WSKINS.kanca.rgb, pulse = 0.5 + 0.5 * Math.sin(t * 5 + 1);
   skinGlow(c, 'kanca', [[0, -14], [3, -26], [7, -34]], t, 1);
@@ -14028,10 +14051,11 @@ function drawHumanRaw(c, variant, o) {
     if (variant === 'suikastci' && alive) {
       c.save();
       protectFaceFromWeapon(c, hy - 2, HEAD + 5, HEAD + 6);
-      c.translate(ax - 0.2, ay - 1 + bob);
-      c.rotate(-2.5);
-      c.scale(0.5, 0.5);
-      if (wskin === 'kanca') drawHookDagger(c, o.t); else drawSword(c, wp, o.t, null);
+      // uzak el: ters tutuş, ağız ön kolun altından geriye-aşağı bakar; vuruşta karşı hamle yapar
+      const fsw = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
+      c.translate(ax + 0.4, ay - 1.5 + bob - fsw * 3);
+      c.rotate(-2.4 + fsw * 1.1);
+      if (wskin === 'kanca') { c.scale(0.5, 0.5); drawHookDagger(c, o.t); } else { c.scale(0.78, 0.78); drawDagger(c, wp, o.t); }
       c.restore();
     }
     if (wskin === 'topuz' && alive && back) { c.save(); c.translate(ax - 1, ay + 1 + bob); c.scale(0.9, 0.9); drawLightShield(c, o.t); c.restore(); }
@@ -14287,7 +14311,7 @@ function drawHumanRaw(c, variant, o) {
     c.translate(12.6 + kick, 2.6 + bob);
     const pull = sw == null ? -0.6 : -7.6 * (1 - sw);
     if (variant === 'suikastci') {
-      c.rotate(sw == null ? 0.7 : -0.8 + 2.6 * easeOut(sw)); c.scale(0.62, 0.62); if (wskin === 'kanca') drawHookDagger(c, o.t); else drawSword(c, wp, o.t, null);
+      c.rotate(sw == null ? 0.55 : -0.8 + 2.6 * easeOut(sw)); if (wskin === 'kanca') { c.scale(0.62, 0.62); drawHookDagger(c, o.t); } else { c.scale(0.86, 0.86); drawDagger(c, wp, o.t); }
       weaponGlow(c, glowKey, [[0, -10], [0, -20]], o.t);
       hand(0, 0);
     } else {
