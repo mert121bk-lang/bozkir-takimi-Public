@@ -12693,49 +12693,66 @@ const PLUS_FX = [null,
   { rgb: '120,255,170', core: '#e4ffee' }, { rgb: '120,255,170', core: '#e4ffee' },
   { rgb: '200,130,255', core: '#f4e6ff' }, { rgb: '200,130,255', core: '#f4e6ff' },
   { rgb: '255,190,60', core: '#fff3c4' }, { rgb: '255,190,60', core: '#fff3c4' }];
+// ---- Silah parlamaları (yeniden): yuvarlak lekeler ve konfeti yıldızlar yerine silahın biçimini saran ışık ----
+// Arkada: bıçağın çizgisi boyunca katmanlı, toplanan (lighter) yumuşak ışık. Önde: bıçak boyunca kayan parıltı,
+// yavaşça yükselen küçük kor tanecikleri, üst basamaklarda ince alev dilleri ve çıtırdayan enerji.
+const AURA_DOT = {};
+function auraDot(rgb) {   // küçük yumuşak nokta; renk başına bir kez çizilir
+  if (AURA_DOT[rgb]) return AURA_DOT[rgb];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, `rgba(${rgb},0.95)`); g.addColorStop(0.5, `rgba(${rgb},0.28)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 32, 32); return AURA_DOT[rgb] = cv;
+}
+function auraLine(c, pts, rgb, width, alpha) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const [k, a] of [[2.6, 0.2], [1.6, 0.34], [0.8, 0.4]]) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.strokeStyle = `rgba(${rgb},${Math.min(1, alpha * a)})`; c.lineWidth = width * k; c.stroke();
+  }
+}
+const alongPts = (pts, q) => { const f = q * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]; };
+function auraMotes(c, pts, t, n, rgb, rise, speed, size, seed) {
+  for (let i = 0; i < n; i++) {
+    const q = (t * speed + i / n + seed * 0.13) % 1, base = alongPts(pts, ((i * 0.618 + seed) % 1)), wob = Math.sin(t * 2.1 + i * 2.7) * 3;
+    const x = base[0] + wob * q, y = base[1] - q * rise, a = Math.sin(q * Math.PI), r = size * (0.6 + 0.4 * a);
+    c.globalAlpha = a * 0.9; c.drawImage(auraDot(rgb), x - r * 3, y - r * 3, r * 6, r * 6);
+  }
+  c.globalAlpha = 1;
+}
+function auraSweep(c, pts, t, rgb, speed, width) {
+  const q = (t * speed) % 1.4; if (q > 1) return;   // arada boşluk: parıltı ara ara geçer
+  const a = alongPts(pts, Math.max(0, q - 0.22)), b = alongPts(pts, q), m = alongPts(pts, Math.max(0, q - 0.11));
+  const fade = Math.sin(q / 1 * Math.PI);
+  c.lineCap = 'round';
+  for (const [w, al, col] of [[width * 2.2, 0.3, rgb], [width * 0.8, 0.6, '255,255,255']]) { c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0], m[1], b[0], b[1]); c.strokeStyle = `rgba(${col},${al * fade})`; c.lineWidth = w; c.stroke(); }
+  c.globalAlpha = fade * 0.7; c.drawImage(auraDot(rgb), b[0] - 5, b[1] - 5, 10, 10); c.globalAlpha = 1;
+}
+function auraCrackle(c, pts, t, rgb, n) {   // kısa, çıtırdayan enerji kıvılcımları; her 0.12 sn'de yer değiştirir
+  const tick = Math.floor(t * 8);
+  for (let i = 0; i < n; i++) {
+    const h = Math.sin((tick + i * 7.3) * 12.9898) * 43758.5453, r1 = h - Math.floor(h), r2 = (r1 * 7.77) % 1;
+    if (r2 < 0.35) continue;
+    const [x, y] = alongPts(pts, r1), dir = (r2 > 0.67 ? 1 : -1), len = 5 + r2 * 6;
+    const pts2 = [[x, y], [x + dir * len * 0.4, y - len * 0.35 + 1.5], [x + dir * len * 0.65, y - len * 0.2 - 1.5], [x + dir * len, y - len * 0.5]];
+    c.beginPath(); c.moveTo(...pts2[0]); for (const q of pts2.slice(1)) c.lineTo(...q);
+    c.strokeStyle = `rgba(${rgb},.35)`; c.lineWidth = 1.8; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.6; c.stroke();
+  }
+}
+
 function plusFx(c, sp, pts, t, front) {
   const n = Math.min(8, sp.plus || 0);
-  if (!n || sp.broken) return;
-  const F = PLUS_FX[n], k = n / 8, top = pts[pts.length - 1];
-  c.save();
+  if (!n || sp.broken || typeof document === 'undefined' || !pts?.length) return;
+  if (pts.length < 2) pts = [[pts[0][0], pts[0][1] + 4], [pts[0][0], pts[0][1] - 4]];
+  const F = PLUS_FX[n], k = n / 8;
+  c.save(); c.globalCompositeOperation = front ? 'lighter' : 'screen';
   if (!front) {
-    // Arkada: nefes alan renkli hale, basamakla büyür
-    const pulse = 1 + Math.sin(t * 4.2) * 0.14;
-    pts.forEach(([x, y]) => glow(c, x, y, (8 + n * 2.3) * pulse, F.rgb, 0.22 + k * 0.4));
-    if (n >= 3) glow(c, top[0], top[1], (12 + n * 2.6) * pulse, F.rgb, 0.28 + k * 0.3);
+    // Arkada: silahın biçimini saran, nefes alan basamak rengi
+    const pulse = 0.85 + Math.sin(t * 3.4) * 0.15;
+    auraLine(c, pts, F.rgb, (3 + n * 0.7) * pulse, 0.07 + k * 0.15);
   } else {
-    // Önde: bıçak boyunca akan parıltı çizgisi, yükselen kıvılcımlar
-    const sweep = (t * (0.8 + k * 0.9)) % 1;
-    const a = pts[0], b = top;
-    stroke(c, pts, `rgba(${F.rgb},${0.35 + 0.3 * Math.sin(t * 6)})`, 1.4 + n * 0.25);
-    const sx = a[0] + (b[0] - a[0]) * sweep, sy = a[1] + (b[1] - a[1]) * sweep;
-    glow(c, sx, sy, 6 + n, '255,255,255', 0.7);
-    star(c, sx, sy, 2 + n * 0.3, 0.6, 4, '#fff', null, t * 3);
-    const sparks = 2 + n;
-    for (let i = 0; i < sparks; i++) {
-      const q = (t * (0.6 + k * 0.7) + i / sparks) % 1, p = pts[i % pts.length];
-      star(c, p[0] + Math.sin(i * 2.3 + t * 2.2) * (4 + n * 0.8), p[1] - q * (10 + n * 2.2), (1.2 + n * 0.22) * Math.sin(q * Math.PI), 0.5, 4, F.core);
-    }
-    if (n >= 3) for (let i = 0; i < 2 + Math.floor(n / 2); i++) {
-      // Uçta dönen elmaslar
-      const ang = t * (1.8 + k) + i / (2 + Math.floor(n / 2)) * TAU, rr = 7 + n * 0.9, x = top[0] + Math.cos(ang) * rr, y = top[1] + Math.sin(ang) * rr * 0.6;
-      shape(c, [[x, y - 2.6], [x + 1.6, y], [x, y + 2.6], [x - 1.6, y]], `rgb(${F.rgb})`, OUT, 0.5);
-    }
-    if (n >= 5) {
-      // Kıpırdayan enerji halkası
-      c.globalAlpha *= 0.5 + 0.3 * Math.sin(t * 5);
-      c.beginPath(); c.ellipse(top[0], top[1], 9 + n, 3.4 + n * 0.4, 0, 0, TAU); c.strokeStyle = `rgb(${F.rgb})`; c.lineWidth = 1.4; c.stroke();
-      c.globalAlpha = 1;
-    }
-    if (n >= 7) {
-      // Altın alev dilleri ve yukarı vuran ışık huzmesi
-      pts.forEach(([x, y], i) => {
-        const h = 7 + n + Math.sin(t * 10 + i * 2) * 2.4;
-        curve(c, [x - 2.8, y], [[x - 3.4, y - h * 0.5, x + Math.sin(t * 8 + i) * 2.4, y - h], [x + 3.4, y - h * 0.45, x + 2.8, y]], i % 2 ? 'rgba(255,150,30,.9)' : 'rgba(255,224,110,.9)');
-      });
-      c.globalAlpha *= 0.28 + 0.12 * Math.sin(t * 6);
-      stroke(c, [[top[0], top[1]], [top[0], top[1] - 22 - (n - 7) * 8]], '#fff1b8', 2.6 + (n - 7));
-    }
+    auraSweep(c, pts, t, F.rgb, 0.5 + k * 0.4, 1 + k * 0.8);
+    auraMotes(c, pts, t, 1 + Math.floor(n / 2), F.rgb, 10 + n * 2, 0.35 + k * 0.3, 1.2 + k * 0.8, 0.37);
+    if (n >= 5) auraCrackle(c, pts, t, F.rgb, n >= 7 ? 3 : 2);
   }
   c.restore();
 }
@@ -12825,40 +12842,28 @@ function shineSheen(c, n, t) {
 
 // Silahın kendi çevresinde ışık: back = silahın arkasında hale, front = üstünde kıvılcım, alev ve yörünge parçaları
 function weaponAura(c, sp, pts, t, front) {
-  if (sp.tier < 0 || sp.broken) return;
+  if (sp.tier < 0 || sp.broken || !pts?.length) return;
+  if (pts.length < 2) pts = [[pts[0][0], pts[0][1] + 4], [pts[0][0], pts[0][1] - 4]];   // tek noktalı silah (asa başı): kısa dikey çizgi say
   plusFx(c, sp, pts, t, front);
-  const T = WTIER[sp.tier], p = sp.power;
-  c.save();
+  if (typeof document === 'undefined') return;
+  const T = WTIER[sp.tier], p = sp.power || 0, tier = sp.tier;
+  if (tier < 1 && p < 0.4) return;   // sıradan silah: parlamaz
+  c.save(); c.globalCompositeOperation = front ? 'lighter' : 'screen';
   if (!front) {
-    const r = 5 + p * 13 + sp.tier * 1.4, a = 0.08 + p * 0.4 + sp.tier * 0.04;
-    pts.forEach(([x, y], i) => glow(c, x, y, r * (1 + Math.sin(t * 5 + i * 1.7) * 0.12), T.rgb, a));
+    const pulse = 0.9 + Math.sin(t * 2.6) * 0.1;
+    auraLine(c, pts, T.rgb, (2 + tier * 1.3 + p * 3) * pulse, 0.1 + Math.min(tier, 3) * 0.035 + p * 0.06);
   } else {
-    const n = 1 + Math.floor(p * 4) + sp.tier, top = pts[pts.length - 1];
-    for (let i = 0; i < n; i++) {
-      const q = (t * (0.45 + p * 0.5) + i / n) % 1, [x, y] = pts[i % pts.length];
-      star(c, x + Math.sin(i * 2.6 + t * 2.4) * (4 + p * 5), y - q * (9 + p * 9), (1 + p * 2.4) * Math.sin(q * Math.PI), 0.5, 4, T.core);
+    // yükselen kor tanecikleri: basamakla sayısı ve boyu artar
+    auraMotes(c, pts, t, 1 + tier + Math.floor(p * 2), T.rgb, 9 + tier * 3, 0.28 + p * 0.2, 0.9 + tier * 0.22, 0);
+    if (tier >= 3) {   // ince alev dilleri: efsane turuncu, destan gül, yarık mor-camgöbeği, kadim altın
+      const cols = tier === 5 ? ['150,90,255', '120,240,255'] : tier === 4 ? ['255,80,140', '255,190,220'] : tier === 6 ? ['255,200,80', '255,240,170'] : ['255,130,30', '255,220,120'];
+      pts.slice(-2).forEach(([x, y], i) => {
+        const h = 4 + p * 5 + Math.sin(t * 9 + i * 2.1) * 1.6, sway = Math.sin(t * 6 + i * 1.3) * 1.4, col = cols[i % 2];
+        c.beginPath(); c.moveTo(x - 2.2, y); c.quadraticCurveTo(x - 2.4 + sway * 0.3, y - h * 0.55, x + sway, y - h); c.quadraticCurveTo(x + 2.4 + sway * 0.3, y - h * 0.5, x + 2.2, y); c.closePath();
+        c.fillStyle = `rgba(${col},.2)`; c.fill();
+      });
     }
-    if (sp.tier === 1 && p > 0.35) {
-      stroke(c, pts, `rgba(255,255,255,${0.25 + 0.25 * Math.sin(t * 6)})`, 1.2);
-    }
-    if (sp.tier === 2) for (let i = 0; i < 3; i++) {
-      const a = t * 2 + i / 3 * TAU, rr = 7 + p * 4, x = top[0] + Math.cos(a) * rr, y = top[1] + Math.sin(a) * rr * 0.6;
-      shape(c, [[x, y - 2.4], [x + 1.4, y], [x, y + 2.4], [x - 1.4, y]], T.blade[1], OUT, 0.6);
-    }
-    if (sp.tier >= 3) pts.forEach(([x, y], i) => {
-      const h = 5 + p * 8 + Math.sin(t * 9 + i * 2) * 2;
-      curve(c, [x - 2.6, y], [[x - 3, y - h * 0.5, x + Math.sin(t * 7 + i) * 2, y - h], [x + 3, y - h * 0.45, x + 2.6, y]], sp.tier === 5 ? (i % 2 ? '#8a4dff' : '#8ff0ff') : sp.tier === 4 ? (i % 2 ? '#ff4f8b' : '#ffc2dc') : i % 2 ? '#ff8a1f' : '#ffc23a');
-      oval(c, x, y - 1, 1.2, 1.8, sp.tier >= 4 ? '#fff' : '#fff2a0');
-    });
-    if (sp.tier >= 4) {
-      const top = pts[pts.length - 1];
-      for (let i = 0; i < 5; i++) {
-        const a = t * 2.6 + i / 5 * TAU, rr = 9 + p * 6, x = top[0] + Math.cos(a) * rr, y = top[1] + Math.sin(a) * rr * 0.55;
-        glow(c, x, y, 5, sp.tier === 5 ? '120,230,255' : '255,150,200', 0.55); star(c, x, y, 2.6, 0.9, 4, sp.tier === 5 ? '#e6fbff' : '#fff6fb', null, a);
-      }
-      c.globalAlpha *= 0.16 + 0.08 * Math.sin(t * 5);
-      stroke(c, [[top[0], top[1]], [top[0], top[1] - 26]], '#ffd6ea', 2.4);
-    }
+    if (tier >= 4) auraSweep(c, pts, t + 0.7, T.rgb, 0.4, 1.6);
   }
   c.restore();
 }
@@ -19829,10 +19834,15 @@ const skillIconURL = skill => toImage('s-' + skillIconKey(skill), 48, c => drawS
 const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`i-${type}-${starter ? 'a' : rarity}${plus && ITEM_TYPES[type].slot === 'weapon' ? 'p' + Math.min(8, plus) : ''}${look && ITEM_TYPES[type].slot === 'weapon' ? 'l' + look : ''}`, 48, c => {
   const col = RARITIES[rarity].color;
   const rgb = ['213,219,230', '108,182,255', '199,146,255', '255,161,74', '255,93,148', '197,139,255', '255,216,106'][rarity];
-  const backing = blend(c, 0, 2, 0, 46, '#42464e', '#22262b');
-  box(c, 1, 1, 46, 46, 8, backing, '#756e64');
-  box(c, 3, 3, 42, 42, 6, null, col + '68');
-  glow(c, 24, 24, 21, rgb, rarity ? 0.35 : 0.13);
+  // Zemin: koyu deri-taş yuva, alttan nadirlik ışığı, üst kenarda pah, içte gölge
+  const bg = c.createRadialGradient(24, 18, 2, 24, 22, 32); bg.addColorStop(0, '#3b332b'); bg.addColorStop(1, '#141009');
+  box(c, 1, 1, 46, 46, 8, bg, '#6e5a40');
+  const rg = c.createRadialGradient(24, 46, 2, 24, 40, 30); rg.addColorStop(0, `rgba(${rgb},${rarity ? 0.42 : 0.12})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+  box(c, 3, 3, 42, 42, 6, rg, col + (rarity ? '90' : '40'));
+  c.save(); c.beginPath(); c.roundRect(3, 3, 42, 42, 6); c.clip();
+  c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; c.strokeRect(1, 1, 46, 46);
+  c.restore();
+  stroke(c, [[8, 2.4], [40, 2.4]], 'rgba(255,235,200,.22)', 1);
   if (rarity > 0 && !starter) {
     const marks = Math.min(5, rarity);
     for (let i = 0; i < marks; i++) {
@@ -19841,6 +19851,8 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
     }
   }
   c.translate(24, 24);
+  // Eşya ayrı bir tuvale çizilir; sonra ışıklandırılıp (sol üst ışık, sağ alt gölge) nadirlik parıltısıyla yuvaya konur
+  const main = c, off = document.createElement('canvas'); off.width = off.height = 96; c = off.getContext('2d'); c.setTransform(2, 0, 0, 2, 48, 48);
   if (type === 'kilic' || type === 'hancer' || type === 'yay' || type === 'asa' || type === 'sifaasa' || type === 'mizrak' || type === 'totem') {
     // Silah simgesi, takımın elindeki silahla aynı çizimdir
     const sp = { tier: starter ? -1 : rarity, power: starter ? 0 : 0.35 + rarity * 0.15, plus: starter ? 0 : plus, broken: false, look: starter ? 0 : look };
@@ -19856,7 +19868,7 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
       else if (kadimKey === 'ejder') { c.rotate(Math.PI / 4); c.translate(0, 14); c.scale(0.44, 0.44); drawDragonGlaive(c, T); }
       else if (kadimKey === 'davul') { c.rotate(0.5); c.translate(0, 10); c.scale(0.58, 0.58); drawSkyDrumTotem(c, T, null); }
     } else if (type === 'kilic') { c.rotate(Math.PI / 4); c.translate(0, 9); c.scale(sp.tier === 5 ? 0.6 : 0.8, sp.tier === 5 ? 0.6 : 0.8); drawSword(c, sp, 0.4, null); }
-    else if (type === 'hancer') { c.rotate(Math.PI / 4); c.translate(0, 8); c.scale(sp.tier === 5 ? 0.46 : 0.62, sp.tier === 5 ? 0.46 : 0.62); drawSword(c, sp, 0.4, null); c.rotate(-Math.PI / 2); c.translate(-4, 2); drawSword(c, sp, 0.4, null); }
+    else if (type === 'hancer') { c.translate(0, 6); for (const r of [-0.55, 0.55]) { c.save(); c.rotate(r); c.translate(0, 4); c.scale(0.95, 0.95); drawDagger(c, sp, 0.4); c.restore(); } }
     else if (type === 'yay') { c.rotate(-0.35); c.translate(-3, 0); c.scale(sp.tier === 5 ? 0.5 : sp.tier >= 2 ? 0.8 : 0.95, sp.tier === 5 ? 0.5 : sp.tier >= 2 ? 0.8 : 0.95); drawBow(c, sp, 0.4, null, -0.6); }
     else if (type === 'mizrak') { c.rotate(Math.PI / 4); c.translate(0, 14); c.scale(sp.tier === 5 ? 0.5 : 0.62, sp.tier === 5 ? 0.5 : 0.62); drawSpear(c, sp, 0.4, null); }
     else if (type === 'totem') { c.rotate(0.5); c.translate(0, 12); c.scale(sp.tier === 5 ? 0.56 : 0.78, sp.tier === 5 ? 0.56 : 0.78); drawTotem(c, sp, 0.4, null); }
@@ -19935,12 +19947,20 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
     box(c, -10, 2, 20, 4, 1.5, trim, OUT);
     star(c, 0, 4, 3.4, 1.5, 5, col);
   } else if (type === 'zirh') {
-    shape(c, [[-17, -13], [-7, -17], [0, -11], [7, -17], [17, -13], [14, -3], [11, -4], [11, 15], [0, 19], [-11, 15], [-11, -4], [-14, -3]], '#9aa3b5', OUT, 1.8);
-    stroke(c, [[0, -10], [0, 16]], '#6d7689', 1.6);
+    const MT = [['#b4bccb', '#8a93a6', '#5e6679'], ['#c4d6ea', '#8aa6c6', '#4e6a8e'], ['#cfc0e6', '#9a84c0', '#5e4a86'], ['#f3dc9a', '#c99a3a', '#7a5418'], ['#f0c6d2', '#c48496', '#7a3a52'], null, ['#fff0b0', '#d8aa3a', '#8a5c10']][rarity] || ['#b4bccb', '#8a93a6', '#5e6679'];
+    const body = [[-17, -13], [-7, -17], [0, -11], [7, -17], [17, -13], [14, -3], [11, -4], [11, 15], [0, 19], [-11, 15], [-11, -4], [-14, -3]];
+    shape(c, body, blend(c, -16, -16, 14, 18, MT[0], MT[1], MT[2]), OUT, 1.8);
+    for (const sx of [-1, 1]) shape(c, [[sx * 17, -13], [sx * 7, -17], [sx * 5, -12], [sx * 14, -7]], blend(c, sx * 16, -16, sx * 6, -8, MT[0], MT[1]), OUT, 1.2);   // omuzluklar
+    for (const y of [3, 8]) stroke(c, [[-10, y], [0, y + 2.4], [10, y]], 'rgba(0,0,0,.28)', 1.1);
+    if (rarity >= 3) { c.save(); c.globalAlpha = 0.9; stroke(c, [[-11, -4], [-11, 15], [0, 19], [11, 15], [11, -4]], '#ffe39a', 1); c.restore(); }
+    stroke(c, [[0, -10], [0, 16]], MT[2], 1.6);
     shape(c, [[0, -7], [6, 0], [0, 8], [-6, 0]], col, OUT, 1.2); stroke(c, [[-10, 11], [0, 14], [10, 11]], col, 2.4);
   } else if (type === 'baslik') {
-    c.beginPath(); c.arc(0, 3, 15, Math.PI, 0); c.closePath(); paint(c, '#aab2c2', OUT, 1.8);
-    box(c, -16, 1, 32, 7, 2, '#7d8699', OUT); box(c, -15, 7, 7, 10, 2, '#7d8699', OUT); box(c, 8, 7, 7, 10, 2, '#7d8699', OUT);
+    const MT = [['#c2c9d6', '#8d96a8', '#5e6679'], ['#cfe0f2', '#8aa6c6', '#4e6a8e'], ['#d8cbee', '#9a84c0', '#5e4a86'], ['#f6e2a6', '#c99a3a', '#7a5418'], ['#f3ccd8', '#c48496', '#7a3a52'], null, ['#fff0b0', '#d8aa3a', '#8a5c10']][rarity] || ['#c2c9d6', '#8d96a8', '#5e6679'];
+    c.beginPath(); c.arc(0, 3, 15, Math.PI, 0); c.closePath(); paint(c, blend(c, -12, -12, 12, 4, MT[0], MT[1], MT[2]), OUT, 1.8);
+    stroke(c, [[0, -11.5], [0, 2]], MT[2], 1.6); oval(c, -6, -5, 4, 2, 'rgba(255,255,255,.3)', -0.5);
+    box(c, -16, 1, 32, 7, 2, MT[1], OUT); box(c, -15, 7, 7, 10, 2, MT[2], OUT); box(c, 8, 7, 7, 10, 2, MT[2], OUT);
+    if (rarity >= 3) stroke(c, [[-15, 2.4], [15, 2.4]], '#ffe39a', 1);
     c.beginPath(); c.moveTo(0, -12); c.quadraticCurveTo(-4, -23, -17, -13); c.quadraticCurveTo(-7, -16, -3, -9); c.closePath(); paint(c, col, OUT, 1.2);
     for (const x of [-9, 0, 9]) oval(c, x, 4.5, 1.7, 1.7, col);
   } else if (type === 'pantolon') {
@@ -19984,6 +20004,13 @@ const iconURL = (type, rarity, starter = false, plus = 0, look = 0) => toImage(`
     shape(c, [[-8, -9], [-4, -15], [4, -15], [8, -9], [0, 0]], col, OUT, 1.6);
     stroke(c, [[-5, -10], [5, -10]], 'rgba(255,255,255,.65)', 1.4);
   }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
+  const lg = c.createLinearGradient(18, 8, 80, 92); lg.addColorStop(0, 'rgba(255,246,224,.32)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(12,8,24,.42)');
+  c.fillStyle = lg; c.fillRect(0, 0, 96, 96); c.globalCompositeOperation = 'source-over';
+  main.save(); main.setTransform(1, 0, 0, 1, 0, 0);
+  if (rarity > 0 && !starter) { main.shadowColor = `rgba(${rgb},${rarity >= 3 ? 0.95 : 0.7})`; main.shadowBlur = rarity >= 3 ? 12 : 8; main.shadowOffsetX = -1000; main.drawImage(off, 1000, 0); main.drawImage(off, 1000, 0); }
+  main.shadowColor = 'rgba(0,0,0,.7)'; main.shadowBlur = 5; main.shadowOffsetX = 1.5; main.shadowOffsetY = 3; main.drawImage(off, 0, 0);
+  main.restore();
 });
 </script>
 
