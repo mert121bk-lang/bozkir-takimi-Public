@@ -14045,7 +14045,9 @@ function drawHumanRaw(c, variant, o) {
   }
   // Uzaktaki kol
   if (role !== 'savasci') {
-    const fb = V === 'front' || V === 'back', ax = fb ? -10.2 : -9.8 - step * 1.5, ay = fb ? 4 - step * 1.2 : 4;
+    const fb = V === 'front' || V === 'back', dual = variant === 'suikastci' && alive;
+    // suikastçı: uzak el de hançeri yukarıda, savunma duruşunda tutar
+    const ax = dual ? -14 - step * 0.6 : fb ? -10.2 : -9.8 - step * 1.5, ay = dual ? -1 + Math.abs(step) * 0.6 : fb ? 4 - step * 1.2 : 4;
     limb(c, [[-5, -3 + bob], [ax + 0.3, ay - 1 + bob]], tone(L.body, -0.28), 3.6);
     oval(c, ax, ay + bob, 2.5, 2.5, OUT); oval(c, ax, ay + bob, 1.7, 1.7, tone(SKIN, -0.12));
     if (variant === 'suikastci' && alive) {
@@ -14053,8 +14055,8 @@ function drawHumanRaw(c, variant, o) {
       protectFaceFromWeapon(c, hy - 2, HEAD + 5, HEAD + 6);
       // uzak el: ters tutuş, ağız ön kolun altından geriye-aşağı bakar; vuruşta karşı hamle yapar
       const fsw = o.swing == null ? 0 : Math.sin(o.swing * Math.PI);
-      c.translate(ax + 0.4, ay - 1.5 + bob - fsw * 3);
-      c.rotate(-2.4 + fsw * 1.1);
+      c.translate(ax + 0.2, ay - 0.6 + bob - fsw * 3);
+      c.rotate(-0.95 - fsw * 0.5);
       if (wskin === 'kanca') { c.scale(0.5, 0.5); drawHookDagger(c, o.t); } else { c.scale(0.78, 0.78); drawDagger(c, wp, o.t); }
       c.restore();
     }
